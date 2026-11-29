@@ -376,9 +376,13 @@ Run: 2026-11-25, Hyper-V NavpakyLab, uk-UA, wizard and feed of 60e1940. Lab acco
   - NavpakyTest's Navpaky in the other session closed after saving its settings.
   - 0.2.0 applied, and NavpakyTest2's Navpaky restarted.
   - HKLM shows 0.2.0 with one entry; NavConsent has no HKCU entry.
-- [ ] **Declined update prompt.** Restore 0.1.0 as above, start Navpaky with the test feed, wait for the update, choose "Restart to update" and answer No.
+- [x] **Declined update prompt.** Restore 0.1.0 as above, start Navpaky with the test feed, wait for the update, choose "Restart to update" and answer No.
   Expected: Navpaky comes back in 0.1.0 and still offers the update, and its next start asks for no approval.
-  Not run with this change. On 2026-11-24 a plain Velopack install came back in the old version, but it applied updates at start, which this change turns off.
+
+  2026-11-29: pass with 23ddb36 (NavpakyLab, NavpakyTest, uk-UA; evidence `j2-*`).
+  - After No, Navpaky came back in 0.1.0 about a second later. No prompt followed in 45 s, and the downloaded package stayed.
+  - A start through the root launcher and one with the test feed showed no prompt and no `Update.exe`, with the update pending.
+  - The tray still offered "Перезапустити для оновлення". This was checked after the start with the test feed, since the Navpaky that came back no longer used it.
 - [x] **Uninstall from Installed apps.** Settings → Installed apps → Navpaky → Uninstall, then approve.
   Expected:
   - the prompt names "Navpaky";
@@ -387,12 +391,16 @@ Run: 2026-11-25, Hyper-V NavpakyLab, uk-UA, wizard and feed of 60e1940. Lab acco
 
   2026-11-25: pass. NavpakyTest2 (standard) used Settings → Інстальовані програми, which listed Navpaky 0.2.0 once, with "Змінити" disabled; NavConsent approved.
   - The prompt named "Navpaky", with the verified publisher.
-  - NavpakyTest2's running Navpaky closed after saving its statistics.
+  - NavpakyTest2's running Navpaky closed. This run doesn't prove that it saved its data: `stats.json` is also written every 60 s, and the exit code wasn't recorded. See the next item.
   - The data question was answered No.
   - After Velopack's completion dialog, Program Files\Navpaky, the HKLM entry, Active Setup and the shared link were gone, and other users' data was kept.
 - [ ] **Uninstall while another user's Navpaky runs.** An update closes the other user's Navpaky, so after one, switch to that user, start Navpaky again and check that it runs. Switch back without signing out, then uninstall from Installed apps.
-  Expected: the other user's Navpaky closes after saving its data, and Program Files\Navpaky is gone.
-  Not run with the final build: Windows refused to start Navpaky from a task in the disconnected session. An earlier build of this change (before 0a0a29e reworked the close signal) was uninstalled on 2026-11-25 while NavpakyTest's Navpaky ran in another session. Navpaky was gone afterwards, but that run didn't show that it had saved its data.
+  Expected: both users' Navpaky exit with code 0 before Velopack's `Update.exe` starts, words counted just before the uninstall are saved, the other user's data files are unchanged, and Program FilesNavpaky is gone.
+
+  2026-11-29: **fail** with 23ddb36 (evidence `j3-*`, process exits and file writes logged).
+  - The uninstalling user's Navpaky was killed (exit code 1) before the uninstall hook started, and two words it had just counted were lost. Velopack's uninstall stops the processes it finds before it runs the hook.
+  - The other user's Navpaky, in a disconnected session, exited with code 0, and its files were unchanged. It had nothing unsaved, so this doesn't show that it saves on exit.
+  - Fixed in 677c31c, which closes every Navpaky before it starts the uninstall. The rerun with that build stopped before the uninstall because the host disk was nearly full, so the fix has only unit tests so far.
 - [ ] **First sign-in after the uninstall.** After the uninstall, sign in as a user who has never signed in before.
   Expected: that user has no Navpaky sign-in entry, and nothing tries to start Navpaky.
-  Not run: the 2026-11-25 run only checked that the Active Setup key is gone.
+  Not run: it needs the uninstall above to pass first. The 2026-11-25 run only checked that the Active Setup key is gone.
