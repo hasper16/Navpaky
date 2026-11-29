@@ -365,29 +365,34 @@ Run: 2026-11-25, Hyper-V NavpakyLab, uk-UA, wizard and feed of 60e1940. Lab acco
   - Active Setup ran: HKCU Run was set and Navpaky started with the Welcome.
   - Turning sign-in off in the Welcome raised no prompt and removed the Run entry.
   - After the 0.2.0 update and a sign-out and sign-in, there was still no Run entry, Active Setup did not run again, and Navpaky did not start.
-- [x] **Update from the tray while two users are signed in.** Sign in both accounts and start Navpaky in each. In the administrator's session choose "Restart to update" and approve.
+- [x] **Update from the tray while two users are signed in.** Start from 0.1.0 (restore the checkpoint taken after the install, or uninstall and install 0.1.0 again): the feed offers nothing to a 0.2.0 install. Sign in both accounts and start Navpaky in each. In one session choose "Restart to update" and approve as an administrator.
   Expected:
   - the other user's Navpaky closes;
-  - the update applies and the administrator's Navpaky restarts in the new version;
+  - the update applies and the Navpaky that asked for it restarts in the new version;
   - Installed apps shows the new version once.
-  Repeat, answering No: Navpaky comes back in the old version, and the update is still offered.
 
   2026-11-25: pass. Both standard users were signed in; NavpakyTest2 chose "Перезапустити для оновлення" and NavConsent approved.
   - The prompt names "Velopack 1.2.161", Velopack's own `Update.exe`.
   - NavpakyTest's Navpaky in the other session closed after saving its settings.
   - 0.2.0 applied, and NavpakyTest2's Navpaky restarted.
   - HKLM shows 0.2.0 with one entry; NavConsent has no HKCU entry.
-  - The "answer No" repeat was not run again: it is Velopack's unchanged behaviour, seen on 2026-11-24 (A4/A5).
+- [ ] **Declined update prompt.** Restore 0.1.0 as above, start Navpaky with the test feed, wait for the update, choose "Restart to update" and answer No.
+  Expected: Navpaky comes back in 0.1.0 and still offers the update, and its next start asks for no approval.
+  Not run with this change. On 2026-11-24 a plain Velopack install came back in the old version, but it applied updates at start, which this change turns off.
 - [x] **Uninstall from Installed apps.** Settings → Installed apps → Navpaky → Uninstall, then approve.
   Expected:
   - the prompt names "Navpaky";
   - Program Files\Navpaky, the entry and the shared Start-menu shortcut are gone;
-  - other users' Navpaky closes;
-  - a user who signs in for the first time afterwards gets no Navpaky sign-in entry.
+  - the uninstalling user's running Navpaky closes.
 
   2026-11-25: pass. NavpakyTest2 (standard) used Settings → Інстальовані програми, which listed Navpaky 0.2.0 once, with "Змінити" disabled; NavConsent approved.
   - The prompt named "Navpaky", with the verified publisher.
   - NavpakyTest2's running Navpaky closed after saving its statistics.
   - The data question was answered No.
   - After Velopack's completion dialog, Program Files\Navpaky, the HKLM entry, Active Setup and the shared link were gone, and other users' data was kept.
-  - With the Active Setup key gone, a new user gets no sign-in entry.
+- [ ] **Uninstall while another user's Navpaky runs.** An update closes the other user's Navpaky, so after one, switch to that user, start Navpaky again and check that it runs. Switch back without signing out, then uninstall from Installed apps.
+  Expected: the other user's Navpaky closes after saving its data, and Program Files\Navpaky is gone.
+  Not run with the final build: Windows refused to start Navpaky from a task in the disconnected session. An earlier build of this change (before 0a0a29e reworked the close signal) was uninstalled on 2026-11-25 while NavpakyTest's Navpaky ran in another session. Navpaky was gone afterwards, but that run didn't show that it had saved its data.
+- [ ] **First sign-in after the uninstall.** After the uninstall, sign in as a user who has never signed in before.
+  Expected: that user has no Navpaky sign-in entry, and nothing tries to start Navpaky.
+  Not run: the 2026-11-25 run only checked that the Active Setup key is gone.

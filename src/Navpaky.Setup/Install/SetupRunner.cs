@@ -54,9 +54,12 @@ namespace Navpaky.Setup.Install {
         // choices then come from running it again below.
         SetupOutcome outcome =
             await Finish(elevated, choices, data, logPath, progress).ConfigureAwait(false);
-        return elevated.ExitCode == MachineSetup.MayStillRunExitCode
-            ? SetupOutcome.MayStillRun
-            : outcome;
+
+        // A process that may still run has no exit code to read.
+        return outcome != SetupOutcome.MayStillRun
+            && elevated.ExitCode == MachineSetup.MayStillRunExitCode
+                ? SetupOutcome.MayStillRun
+                : outcome;
       }
 
       DirectoryInfo temp = Directory.CreateTempSubdirectory("navpaky-setup-");

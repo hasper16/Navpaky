@@ -251,6 +251,21 @@ namespace Navpaky.Setup.Tests {
           await runner.RunAsync(_choices, forAllUsers: true, _data, _log, progress: null));
     }
 
+    // The unelevated wizard can't stop the elevated one, so this is the usual timeout.
+    [Fact]
+    public async Task ForAllUsersAnElevatedSetupStillRunningMayStillRun() {
+      SetupRunner runner = new(Extract(Stub(0, acknowledge: true)), new ProcessSetupLauncher()) {
+        Elevated = new StubbornLauncher { KillFails = true },
+        Self = _self,
+        Timeout = TimeSpan.FromMilliseconds(200),
+        KillWait = TimeSpan.FromMilliseconds(200),
+      };
+
+      Assert.Equal(
+          SetupOutcome.MayStillRun,
+          await runner.RunAsync(_choices, forAllUsers: true, _data, _log, progress: null));
+    }
+
     // An administrator's own account ran the elevated hook without this user's choices.
     [Fact]
     public async Task ForAllUsersTheHookRunsAgainAsThisUserWithTheInstalledVersion() {
@@ -457,7 +472,8 @@ namespace Navpaky.Setup.Tests {
       }
 
       private sealed class Stubborn(StubbornLauncher owner) : ISetupProcess {
-        public int ExitCode => -1;
+        // As System.Diagnostics.Process: a running process has no exit code.
+        public int ExitCode => throw new InvalidOperationException("Still running.");
 
         public async Task<bool> WaitForExitAsync(TimeSpan timeout) {
           await Task.Delay(timeout);
