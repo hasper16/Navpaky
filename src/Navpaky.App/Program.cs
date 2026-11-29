@@ -27,7 +27,7 @@ namespace Navpaky.App {
 
       bool machine = MachineInstall.IsMachineRoot(InstallRoot());
       if (AllUsersUninstall.Applies(args, machine)) {
-        return StartAllUsersUninstall();
+        return StartAllUsersUninstall(machine);
       }
 
       // All users: a pending update is applied only from the tray, never at start or sign-in,
@@ -35,7 +35,7 @@ namespace Navpaky.App {
       VelopackApp.Build()
           .SetAutoApplyOnStartup(!machine)
           .OnAfterInstallFastCallback(_ => ApplyInstall(machine))
-          .OnBeforeUpdateFastCallback(_ => InMachineMode(machine, hooks => hooks.BeforeUpdate()))
+          .OnBeforeUpdateFastCallback(_ => InMachineMode(machine, hooks => hooks.CloseOthers()))
           .OnAfterUpdateFastCallback(version => InMachineMode(
               machine, hooks => hooks.AfterUpdate(version.ToString())))
           .OnBeforeUninstallFastCallback(_ => Uninstall(machine))
@@ -94,10 +94,14 @@ namespace Navpaky.App {
       }
     }
 
-    private static int StartAllUsersUninstall() {
+    private static int StartAllUsersUninstall(bool machine) {
       try {
-        Process.Start(AllUsersUninstall.Next(
-            Environment.IsPrivilegedProcess, Environment.ProcessPath!, InstallRoot()))?.Dispose();
+        AllUsersUninstall.Run(
+            Environment.IsPrivilegedProcess,
+            Environment.ProcessPath!,
+            InstallRoot(),
+            () => InMachineMode(machine, hooks => hooks.CloseOthers()),
+            next => Process.Start(next)?.Dispose());
         return 0;
       } catch (Win32Exception e) {
         // 1223: the administrator's approval was declined; nothing changed.

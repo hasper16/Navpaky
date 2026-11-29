@@ -14,6 +14,21 @@ namespace Navpaky.App.Updates {
       return machine && args is [Argument];
     }
 
+    // Velopack's uninstall kills every Navpaky it finds before it runs our hook, so they are
+    // asked to close, and save, before it starts.
+    public static void Run(
+        bool elevated,
+        string self,
+        string root,
+        Action closeOthers,
+        Action<ProcessStartInfo> start) {
+      if (elevated) {
+        closeOthers();
+      }
+
+      start(Next(elevated, self, root));
+    }
+
     // Unelevated, Navpaky starts itself again through UAC, so the prompt names Navpaky; elevated,
     // it starts Velopack's uninstall and exits at once, holding no file the uninstall deletes.
     public static ProcessStartInfo Next(bool elevated, string self, string root) {

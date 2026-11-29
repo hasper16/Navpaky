@@ -15,10 +15,10 @@ namespace Navpaky.App.Tests.Updates {
     }
 
     [Fact]
-    public void BeforeUpdateAsksOthersToCloseAndWaits() {
+    public void AsksOthersToCloseAndWaits() {
       _othersExit = true;
 
-      Hooks().BeforeUpdate();
+      Hooks().CloseOthers();
 
       Assert.Equal(["raise", "wait 10", "lower"], _steps);
     }
@@ -26,7 +26,7 @@ namespace Navpaky.App.Tests.Updates {
     // Kill returns before the process is gone; the update must not start on a locked folder.
     [Fact]
     public void StopsTheOnesThatDidNotCloseAndWaitsForThemToGo() {
-      Hooks().BeforeUpdate();
+      Hooks().CloseOthers();
 
       Assert.Equal(["raise", "wait 10", "stop", "wait 3", "lower"], _steps);
     }

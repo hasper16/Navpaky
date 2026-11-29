@@ -29,19 +29,18 @@ namespace Navpaky.App.Updates {
       _refreshEntry(version);
     }
 
-    // Velopack's own stop can't reach other sessions, and the update fails while one runs.
-    public void BeforeUpdate() {
-      CloseOthers();
-    }
-
+    // Closes again what started after the uninstall closed them, or when Velopack's uninstall
+    // was run directly; by then Velopack has killed the ones it found.
     public void BeforeUninstall() {
       CloseOthers();
       _unregister();
     }
 
+    // Before an update and before Velopack's uninstall starts: Velopack's own stop can miss
+    // other sessions, where a running Navpaky makes the update fail, and it saves nothing.
     // Each Navpaky saves its data as it closes; only the ones still running after the wait stop.
     // When the signal can't be raised (someone else holds the name), they are stopped at once.
-    private void CloseOthers() {
+    public void CloseOthers() {
       IDisposable? raised = TryRaise();
       using (raised) {
         if (raised is null || !_others.WaitForExit(CloseWait)) {

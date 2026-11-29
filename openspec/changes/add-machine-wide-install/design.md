@@ -105,10 +105,12 @@ Then:
 - `VelopackApp.Build().SetAutoApplyOnStartup(!machine)`. Per-user installs keep today's behaviour.
 - `OnBeforeUpdateFastCallback` (the obsolete hook, elevated, 15 s): in machine mode, closes Navpaky in every session (D6).
 - `OnAfterUpdateFastCallback` (elevated, after Velopack rewrote its entry): in machine mode, `RegisterEntry(root, version)` again. That bumps the HKLM version and deletes the approving administrator's HKCU entry.
-- `OnBeforeUninstallFastCallback`: in machine mode, closes Navpaky in other sessions (D6) and calls `Unregister(root)`, then runs today's `Uninstaller`. The data question is for the elevated account.
+- `OnBeforeUninstallFastCallback`: in machine mode, closes any Navpaky still running (D6; a fallback, see `--uninstall-all-users`) and calls `Unregister(root)`, then runs today's `Uninstaller`. The data question is for the elevated account.
 - `--uninstall-all-users`, checked before `VelopackApp`:
   - unelevated: re-starts itself with `runas` and the same argument, and exits. A declined prompt exits with 1223 and changes nothing.
-  - elevated: starts `<root>\Update.exe --uninstall` and exits at once, so it doesn't hold a file Velopack deletes.
+  - elevated: closes Navpaky in every session (D6), then starts `<root>\Update.exe --uninstall` and exits at once, so it doesn't hold a file Velopack deletes.
+
+  Velopack's uninstall force-stops the Navpaky processes it finds **before** it runs `--veloapp-uninstall` (`uninstall.rs`), so closing them in that hook alone is too late. In the 2026-11-29 VM run on 23ddb36, that lost what the uninstalling user's Navpaky had not saved yet.
 
 ### D5. Per-user choices for all users
 The hand-off file stays in the wizard user's `%LOCALAPPDATA%\Navpaky`, unchanged.
@@ -118,7 +120,7 @@ When the administrator is the same account, Velopack's install hook (elevated, s
 `RunHookAgain` reads the version from the setup log. When the wizard can't read that log (D2), it reads `<root>\current\sq.version` instead (the `<version>` element Velopack writes). In machine mode, the hook also calls `MarkActiveSetupDone` and sets the user's sign-in entry per the choice (`SignInLaunch`, HKCU, as today).
 
 ### D6. Closing Navpaky in every session
-The obsolete and uninstall hooks run elevated. In machine mode they:
+The obsolete hook, the elevated `--uninstall-all-users` (before Velopack starts) and, as a fallback, the uninstall hook close the others. All run elevated. In machine mode they:
 1. Create the event `Global\NavpakyCloseForUpdate` (`EventWaitHandleAcl.Create`):
    - SYSTEM and Administrators get full control;
    - Authenticated Users get `Synchronize` only;
