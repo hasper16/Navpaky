@@ -1,4 +1,4 @@
-namespace Navpaky.App.Updates {
+namespace Navpaky.Win32 {
   /// <summary>
   /// The Navpaky processes of an all-users install other than this one, in any session.
   /// </summary>

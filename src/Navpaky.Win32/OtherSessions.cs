@@ -2,9 +2,9 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
 
-namespace Navpaky.App.Updates {
-  // Navpaky processes started from the install root, in every session, except this one. Only the
-  // elevated hooks use it: reading another user's process path needs administrator rights.
+namespace Navpaky.Win32 {
+  // Navpaky processes started from the install root, in every session, except this one. Only
+  // elevated code uses it: reading another user's process path needs administrator rights.
   internal sealed class OtherSessions : IOtherSessions {
     private readonly string _root;
 

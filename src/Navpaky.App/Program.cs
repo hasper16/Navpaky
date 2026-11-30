@@ -94,8 +94,7 @@ namespace Navpaky.App {
       return new MachineHooks(
           version => install.RefreshEntry(root, version),
           () => install.Unregister(root),
-          () => CloseSignal.Raise(CloseSignal.ThisPc),
-          new OtherSessions(root));
+          SessionCloser.For(root).CloseOrStop);
     }
 
     private static int StartAllUsersUninstall() {
@@ -105,7 +104,7 @@ namespace Navpaky.App {
             Environment.IsPrivilegedProcess,
             Environment.ProcessPath!,
             InstallRoot(),
-            () => HooksForThisPc().CloseOthers(),
+            () => SessionCloser.For(InstallRoot()).Close(),
             next => Process.Start(next)?.Dispose(),
             TellUninstallNotStarted);
       } catch (Win32Exception e) {

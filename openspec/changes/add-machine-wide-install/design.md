@@ -58,9 +58,14 @@ The UAC prompt names the signed Navpaky wizard.
 The wizard's entry point moves to a `Program.Main` (`StartupObject`) that checks for `--all-users-setup` before any WPF object exists. The elevated path (`MachineSetup.Run`, worker thread = main thread, no window):
 1. Exits with 1 unless the token is elevated.
 2. Creates `%TEMP%\navpaky-setup-<attempt>`, refusing one that already exists. This is the elevated user's own temp folder.
-3. Extracts its own embedded `Setup.exe` there and runs it: `--silent --log <that folder>\setup.log --installto %ProgramFiles%\Navpaky`. It waits up to 5 minutes, then kills it (exit 1).
-4. On exit 0, registers the machine install (D3) and exits 0.
-5. Deletes `Setup.exe` in every case. The log stays for the failure message.
+3. Extracts its own embedded `Setup.exe` there.
+4. Closes every Navpaky under `%ProgramFiles%\Navpaky` and ends the close request (D6). The root is its own constant, not an argument.
+   - If one is still running, it exits with 3. If closing throws, it exits with 4. The wizard shows a message for each and offers Retry and Close. Only the first says that Navpaky is still running.
+   - It doesn't start `Setup.exe`. Until then it has only created the work folder and `Setup.exe`, and it deletes both again, so the messages can say that nothing was changed. The wizard puts back its own hand-off file as after any failure. A Navpaky that did close stays closed.
+   - It closes after extracting, so a failed extraction closes nobody.
+5. Runs `Setup.exe --silent --log <that folder>\setup.log --installto %ProgramFiles%\Navpaky`. It waits up to 5 minutes, then kills it (exit 1). The request ended before this, so it can't close a Navpaky that starts during or after the setup.
+6. On exit 0, registers the machine install (D3) and exits 0.
+7. Deletes `Setup.exe` in every case, and the work folder when it is empty. A log stays for the failure message.
 
 Only the attempt id and a boolean cross the elevation boundary. The folder, the setup and the log path are all derived by the elevated side.
 
@@ -122,7 +127,7 @@ When the administrator is the same account, Velopack's install hook (elevated, s
 `RunHookAgain` reads the version from the setup log. When the wizard can't read that log (D2), it reads `<root>\current\sq.version` instead (the `<version>` element Velopack writes). In machine mode, the hook also calls `MarkActiveSetupDone` and sets the user's sign-in entry per the choice (`SignInLaunch`, HKCU, as today).
 
 ### D6. Closing Navpaky in every session
-The obsolete hook, the elevated `--uninstall-all-users` (before Velopack starts) and, as a fallback, the uninstall hook close the others. All run elevated. In machine mode they:
+The elevated install step (before `Setup.exe` starts, D2), the obsolete hook, the elevated `--uninstall-all-users` (before Velopack starts) and, as a fallback, the uninstall hook close the others. All run elevated. The shared steps are in `Navpaky.Win32` (`SessionCloser`, `OtherSessions`, `CloseSignal`), which the wizard and the app both use; the Velopack hooks stay in the app. The steps:
 1. Write the close request (`CloseSignal.Raise`): the QWORD value `Deadline` in the volatile key `HKLM\SOFTWARE\NavpakyCloseRequest`, always in the 64-bit view.
    - `Raise` deletes a key left from before and creates a new one with a protected access list: SYSTEM and Administrators get full control, Users get read access, and Administrators own it.
    - It refuses when anyone but Administrators or SYSTEM can write to `HKLM\SOFTWARE` or to the key itself. Windows' default permissions on `HKLM\SOFTWARE` pass this check; their full-control entry for `CREATOR OWNER` grants nothing on that key itself: the SID is a placeholder that Windows replaces on inheritance (Microsoft Learn, "Well-known SIDs"), and no account has it.
@@ -130,13 +135,13 @@ The obsolete hook, the elevated `--uninstall-all-users` (before Velopack starts)
    - `Raise` succeeds only when reading the request back, with the same code every Navpaky uses, accepts it. Otherwise it clears what it wrote and throws.
    - Ending the request deletes the key, unless another elevated step has written a newer deadline. If the elevated process crashes, the request expires.
 2. Wait up to 10 s (design decision) for every other `Navpaky.App` process whose image is under the install root to exit.
-3. Kill the ones left, wait up to 3 s for them to go, then end the request. `CloseOthers` returns whether all of them exited.
+3. Kill the ones left, wait up to 3 s for them to go, then end the request. `SessionCloser.Close` returns whether all of them exited.
 
 When the request can't be raised, nobody was asked to close:
-- `--uninstall-all-users` stops nothing, starts nothing and removes nothing, and says that the uninstall could not start (D4).
+- `--uninstall-all-users` and the install step stop nothing, start nothing and change nothing, and say that the uninstall or install could not start (D2, D4).
 - The hooks can't cancel Velopack, so they still stop the others at once. That can lose unsaved data, but a standard user can no longer cause it through the request.
 
-Only `--uninstall-all-users` acts on the result of `CloseOthers`; the hooks go on as before. In the obsolete hook, Velopack's 15 s also has to cover Navpaky's own start (see Risks).
+Only `--uninstall-all-users` and the install step act on the result; the hooks go on as before. In the obsolete hook, Velopack's 15 s also has to cover Navpaky's own start (see Risks).
 
 Every Navpaky started from a machine root checks the request every 2 s (design decision) on a timer thread, and shuts down on the UI thread. That is one registry read, and only in machine mode. A request counts only if:
 - the key is owned by Administrators or SYSTEM, and no one else can write to it;
@@ -170,12 +175,13 @@ The Options page's sign-in label stays. In all-users mode the hint says it appli
 
 - [The elevated wizard and the elevated hooks are single-file builds that extract native libraries into the elevated user's `%TEMP%\.net`.] With the same account, unelevated code of that account could plant files there. UAC is not a security boundary between one account's two tokens. With an over-the-shoulder administrator, that folder is in the administrator's profile, out of the standard user's reach. → Deferred to V2 (folder build), noted in the PR's security review.
 - [The wizard runs elevated from the download folder, which the user can write to.] This is the usual exposure of downloaded installers: a DLL planted next to the executable. → The elevated path loads no WPF. Signed, non-extracting binaries come with V2 and V3. Recorded as a deferred finding.
-- [A Navpaky that doesn't close within 10 s is stopped.] What it had not saved is lost. → Accepted: one that hangs must not block an approved uninstall.
-- [The close request can't be raised when someone other than Administrators or SYSTEM can write to `HKLM\SOFTWARE`.] The uninstall then doesn't start. → Accepted. Windows' default permissions don't allow it, and on such a PC that account could change far more than Navpaky's request.
+- [A Navpaky that doesn't close within 10 s is stopped.] What it had not saved is lost. → Accepted: one that hangs must not block an approved uninstall or install.
+- [The close request can't be raised when someone other than Administrators or SYSTEM can write to `HKLM\SOFTWARE`.] The uninstall or all-users install then doesn't start. → Accepted. Windows' default permissions don't allow it, and on such a PC that account could change far more than Navpaky's request.
 - [Other users' Navpaky stays closed after an update.] → Accepted (Non-Goals). The update keeps their data and sign-in entries.
 - **Open, to be fixed in this change; the design isn't chosen yet:** [The obsolete hook may run out of time.] Velopack 1.2.161 asks this hook to close Navpaky **before** it force-stops anything (`apply_windows_impl.rs`; the 2026-11-24 update logs show the same order), so updates don't have the uninstall's bug. But its 15 s also covers Navpaky's start. In the A5 log (`i2\a5-updated-hook-timeout.txt` in the lab evidence), the hook, which had no code of ours, took 6.9 s from launch to exit, and 7 + 10 + 3 s is more than 15 s. If a Navpaky hangs, Velopack can end the hook before it stops that Navpaky, and the update can fail. In the 2026-11-30 uninstall runs, every Navpaky closed within 3 s of the request.
 - **Open, to be fixed in this change; the design isn't chosen yet:** [The updated hook may run out of time.] It moves Velopack's new Installed apps entry from the administrator's profile to HKLM. In the same log, from a build without our hook, "About to launch" is at 15:29:40, "Waiting 15000ms" at 15:29:56, and the kill at 15:30:12. Velopack writes the second line after `CreateProcessW` returns (`process_win.rs`), so about 16 s passed before its 15 s limit started, and the limit itself then ran out. The log doesn't show why process creation was slow, how much of that time the process ran, or how far it got. It has no line from the hook's own process, which doesn't prove that the process never reached its code. If the hook is killed now, the HKLM version stays old and the administrator keeps a second entry. Both 2026-11-25 updates finished this step. No update has been checked with the final build, unsaved data and exit codes.
-- **Open, to be fixed in this change; the design isn't chosen yet:** [Reinstalling over an all-users install.] Velopack's setup force-stops the Navpaky processes it finds before any hook runs (`install.rs`), so unsaved data can be lost. It may miss a Navpaky in another session, and renaming the folder can then fail. This comes from the source only; it hasn't been tested.
+- [A Navpaky that starts after the install step's check.] Velopack's setup force-stops the Navpaky processes it finds before any hook runs (`install.rs`), so that Navpaky can lose unsaved data. If Velopack misses it in another session, renaming the folder can fail. → Accepted: the gap is the moment between the check and Velopack's own stop, and someone has to start Navpaky in it. The install step closes every Navpaky that was already running.
+- [After a refused install, the Navpaky copies that closed stay closed.] → Accepted: nothing else changed, and each user can start Navpaky again.
 - [The over-the-shoulder flow shows no progress phases.] → Accepted. The page still shows Installing and the outcome.
 - [Machine mode is decided by the root's path.] → Only the wizard's all-users mode installs there, and the folder can't be changed in that mode.
 

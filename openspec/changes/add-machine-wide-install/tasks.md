@@ -49,6 +49,14 @@
 
   Test it with fakes for elevation, launcher and registration. Add the `Program.Main` entry point that runs it before WPF. Verify: `dotnet test tests/Navpaky.Setup.Tests --filter MachineSetup` and a Release build.
 
+- [x] 5.3 Move `OtherSessions`, `IOtherSessions` and the shared close steps to `Navpaky.Win32` (`SessionCloser`), with their tests and no change in behaviour. The hooks stay in the app. Verify: `dotnet test tests/Navpaky.Win32.Tests --filter SessionCloser` and `dotnet test tests/Navpaky.App.Tests --filter "MachineHooks|AllUsersUninstall"`.
+- [ ] 5.4 Test first: `MachineSetup` closes every Navpaky before it starts the setup (design D2).
+  - Unelevated, or when the setup can't be extracted, it closes nobody.
+  - If one still runs, or closing fails, it starts and registers nothing, leaves no work folder, and returns 3 or 4.
+  - `SetupRunner` maps both codes. The wizard shows the matching message in English and Ukrainian, offers Retry and puts kept data back.
+
+  Verify: `dotnet test tests/Navpaky.Setup.Tests --filter "MachineSetup|SetupRunner|WizardViewModel|WizardWindow"` and a Release build with no warnings.
+
 ## 6. Checks and docs
 
 - [x] 6.1 Run in the NavpakyLab VM from checkpoint `staged`, with a wizard and 0.1.0 → 0.2.0 feed built from this branch:

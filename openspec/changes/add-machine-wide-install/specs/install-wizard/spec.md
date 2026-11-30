@@ -57,6 +57,28 @@ When Navpaky is installed for the current user, "For all users" SHALL be unavail
 - **WHEN** Navpaky is installed for all users and any user runs the wizard
 - **THEN** "For all users" is selected, "Just for me" is disabled, and the folder is `%ProgramFiles%\Navpaky`
 
+### Requirement: Close Navpaky before an all-users install
+After the administrator's approval and before the setup starts, an all-users install SHALL close every Navpaky of the all-users install, in every session, after it saved that user's settings, word lists and statistics. A Navpaky that doesn't close in time SHALL be stopped. "Just for me" installs close Navpaky as before.
+
+#### Scenario: Reinstall with unsaved data
+- **WHEN** an administrator approves an all-users install over an existing one, while Navpaky runs in two sessions, each with statistics not saved yet
+- **THEN** both exit normally before the setup starts, and both users' statistics include them
+
+#### Scenario: Prompt declined with Navpaky running
+- **WHEN** the prompt of an all-users install is declined
+- **THEN** every Navpaky keeps running
+
+### Requirement: All-users install when Navpaky cannot be closed
+When a Navpaky is still running after it was stopped, or closing fails, the setup SHALL NOT start and the existing install SHALL stay as it is. The wizard SHALL say that nothing was changed and offer Retry and Close. It SHALL say that Navpaky is still running only when it knows that. The message SHALL name no user and no window. When Navpaky cannot be asked to close, no Navpaky SHALL be stopped.
+
+#### Scenario: Navpaky cannot be closed
+- **WHEN** a Navpaky of the all-users install keeps running after it was stopped
+- **THEN** the setup doesn't start, and the wizard says that Navpaky is still running and nothing was changed
+
+#### Scenario: Closing Navpaky fails
+- **WHEN** closing Navpaky fails with an error
+- **THEN** the setup doesn't start, and the wizard says that the install couldn't start and nothing was changed, and does not say that Navpaky is running
+
 ### Requirement: Elevation for an all-users install
 For all users, pressing Install SHALL raise one UAC prompt for the Navpaky wizard. Everything that needs administrator rights SHALL run in that elevated wizard, with no window of its own. The elevated part SHALL NOT run, write or delete files at paths the unelevated user chose or can change. When the prompt is declined or times out, the wizard SHALL report the install as failed, change nothing, and offer Retry and Close. The user's own choices (interface language, sign-in, desktop shortcut, keep or start fresh) SHALL apply to the user who ran the wizard, also when an administrator approved with their own password.
 
