@@ -15,7 +15,61 @@ Navpaky SHALL be installed through its own wizard, `NavpakySetup.exe`, drawn in 
 - **WHEN** a user without administrator rights runs the wizard and finishes it with "Just for me"
 - **THEN** no UAC prompt appears and Navpaky is installed for that user
 
+### Requirement: Start fresh deletes only after a complete install
+After Start fresh, the kept data SHALL be deleted only after the whole install has completed, including its Installed apps entry and the application of the wizard's choices. When the install fails at any point, the kept data SHALL be as it was before, or be put back at a later start of the wizard (see "Kept data that can't be put back"). The only exception is when the wizard can neither remove the failed attempt's acknowledgement nor put the data back: its next start may then delete the data.
+
+#### Scenario: Install fails after confirmation
+- **WHEN** the user confirms Start fresh, the install fails, and the kept data can be put back
+- **THEN** the kept data is still there
+
+### Requirement: Install progress and errors
+The Installing page SHALL show progress while the files are copied, and SHALL NOT allow going back. The install SHALL count as successful only when the setup succeeded and every choice was applied. When the install fails, the wizard SHALL say so in the chosen language, keep the earlier state except where another requirement here says otherwise, and offer Close. It SHALL also offer Retry unless "Retry only after the setup stopped" rules it out. Velopack's own windows SHALL NOT appear during the install.
+
+#### Scenario: Setup fails
+- **WHEN** the embedded setup ends with an error, and no kept data is left to put back
+- **THEN** the wizard shows that the install failed and offers Retry and Close
+- **AND** the earlier install, if any, still works
+
+### Requirement: Retry only after the setup stopped
+The wizard SHALL offer Retry only once the failed setup is known to have stopped and no Start-fresh backup is left. If the setup may still be running, it SHALL offer only Close and say so, so two setups never write the same folder. If a backup is left, it SHALL offer only Close and SHALL NOT say that a setup may still be running.
+
+#### Scenario: Setup does not finish
+- **WHEN** the embedded setup is still running after the time limit
+- **THEN** the wizard stops it and offers Retry only after it has stopped
+- **AND** no second setup starts while the first one may still be running
+
+#### Scenario: Choices not applied
+- **WHEN** the setup reports success but the choices were not all applied, even after the wizard ran the install hook again, and no kept data is left to put back
+- **THEN** the wizard reports the install as failed and offers Retry and Close
+
+#### Scenario: Install hook stopped by the setup's time limit
+- **WHEN** the setup reports success and the app is installed, but the setup stopped the install hook before it applied the choices (its 30 s limit, as when an antivirus scans the new app on its first start)
+- **THEN** the wizard runs the same install hook again itself, without that limit, before reporting Done
+- **AND** the install counts as successful once that run has applied every choice
+
 ## ADDED Requirements
+
+### Requirement: Kept data that can't be put back
+When the kept data can't be put back after a failed install, in either mode, the wizard SHALL offer only Close. It SHALL say that the install didn't finish, that Navpaky's files may be in place and that the data isn't fully back. It SHALL say not to use Navpaky, and to restart Windows and run the wizard again. It SHALL NOT say that a setup is running or that nothing changed. Until a data folder is back, its whole backup SHALL stay where it is.
+
+#### Scenario: A file is in use
+- **WHEN** an install fails after Start fresh, and a file keeps the data from being put back
+- **THEN** the wizard shows this message and offers only Close
+
+#### Scenario: Later start of the wizard
+- **WHEN** putting the data back failed partway, the file is free again, and the wizard starts
+- **THEN** every file of the kept data is back, before the wizard looks for kept data
+
+### Requirement: No install over a leftover backup
+Right before each install attempt, also a Retry, the wizard SHALL check for a Start-fresh backup left by any earlier attempt, completed or not. When it finds one, or the check fails, it SHALL start no setup, raise no administrator prompt, write no choices and leave the backup as it is. It SHALL say that this attempt changed nothing and how to go on, and offer only Close.
+
+#### Scenario: Backup left
+- **WHEN** a Start-fresh backup is still there when the user presses Install
+- **THEN** no setup or administrator prompt starts, the backup is unchanged, and the wizard offers only Close
+
+#### Scenario: Retry after the data was put back
+- **WHEN** an install fails after Start fresh, the data is put back, and the user presses Retry
+- **THEN** the wizard starts the install again
 
 ### Requirement: Install mode
 The Folder page SHALL offer two modes: "Just for me", selected by default, and "For all users". "For all users" SHALL say that:
@@ -95,10 +149,10 @@ When a Navpaky is still running after it was stopped, or closing fails, the setu
 - **THEN** the setup doesn't start, and the wizard says that the install couldn't start and nothing was changed, and does not say that Navpaky is running
 
 ### Requirement: All-users install that isn't registered
-When the setup of an all-users install succeeds but the install can't be registered, whatever the error, the wizard SHALL say that Navpaky's files were installed but the install didn't finish. It SHALL NOT say that nothing changed, SHALL NOT report success or start Navpaky, and SHALL offer Retry. After Start fresh, a backup of the kept data SHALL NOT be deleted because of this attempt.
+When the setup of an all-users install succeeds but the install can't be registered, whatever the error, the wizard SHALL say that Navpaky's files were installed but the install didn't finish. It SHALL NOT say that nothing changed, SHALL NOT report success or start Navpaky, and SHALL offer Retry. If the kept data can't be put back, "Kept data that can't be put back" applies instead. After Start fresh, a backup of the kept data SHALL NOT be deleted because of this attempt.
 
 #### Scenario: Registration fails
-- **WHEN** the setup succeeds, but the installed version can't be read or registering the install fails
+- **WHEN** no kept data is left to put back and the setup succeeds, but the installed version can't be read or registering the install fails
 - **THEN** the wizard says that the files were installed but the install didn't finish, and offers Retry and Close
 
 #### Scenario: Retry registers a first install

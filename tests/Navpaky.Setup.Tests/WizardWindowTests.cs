@@ -17,6 +17,28 @@ namespace Navpaky.Setup.Tests {
   // comparison with prototype v3.1.
   [Collection(nameof(SharedLanguage))]
   public sealed class WizardWindowTests : IDisposable {
+    private const string _notRestoredEnglish =
+        "The install didn't finish, and Navpaky's files may already be in place. Your "
+            + "earlier data isn't fully back in place yet. Don't use Navpaky until it is. "
+            + "Close this wizard, restart Windows, quit Navpaky if it starts, and run the "
+            + "wizard again.";
+
+    private const string _notRestoredUkrainian =
+        "Встановлення не завершено, і файли Navpaky, можливо, вже на місці. Ваші "
+            + "попередні дані ще не повністю повернуто. Доки цього не зроблено, не "
+            + "користуйтеся Navpaky. Закрийте цей майстер, перезапустіть Windows, вийдіть із "
+            + "Navpaky, якщо він запуститься, і знову запустіть майстер.";
+
+    private const string _backupLeftEnglish =
+        "The install could not start because data from an earlier attempt still needs "
+            + "to be dealt with. This attempt changed nothing. Restart Windows, quit Navpaky "
+            + "if it starts, and run the wizard again.";
+
+    private const string _backupLeftUkrainian =
+        "Не вдалося почати встановлення, бо ще залишилися дані попередньої спроби. Ця "
+            + "спроба нічого не змінила. Перезапустіть Windows, вийдіть із Navpaky, якщо він "
+            + "запуститься, і знову запустіть майстер.";
+
     private readonly string _root = Directory.CreateTempSubdirectory("navpaky-window").FullName;
     private readonly DataFolderPair _data;
     private readonly List<string> _logs = [];
@@ -107,6 +129,42 @@ namespace Navpaky.Setup.Tests {
           Assert.Equal(expected, window.FailureText.Text);
           Assert.Equal(Visibility.Visible, window.FailureText.Visibility);
           Assert.Equal(["Retry", "CloseWizard"], Buttons(window));
+        } finally {
+          window.Close();
+        }
+      });
+    }
+
+    // Neither may say that a setup is running. The first must not say that nothing changed, and
+    // the second not that nothing was installed: an earlier attempt may have installed the files.
+    [Theory]
+    [InlineData(
+        SetupOutcome.DataNotRestored,
+        UiLanguage.English,
+        _notRestoredEnglish)]
+    [InlineData(
+        SetupOutcome.DataNotRestored,
+        UiLanguage.Ukrainian,
+        _notRestoredUkrainian)]
+    [InlineData(
+        SetupOutcome.BackupLeft,
+        UiLanguage.English,
+        _backupLeftEnglish)]
+    [InlineData(
+        SetupOutcome.BackupLeft,
+        UiLanguage.Ukrainian,
+        _backupLeftUkrainian)]
+    public void KeptDataLeftBehindIsExplainedWithoutRetry(
+        object outcome, UiLanguage language, string expected) {
+      _outcome = (SetupOutcome)outcome;
+      Sta.Run(() => {
+        (WizardWindow window, WizardViewModel model) = Open(kept: null);
+        try {
+          model.Language = language;
+          Walk(model, WizardPage.Installing);
+
+          Assert.Equal(expected, window.FailureText.Text);
+          Assert.Equal(["CloseWizard"], Buttons(window));
         } finally {
           window.Close();
         }

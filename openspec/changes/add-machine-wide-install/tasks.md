@@ -71,6 +71,12 @@
 
   Verify: `dotnet test tests/Navpaky.Setup.Tests --filter "MachineSetup|SetupRunner|WizardViewModel|WizardWindow"` and a Release build with no warnings.
 - [x] 6.7 Test first, with real child processes: `OtherSessions` finds a process under the root that has loaded nothing yet, waits for it and stops it, and leaves one in a folder whose name only starts like the root alone. It reads the path through `ProcessFacts`, whose current callers don't change. Verify: `dotnet test tests/Navpaky.Win32.Tests --filter "OtherSessions|SessionCloser|ForegroundApps|AppIdentity"`.
+- [x] 6.8 Test first (design D9):
+  - Restoring after a partial failure puts every file back, and the local backup moves as a whole.
+  - A failed restore after any failed install gives `DataNotRestored`: its message (English and Ukrainian), only Close, and no hand-off file. A setup that may still run keeps its own outcome.
+  - A backup left next to either folder, with or without an acknowledgement, or a failed check, gives `BackupLeft`: its message, only Close, nothing started or written, and the backup unchanged. A Retry after the data was put back still works.
+
+  Verify: `dotnet test tests/Navpaky.Setup.Tests --filter "FreshBackups|WizardViewModel|WizardWindow"` and a Release build with no warnings.
 
 ## 7. Checks and docs
 

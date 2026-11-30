@@ -481,10 +481,107 @@ namespace Navpaky.Setup.Tests {
       }
 
       Assert.False(File.Exists(Path.Join(_data.Roaming, "settings.json")));
+      Assert.Equal("InstallDataNotRestored", model.FailureText);
+      Assert.True(model.Failed);
+      Assert.False(model.MayStillRun);
+      Assert.False(model.CanRetry);
+      Assert.False(File.Exists(Path.Join(_data.Local, InstallChoices.FileName)));
+      await model.Retry();
+      Assert.Single(_ran);
       FreshBackups.RestoreLeftovers(_data);
       string settings = await File.ReadAllTextAsync(
           Path.Join(_data.Roaming, "settings.json"), TestContext.Current.CancellationToken);
       Assert.Equal(_settingsJson, settings);
+    }
+
+    // Its hook may still use the data, so nothing is put back.
+    [Fact]
+    public async Task ASetupThatMayStillRunKeepsItsOutcomeAndTheBackup() {
+      KeepSettingsFile();
+      _outcome = SetupOutcome.MayStillRun;
+      WizardViewModel model = Wizard(Kept(new Settings()), hook: MoveAside);
+      await ToPage(model, WizardPage.WelcomeBack);
+      model.StartsFresh = true;
+      await model.Next();
+      model.ConfirmFresh();
+
+      await ToPage(model, WizardPage.Installing);
+
+      Assert.Equal("InstallMayStillRun", model.FailureText);
+      Assert.True(Directory.Exists(_data.Roaming + FreshBackups.Suffix(_ran[0].Attempt)));
+    }
+
+    // A later start could put it back over newer data; one with an acknowledgement could look
+    // unfinished after another Start fresh.
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    public async Task ABackupThatIsLeftStopsTheInstallAndStaysAsItIs(
+        bool acknowledged, bool forAllUsers) {
+      var earlier = Guid.NewGuid();
+      string backup = _data.Roaming + FreshBackups.Suffix(earlier);
+      string kept = Path.Join(backup, "settings.json");
+      Directory.CreateDirectory(backup);
+      await File.WriteAllTextAsync(kept, _settingsJson, TestContext.Current.CancellationToken);
+      string done = Path.Join(_data.Local, $"install-done-{earlier:N}");
+      if (acknowledged) {
+        Directory.CreateDirectory(_data.Local);
+        await File.WriteAllTextAsync(done, string.Empty, TestContext.Current.CancellationToken);
+      }
+
+      WizardViewModel model = Wizard();
+      model.ForAllUsers = forAllUsers;
+      await ToPage(model, WizardPage.Options);
+
+      await model.Next();
+
+      Assert.Empty(_ran);
+      Assert.Equal(WizardPage.Installing, model.Page);
+      Assert.Equal("InstallBackupLeft", model.FailureText);
+      Assert.True(model.Failed);
+      Assert.False(model.CanRetry);
+      Assert.False(model.HasLog);
+      Assert.False(File.Exists(Path.Join(_data.Local, InstallChoices.FileName)));
+      string left = await File.ReadAllTextAsync(kept, TestContext.Current.CancellationToken);
+      Assert.Equal(_settingsJson, left);
+      Assert.Equal(acknowledged, File.Exists(done));
+      Assert.False(Directory.Exists(_data.Roaming));
+    }
+
+    [Fact]
+    public async Task ABackupThatAppearsBeforeARetryStopsIt() {
+      _outcome = SetupOutcome.Failed;
+      WizardViewModel model = Wizard();
+      await ToPage(model, WizardPage.Options);
+      await model.Next();
+      Directory.CreateDirectory(_data.Local + FreshBackups.Suffix(Guid.NewGuid()));
+
+      await model.Retry();
+
+      Assert.Single(_ran);
+      Assert.Equal("InstallBackupLeft", model.FailureText);
+    }
+
+    [Fact]
+    public async Task ARetryAfterTheKeptDataWasPutBackStillInstalls() {
+      KeepSettingsFile();
+      _outcome = SetupOutcome.Failed;
+      WizardViewModel model = Wizard(Kept(new Settings()), hook: MoveAside);
+      await ToPage(model, WizardPage.WelcomeBack);
+      model.StartsFresh = true;
+      await model.Next();
+      model.ConfirmFresh();
+      await ToPage(model, WizardPage.Installing);
+      Assert.True(model.CanRetry);
+      _outcome = SetupOutcome.Succeeded;
+
+      await model.Retry();
+
+      Assert.Equal(WizardPage.Done, model.Page);
+      Assert.Equal(2, _ran.Count);
+      Assert.False(FreshBackups.AnyLeft(_data));
     }
 
     [Fact]

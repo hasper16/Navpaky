@@ -39,8 +39,81 @@ namespace Navpaky.Setup.Tests {
       Assert.Equal("kept stats", File.ReadAllText(Path.Join(_data.Local, "stats.json")));
       Assert.Equal("old marker", File.ReadAllText(Path.Join(_data.Local, "install-id.txt")));
       Assert.False(File.Exists(Path.Join(_data.Local, "install-done-x")));
-      Assert.True(File.Exists(Path.Join(_data.Local, InstallChoices.FileName)));
+      Assert.False(File.Exists(Path.Join(_data.Local, InstallChoices.FileName)));
       Assert.Empty(Directory.EnumerateDirectories(_root, "*.fresh-*", SearchOption.AllDirectories));
+    }
+
+    // Until the local backup moves as a whole, it holds the only copy of every file.
+    [Theory]
+    [InlineData("a.txt")]
+    [InlineData("z.txt")]
+    public void RestoringAgainAfterAPartialFailurePutsEveryFileBack(string lockedFile) {
+      MoveAsideLikeTheHook();
+      string backup = _data.Local + FreshBackups.Suffix(_attempt);
+      string[] kept = ["a.txt", "m.txt", "z.txt", Path.Join("logs", "n.txt")];
+      foreach (string name in kept) {
+        Write(Path.Join(backup, name), $"kept {name}");
+      }
+
+      using (File.Open(
+          Path.Join(backup, lockedFile), FileMode.Open, FileAccess.Read, FileShare.None)) {
+        Assert.ThrowsAny<IOException>(() => FreshBackups.Restore(_data, _attempt));
+        Assert.All(kept, name => Assert.True(File.Exists(Path.Join(backup, name))));
+      }
+
+      FreshBackups.Restore(_data, _attempt);
+
+      Assert.All(kept, name => Assert.Equal(
+          $"kept {name}", File.ReadAllText(Path.Join(_data.Local, name))));
+      Assert.Equal("kept stats", File.ReadAllText(Path.Join(_data.Local, "stats.json")));
+      Assert.Equal("kept", File.ReadAllText(Path.Join(_data.Roaming, "settings.json")));
+      Assert.False(Directory.Exists(backup));
+    }
+
+    // What the failed install wrote can be in use too; the backup must stay whole then.
+    [Fact]
+    public void ANewFileInUseLeavesTheBackupWhole() {
+      MoveAsideLikeTheHook();
+      using (File.Open(
+          Path.Join(_data.Local, "install-id.txt"),
+          FileMode.Open,
+          FileAccess.Read,
+          FileShare.None)) {
+        Assert.ThrowsAny<IOException>(() => FreshBackups.Restore(_data, _attempt));
+      }
+
+      FreshBackups.RestoreLeftovers(_data);
+
+      Assert.Equal("kept stats", File.ReadAllText(Path.Join(_data.Local, "stats.json")));
+      Assert.Equal("old marker", File.ReadAllText(Path.Join(_data.Local, "install-id.txt")));
+    }
+
+    [Fact]
+    public void WithoutABackupNoneIsLeft() {
+      Assert.False(FreshBackups.AnyLeft(_data));
+
+      Write(Path.Join(_data.Roaming, "settings.json"), "current");
+
+      Assert.False(FreshBackups.AnyLeft(_data));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ABackupNextToEitherFolderIsLeft(bool roaming) {
+      string folder = roaming ? _data.Roaming : _data.Local;
+      Directory.CreateDirectory(folder + FreshBackups.Suffix(_attempt));
+
+      Assert.True(FreshBackups.AnyLeft(_data));
+    }
+
+    // Nothing can be listed below a file, so nobody knows whether a backup is there.
+    [Fact]
+    public void ACheckThatFailsCountsAsABackup() {
+      string file = Path.Join(_root, "file");
+      File.WriteAllText(file, string.Empty);
+
+      Assert.True(FreshBackups.AnyLeft(_data with { Local = Path.Join(file, "Navpaky") }));
     }
 
     [Fact]

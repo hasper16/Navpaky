@@ -193,11 +193,21 @@ Owner decision, 2026-11-30. Velopack's in-app update of a Program Files install 
 
 **If registration fails** (the version can't be read, or `Register` throws anything), the elevated step exits with 5, its own code. The outcome is `NotRegistered`: the wizard says that the files were installed but the install didn't finish, doesn't say that nothing changed, and offers Retry. It doesn't run the install hook again, show Done or start Navpaky, even if the hook left its acknowledgement. Failures before `Setup.exe` exits with 0 keep their codes. If the elevated process itself is stopped between `Setup.exe` and the registration, its exit code says nothing, so the wizard shows the general failure.
 - For a first install, the entry is missing or has no `InstallLocation`, and Retry sets up Active Setup with the wizard's choice. For an update, the old HKLM entry may still show the old version, next to Velopack's HKCU entry in the administrator's profile, until a Retry succeeds; Retry keeps Active Setup as it is. Either way, Retry closes every Navpaky again, installs the same version over the new files and registers again.
-- **Start fresh:** the hook may already have moved the kept data aside and left its acknowledgement, when the administrator's account is the wizard user's. As after any failure, the wizard puts the data back. It deletes the acknowledgement first: if putting the data back fails, the next wizard start would otherwise take the install as complete and delete the backup.
+- **Start fresh:** the hook may already have moved the kept data aside and left its acknowledgement, when the administrator's account is the wizard user's. As after any failure, the wizard puts the data back. It deletes the acknowledgement first: if putting the data back fails, the next wizard start would otherwise take the install as complete and delete the backup. If putting it back fails, see D9.
 
 *Alternatives:*
 - Our own elevated updater, run from outside the install folder: a new elevated process that has to check packages again and restart Navpaky unelevated. Not wanted (owner decision).
 - A helper started by a hook: Velopack moves on after 15 s whatever the helper does.
+
+### D9. Kept data that can't be put back
+This covers every install, "Just for me" included (orchestrator decision, 2026-11-30).
+- **No Retry.** When putting the data back fails after a failed install, the outcome is `DataNotRestored`. Its message says that the files may be in place and the data isn't fully back. It doesn't say that a setup is running or that nothing changed. A setup that really may still run keeps `MayStillRun`. The data the user was asked about may have changed, so their choice may be out of date. The next wizard start puts the data back before it looks for kept data, and asks again. The message also says to quit Navpaky if it starts, because it can start by itself at sign-in after the restart.
+- **Safe to repeat.** `FreshBackups.Restore` restores the local folder as it does the roaming one: it deletes the current folder, then renames the whole backup. Until the rename succeeds, the whole backup stays where it is. The hand-off file goes with the current folder. Nothing needs it any more: the hook has read it, the wizard deletes it after a failure, and each attempt writes its own.
+- **Never install over a leftover.** Right before each attempt, also a Retry, the wizard looks for a Start-fresh backup next to either data folder, with or without an acknowledgement. A check that fails counts as one. If there is one, the outcome is `BackupLeft`. The wizard starts no setup, writes no hand-off file, raises no prompt and leaves the backup as it is. Otherwise a later start could put the old backup over newer data. If Start fresh also moved the old acknowledgement aside, even the backup of a completed install could look unfinished. The message says that this attempt changed nothing, not that nothing was installed: an earlier attempt may have installed the files.
+
+*Alternatives:*
+- Retry that first puts the data back: the user's keep or Start fresh choice may be out of date by then.
+- Keep a copy of the newer data too: another copy of the user's data, and neither the uninstall's data removal nor Start fresh is known to remove it.
 
 ## Risks / Trade-offs
 
@@ -215,7 +225,8 @@ Owner decision, 2026-11-30. Velopack's in-app update of a Program Files install 
 - [The over-the-shoulder flow shows no progress phases.] → Accepted. The page still shows Installing and the outcome.
 - [Machine mode is decided by the root's path.] → Only the wizard's all-users mode installs there, and the folder can't be changed in that mode.
 
-- **Open, needs a decision:** [After a failed registration with Start fresh, the kept data can't be put back, for example because a file is locked.] The backup stays, and the next wizard start puts it back. But the wizard then says that the setup may still be running, which isn't true here, and offers no Retry. Retry alone isn't safe: once it succeeds, the next wizard start would put the old backup over newer data. The same happens to anything Navpaky saves before that start, because the new files are in place and it can run.
+- [Navpaky is used after its kept data couldn't be put back, and before the next wizard start.] What it saves in that time is replaced by the restored data. → Accepted: the message says not to use Navpaky (D9).
+- [The failed attempt's acknowledgement can't be deleted, and putting the data back fails too.] `TryDelete` hides the first failure, so the next wizard start may still delete the backup. The promise to keep the data after a failed install doesn't hold then. → Accepted: the user had confirmed deleting this data, and both steps have to fail. The spec names it as an exception.
 
 ## Migration Plan
 

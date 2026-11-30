@@ -18,5 +18,13 @@ namespace Navpaky.Setup.Install {
 
     // The all-users setup put the new files in place, but the install isn't registered.
     NotRegistered,
+
+    // The install failed, and the kept data can't be put back now: no Retry (design D9 of
+    // add-machine-wide-install).
+    DataNotRestored,
+
+    // Nothing was started: a Start-fresh backup of an earlier attempt is left, or the check for
+    // one failed. No Retry (design D9).
+    BackupLeft,
   }
 }

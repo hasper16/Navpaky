@@ -210,13 +210,18 @@ namespace Navpaky.Setup.Wizard {
 
     public bool MayStillRun => _outcome == SetupOutcome.MayStillRun;
 
-    public bool CanRetry => Failed && !MayStillRun;
+    // After the last two, only a new start of the wizard deals with the kept data (design D9 of
+    // add-machine-wide-install).
+    public bool CanRetry => Failed && _outcome is not (SetupOutcome.MayStillRun
+        or SetupOutcome.DataNotRestored or SetupOutcome.BackupLeft);
 
     public string FailureText => _outcome switch {
       SetupOutcome.MayStillRun => "InstallMayStillRun",
       SetupOutcome.StillRunning => "InstallStillRunning",
       SetupOutcome.NotStarted => "InstallNotStarted",
       SetupOutcome.NotRegistered => "InstallNotRegistered",
+      SetupOutcome.DataNotRestored => "InstallDataNotRestored",
+      SetupOutcome.BackupLeft => "InstallBackupLeft",
       _ => "InstallFailed",
     };
 
@@ -310,6 +315,15 @@ namespace Navpaky.Setup.Wizard {
       _outcome = null;
       _phase = SetupPhase.Copying;
       Show(WizardPage.Installing);
+
+      // Nothing has started or been written yet, and the backup stays as it is: a later start
+      // could otherwise put it back over newer data.
+      if (FreshBackups.AnyLeft(_folders.Data)) {
+        _outcome = SetupOutcome.BackupLeft;
+        Changed();
+        return;
+      }
+
       InstallChoices choices = Choices(attempt);
       SetupOutcome outcome;
       try {
@@ -328,6 +342,7 @@ namespace Navpaky.Setup.Wizard {
 
     // Design D4: the Start-fresh backup goes only after a confirmed install and comes back after
     // a failed one. A setup that may still run keeps everything; the next wizard start restores.
+    // So does one whose data could not be put back now (design D9 of add-machine-wide-install).
     // A backup that could not be deleted keeps the acknowledgement, so the next start deletes it
     // rather than putting it back.
     private void Settle(InstallChoices choices, SetupOutcome outcome) {
@@ -344,7 +359,7 @@ namespace Navpaky.Setup.Wizard {
         }
       } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
         settled = false;
-        outcome = outcome == SetupOutcome.Succeeded ? outcome : SetupOutcome.MayStillRun;
+        outcome = outcome == SetupOutcome.Succeeded ? outcome : SetupOutcome.DataNotRestored;
       }
 
       if (outcome != SetupOutcome.MayStillRun) {

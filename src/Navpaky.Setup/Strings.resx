@@ -256,6 +256,12 @@
   <data name="InstallNotRegistered" xml:space="preserve">
     <value>Navpaky's files were installed, but the install didn't finish. Try again.</value>
   </data>
+  <data name="InstallDataNotRestored" xml:space="preserve">
+    <value>The install didn't finish, and Navpaky's files may already be in place. Your earlier data isn't fully back in place yet. Don't use Navpaky until it is. Close this wizard, restart Windows, quit Navpaky if it starts, and run the wizard again.</value>
+  </data>
+  <data name="InstallBackupLeft" xml:space="preserve">
+    <value>The install could not start because data from an earlier attempt still needs to be dealt with. This attempt changed nothing. Restart Windows, quit Navpaky if it starts, and run the wizard again.</value>
+  </data>
   <data name="InstallMayStillRun" xml:space="preserve">
     <value>The setup did not stop and may still be running. Close the wizard and try again later.</value>
   </data>

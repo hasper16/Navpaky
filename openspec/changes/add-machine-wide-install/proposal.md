@@ -13,6 +13,7 @@ The install wizard installs Navpaky for the current Windows account only. On a P
 - Launch at sign-in for every user goes through Active Setup, which writes each user's own sign-in entry once. A standard user can then turn it off without an administrator.
 - An all-users install is updated through the wizard (owner decision, 2026-11-30). Navpaky only checks for new versions: it downloads nothing and never starts Velopack's updater. The tray offers the new version and opens the releases page. Installs for one user keep today's updates.
 - Before the wizard installs over an all-users install, Navpaky closes in every session, saving each user's data first. Other users' sign-in setup stays as it is.
+- In both modes, kept data that can't be put back after a failed Start-fresh install is safe to put back later, and the wizard doesn't install while such a backup is left.
 - Uninstalling an all-users install removes the machine-wide entry, the shared shortcut and the Active Setup registration.
 - When an install already exists, the wizard keeps its mode: a per-user install can't be turned into an all-users one in place, and the reverse.
 

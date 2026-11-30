@@ -256,6 +256,12 @@
   <data name="InstallNotRegistered" xml:space="preserve">
     <value>Файли Navpaky встановлено, але встановлення не завершено. Спробуйте ще раз.</value>
   </data>
+  <data name="InstallDataNotRestored" xml:space="preserve">
+    <value>Встановлення не завершено, і файли Navpaky, можливо, вже на місці. Ваші попередні дані ще не повністю повернуто. Доки цього не зроблено, не користуйтеся Navpaky. Закрийте цей майстер, перезапустіть Windows, вийдіть із Navpaky, якщо він запуститься, і знову запустіть майстер.</value>
+  </data>
+  <data name="InstallBackupLeft" xml:space="preserve">
+    <value>Не вдалося почати встановлення, бо ще залишилися дані попередньої спроби. Ця спроба нічого не змінила. Перезапустіть Windows, вийдіть із Navpaky, якщо він запуститься, і знову запустіть майстер.</value>
+  </data>
   <data name="InstallMayStillRun" xml:space="preserve">
     <value>Встановлювач не зупинився й може ще працювати. Закрийте майстер і спробуйте пізніше.</value>
   </data>

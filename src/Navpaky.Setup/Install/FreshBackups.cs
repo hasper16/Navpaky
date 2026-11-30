@@ -43,38 +43,33 @@ namespace Navpaky.Setup.Install {
       }
     }
 
+    // Whether any attempt's backup is left, completed or not. When the folders can't be listed,
+    // nobody knows, so it counts as one.
+    public static bool AnyLeft(DataFolderPair data) {
+      try {
+        return Leftovers(data.Roaming).Count > 0 || Leftovers(data.Local).Count > 0;
+      } catch (Exception e) when (e is IOException or UnauthorizedAccessException
+          or System.Security.SecurityException) {
+        System.Diagnostics.Trace.WriteLine($"Backups not checked: {e.GetType().Name}");
+        return true;
+      }
+    }
+
+    // Safe to repeat after a failure: each backup stays whole until it is renamed. The hand-off
+    // file goes with what the failed install wrote; nothing needs it any more.
     private static void Restore(DataFolderPair data, string suffix) {
-      string roamingBackup = data.Roaming + suffix;
-      if (Directory.Exists(roamingBackup)) {
-        if (Directory.Exists(data.Roaming)) {
-          Directory.Delete(data.Roaming, recursive: true);
+      foreach (string folder in new[] { data.Roaming, data.Local }) {
+        string backup = folder + suffix;
+        if (!Directory.Exists(backup)) {
+          continue;
         }
 
-        Directory.Move(roamingBackup, data.Roaming);
-      }
-
-      string localBackup = data.Local + suffix;
-      if (!Directory.Exists(localBackup)) {
-        return;
-      }
-
-      // What the failed install wrote goes; the hand-off file stays for the wizard to remove.
-      Directory.CreateDirectory(data.Local);
-      foreach (string entry in Directory.EnumerateFileSystemEntries(data.Local)
-          .Where(entry => Path.GetFileName(entry) != InstallChoices.FileName)) {
-        Delete(entry);
-      }
-
-      foreach (string entry in Directory.EnumerateFileSystemEntries(localBackup)) {
-        string target = Path.Join(data.Local, Path.GetFileName(entry));
-        if (Directory.Exists(entry)) {
-          Directory.Move(entry, target);
-        } else {
-          File.Move(entry, target);
+        if (Directory.Exists(folder)) {
+          Directory.Delete(folder, recursive: true);
         }
-      }
 
-      Directory.Delete(localBackup);
+        Directory.Move(backup, folder);
+      }
     }
 
     private static IEnumerable<string> BackupsOf(DataFolderPair data, string suffix) {
@@ -82,22 +77,19 @@ namespace Navpaky.Setup.Install {
     }
 
     // The suffixes of backups that sit next to a data folder.
-    private static IEnumerable<string> Leftovers(string folder) {
+    private static List<string> Leftovers(string folder) {
       string? parent = Path.GetDirectoryName(folder);
-      if (parent is null || !Directory.Exists(parent)) {
+      if (parent is null) {
         return [];
       }
 
       string prefix = Path.GetFileName(folder) + _marker;
-      return Directory.EnumerateDirectories(parent, prefix + "*")
-          .Select(backup => Path.GetFileName(backup)[(prefix.Length - _marker.Length)..]);
-    }
-
-    private static void Delete(string entry) {
-      if (Directory.Exists(entry)) {
-        Directory.Delete(entry, recursive: true);
-      } else {
-        File.Delete(entry);
+      try {
+        return [.. Directory.EnumerateDirectories(parent, prefix + "*")
+            .Select(backup => Path.GetFileName(backup)[(prefix.Length - _marker.Length)..])];
+      } catch (DirectoryNotFoundException) {
+        // Directory.Exists would also say no for a folder that can't be read.
+        return [];
       }
     }
   }

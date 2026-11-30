@@ -434,6 +434,11 @@ Run: 2026-11-25, Hyper-V NavpakyLab, uk-UA, wizard and feed of 60e1940. Lab acco
   Expected: the wizard says that Navpaky is still running and nothing was changed, and offers Retry and Close. `Setup.exe` doesn't start, and the install stays as it was. When closing fails with an error, the wizard says only that the install couldn't start and nothing was changed.
 - [ ] **All-users install that isn't registered.** There is no known way to make registration fail in the VM without changing security settings, so only unit tests cover it.
   Expected: the wizard says that Navpaky's files were installed but the install didn't finish, and offers Retry and Close. A Retry that succeeds registers the install.
+- [ ] **Kept data that can't be put back, and a leftover backup.** These need an install that fails after Start fresh, so only unit tests cover them.
+  Expected:
+  - when the data can't be put back, the wizard says so, doesn't say that a setup is running, and offers only Close;
+  - once the file is free, the next start puts every file back;
+  - while a backup is left, pressing Install starts no setup or prompt and leaves the backup as it is.
 - [ ] **Close request as a standard user.** With an all-users install, as a standard user, try to:
   - create `HKLM\SOFTWARE\NavpakyCloseRequest`;
   - while a request is active, change or delete its value, add another value and delete the key;
