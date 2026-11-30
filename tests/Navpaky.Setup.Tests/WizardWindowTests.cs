@@ -68,7 +68,8 @@ namespace Navpaky.Setup.Tests {
       });
     }
 
-    // Only the first text says that Navpaky is running; both say that nothing was changed.
+    // Only the first text says that Navpaky is running; the first two say that nothing was
+    // changed, and the third must not.
     [Theory]
     [InlineData(
         SetupOutcome.StillRunning,
@@ -86,7 +87,15 @@ namespace Navpaky.Setup.Tests {
         SetupOutcome.NotStarted,
         UiLanguage.Ukrainian,
         "Не вдалося почати встановлення. Нічого не змінено.")]
-    public void AnInstallThatDidNotStartSaysWhyAndOffersRetry(
+    [InlineData(
+        SetupOutcome.NotRegistered,
+        UiLanguage.English,
+        "Navpaky's files were installed, but the install didn't finish. Try again.")]
+    [InlineData(
+        SetupOutcome.NotRegistered,
+        UiLanguage.Ukrainian,
+        "Файли Navpaky встановлено, але встановлення не завершено. Спробуйте ще раз.")]
+    public void AnInstallThatDidNotFinishSaysWhyAndOffersRetry(
         object outcome, UiLanguage language, string expected) {
       _outcome = (SetupOutcome)outcome;
       Sta.Run(() => {

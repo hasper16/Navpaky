@@ -18,6 +18,9 @@ namespace Navpaky.Setup.Install {
     public const int StillRunningExitCode = 3;
     public const int NotStartedExitCode = 4;
 
+    // The setup succeeded, so the new files are in place, but the install isn't registered.
+    public const int NotRegisteredExitCode = 5;
+
     private readonly bool _elevated;
     private readonly Func<string, string> _extractSetup;
     private readonly ISetupLauncher _launcher;
@@ -116,12 +119,7 @@ namespace Navpaky.Setup.Install {
           return await Stop(setup).ConfigureAwait(false);
         }
 
-        if (setup.ExitCode != 0 || PackageManifest.VersionIn(_machineRoot) is not { } version) {
-          return 1;
-        }
-
-        _register(_machineRoot, version, signInForAll);
-        return 0;
+        return setup.ExitCode == 0 ? Register(signInForAll) : 1;
       } catch (Exception e) when (e is IOException or UnauthorizedAccessException
           or Win32Exception or System.Security.SecurityException
           or System.Runtime.InteropServices.COMException) {
@@ -153,6 +151,21 @@ namespace Navpaky.Setup.Install {
         Trace.WriteLine($"All-users setup could not close Navpaky: {e.GetType().Name}");
         return NotStartedExitCode;
       }
+    }
+
+    // The new files are in place, so after any error here the wizard must not say that nothing
+    // changed.
+    private int Register(bool? signInForAll) {
+      try {
+        if (PackageManifest.VersionIn(_machineRoot) is { } version) {
+          _register(_machineRoot, version, signInForAll);
+          return 0;
+        }
+      } catch (Exception e) {
+        Trace.WriteLine($"All-users install not registered: {e.GetType().Name}");
+      }
+
+      return NotRegisteredExitCode;
     }
 
     // Kill returns before the process is gone, and may fail; only a confirmed exit allows Retry.

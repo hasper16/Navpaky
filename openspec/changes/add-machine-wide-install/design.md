@@ -65,7 +65,7 @@ The wizard's entry point moves to a `Program.Main` (`StartupObject`) that checks
    - It doesn't start `Setup.exe`. Until then it has only created the work folder and `Setup.exe`, and it deletes both again, so the messages can say that nothing was changed. The wizard puts back its own hand-off file as after any failure. A Navpaky that did close stays closed.
    - It closes after extracting, so a failed extraction closes nobody.
 5. Runs `Setup.exe --silent --log <that folder>\setup.log --installto %ProgramFiles%\Navpaky`. It waits up to 5 minutes, then kills it (exit 1). The request ended before this, so it can't close a Navpaky that starts during or after the setup.
-6. On exit 0, registers the machine install (D3) and exits 0.
+6. On exit 0, reads the installed version, registers the machine install (D3) and exits 0. Any error here, whatever its type, exits with 5: the new files are in place (D8).
 7. Deletes `Setup.exe` in every case, and the work folder when it is empty. A log stays for the failure message.
 
 Only the attempt id and a boolean cross the elevation boundary. The folder, the setup and the log path are all derived by the elevated side.
@@ -189,7 +189,9 @@ Owner decision, 2026-11-30. Velopack's in-app update of a Program Files install 
 
 **After the wizard finishes**, HKLM has one entry with the installed version, and the approving administrator has no HKCU entry.
 
-**If registration fails**, the elevated step doesn't exit with 0, so the wizard reports a failure and offers Retry. The new files are already in place; the failure text "Everything is as it was before" is then wrong about them. For a first install, the entry may be missing, and then Retry sets up Active Setup with the wizard's choice. For an update, the old HKLM entry may still show the old version, next to Velopack's HKCU entry in the administrator's profile, until a Retry succeeds. Retry closes every Navpaky again, installs the same version over the new files and registers again.
+**If registration fails** (the version can't be read, or `Register` throws anything), the elevated step exits with 5, its own code. The outcome is `NotRegistered`: the wizard says that the files were installed but the install didn't finish, doesn't say that nothing changed, and offers Retry. It doesn't run the install hook again, show Done or start Navpaky, even if the hook left its acknowledgement. Failures before `Setup.exe` exits with 0 keep their codes. If the elevated process itself is stopped between `Setup.exe` and the registration, its exit code says nothing, so the wizard shows the general failure.
+- For a first install, the entry is missing or has no `InstallLocation`, and Retry sets up Active Setup with the wizard's choice. For an update, the old HKLM entry may still show the old version, next to Velopack's HKCU entry in the administrator's profile, until a Retry succeeds; Retry keeps Active Setup as it is. Either way, Retry closes every Navpaky again, installs the same version over the new files and registers again.
+- **Start fresh:** the hook may already have moved the kept data aside and left its acknowledgement, when the administrator's account is the wizard user's. As after any failure, the wizard puts the data back. It deletes the acknowledgement first: if putting the data back fails, the next wizard start would otherwise take the install as complete and delete the backup.
 
 *Alternatives:*
 - Our own elevated updater, run from outside the install folder: a new elevated process that has to check packages again and restart Navpaky unelevated. Not wanted (owner decision).
@@ -209,6 +211,8 @@ Owner decision, 2026-11-30. Velopack's in-app update of a Program Files install 
 - [After a refused install, the Navpaky copies that closed stay closed.] → Accepted: nothing else changed, and each user can start Navpaky again.
 - [The over-the-shoulder flow shows no progress phases.] → Accepted. The page still shows Installing and the outcome.
 - [Machine mode is decided by the root's path.] → Only the wizard's all-users mode installs there, and the folder can't be changed in that mode.
+
+- **Open, needs a decision:** [After a failed registration with Start fresh, the kept data can't be put back, for example because a file is locked.] The backup stays, and the next wizard start puts it back. But the wizard then says that the setup may still be running, which isn't true here, and offers no Retry. Retry alone isn't safe: once it succeeds, the next wizard start would put the old backup over newer data. The same happens to anything Navpaky saves before that start, because the new files are in place and it can run.
 
 ## Migration Plan
 

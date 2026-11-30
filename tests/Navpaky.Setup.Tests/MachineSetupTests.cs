@@ -1,5 +1,7 @@
 using System.IO;
+using Microsoft.Win32;
 using Navpaky.Setup.Install;
+using Navpaky.Win32;
 using Xunit;
 
 namespace Navpaky.Setup.Tests {
@@ -29,6 +31,8 @@ namespace Navpaky.Setup.Tests {
         new IOException(),
         new UnauthorizedAccessException(),
         new System.Security.SecurityException(),
+        new InvalidOperationException(),
+        new NotSupportedException(),
     ];
 
     public static TheoryData<Exception> CloseFailures => [
@@ -139,11 +143,12 @@ namespace Navpaky.Setup.Tests {
 
     [Theory]
     [MemberData(nameof(RegistrationFailures))]
-    public async Task AFailedRegistrationFailsTheInstall(Exception failure) {
+    public async Task AFailedRegistrationSaysThatTheFilesAreInPlace(Exception failure) {
       _registerFails = failure;
       _launcher.Install = () => Installed("0.2.0");
 
-      Assert.Equal(1, await Setup().RunAsync(_attempt, signIn: true));
+      Assert.Equal(
+          MachineSetup.NotRegisteredExitCode, await Setup().RunAsync(_attempt, signIn: true));
     }
 
     [Fact]
@@ -220,9 +225,53 @@ namespace Navpaky.Setup.Tests {
     }
 
     [Fact]
-    public async Task ASetupThatLeftNoVersionFails() {
-      Assert.Equal(1, await Setup().RunAsync(_attempt, signIn: true));
+    public async Task ASetupThatLeftNoVersionIsNotRegistered() {
+      Assert.Equal(
+          MachineSetup.NotRegisteredExitCode, await Setup().RunAsync(_attempt, signIn: true));
       Assert.Empty(_registered);
+    }
+
+    // With the real registration, under throwaway keys.
+    [Fact]
+    public async Task ARetryRegistersAFirstInstall() {
+      using var pc = new FakePc(_root);
+      _launcher.Install = () => Installed("0.2.0");
+      pc.BreakRegistration();
+
+      Assert.Equal(
+          MachineSetup.NotRegisteredExitCode,
+          await Setup(pc.Install).RunAsync(_attempt, signIn: true));
+      Assert.False(pc.Install.IsRegistered(_machine));
+      pc.RepairRegistration();
+
+      Assert.Equal(0, await Setup(pc.Install).RunAsync(Guid.NewGuid(), signIn: true));
+
+      Assert.Equal(("0.2.0", true, false), pc.State());
+    }
+
+    // The first attempt fails after the files of the new version are in place.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ARetryRegistersAnUpdateAndKeepsTheSignInSetup(bool signInBefore) {
+      using var pc = new FakePc(_root);
+      _launcher.Install = () => Installed("0.1.0");
+      Assert.Equal(0, await Setup(pc.Install).RunAsync(_attempt, signInBefore));
+      _launcher.Install = () => {
+        Installed("0.2.0");
+        pc.WriteVelopackEntry();
+      };
+      pc.BreakRegistration();
+
+      Assert.Equal(
+          MachineSetup.NotRegisteredExitCode,
+          await Setup(pc.Install).RunAsync(Guid.NewGuid(), !signInBefore));
+      Assert.Equal(("0.1.0", signInBefore, true), pc.State());
+      pc.RepairRegistration();
+
+      Assert.Equal(0, await Setup(pc.Install).RunAsync(Guid.NewGuid(), !signInBefore));
+
+      Assert.Equal(("0.2.0", signInBefore, false), pc.State());
     }
 
     // Tests run unelevated: a plain folder stands in for the administrators-only one.
@@ -252,7 +301,16 @@ namespace Navpaky.Setup.Tests {
       Assert.False(Directory.Exists(_machine));
     }
 
+    private MachineSetup Setup(MachineInstall install) {
+      return Setup(true, install.Register, () => install.IsRegistered(_machine));
+    }
+
     private MachineSetup Setup(bool elevated = true) {
+      return Setup(elevated, Register, () => _isRegistered);
+    }
+
+    private MachineSetup Setup(
+        bool elevated, Action<string, string, bool?> register, Func<bool> isRegistered) {
       _launcher.Started = () => _steps.Add("setup");
       return new MachineSetup(
           elevated,
@@ -263,11 +321,11 @@ namespace Navpaky.Setup.Tests {
             return exe;
           },
           _launcher,
-          Register,
+          register,
           Close,
           _machine,
           _temp) {
-        IsRegistered = () => _isRegistered,
+        IsRegistered = isRegistered,
         CreateWorkFolder = PlainFolder,
         Timeout = TimeSpan.FromMilliseconds(10),
         KillWait = TimeSpan.FromMilliseconds(10),
@@ -279,6 +337,55 @@ namespace Navpaky.Setup.Tests {
       File.WriteAllText(
           Path.Join(current, "sq.version"),
           $"<package><metadata><version>{version}</version></metadata></package>");
+      File.WriteAllBytes(Path.Join(_machine, "Navpaky.exe"), [0x4D, 0x5A]);
+    }
+
+    // The real registration, with throwaway keys and Start menus. It can't finish while the
+    // shared Start menu is missing.
+    private sealed class FakePc : IDisposable {
+      private const string _entry = @"Microsoft\Windows\CurrentVersion\Uninstall\navpaky-app";
+      private const string _activeSetup =
+          @"Microsoft\Active Setup\Installed Components\Navpaky";
+
+      private readonly string _keys = $@"Software\Navpaky.Tests\{Guid.NewGuid():N}";
+      private readonly string _common;
+
+      public FakePc(string folder) {
+        _common = Directory.CreateDirectory(Path.Join(folder, "Common")).FullName;
+        Install = new MachineInstall(
+            new RegistryRoot(Registry.CurrentUser, $@"{_keys}\Machine"),
+            new RegistryRoot(Registry.CurrentUser, $@"{_keys}\User"),
+            _common,
+            Directory.CreateDirectory(Path.Join(folder, "User")).FullName);
+      }
+
+      public MachineInstall Install { get; }
+
+      public void BreakRegistration() {
+        Directory.Delete(_common, recursive: true);
+      }
+
+      public void RepairRegistration() {
+        Directory.CreateDirectory(_common);
+      }
+
+      public void WriteVelopackEntry() {
+        Registry.CurrentUser.CreateSubKey($@"{_keys}\User\{_entry}").Dispose();
+      }
+
+      public (string? Version, bool SignIn, bool VelopackEntry) State() {
+        using RegistryKey? entry = Registry.CurrentUser.OpenSubKey($@"{_keys}\Machine\{_entry}");
+        using RegistryKey? signIn =
+            Registry.CurrentUser.OpenSubKey($@"{_keys}\Machine\{_activeSetup}");
+        using RegistryKey? velopack =
+            Registry.CurrentUser.OpenSubKey($@"{_keys}\User\{_entry}");
+        return (
+            entry?.GetValue("DisplayVersion") as string, signIn is not null, velopack is not null);
+      }
+
+      public void Dispose() {
+        Registry.CurrentUser.DeleteSubKeyTree(_keys, throwOnMissingSubKey: false);
+      }
     }
 
     private sealed class Launcher : ISetupLauncher {

@@ -253,6 +253,9 @@
   <data name="InstallNotStarted" xml:space="preserve">
     <value>Не вдалося почати встановлення. Нічого не змінено.</value>
   </data>
+  <data name="InstallNotRegistered" xml:space="preserve">
+    <value>Файли Navpaky встановлено, але встановлення не завершено. Спробуйте ще раз.</value>
+  </data>
   <data name="InstallMayStillRun" xml:space="preserve">
     <value>Встановлювач не зупинився й може ще працювати. Закрийте майстер і спробуйте пізніше.</value>
   </data>

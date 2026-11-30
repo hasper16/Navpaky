@@ -15,5 +15,8 @@ namespace Navpaky.Setup.Install {
 
     // The same, but closing Navpaky failed, so no one knows whether one is running.
     NotStarted,
+
+    // The all-users setup put the new files in place, but the install isn't registered.
+    NotRegistered,
   }
 }

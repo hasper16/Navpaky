@@ -265,6 +265,25 @@ namespace Navpaky.Setup.Tests {
           await runner.RunAsync(_choices, forAllUsers: true, _data, _log, progress: null));
     }
 
+    // Not a success, even with the hook's acknowledgement, and the hook doesn't run again.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ForAllUsersAnInstallThatWasNotRegisteredIsNotASuccess(bool acknowledged) {
+      var hook = new HookLauncher(Acknowledgement());
+      SetupRunner runner = new(Extract(Stub(0, acknowledge: true)), hook) {
+        Elevated = new ElevatedFake(
+            MachineSetup.NotRegisteredExitCode, acknowledged ? Acknowledgement() : null),
+        Self = _self,
+      };
+      Installed("0.3.0");
+
+      Assert.Equal(
+          SetupOutcome.NotRegistered,
+          await runner.RunAsync(_choices, forAllUsers: true, _data, _log, progress: null));
+      Assert.Empty(hook.Runs);
+    }
+
     // The unelevated wizard can't stop the elevated one, so this is the usual timeout.
     [Fact]
     public async Task ForAllUsersAnElevatedSetupStillRunningMayStillRun() {

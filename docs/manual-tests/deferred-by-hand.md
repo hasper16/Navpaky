@@ -432,6 +432,8 @@ Run: 2026-11-25, Hyper-V NavpakyLab, uk-UA, wizard and feed of 60e1940. Lab acco
   Expected: after the approval, both Navpaky exit with code 0 before `Setup.exe` starts. The new words are saved on exit, not by the 60 s save. The wizard reaches Done, with the same final state as the update above. With the prompt declined, every Navpaky keeps running and the install is unchanged.
 - [ ] **Install while a Navpaky can't be closed.** As for "Uninstall while a Navpaky can't be closed", only unit tests cover this.
   Expected: the wizard says that Navpaky is still running and nothing was changed, and offers Retry and Close. `Setup.exe` doesn't start, and the install stays as it was. When closing fails with an error, the wizard says only that the install couldn't start and nothing was changed.
+- [ ] **All-users install that isn't registered.** There is no known way to make registration fail in the VM without changing security settings, so only unit tests cover it.
+  Expected: the wizard says that Navpaky's files were installed but the install didn't finish, and offers Retry and Close. A Retry that succeeds registers the install.
 - [ ] **Close request as a standard user.** With an all-users install, as a standard user, try to:
   - create `HKLM\SOFTWARE\NavpakyCloseRequest`;
   - while a request is active, change or delete its value, add another value and delete the key;

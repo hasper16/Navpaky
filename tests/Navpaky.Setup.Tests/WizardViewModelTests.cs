@@ -431,6 +431,7 @@ namespace Navpaky.Setup.Tests {
     [InlineData(SetupOutcome.Failed)]
     [InlineData(SetupOutcome.StillRunning)]
     [InlineData(SetupOutcome.NotStarted)]
+    [InlineData(SetupOutcome.NotRegistered)]
     public async Task AFailedFreshInstallPutsTheKeptDataBack(object outcome) {
       KeepSettingsFile();
       _outcome = (SetupOutcome)outcome;
@@ -446,6 +447,60 @@ namespace Navpaky.Setup.Tests {
           Path.Join(_data.Roaming, "settings.json"), TestContext.Current.CancellationToken);
       Assert.Equal(_settingsJson, settings);
       Assert.False(File.Exists(Path.Join(_data.Local, InstallChoices.FileName)));
+    }
+
+    // The install hook left its acknowledgement before the install failed. With it, the next start
+    // would take the install as complete and delete the only copy of the kept data.
+    [Theory]
+    [InlineData(SetupOutcome.Failed)]
+    [InlineData(SetupOutcome.NotRegistered)]
+    public async Task KeptDataThatCannotBePutBackIsNotDeletedLater(object outcome) {
+      KeepSettingsFile();
+      _outcome = (SetupOutcome)outcome;
+      FileStream? locked = null;
+      WizardViewModel model = Wizard(Kept(new Settings()), hook: choices => {
+        MoveAside(choices);
+        File.WriteAllText(Path.Join(_data.Local, choices.AcknowledgementName), string.Empty);
+        locked = File.Open(
+            Path.Join(_data.Roaming + FreshBackups.Suffix(choices.Attempt), "settings.json"),
+            FileMode.Open,
+            FileAccess.Read,
+            FileShare.None);
+      });
+      await ToPage(model, WizardPage.WelcomeBack);
+      model.StartsFresh = true;
+      await model.Next();
+      model.ConfirmFresh();
+
+      try {
+        await ToPage(model, WizardPage.Installing);
+      } finally {
+        if (locked is not null) {
+          await locked.DisposeAsync();
+        }
+      }
+
+      Assert.False(File.Exists(Path.Join(_data.Roaming, "settings.json")));
+      FreshBackups.RestoreLeftovers(_data);
+      string settings = await File.ReadAllTextAsync(
+          Path.Join(_data.Roaming, "settings.json"), TestContext.Current.CancellationToken);
+      Assert.Equal(_settingsJson, settings);
+    }
+
+    [Fact]
+    public async Task AnInstallThatWasNotRegisteredCanBeRetried() {
+      _outcome = SetupOutcome.NotRegistered;
+      WizardViewModel model = Wizard();
+      await ToPage(model, WizardPage.Options);
+
+      await model.Next();
+
+      Assert.Equal(WizardPage.Installing, model.Page);
+      Assert.True(model.Failed);
+      Assert.Empty(_started);
+      _outcome = SetupOutcome.Succeeded;
+      await model.Retry();
+      Assert.Equal(WizardPage.Done, model.Page);
     }
 
     [Fact]

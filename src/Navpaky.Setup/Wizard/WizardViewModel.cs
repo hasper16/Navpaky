@@ -216,6 +216,7 @@ namespace Navpaky.Setup.Wizard {
       SetupOutcome.MayStillRun => "InstallMayStillRun",
       SetupOutcome.StillRunning => "InstallStillRunning",
       SetupOutcome.NotStarted => "InstallNotStarted",
+      SetupOutcome.NotRegistered => "InstallNotRegistered",
       _ => "InstallFailed",
     };
 
@@ -336,6 +337,9 @@ namespace Navpaky.Setup.Wizard {
         if (outcome == SetupOutcome.Succeeded) {
           FreshBackups.Discard(data, choices.Attempt);
         } else if (outcome != SetupOutcome.MayStillRun) {
+          // The hook may have left it before the install failed. If putting the data back fails,
+          // the next start must not take it for a complete install and delete the backup.
+          TryDelete(Path.Join(data.Local, choices.AcknowledgementName));
           FreshBackups.Restore(data, choices.Attempt);
         }
       } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {

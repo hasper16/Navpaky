@@ -253,6 +253,9 @@
   <data name="InstallNotStarted" xml:space="preserve">
     <value>The install could not start. Nothing was changed.</value>
   </data>
+  <data name="InstallNotRegistered" xml:space="preserve">
+    <value>Navpaky's files were installed, but the install didn't finish. Try again.</value>
+  </data>
   <data name="InstallMayStillRun" xml:space="preserve">
     <value>The setup did not stop and may still be running. Close the wizard and try again later.</value>
   </data>

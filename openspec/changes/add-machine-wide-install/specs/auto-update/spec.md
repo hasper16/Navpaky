@@ -106,7 +106,7 @@ Installing a newer version for all users through the wizard SHALL first close Na
 
 #### Scenario: Registration fails
 - **WHEN** the setup finishes but registering the install fails
-- **THEN** the wizard says that the install failed and offers Retry
+- **THEN** the wizard says that the files were installed but the install didn't finish, and offers Retry (spec `install-wizard`)
 
 ### Requirement: Sign-in setup kept
 Installing over an all-users install that is already registered SHALL leave the sign-in setup for users who haven't signed in yet exactly as it is, on or off. The choice in the wizard SHALL apply only to the user who runs it. When an earlier attempt didn't finish registering the install, installing again SHALL set up sign-in for every user as a first install does.

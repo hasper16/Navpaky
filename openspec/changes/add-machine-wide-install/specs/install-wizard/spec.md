@@ -90,6 +90,25 @@ When a Navpaky is still running after it was stopped, or closing fails, the setu
 - **WHEN** closing Navpaky fails with an error
 - **THEN** the setup doesn't start, and the wizard says that the install couldn't start and nothing was changed, and does not say that Navpaky is running
 
+### Requirement: All-users install that isn't registered
+When the setup of an all-users install succeeds but the install can't be registered, whatever the error, the wizard SHALL say that Navpaky's files were installed but the install didn't finish. It SHALL NOT say that nothing changed, SHALL NOT report success or start Navpaky, and SHALL offer Retry. After Start fresh, a backup of the kept data SHALL NOT be deleted because of this attempt.
+
+#### Scenario: Registration fails
+- **WHEN** the setup succeeds, but the installed version can't be read or registering the install fails
+- **THEN** the wizard says that the files were installed but the install didn't finish, and offers Retry and Close
+
+#### Scenario: Retry registers a first install
+- **WHEN** a first all-users install wasn't registered, and Retry succeeds
+- **THEN** the install is registered, and sign-in follows the wizard's choice for every user
+
+#### Scenario: Retry registers an update
+- **WHEN** an all-users update wasn't registered, and Retry succeeds
+- **THEN** Installed apps lists Navpaky once, with the new version, and other users' sign-in setup is unchanged
+
+#### Scenario: Kept data that can't be put back
+- **WHEN** registration fails after Start fresh moved the kept data aside, and it can't be put back
+- **THEN** the next start of the wizard puts it back and doesn't delete it
+
 ### Requirement: Elevation for an all-users install
 For all users, pressing Install SHALL raise one UAC prompt for the Navpaky wizard. Everything that needs administrator rights SHALL run in that elevated wizard, with no window of its own. The elevated part SHALL NOT run, write or delete files at paths the unelevated user chose or can change. When the prompt is declined or times out, the wizard SHALL report the install as failed, change nothing, and offer Retry and Close.
 
