@@ -108,17 +108,20 @@
 - [x] 7.2 Add an "All-users install" section to `docs/manual-tests/deferred-by-hand.md`: an over-the-shoulder password install by a standard user, and a declined UAC at Install, at update and at uninstall. Verify: the section exists.
 - [x] 7.3 Run the ponytail review of the branch and the `security-audit` review in guidance mode. Areas: installer, elevation, process execution. Record it in the PR body and fix or defer each finding. Verify: the PR body has the `## Security review` section with the reviewed commit.
 
-- [ ] 7.4 Run these in the VM on the final build, with process times and exit codes logged:
+- [x] 7.4 Run these in the VM on the final build, with process times and exit codes logged:
   - an update through the wizard, 0.1.0 to 0.2.0, with unsaved data in two sessions;
   - the same update from an install with sign-in off, with the wizard's option on: Active Setup stays absent;
   - a reinstall of 0.2.0 with unsaved data in two sessions;
+  - the same reinstall with one Navpaky suspended;
   - a declined wizard prompt;
   - the tray item of an all-users install, as a standard user;
   - the close request, as a standard user;
-  - the uninstall with unsaved data in two sessions, the order-only check and the first sign-in after the uninstall (passed on 677c31c, which is no longer the last code change);
+  - the uninstall with unsaved data in two sessions, the order-only check and the first sign-in after the uninstall (first passed on 677c31c);
   - a "Just for me" update from the tray.
 
   Verify: evidence in `C:\Users\Public\NavpakyTest\hv\out\i2\`, results in `deferred-by-hand.md`.
+
+  2026-11-30: all passed on acb1e5c, the last code change. Before the runs that followed the tray check, the VM's network adapter was disconnected, because Edge's own update was filling the host's disk. It was connected again afterwards.
 
 ## Workflow follow-up
 
