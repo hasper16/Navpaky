@@ -70,6 +70,7 @@
   - A failed attempt's acknowledgement is deleted before the kept data is put back.
 
   Verify: `dotnet test tests/Navpaky.Setup.Tests --filter "MachineSetup|SetupRunner|WizardViewModel|WizardWindow"` and a Release build with no warnings.
+- [x] 6.7 Test first, with real child processes: `OtherSessions` finds a process under the root that has loaded nothing yet, waits for it and stops it, and leaves one in a folder whose name only starts like the root alone. It reads the path through `ProcessFacts`, whose current callers don't change. Verify: `dotnet test tests/Navpaky.Win32.Tests --filter "OtherSessions|SessionCloser|ForegroundApps|AppIdentity"`.
 
 ## 7. Checks and docs
 

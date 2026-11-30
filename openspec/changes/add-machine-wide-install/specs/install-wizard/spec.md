@@ -75,6 +75,10 @@ After the administrator's approval and before the setup starts, an all-users ins
 - **WHEN** an administrator approves an all-users install over an existing one, while Navpaky runs in two sessions, each with statistics not saved yet
 - **THEN** both exit normally before the setup starts, and both users' statistics include them
 
+#### Scenario: Navpaky that has just been created
+- **WHEN** a Navpaky of the all-users install has been created but has loaded nothing yet
+- **THEN** it counts as running
+
 #### Scenario: Prompt declined with Navpaky running
 - **WHEN** the prompt of an all-users install is declined
 - **THEN** every Navpaky keeps running

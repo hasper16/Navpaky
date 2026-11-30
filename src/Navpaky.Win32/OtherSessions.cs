@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using Navpaky.Win32.Focus;
 
 namespace Navpaky.Win32 {
   // Navpaky processes started from the install root, in every session, except this one. Only
@@ -38,19 +39,16 @@ namespace Navpaky.Win32 {
       }
     }
 
-    // A process whose path can't be read is left alone: it may not be ours.
+    // A process whose path can't be read is left alone: it may not be ours. The path is not read
+    // from Process.MainModule, which fails for a process that has loaded nothing yet. Listing the
+    // processes comes first: it makes .NET turn on the debug privilege, which reading another
+    // user's process needs.
     private List<Process> Find() {
       int self = Environment.ProcessId;
       var found = new List<Process>();
       foreach (Process process in Process.GetProcessesByName("Navpaky.App")) {
-        string? path = null;
-        try {
-          path = process.Id == self ? null : process.MainModule?.FileName;
-        } catch (Exception e) when (e is Win32Exception or InvalidOperationException) {
-          Trace.WriteLine($"Navpaky process not read: {e.GetType().Name}");
-        }
-
-        if (path?.StartsWith(_root, StringComparison.OrdinalIgnoreCase) == true) {
+        if (process.Id != self && ProcessFacts.ImagePath((uint)process.Id)
+            .StartsWith(_root, StringComparison.OrdinalIgnoreCase)) {
           found.Add(process);
         } else {
           process.Dispose();

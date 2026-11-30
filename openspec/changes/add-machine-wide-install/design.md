@@ -113,7 +113,7 @@ Then:
 - `OnBeforeUninstallFastCallback`: in machine mode, closes any Navpaky still running (D6; a fallback, see `--uninstall-all-users`) and calls `Unregister(root)`, then runs today's `Uninstaller`. The data question is for the elevated account.
 - `--uninstall-all-users`, checked before `VelopackApp`:
   - unelevated: re-starts itself with `runas` and the same argument, and exits. A declined prompt exits with 1223 and changes nothing.
-  - elevated: closes Navpaky in every session (D6). If every one exited, it starts `<root>\Update.exe --uninstall` and exits at once, so it doesn't hold a file Velopack deletes. If one is still running, or closing throws, it doesn't start `Update.exe`, removes nothing, shows a short message and exits with 1. When the close request can't be raised, it also stops no Navpaky (D6). Only the first case says that Navpaky is still running. A process whose path can't be read is left alone (it may not be ours), so it doesn't count as still running.
+  - elevated: closes Navpaky in every session (D6). If every one exited, it starts `<root>\Update.exe --uninstall` and exits at once, so it doesn't hold a file Velopack deletes. If one is still running, or closing throws, it doesn't start `Update.exe`, removes nothing, shows a short message and exits with 1. When the close request can't be raised, it also stops no Navpaky (D6). Only the first case says that Navpaky is still running. A process whose path can't be read is left alone (it may not be ours), so it doesn't count as still running (how the path is read: D6).
 
   Velopack's uninstall force-stops the Navpaky processes it finds **before** it runs `--veloapp-uninstall` (`uninstall.rs`), so closing them in that hook alone is too late. In the 2026-11-29 VM run on 23ddb36, that lost what the uninstalling user's Navpaky had not saved yet.
 
@@ -134,7 +134,9 @@ The elevated install step (before `Setup.exe` starts, D2), the elevated `--unins
    - The deadline is 15 s ahead in `Environment.TickCount64` time, a little more than the 13 s of waits below.
    - `Raise` succeeds only when reading its own value back, with the same code every Navpaky uses, accepts it. Otherwise it removes that value and throws.
    - Ending the request removes only its own value, so two elevated steps can't end each other's request, and no lock is needed. A standard user could create a named lock first and block the request. The empty key stays until a full shutdown. If the elevated process crashes, the request expires.
-2. Wait up to 10 s (design decision) for every other `Navpaky.App` process whose image is under the install root to exit.
+2. Wait up to 10 s (design decision) for every other `Navpaky.App` process whose image is under the install root to exit. The path is read with `QueryFullProcessImageName` and `PROCESS_QUERY_LIMITED_INFORMATION`, through the code `ProcessFacts` already had.
+   - `Process.MainModule` needs more rights and the process's loaded modules, so it can't read a process that has loaded none yet.
+   - Opening another user's process relies on the debug privilege. .NET turns it on for the whole process the first time it lists processes (the static constructor of `ProcessManager`), so the list comes before the paths.
 3. Kill the ones left, wait up to 3 s for them to go, then end the request. `SessionCloser.Close` returns whether all of them exited.
 
 When the request can't be raised, nobody was asked to close:
@@ -203,6 +205,7 @@ Owner decision, 2026-11-30. Velopack's in-app update of a Program Files install 
 - [The wizard runs elevated from the download folder, which the user can write to.] This is the usual exposure of downloaded installers: a DLL planted next to the executable. → The elevated path loads no WPF. Signed, non-extracting binaries come with V2 and V3. Recorded as a deferred finding.
 - [A Navpaky that doesn't close within 10 s is stopped.] What it had not saved is lost. → Accepted: one that hangs must not block an approved uninstall or install.
 - [The close request can't be raised when someone other than Administrators or SYSTEM can write to `HKLM\SOFTWARE`.] The uninstall or all-users install then doesn't start. → Accepted. Windows' default permissions don't allow it, and on such a PC that account could change far more than Navpaky's request.
+- [A Navpaky whose path still can't be read is missed.] An install or uninstall can go on around it, and it can lose unsaved data. → Accepted: such a process may not be ours, so it's left alone. Counting it as running was rejected, because a standard user might be able to block installs and uninstalls with a process whose path administrators can't read (not tested). A test reads the path of a process created suspended, which has loaded no modules. A normally starting Navpaky wasn't reproduced.
 - [Other users' Navpaky stays closed after an update.] → Accepted (Non-Goals). The update keeps their data and sign-in entries.
 - [All-users installs update only when someone downloads and runs the wizard.] They can stay on an old version longer. → Accepted (owner decision). The tray offers the new version to every user.
 - [An older wizard runs over a newer all-users install.] The wizard doesn't compare versions, and Velopack's setup in silent mode overwrites without asking (`dialogs.rs`, `show_overwrite_repair_dialog`), so it installs the older version. → Not changed here. From the source only.
