@@ -394,13 +394,24 @@ Run: 2026-11-25, Hyper-V NavpakyLab, uk-UA, wizard and feed of 60e1940. Lab acco
   - NavpakyTest2's running Navpaky closed. This run doesn't prove that it saved its data: `stats.json` is also written every 60 s, and the exit code wasn't recorded. See the next item.
   - The data question was answered No.
   - After Velopack's completion dialog, Program Files\Navpaky, the HKLM entry, Active Setup and the shared link were gone, and other users' data was kept.
-- [ ] **Uninstall while another user's Navpaky runs.** An update closes the other user's Navpaky, so after one, switch to that user, start Navpaky again and check that it runs. Switch back without signing out, then uninstall from Installed apps.
-  Expected: both users' Navpaky exit with code 0 before Velopack's `Update.exe` starts, words counted just before the uninstall are saved, the other user's data files are unchanged, and Program FilesNavpaky is gone.
+- [x] **Uninstall while another user's Navpaky runs.** An update closes the other user's Navpaky, so after one, switch to that user, start Navpaky again and check that it runs. Switch back without signing out, then uninstall from Installed apps.
+  Expected: both users' Navpaky exit with code 0 before Velopack's `Update.exe` starts, words both users counted just before the uninstall are saved on exit, not by the 60 s save, and Program Files\Navpaky is gone. The other user's `stats.json` changes because of those words; that user's other files stay the same. Close the Welcome in both sessions first: if it is still open, closing Navpaky saves `welcomeCompleted`. A Debug build also writes the counters file `word-counts.txt` on exit.
 
   2026-11-29: **fail** with 23ddb36 (evidence `j3-*`, process exits and file writes logged).
   - The uninstalling user's Navpaky was killed (exit code 1) before the uninstall hook started, and two words it had just counted were lost. Velopack's uninstall stops the processes it finds before it runs the hook.
   - The other user's Navpaky, in a disconnected session, exited with code 0, and its files were unchanged. It had nothing unsaved, so this doesn't show that it saves on exit.
-  - Fixed in 677c31c, which closes every Navpaky before it starts the uninstall. The rerun with that build stopped before the uninstall because the host disk was nearly full, so the fix has only unit tests so far.
-- [ ] **First sign-in after the uninstall.** After the uninstall, sign in as a user who has never signed in before.
+  - Fixed in 677c31c, which closes every Navpaky before it starts the uninstall. That day's rerun stopped before the uninstall because the host disk was nearly full.
+
+  2026-11-30: **pass** with 677c31c (run 2, evidence `p4-*`). Start times, end times and exit codes come from process handles opened while the processes ran.
+  - NavpakyTest's Navpaky (disconnected session) ended at 10:54:31.840 and NavpakyTest2's at 10:54:32.737, both with code 0. `Update.exe` started at 10:54:32.782, and Velopack found nothing to kill.
+  - Both `stats.json` files were written as the processes ended, with 4 and 3 new words (0 before). The next 60 s save was due about 20 s later.
+  - NavpakyTest's `settings.json`, `incidents.jsonl` and `install-id.txt` kept the same hash and time. The only new file was the Debug build's `word-counts.txt`. Program Files\Navpaky, the HKLM entry, Active Setup and the shared link were gone.
+  - Run 1 (`n2-*`) also saved both users' words, with the same order and exit codes. NavpakyTest's `settings.json` changed (`welcomeCompleted` and `launchAtSignIn`), because the Welcome was still open. That is why run 2 closed it first.
+  - In both runs the other user's Navpaky ended first, so they don't prove that the uninstall waits for it. In a third run (`r2-*`), only that Navpaky was running: it ended with code 0 at 11:06:58.545, and `Update.exe` started at 11:06:58.596. That run was used only for the order; its uninstall wasn't followed to the end.
+- [x] **First sign-in after the uninstall.** After the uninstall, sign in as a user who has never signed in before.
   Expected: that user has no Navpaky sign-in entry, and nothing tries to start Navpaky.
-  Not run: it needs the uninstall above to pass first. The 2026-11-25 run only checked that the Active Setup key is gone.
+
+  2026-11-30: pass with 677c31c (evidence `q1-*`, `q4-*`). NavpakyTest uninstalled, then NavpakyTest2, which had no profile, signed in for the first time.
+  - Run, RunOnce (user and machine), Active Setup, the startup folders, scheduled tasks and services held nothing that starts Navpaky. NavpakyTest2's only Run and RunOnce values were OneDrive's.
+  - A log of every process start, running since before the uninstall, showed 162 starts from just before the sign-in until more than two minutes later. None was Navpaky, `Update.exe` or `reg.exe`. The same log did record Navpaky and `Update.exe` starting during the uninstall.
+  - 39 command lines could not be read, but every program name could. Such a log can't show an attempt to start a file that no longer exists; the empty startup locations cover that.

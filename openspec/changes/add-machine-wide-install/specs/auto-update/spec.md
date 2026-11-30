@@ -52,12 +52,16 @@ An all-users install SHALL apply an update only when a user chooses "Restart to 
 - **THEN** Navpaky runs the current version again and still offers "Restart to update"
 
 ### Requirement: Uninstall of an all-users install
-The Installed apps entry of an all-users install SHALL start an uninstall that asks for an administrator's approval through a prompt that names Navpaky. The uninstall SHALL remove the app files, the Installed apps entry, the shared Start-menu shortcut and the sign-in setup for new users, and SHALL close Navpaky in every session first. It SHALL ask the data question for the account that approved the uninstall. Other users' data and sign-in entries SHALL stay. A sign-in entry left in another user's profile points to a removed program, and Windows skips it.
+The Installed apps entry of an all-users install SHALL start an uninstall that asks for an administrator's approval through a prompt that names Navpaky. The uninstall SHALL remove the app files, the Installed apps entry, the shared Start-menu shortcut and the sign-in setup for new users, and SHALL close Navpaky in every session first, after it saved that user's settings, word lists and statistics. It SHALL ask the data question for the account that approved the uninstall. Other users' data and sign-in entries SHALL stay. A sign-in entry left in another user's profile points to a removed program, and Windows skips it.
 
 #### Scenario: Uninstall from Installed apps
 - **WHEN** an administrator uninstalls Navpaky from Installed apps and approves the prompt
 - **THEN** `%ProgramFiles%\Navpaky`, the Installed apps entry and the shared Start-menu shortcut are gone
 - **AND** a user who signs in for the first time afterwards gets no Navpaky sign-in entry
+
+#### Scenario: Unsaved data when the uninstall starts
+- **WHEN** an administrator approves the uninstall while Navpaky runs in two sessions, each with statistics not saved yet
+- **THEN** both users' statistics include them, and the other user's other data is unchanged
 
 #### Scenario: Prompt declined
 - **WHEN** the uninstall prompt is declined

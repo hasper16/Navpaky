@@ -123,12 +123,12 @@ When the administrator is the same account, Velopack's install hook (elevated, s
 The obsolete hook, the elevated `--uninstall-all-users` (before Velopack starts) and, as a fallback, the uninstall hook close the others. All run elevated. In machine mode they:
 1. Create the event `Global\NavpakyCloseForUpdate` (`EventWaitHandleAcl.Create`):
    - SYSTEM and Administrators get full control;
-   - Authenticated Users get `Synchronize` only;
-   - it is signalled at creation.
-2. Wait up to 10 s (design decision, inside the 15 s hook limit) for every other `Navpaky.App` process whose image is under the install root to exit.
-3. Kill the ones left, then close the event.
+   - Authenticated Users get `Synchronize` and `ReadPermissions` only;
+   - it is owned by Administrators, created unset, then set. Ending the request resets it before closing the handle, so a handle someone keeps open doesn't extend it.
+2. Wait up to 10 s (design decision) for every other `Navpaky.App` process whose image is under the install root to exit.
+3. Kill the ones left, wait up to 3 s for them to go, then end the request. In the obsolete hook, Velopack's 15 s also has to cover Navpaky's own start (see Risks).
 
-Every Navpaky started from a machine root polls `EventWaitHandle.TryOpenExisting` every 2 s (design decision) on a `DispatcherTimer`. That is one kernel call, and only in machine mode. An event that exists and is owned by Administrators or SYSTEM (`GetAccessControl().GetOwner`) calls the normal `Shutdown()`, so `OnExit` saves settings, word lists and statistics. An event owned by anyone else is ignored, so a standard user can't close other users' Navpaky by creating the name first.
+Every Navpaky started from a machine root polls `EventWaitHandleAcl.TryOpenExisting` every 2 s (design decision) on a timer thread, and shuts down on the UI thread. That is one kernel call, and only in machine mode. An event that is set and owned by Administrators or SYSTEM (`GetAccessControl().GetOwner`) calls the normal `Shutdown()`, so `OnExit` saves settings, word lists and statistics. An event owned by anyone else, or one that denies the check, is ignored, so a standard user can't close other users' Navpaky by creating the name first.
 
 Velopack's own force-stop then finds nothing running, and the `current` swap succeeds.
 
@@ -150,6 +150,9 @@ The Options page's sign-in label stays. In all-users mode the hint says it appli
 - [The wizard runs elevated from the download folder, which the user can write to.] This is the usual exposure of downloaded installers: a DLL planted next to the executable. → The elevated path loads no WPF. Signed, non-extracting binaries come with V2 and V3. Recorded as a deferred finding.
 - [Any user can create `Global\NavpakyCloseForUpdate` first.] → The owner check (D6) ignores it. The worst case is that the elevated hook can't create the event, and the update fails as it does today.
 - [Other users' Navpaky stays closed after an update.] → Accepted (Non-Goals). The update keeps their data and sign-in entries.
+- **Open, needs a decision:** [The obsolete hook may run out of time.] Velopack 1.2.161 asks this hook to close Navpaky **before** it force-stops anything (`apply_windows_impl.rs`; the 2026-11-24 update logs show the same order), so updates don't have the uninstall's bug. But its 15 s also covers Navpaky's start. In one 2026-11-24 log, Navpaky reached its hook code about 7 s after launch, and 7 + 10 + 3 s is more than 15 s. If a Navpaky hangs, Velopack can end the hook before it stops that Navpaky, and the update can fail. In the 2026-11-30 uninstall runs, every Navpaky closed within 3 s of the request.
+- **Open, needs a decision:** [The updated hook may run out of time.] It moves Velopack's new Installed apps entry from the administrator's profile to HKLM. In the same log, from a build without our hook, Velopack killed this hook at 15 s. If that happens now, the HKLM version stays old and the administrator keeps a second entry. Both 2026-11-25 updates finished this step. No update has been checked with the final build, unsaved data and exit codes.
+- **Open, needs a decision:** [Reinstalling over an all-users install.] Velopack's setup force-stops the Navpaky processes it finds before any hook runs (`install.rs`), so unsaved data can be lost. It may miss a Navpaky in another session, and renaming the folder can then fail. This comes from the source only; it hasn't been tested.
 - [The over-the-shoulder flow shows no progress phases.] → Accepted. The page still shows Installing and the outcome.
 - [Machine mode is decided by the root's path.] → Only the wizard's all-users mode installs there, and the folder can't be changed in that mode.
 
