@@ -29,6 +29,7 @@ Velopack 1.2.161 source, read at tag `1.2.161`:
 **Non-Goals:**
 - Silent all-users installs for IT (`--all-users` switches, Intune, GPO): roadmap item C3.
 - Moving an existing per-user install to all users in place, or the reverse.
+- Updating an all-users install inside the app (owner decision, 2026-11-30: through the wizard, D8). There is no updater of our own.
 - Restarting other users' Navpaky after an update. They get it back at their next sign-in, or by starting it.
 - Removing other users' data or sign-in entries on uninstall.
 - Removing the single-file `%TEMP%` extraction (roadmap V2), see Risks.
@@ -80,13 +81,13 @@ A declined or timed-out prompt makes `Process.Start` throw `Win32Exception` (122
 ### D3. Machine registration (`MachineInstall`, Navpaky.Win32)
 One class owns every machine-wide artifact. Its keys sit under an injectable `RegistryKey` root, as in `SignInLaunch`, so tests use HKCU.
 
-- **Installed apps**: `RegisterEntry(root, version)` copies `DisplayName`, `DisplayIcon` and `Publisher` from Velopack's HKCU entry, if any. It writes `HKLM\…\Uninstall\navpaky-app` with:
+- **Installed apps**: copies `DisplayName`, `DisplayIcon` and `Publisher` from Velopack's HKCU entry, if any. This is the last step, so a complete entry means that everything else is registered. It writes `HKLM\…\Uninstall\navpaky-app` with:
   - `DisplayVersion`;
   - `InstallLocation`;
   - `UninstallString` = `"<root>\current\Navpaky.App.exe" --uninstall-all-users`;
   - `NoModify` = 1, `NoRepair` = 1.
 
-  It then deletes the HKCU entry. The same key name keeps `UninstallEntry` lookups simple.
+  `InstallLocation` is the last value it writes to the entry. It then deletes the HKCU entry. The same key name keeps `UninstallEntry` lookups simple.
 - **Shortcuts**: deletes Velopack's per-user `Programs\Navpaky.lnk` when it points into the root. It creates `%ProgramData%\Microsoft\Windows\Start Menu\Programs\Navpaky.lnk` → `<root>\Navpaky.exe` with the existing `DesktopShortcut.Create` (a shell link).
 - **Active Setup**: when sign-in is on, writes `HKLM\SOFTWARE\Microsoft\Active Setup\Installed Components\Navpaky` with:
   - `(default)` = `Navpaky`;
@@ -94,10 +95,10 @@ One class owns every machine-wide artifact. Its keys sit under an injectable `Re
   - `IsInstalled` = 1;
   - `StubPath` = `reg.exe add HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v Navpaky /t REG_SZ /d "\"<root>\Navpaky.exe\"" /f`.
 
-  This is the value `SignInLaunch` writes. When sign-in is off, it deletes the key.
+  This is the value `SignInLaunch` writes. When sign-in is off, it deletes the key. An all-users install that is already registered keeps this key as it is, whether it's there or not (D8).
 - **Unregister(root)**: deletes the HKLM entry, the Active Setup key and the shared shortcut.
 
-`reg.exe` keeps sign-in fast: Active Setup runs the stub synchronously before the desktop appears, and a cold Navpaky start extracts about 160 MB. `Version` never changes, so an update never re-runs the stub, and a user who turned the sign-in entry off keeps it off.
+`reg.exe` keeps sign-in fast: Active Setup runs the stub synchronously before the desktop appears, and a cold Navpaky start extracts about 160 MB. `Version` never changes, so an update never runs it again for a user whose stub has run or was marked done, and a user who turned the sign-in entry off keeps it off.
 
 The installing user's own choice comes from the install hook (D5). The hook also writes `HKCU\…\Active Setup\Installed Components\Navpaky\Version` = `1,0,0,0` (`MarkActiveSetupDone`), so the stub never overrides that choice at the next sign-in.
 
@@ -108,8 +109,7 @@ The installing user's own choice comes from the install hook (D5). The hook also
 
 Then:
 - `VelopackApp.Build().SetAutoApplyOnStartup(!machine)`. Per-user installs keep today's behaviour.
-- `OnBeforeUpdateFastCallback` (the obsolete hook, elevated, 15 s): in machine mode, closes Navpaky in every session (D6).
-- `OnAfterUpdateFastCallback` (elevated, after Velopack rewrote its entry): in machine mode, `RegisterEntry(root, version)` again. That bumps the HKLM version and deletes the approving administrator's HKCU entry.
+- The app only checks for updates (D8). It has no update hooks.
 - `OnBeforeUninstallFastCallback`: in machine mode, closes any Navpaky still running (D6; a fallback, see `--uninstall-all-users`) and calls `Unregister(root)`, then runs today's `Uninstaller`. The data question is for the elevated account.
 - `--uninstall-all-users`, checked before `VelopackApp`:
   - unelevated: re-starts itself with `runas` and the same argument, and exits. A declined prompt exits with 1223 and changes nothing.
@@ -127,7 +127,7 @@ When the administrator is the same account, Velopack's install hook (elevated, s
 `RunHookAgain` reads the version from the setup log. When the wizard can't read that log (D2), it reads `<root>\current\sq.version` instead (the `<version>` element Velopack writes). In machine mode, the hook also calls `MarkActiveSetupDone` and sets the user's sign-in entry per the choice (`SignInLaunch`, HKCU, as today).
 
 ### D6. Closing Navpaky in every session
-The elevated install step (before `Setup.exe` starts, D2), the obsolete hook, the elevated `--uninstall-all-users` (before Velopack starts) and, as a fallback, the uninstall hook close the others. All run elevated. The shared steps are in `Navpaky.Win32` (`SessionCloser`, `OtherSessions`, `CloseSignal`), which the wizard and the app both use; the Velopack hooks stay in the app. The steps:
+The elevated install step (before `Setup.exe` starts, D2), the elevated `--uninstall-all-users` (before Velopack starts) and, as a fallback, the uninstall hook close the others. All run elevated. The shared steps are in `Navpaky.Win32` (`SessionCloser`, `OtherSessions`, `CloseSignal`), which the wizard and the app both use; the uninstall hook stays in the app. The steps:
 1. Write the close request (`CloseSignal.Raise`): the QWORD value `Deadline` in the volatile key `HKLM\SOFTWARE\NavpakyCloseRequest`, always in the 64-bit view.
    - `Raise` deletes a key left from before and creates a new one with a protected access list: SYSTEM and Administrators get full control, Users get read access, and Administrators own it.
    - It refuses when anyone but Administrators or SYSTEM can write to `HKLM\SOFTWARE` or to the key itself. Windows' default permissions on `HKLM\SOFTWARE` pass this check; their full-control entry for `CREATOR OWNER` grants nothing on that key itself: the SID is a placeholder that Windows replaces on inheritance (Microsoft Learn, "Well-known SIDs"), and no account has it.
@@ -139,9 +139,9 @@ The elevated install step (before `Setup.exe` starts, D2), the obsolete hook, th
 
 When the request can't be raised, nobody was asked to close:
 - `--uninstall-all-users` and the install step stop nothing, start nothing and change nothing, and say that the uninstall or install could not start (D2, D4).
-- The hooks can't cancel Velopack, so they still stop the others at once. That can lose unsaved data, but a standard user can no longer cause it through the request.
+- The uninstall hook can't cancel Velopack, so it still stops the others at once. That can lose unsaved data, but a standard user can no longer cause it through the request.
 
-Only `--uninstall-all-users` and the install step act on the result; the hooks go on as before. In the obsolete hook, Velopack's 15 s also has to cover Navpaky's own start (see Risks).
+Only `--uninstall-all-users` and the install step act on the result; the uninstall hook goes on as before.
 
 Every Navpaky started from a machine root checks the request every 2 s (design decision) on a timer thread, and shuts down on the UI thread. That is one registry read, and only in machine mode. A request counts only if:
 - the key is owned by Administrators or SYSTEM, and no one else can write to it;
@@ -155,21 +155,45 @@ Anything else, also a key that can't be read, is no request, and Navpaky keeps r
 - A request left by a crash therefore lasts at most its remaining seconds of awake time after sleep or Fast Startup. In that time it can close Navpaky, which saves its data.
 - Not verified: whether the clock restarts at zero after Fast Startup. If it does, an old deadline counts only while it is at most 15 s ahead of the new clock, so for at most 15 s.
 
-Velopack's own force-stop then finds nothing running, and the `current` swap succeeds.
+Velopack's own force-stop then normally finds nothing running, and renaming the install folder doesn't fail on a running Navpaky.
 
 *Alternatives:*
 - Kill only: loses up to 60 s of statistics, the save period, and the debounced word lists.
 - A `Global\` event: any user can create its name first. An owner check keeps that user from closing anyone, but it also hides an administrator's request, so every Navpaky is stopped without saving.
 - Checking the writer's process instead of a deadline: see above.
-- A per-session `Local\` event: the elevated hook would have to open other sessions' namespaces.
+- A per-session `Local\` event: the elevated step would have to open other sessions' namespaces.
 
 ### D7. Wizard texts
 New strings in `Strings.resx` and `Strings.uk.resx`:
 - the two mode labels;
-- the all-users warning: UAC now, a password for non-administrators, UAC at every update, the prompt cancels itself after about 2 minutes, and it accepts the active keyboard layout;
+- the all-users warning: UAC now, a password for non-administrators, updates through the wizard with UAC each time, the prompt cancels itself after about 2 minutes, and it accepts the active keyboard layout;
 - the two "existing install" reasons.
 
-The Options page's sign-in label stays. In all-users mode the hint says it applies to every user's first sign-in.
+The Options page's sign-in label stays. In all-users mode the hint says it applies to every user's first sign-in. When the all-users install is already registered, it says instead that the choice applies to the user's own account only (D8).
+
+### D8. Updates of an all-users install go through the wizard
+Owner decision, 2026-11-30. Velopack's in-app update of a Program Files install starts its updater elevated, and its two update hooks have 15 s each. That isn't enough time to close every session and register the new version (see the A5 log below). With the wizard, our own elevated step closes every Navpaky first (D2), registers the result (D3) and isn't tied to those limits.
+
+**In the app.** `AllUsersUpdates` replaces `VelopackUpdates` as the update service when the root is the machine root.
+- It only checks, at today's times and from the same fixed HTTPS source. `NavpakyUpdateManager` still filters out the same and lower versions. It has no code that downloads a package or starts Velopack's updater, so hiding the menu action isn't what prevents an update.
+- When there is a newer version, its status is `NewVersion`. The tray item then reads "Get the new version" and opens `InstallSource.ReleasesPage`, a fixed address and never a link from the feed. Navpaky keeps running, and no UAC prompt appears. If the browser can't be opened, the item stays. As with a downloaded update, no more checks run until Navpaky restarts, so a failed check can't hide the offer.
+- Nothing is downloaded, so Navpaky checks no package. What protects the wizard download is HTTPS and the publisher that Windows shows in the administrator prompt. A person has to check that publisher; it isn't an automatic check.
+- The machine-mode before-update and after-update hooks are gone. `SetAutoApplyOnStartup(!machine)` and the uninstall hook stay. Running Velopack's updater directly isn't a supported way to update an all-users install: nothing saves other users' data first, and the HKLM version stays old. Hiding the menu action isn't a security boundary: anyone who can get an administrator's approval can still run that updater.
+
+**A5 log, the reason the hooks are gone** (`i2\a5-updated-hook-timeout.txt` in the lab evidence; Velopack 1.2.161, a build without our hooks). The obsolete hook took 6.9 s from launch to exit; 7 s + 10 s + 3 s is more than its 15 s. For the updated hook, "About to launch" is at 15:29:40, "Waiting 15000ms" at 15:29:56 and the kill at 15:30:12. Velopack writes the second line after `CreateProcessW` returns (`process_win.rs`), so about 16 s passed before its limit started, and the limit itself then ran out. The log doesn't show why process creation was slow or how far the hook got.
+
+**Sign-in setup of other users.** The wizard presets its sign-in choice from the settings of the person who runs it, so an update must not apply it to everyone.
+- Before it starts `Setup.exe`, the elevated step checks whether the all-users install is already registered: the HKLM entry's `InstallLocation` is its own `%ProgramFiles%\Navpaky`. It takes nothing new from the unelevated side. If it is registered, it doesn't touch the Active Setup key, whether it's there or not.
+- Files alone don't count. `InstallLocation` is written last (D3), so if an earlier attempt left files but didn't finish registering, a retry sets up Active Setup as a fresh install does. `Update.exe` isn't checked: a stopped setup can leave it missing, and Retry must still keep the other users' setup.
+- The Options hint uses the same check of the HKLM entry. The wizard user's choice still applies to their own account, through the install hook (D5). To change the setup for everyone, uninstall and install again.
+
+**After the wizard finishes**, HKLM has one entry with the installed version, and the approving administrator has no HKCU entry.
+
+**If registration fails**, the elevated step doesn't exit with 0, so the wizard reports a failure and offers Retry. The new files are already in place; the failure text "Everything is as it was before" is then wrong about them. For a first install, the entry may be missing, and then Retry sets up Active Setup with the wizard's choice. For an update, the old HKLM entry may still show the old version, next to Velopack's HKCU entry in the administrator's profile, until a Retry succeeds. Retry closes every Navpaky again, installs the same version over the new files and registers again.
+
+*Alternatives:*
+- Our own elevated updater, run from outside the install folder: a new elevated process that has to check packages again and restart Navpaky unelevated. Not wanted (owner decision).
+- A helper started by a hook: Velopack moves on after 15 s whatever the helper does.
 
 ## Risks / Trade-offs
 
@@ -178,8 +202,9 @@ The Options page's sign-in label stays. In all-users mode the hint says it appli
 - [A Navpaky that doesn't close within 10 s is stopped.] What it had not saved is lost. → Accepted: one that hangs must not block an approved uninstall or install.
 - [The close request can't be raised when someone other than Administrators or SYSTEM can write to `HKLM\SOFTWARE`.] The uninstall or all-users install then doesn't start. → Accepted. Windows' default permissions don't allow it, and on such a PC that account could change far more than Navpaky's request.
 - [Other users' Navpaky stays closed after an update.] → Accepted (Non-Goals). The update keeps their data and sign-in entries.
-- **Open, to be fixed in this change; the design isn't chosen yet:** [The obsolete hook may run out of time.] Velopack 1.2.161 asks this hook to close Navpaky **before** it force-stops anything (`apply_windows_impl.rs`; the 2026-11-24 update logs show the same order), so updates don't have the uninstall's bug. But its 15 s also covers Navpaky's start. In the A5 log (`i2\a5-updated-hook-timeout.txt` in the lab evidence), the hook, which had no code of ours, took 6.9 s from launch to exit, and 7 + 10 + 3 s is more than 15 s. If a Navpaky hangs, Velopack can end the hook before it stops that Navpaky, and the update can fail. In the 2026-11-30 uninstall runs, every Navpaky closed within 3 s of the request.
-- **Open, to be fixed in this change; the design isn't chosen yet:** [The updated hook may run out of time.] It moves Velopack's new Installed apps entry from the administrator's profile to HKLM. In the same log, from a build without our hook, "About to launch" is at 15:29:40, "Waiting 15000ms" at 15:29:56, and the kill at 15:30:12. Velopack writes the second line after `CreateProcessW` returns (`process_win.rs`), so about 16 s passed before its 15 s limit started, and the limit itself then ran out. The log doesn't show why process creation was slow, how much of that time the process ran, or how far it got. It has no line from the hook's own process, which doesn't prove that the process never reached its code. If the hook is killed now, the HKLM version stays old and the administrator keeps a second entry. Both 2026-11-25 updates finished this step. No update has been checked with the final build, unsaved data and exit codes.
+- [All-users installs update only when someone downloads and runs the wizard.] They can stay on an old version longer. → Accepted (owner decision). The tray offers the new version to every user.
+- [An older wizard runs over a newer all-users install.] The wizard doesn't compare versions, and Velopack's setup in silent mode overwrites without asking (`dialogs.rs`, `show_overwrite_repair_dialog`), so it installs the older version. → Not changed here. From the source only.
+- [Someone runs Velopack's own `navpaky-app-win-Setup.exe` from the releases page instead of `NavpakySetup.exe`.] It doesn't look for an all-users install (`install.rs`). It adds a second, per-user copy in `%LOCALAPPDATA%\navpaky-app` with its own Installed apps entry, which updates itself. `NavpakySetup.exe` then offers that user only their own copy. → Not changed here. From the source only.
 - [A Navpaky that starts after the install step's check.] Velopack's setup force-stops the Navpaky processes it finds before any hook runs (`install.rs`), so that Navpaky can lose unsaved data. If Velopack misses it in another session, renaming the folder can fail. → Accepted: the gap is the moment between the check and Velopack's own stop, and someone has to start Navpaky in it. The install step closes every Navpaky that was already running.
 - [After a refused install, the Navpaky copies that closed stay closed.] → Accepted: nothing else changed, and each user can start Navpaky again.
 - [The over-the-shoulder flow shows no progress phases.] → Accepted. The page still shows Installing and the outcome.

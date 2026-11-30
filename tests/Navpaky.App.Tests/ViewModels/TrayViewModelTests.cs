@@ -144,6 +144,7 @@ namespace Navpaky.App.Tests.ViewModels {
     [InlineData(nameof(UpdateStatus.Checking), "Checking for updates\u2026", false)]
     [InlineData(nameof(UpdateStatus.UpToDate), "Navpaky is up to date", true)]
     [InlineData(nameof(UpdateStatus.ReadyToRestart), "Restart to update", true)]
+    [InlineData(nameof(UpdateStatus.NewVersion), "Get the new version", true)]
     [InlineData(nameof(UpdateStatus.Failed), "Could not check for updates", true)]
     public void UpdateItemSaysWhereTheCheckStands(string status, string text, bool enabled) {
       _tray.Updates = Enum.Parse<UpdateStatus>(status);

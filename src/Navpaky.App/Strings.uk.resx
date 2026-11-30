@@ -81,6 +81,9 @@
   <data name="MenuUpToDate" xml:space="preserve">
     <value>У вас остання версія Navpaky</value>
   </data>
+  <data name="MenuGetNewVersion" xml:space="preserve">
+    <value>Отримати нову версію</value>
+  </data>
   <data name="MenuRestartToUpdate" xml:space="preserve">
     <value>Перезапустити для оновлення</value>
   </data>

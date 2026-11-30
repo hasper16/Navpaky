@@ -188,7 +188,7 @@
     <value>For all users</value>
   </data>
   <data name="FolderAllUsers" xml:space="preserve">
-    <value>Needs administrator rights. When the install starts, Windows asks for an administrator's approval; if your account isn't an administrator, an administrator types their password. Every update asks for this approval again. The prompt closes by itself after about 2 minutes, and the password field uses the keyboard layout that is on. Navpaky goes into Program Files for every account on this PC, and each user keeps their own settings.</value>
+    <value>Needs administrator rights. When the install starts, Windows asks for an administrator's approval; if your account isn't an administrator, an administrator types their password. To update, download and run the new wizard; it asks for this approval again. The prompt closes by itself after about 2 minutes, and the password field uses the keyboard layout that is on. Navpaky goes into Program Files for every account on this PC, and each user keeps their own settings.</value>
   </data>
   <data name="FolderModeMine" xml:space="preserve">
     <value>Navpaky is already installed for your account, so it can only be reinstalled for you.</value>
@@ -210,6 +210,9 @@
   </data>
   <data name="OptionsHint" xml:space="preserve">
     <value>You can change these later in Settings.</value>
+  </data>
+  <data name="OptionSignInOnlyMe" xml:space="preserve">
+    <value>Only for your account. It doesn't change the setup for other users.</value>
   </data>
   <data name="OptionSignIn" xml:space="preserve">
     <value>Start Navpaky when I sign in to Windows</value>

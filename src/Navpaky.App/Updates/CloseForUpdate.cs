@@ -1,5 +1,5 @@
 namespace Navpaky.App.Updates {
-  // Closes an all-users Navpaky when the elevated update or uninstall asks every session to
+  // Closes an all-users Navpaky when the elevated install or uninstall step asks every session to
   // (design D6 of add-machine-wide-install). Polling: the request exists only while it is needed.
   internal sealed class CloseForUpdate : IDisposable {
     // Design decision: often enough for the 10 s wait, one registry read per tick.

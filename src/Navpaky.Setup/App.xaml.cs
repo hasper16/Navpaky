@@ -61,7 +61,8 @@ namespace Navpaky.Setup {
           data,
           SetupPayload.RequiredBytes(),
           probe,
-          MachineInstall.MachineRoot);
+          MachineInstall.MachineRoot,
+          MachineInstall.ForThisPc().IsRegistered(MachineInstall.MachineRoot));
       var runner = new SetupRunner(SetupPayload.ExtractTo, new ProcessSetupLauncher());
       return new WizardViewModel(
           KeptItems.Find(data),

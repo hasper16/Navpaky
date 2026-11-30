@@ -8,10 +8,10 @@ namespace Navpaky.Win32 {
   /// changes its files (add-machine-wide-install, design D6).
   /// </summary>
   public sealed class SessionCloser {
-    // Design decision: inside the 15 s Velopack gives the obsolete hook.
+    // Design decision; with the stop, it must stay within the close request's lifetime.
     private static readonly TimeSpan _closeWait = TimeSpan.FromSeconds(10);
 
-    // Kill returns before the process is gone; 10 s + 3 s stays inside the 15 s limit.
+    // Kill returns before the process is gone.
     private static readonly TimeSpan _stopWait = TimeSpan.FromSeconds(3);
 
     private readonly Func<IDisposable> _raiseClose;
@@ -46,8 +46,8 @@ namespace Navpaky.Win32 {
     }
 
     /// <summary>
-    /// Closes the others for a Velopack hook, which can't cancel Velopack: when the request can't
-    /// be raised, they are stopped at once, and what they had not saved is lost.
+    /// Closes the others for the uninstall hook, which can't cancel Velopack: when the request
+    /// can't be raised, they are stopped at once, and what they had not saved is lost.
     /// </summary>
     public void CloseOrStop() {
       using IDisposable? raised = TryRaise();

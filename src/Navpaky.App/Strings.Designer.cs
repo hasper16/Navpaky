@@ -598,6 +598,15 @@ namespace Navpaky.App {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Get the new version.
+        /// </summary>
+        public static string MenuGetNewVersion {
+            get {
+                return ResourceManager.GetString("MenuGetNewVersion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Pause.
         /// </summary>
         public static string MenuPause {

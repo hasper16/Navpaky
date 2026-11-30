@@ -63,7 +63,7 @@ namespace Navpaky.Win32.Tests {
         velopack.SetValue("Publisher", "Someone");
       }
 
-      _install.RefreshEntry(_root, "0.2.0");
+      _install.Register(_root, "0.2.0", signIn: true);
 
       using RegistryKey entry = Registry.CurrentUser.OpenSubKey(_machineEntry)!;
       Assert.Equal("Navpaky (test)", entry.GetValue("DisplayName"));
@@ -73,13 +73,13 @@ namespace Navpaky.Win32.Tests {
     }
 
     [Fact]
-    public void RefreshingKeepsEarlierDisplayValuesAndBumpsTheVersion() {
+    public void RegisteringAgainKeepsEarlierDisplayValuesAndBumpsTheVersion() {
       using (RegistryKey velopack = Registry.CurrentUser.CreateSubKey(_userEntry)) {
         velopack.SetValue("Publisher", "Someone");
       }
 
-      _install.RefreshEntry(_root, "0.1.0");
-      _install.RefreshEntry(_root, "0.2.0");
+      _install.Register(_root, "0.1.0", signIn: true);
+      _install.Register(_root, "0.2.0", signIn: null);
 
       using RegistryKey entry = Registry.CurrentUser.OpenSubKey(_machineEntry)!;
       Assert.Equal("0.2.0", entry.GetValue("DisplayVersion"));
@@ -107,6 +107,50 @@ namespace Navpaky.Win32.Tests {
       _install.Register(_root, "0.1.0", signIn: false);
 
       Assert.Null(Registry.CurrentUser.OpenSubKey(_machineActiveSetup));
+    }
+
+    // An update must not change what other users get at their first sign-in.
+    [Fact]
+    public void AnUpdateKeepsActiveSetupExactlyAsItIs() {
+      _install.Register(_root, "0.1.0", signIn: true);
+      using (RegistryKey before =
+          Registry.CurrentUser.OpenSubKey(_machineActiveSetup, writable: true)!) {
+        before.SetValue("StubPath", "changed by an administrator");
+      }
+
+      _install.Register(_root, "0.2.0", signIn: null);
+
+      using RegistryKey after = Registry.CurrentUser.OpenSubKey(_machineActiveSetup)!;
+      Assert.Equal("changed by an administrator", after.GetValue("StubPath"));
+    }
+
+    [Fact]
+    public void AnUpdateKeepsActiveSetupAbsent() {
+      _install.Register(_root, "0.1.0", signIn: false);
+
+      _install.Register(_root, "0.2.0", signIn: null);
+
+      Assert.Null(Registry.CurrentUser.OpenSubKey(_machineActiveSetup));
+    }
+
+    [Fact]
+    public void IsRegisteredOnlyForItsOwnRoot() {
+      Assert.False(_install.IsRegistered(_root));
+
+      _install.Register(_root, "0.1.0", signIn: false);
+
+      Assert.True(_install.IsRegistered(_root.ToUpperInvariant() + @"\"));
+      Assert.False(_install.IsRegistered(_root + "2"));
+    }
+
+    // Its files are there, but a retry must still set up sign-in for every user.
+    [Fact]
+    public void AnUnfinishedRegistrationDoesNotCount() {
+      Directory.Delete(_common);
+
+      Assert.ThrowsAny<Exception>(() => _install.Register(_root, "0.1.0", signIn: true));
+
+      Assert.False(_install.IsRegistered(_root));
     }
 
     [Fact]

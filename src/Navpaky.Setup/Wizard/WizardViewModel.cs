@@ -187,6 +187,18 @@ namespace Navpaky.Setup.Wizard {
       set => Set(ref _desktopShortcut, value);
     }
 
+    // Who the sign-in choice is for, in an all-users install: an update keeps the setup of the
+    // other users (design D8 of add-machine-wide-install).
+    public string? SignInScope {
+      get {
+        if (!ForAllUsers) {
+          return null;
+        }
+
+        return _folders.AllUsersRegistered ? "OptionSignInOnlyMe" : "OptionSignInAllUsers";
+      }
+    }
+
     // What the kept settings had, shown as a hint after "Use previous settings"; null otherwise.
     public bool? SignInBefore => Previous()?.LaunchAtSignIn;
 

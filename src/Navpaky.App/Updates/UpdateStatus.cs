@@ -12,6 +12,9 @@ namespace Navpaky.App.Updates {
     // A verified newer version is downloaded and applies on restart.
     ReadyToRestart,
 
+    // All users: a newer version exists; the wizard installs it.
+    NewVersion,
+
     // The feed could not be read, or the download was discarded.
     Failed,
   }

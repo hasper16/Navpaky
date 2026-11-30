@@ -207,6 +207,53 @@ namespace Navpaky.Setup.Tests {
       });
     }
 
+    [Theory]
+    [InlineData(
+        false,
+        UiLanguage.English,
+        "For all users: it turns on at each user's first sign-in, and each user can turn it off.")]
+    [InlineData(
+        true,
+        UiLanguage.English,
+        "Only for your account. It doesn't change the setup for other users.")]
+    [InlineData(
+        true,
+        UiLanguage.Ukrainian,
+        "Лише для вашого облікового запису. Для інших користувачів нічого не зміниться.")]
+    public void TheSignInHintSaysWhoTheChoiceIsFor(
+        bool registered, UiLanguage language, string expected) {
+      Sta.Run(() => {
+        (WizardWindow window, WizardViewModel model) =
+            Open(kept: null, allUsersRegistered: registered);
+        try {
+          model.Language = language;
+          model.ForAllUsers = true;
+          Walk(model, WizardPage.Options);
+
+          Assert.Equal(expected, window.SignInRow.Hint);
+        } finally {
+          window.Close();
+        }
+      });
+    }
+
+    [Theory]
+    [InlineData(UiLanguage.English, "To update, download and run the new wizard")]
+    [InlineData(UiLanguage.Ukrainian, "Щоб оновити, завантажте й запустіть новий майстер")]
+    public void TheAdministratorWarningSaysHowUpdatesWork(UiLanguage language, string expected) {
+      Sta.Run(() => {
+        (WizardWindow window, WizardViewModel model) = Open(kept: null);
+        try {
+          model.Language = language;
+          Sta.Flush();
+
+          Assert.Contains(expected, window.FolderAllUsers.Text, StringComparison.Ordinal);
+        } finally {
+          window.Close();
+        }
+      });
+    }
+
     [Fact]
     public void AnExistingInstallDisablesTheModeAndSaysWhy() {
       string existing = Path.Join(_root, "navpaky-app");
@@ -313,14 +360,18 @@ namespace Navpaky.Setup.Tests {
     }
 
     private (WizardWindow Window, WizardViewModel Model) Open(
-        KeptItems? kept, FakeFolders? probe = null, string? existing = null) {
+        KeptItems? kept,
+        FakeFolders? probe = null,
+        string? existing = null,
+        bool allUsersRegistered = false) {
       var folders = new WizardFolders(
           existing is null ? null : new ExistingInstall(existing, ForAllUsers: false),
           Path.Join(_root, "Programs", "Navpaky"),
           _data,
           230_000_000,
           probe ?? new FakeFolders { Free = 40_000_000_000 },
-          Path.Join(_root, "Program Files", "Navpaky"));
+          Path.Join(_root, "Program Files", "Navpaky"),
+          allUsersRegistered);
       var model = new WizardViewModel(
           kept,
           folders,

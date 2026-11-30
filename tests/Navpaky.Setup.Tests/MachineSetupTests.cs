@@ -13,15 +13,23 @@ namespace Navpaky.Setup.Tests {
     private readonly string _machine;
     private readonly string _work;
     private readonly Launcher _launcher = new();
-    private readonly List<(string Root, string Version, bool SignIn)> _registered = [];
+    private readonly List<(string Root, string Version, bool? SignIn)> _registered = [];
     private readonly List<string> _steps = [];
     private Func<bool> _close = () => true;
+    private bool _isRegistered;
+    private Exception? _registerFails;
 
     public MachineSetupTests() {
       _temp = Directory.CreateDirectory(Path.Join(_root, "Temp")).FullName;
       _machine = Path.Join(_root, "Program Files", "Navpaky");
       _work = Path.Join(_temp, $"navpaky-setup-{_attempt:N}");
     }
+
+    public static TheoryData<Exception> RegistrationFailures => [
+        new IOException(),
+        new UnauthorizedAccessException(),
+        new System.Security.SecurityException(),
+    ];
 
     public static TheoryData<Exception> CloseFailures => [
         new UnauthorizedAccessException(),
@@ -76,7 +84,7 @@ namespace Navpaky.Setup.Tests {
       Assert.Equal(
           [(exe, $"--silent|--log|{Path.Join(_work, "setup.log")}|--installto|{_machine}")],
           _launcher.Runs.Select(run => (run.Exe, string.Join('|', run.Args))));
-      Assert.Equal([(_machine, "0.2.0", true)], _registered);
+      Assert.Equal([(_machine, "0.2.0", (bool?)true)], _registered);
       Assert.False(File.Exists(exe));
     }
 
@@ -89,6 +97,53 @@ namespace Navpaky.Setup.Tests {
       await Setup().RunAsync(_attempt, signIn: true);
 
       Assert.Equal(["extract", "close", "setup"], _steps);
+    }
+
+    // Decided before the setup starts: afterwards, the files of a first install are there too.
+    [Fact]
+    public async Task AFirstInstallSetsUpSignInForEveryUser() {
+      _launcher.Install = () => {
+        Installed("0.2.0");
+        _isRegistered = true;
+      };
+
+      await Setup().RunAsync(_attempt, signIn: true);
+
+      Assert.Equal([(_machine, "0.2.0", true)], _registered);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task AnUpdateKeepsTheSignInSetup(bool signIn) {
+      _isRegistered = true;
+      _launcher.Install = () => {
+        Installed("0.2.0");
+        _isRegistered = false;
+      };
+
+      Assert.Equal(0, await Setup().RunAsync(_attempt, signIn));
+
+      Assert.Equal([(_machine, "0.2.0", null)], _registered);
+    }
+
+    [Fact]
+    public async Task ARetryAfterAnUnfinishedRegistrationIsAFirstInstall() {
+      Installed("0.1.0");
+      _launcher.Install = () => Installed("0.2.0");
+
+      await Setup().RunAsync(_attempt, signIn: true);
+
+      Assert.Equal([(_machine, "0.2.0", true)], _registered);
+    }
+
+    [Theory]
+    [MemberData(nameof(RegistrationFailures))]
+    public async Task AFailedRegistrationFailsTheInstall(Exception failure) {
+      _registerFails = failure;
+      _launcher.Install = () => Installed("0.2.0");
+
+      Assert.Equal(1, await Setup().RunAsync(_attempt, signIn: true));
     }
 
     [Fact]
@@ -128,10 +183,10 @@ namespace Navpaky.Setup.Tests {
           elevated: true,
           _ => throw new IOException("disk full"),
           _launcher,
-          (root, version, signIn) => _registered.Add((root, version, signIn)),
+          Register,
           Close,
           _machine,
-          _temp) { CreateWorkFolder = PlainFolder };
+          _temp) { IsRegistered = () => _isRegistered, CreateWorkFolder = PlainFolder };
 
       Assert.Equal(1, await setup.RunAsync(_attempt, signIn: true));
       Assert.Empty(_steps);
@@ -145,10 +200,10 @@ namespace Navpaky.Setup.Tests {
           elevated: true,
           _ => throw new InvalidOperationException("must not extract"),
           _launcher,
-          (root, version, signIn) => _registered.Add((root, version, signIn)),
+          Register,
           Close,
           _machine,
-          _temp) { CreateWorkFolder = _ => false };
+          _temp) { IsRegistered = () => _isRegistered, CreateWorkFolder = _ => false };
 
       Assert.Equal(1, await refusing.RunAsync(_attempt, signIn: true));
       Assert.Empty(_steps);
@@ -176,6 +231,14 @@ namespace Navpaky.Setup.Tests {
       return true;
     }
 
+    private void Register(string root, string version, bool? signIn) {
+      if (_registerFails is not null) {
+        throw _registerFails;
+      }
+
+      _registered.Add((root, version, signIn));
+    }
+
     private bool Close() {
       _steps.Add("close");
       return _close();
@@ -200,10 +263,11 @@ namespace Navpaky.Setup.Tests {
             return exe;
           },
           _launcher,
-          (root, version, signIn) => _registered.Add((root, version, signIn)),
+          Register,
           Close,
           _machine,
           _temp) {
+        IsRegistered = () => _isRegistered,
         CreateWorkFolder = PlainFolder,
         Timeout = TimeSpan.FromMilliseconds(10),
         KillWait = TimeSpan.FromMilliseconds(10),

@@ -66,60 +66,44 @@ namespace Navpaky.Win32 {
     }
 
     /// <summary>
-    /// Registers a fresh all-users install: the Installed apps entry, the shared shortcut in place
-    /// of Velopack's per-user one, and Active Setup when Navpaky starts at sign-in.
+    /// Registers an all-users install: the shared shortcut in place of Velopack's per-user one,
+    /// Active Setup, and the Installed apps entry in place of the one Velopack wrote for the
+    /// current user.
     /// </summary>
     /// <param name="root">The install root.</param>
     /// <param name="version">The installed version.</param>
-    /// <param name="signIn">Whether every user's first sign-in turns on launch at sign-in.</param>
-    public void Register(string root, string version, bool signIn) {
-      RefreshEntry(root, version);
+    /// <param name="signIn">
+    /// <see langword="true" /> to turn on launch at sign-in at every user's first sign-in;
+    /// <see langword="false" /> to leave it off; <see langword="null" /> to keep Active Setup
+    /// exactly as it is, for an install that was already registered.
+    /// </param>
+    /// <remarks>
+    /// The entry comes last: <see cref="IsRegistered" /> takes it to mean that the rest is done.
+    /// </remarks>
+    public void Register(string root, string version, bool? signIn) {
       DesktopShortcut.Remove(Path.Join(_userPrograms, DesktopShortcut.FileName), root);
       DesktopShortcut.Create(Path.Join(_commonPrograms, DesktopShortcut.FileName), root);
-      if (signIn) {
-        using RegistryKey key = Create(_machine, _activeSetupKey);
-        key.SetValue(string.Empty, "Navpaky");
-        key.SetValue("Version", _activeSetupVersion);
-        key.SetValue("IsInstalled", 1, RegistryValueKind.DWord);
-
-        // reg.exe, not Navpaky: Active Setup runs the stub before the desktop appears. The value
-        // is the one SignInLaunch writes.
-        string launcher = Path.Join(root, "Navpaky.exe");
-        string stub = @"reg.exe add HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v Navpaky "
-            + $"/t REG_SZ /d \"\\\"{launcher}\\\"\" /f";
-        key.SetValue("StubPath", stub);
-      } else {
-        Delete(_machine, _activeSetupKey);
+      if (signIn is { } on) {
+        SetActiveSetup(root, on);
       }
+
+      WriteEntry(root, version);
     }
 
     /// <summary>
-    /// Writes the machine-wide Installed apps entry for a version and deletes the per-user entry
-    /// Velopack wrote for the current user, taking over its display values.
+    /// Returns whether an earlier <see cref="Register" /> for an install root finished. Files
+    /// alone don't count: a setup can leave them without registering the install.
     /// </summary>
     /// <param name="root">The install root.</param>
-    /// <param name="version">The installed version.</param>
-    public void RefreshEntry(string root, string version) {
-      using RegistryKey entry = Create(_machine, _entryKey);
-      using (RegistryKey? velopack = Open(_user, _entryKey)) {
-        foreach (string name in _displayValues) {
-          if (velopack?.GetValue(name) is string value) {
-            entry.SetValue(name, value);
-          }
-        }
-      }
-
-      if (entry.GetValue("DisplayName") is null) {
-        entry.SetValue("DisplayName", "Navpaky");
-      }
-
-      entry.SetValue("DisplayVersion", version);
-      entry.SetValue("InstallLocation", root);
-      string app = Path.Join(root, "current", "Navpaky.App.exe");
-      entry.SetValue("UninstallString", $"\"{app}\" --uninstall-all-users");
-      entry.SetValue("NoModify", 1, RegistryValueKind.DWord);
-      entry.SetValue("NoRepair", 1, RegistryValueKind.DWord);
-      Delete(_user, _entryKey);
+    /// <returns>
+    /// <see langword="true" /> if the Installed apps entry names that root; otherwise,
+    /// <see langword="false" />.
+    /// </returns>
+    public bool IsRegistered(string root) {
+      using RegistryKey? entry = Open(_machine, _entryKey);
+      return entry?.GetValue("InstallLocation") is string location
+          && Path.TrimEndingDirectorySeparator(location).Equals(
+              Path.TrimEndingDirectorySeparator(root), StringComparison.OrdinalIgnoreCase);
     }
 
     /// <summary>
@@ -151,6 +135,52 @@ namespace Navpaky.Win32 {
 
     private static void Delete(RegistryRoot root, string key) {
       root.Hive.DeleteSubKeyTree($@"{root.Software}\{key}", throwOnMissingSubKey: false);
+    }
+
+    private void SetActiveSetup(string root, bool signIn) {
+      if (!signIn) {
+        Delete(_machine, _activeSetupKey);
+        return;
+      }
+
+      using RegistryKey key = Create(_machine, _activeSetupKey);
+      key.SetValue(string.Empty, "Navpaky");
+      key.SetValue("Version", _activeSetupVersion);
+      key.SetValue("IsInstalled", 1, RegistryValueKind.DWord);
+
+      // reg.exe, not Navpaky: Active Setup runs the stub before the desktop appears. The value
+      // is the one SignInLaunch writes.
+      string launcher = Path.Join(root, "Navpaky.exe");
+      string stub = @"reg.exe add HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v Navpaky "
+          + $"/t REG_SZ /d \"\\\"{launcher}\\\"\" /f";
+      key.SetValue("StubPath", stub);
+    }
+
+    // Takes over the display values of the entry Velopack wrote for the current user, then
+    // deletes that entry.
+    private void WriteEntry(string root, string version) {
+      using RegistryKey entry = Create(_machine, _entryKey);
+      using (RegistryKey? velopack = Open(_user, _entryKey)) {
+        foreach (string name in _displayValues) {
+          if (velopack?.GetValue(name) is string value) {
+            entry.SetValue(name, value);
+          }
+        }
+      }
+
+      if (entry.GetValue("DisplayName") is null) {
+        entry.SetValue("DisplayName", "Navpaky");
+      }
+
+      entry.SetValue("DisplayVersion", version);
+      string app = Path.Join(root, "current", "Navpaky.App.exe");
+      entry.SetValue("UninstallString", $"\"{app}\" --uninstall-all-users");
+      entry.SetValue("NoModify", 1, RegistryValueKind.DWord);
+      entry.SetValue("NoRepair", 1, RegistryValueKind.DWord);
+
+      // Last: IsRegistered reads it.
+      entry.SetValue("InstallLocation", root);
+      Delete(_user, _entryKey);
     }
   }
 }

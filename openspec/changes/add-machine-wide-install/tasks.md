@@ -9,7 +9,7 @@
 
 - [x] 2.1 Test first: `CloseSignal`. `IsRaised` is false with no event, and true for an event created by `Raise` in the test, which runs elevated in CI and as a plain user locally. The owner check rejects an event whose owner is the current non-administrator user. Pass the event name in, so tests don't use the real one. Verify: `dotnet test tests/Navpaky.Win32.Tests --filter CloseSignal`.
 - [x] 2.2 `App` polls the signal every 2 s when started from a machine root and calls `Shutdown()`. Test first through `CloseSignal` with an injected name and a short timer. Verify: `dotnet test tests/Navpaky.App.Tests --filter CloseForUpdate`.
-- [ ] 2.3 Test first: the close request is a volatile registry key with a deadline (design D6) instead of the event. Tests pass their own key. Cover:
+- [x] 2.3 Test first: the close request is a volatile registry key with a deadline (design D6) instead of the event. Tests pass their own key. Cover:
   - a missing, malformed, expired or too distant deadline, and the limits;
   - the owner and access list of the key and its parent, and a key that can't be read;
   - raising, reading back, ending it once or twice, a leftover key with other permissions, and a newer request that ending the older one keeps.
@@ -57,9 +57,16 @@
 
   Verify: `dotnet test tests/Navpaky.Setup.Tests --filter "MachineSetup|SetupRunner|WizardViewModel|WizardWindow"` and a Release build with no warnings.
 
-## 6. Checks and docs
+## 6. Updates through the wizard (design D8)
 
-- [x] 6.1 Run in the NavpakyLab VM from checkpoint `staged`, with a wizard and 0.1.0 → 0.2.0 feed built from this branch:
+- [x] 6.1 Test first: `AllUsersUpdates` reports a newer version without downloading it, and the same or a lower one as up to date; a failed check is reported. Its restart does nothing. The scheduler keeps the offer, and the tray item opens the releases page without a check or a restart. Add the tray label (English and Ukrainian) and use the service for the machine root. Per-user tests pass unchanged. Verify: `dotnet test tests/Navpaky.App.Tests --filter "Updates|TrayViewModel"`.
+- [x] 6.2 Remove the machine-mode update hooks and the code only they used. Keep the uninstall hook and `SetAutoApplyOnStartup(!machine)`. Verify: `dotnet test tests/Navpaky.App.Tests --filter MachineHooks` and a Release build with no warnings.
+- [x] 6.3 Test first: `MachineInstall` writes the Installed apps entry last and its `InstallLocation` last, `IsRegistered` compares it with the root, and `Register` can keep Active Setup as it is, on or off. `MachineSetup` checks this before the setup starts. A retry after an unfinished first install sets up Active Setup, and a failed registration is a failed install. Verify: `dotnet test tests/Navpaky.Win32.Tests --filter MachineInstall` and `dotnet test tests/Navpaky.Setup.Tests --filter MachineSetup`.
+- [x] 6.4 Test first: the Options hint says that the sign-in choice applies only to this account when the all-users install is registered, and the Folder page says that updates go through the wizard (English and Ukrainian). Verify: `dotnet test tests/Navpaky.Setup.Tests --filter WizardWindow`.
+
+## 7. Checks and docs
+
+- [x] 7.1 Run in the NavpakyLab VM from checkpoint `staged`, with a wizard and 0.1.0 → 0.2.0 feed built from this branch:
   - an admin installs for all users: one UAC prompt naming the wizard; HKLM entry, no HKCU entry, shared link, Active Setup;
   - NavpakyTest signs in: autostart and Welcome; turns autostart off with no prompt;
   - a pending update at start: no prompt;
@@ -76,11 +83,21 @@
   - an update while NavpakyTest's Navpaky ran;
   - a declined and an approved uninstall.
 
-  The parts that need a sign-in or an administrator's approval also ran the same day, in the VM with owner-approved empty-password lab accounts, and passed. They are recorded in `deferred-by-hand.md`: the standard user's install through another administrator's consent, a second user's first sign-in, the tray update with two users signed in, and the uninstall from Installed apps. The declined update prompt passed on 2026-11-29 (23ddb36). The uninstall while another user's Navpaky runs failed the same day: Velopack killed the uninstalling user's Navpaky before the hook, and its unsaved data was lost. 677c31c fixes it, and the check passed with that build on 2026-11-30, with unsaved words in both sessions. A new user's first sign-in after the uninstall passed the same day. An update with the final build has not been checked with unsaved data and exit codes (see the open risks in `design.md`).
-- [x] 6.2 Add an "All-users install" section to `docs/manual-tests/deferred-by-hand.md`: an over-the-shoulder password install by a standard user, and a declined UAC at Install, at update and at uninstall. Verify: the section exists.
-- [x] 6.3 Run the ponytail review of the branch and the `security-audit` review in guidance mode. Areas: installer, elevation, process execution. Record it in the PR body and fix or defer each finding. Verify: the PR body has the `## Security review` section with the reviewed commit.
+  The parts that need a sign-in or an administrator's approval also ran the same day, in the VM with owner-approved empty-password lab accounts, and passed. They are recorded in `deferred-by-hand.md`: the standard user's install through another administrator's consent, a second user's first sign-in, the tray update with two users signed in, and the uninstall from Installed apps. The declined update prompt passed on 2026-11-29 (23ddb36). The uninstall while another user's Navpaky runs failed the same day: Velopack killed the uninstalling user's Navpaky before the hook, and its unsaved data was lost. 677c31c fixes it, and the check passed with that build on 2026-11-30, with unsaved words in both sessions. A new user's first sign-in after the uninstall passed the same day. These update checks used the in-app update, which D8 replaces.
+- [x] 7.2 Add an "All-users install" section to `docs/manual-tests/deferred-by-hand.md`: an over-the-shoulder password install by a standard user, and a declined UAC at Install, at update and at uninstall. Verify: the section exists.
+- [x] 7.3 Run the ponytail review of the branch and the `security-audit` review in guidance mode. Areas: installer, elevation, process execution. Record it in the PR body and fix or defer each finding. Verify: the PR body has the `## Security review` section with the reviewed commit.
 
-- [ ] 6.4 Run these in the VM on the final build, with process times and exit codes logged: the uninstall with unsaved data in two sessions, the order-only check and the first sign-in after the uninstall (all three passed on 677c31c, which is no longer the last code change), and the update and the reinstall with unsaved data. The update and the reinstall wait for the design decisions in `design.md`. Verify: evidence in `C:\Users\Public\NavpakyTest\hv\out\i2\`, results in `deferred-by-hand.md`.
+- [ ] 7.4 Run these in the VM on the final build, with process times and exit codes logged:
+  - an update through the wizard, 0.1.0 to 0.2.0, with unsaved data in two sessions;
+  - the same update from an install with sign-in off, with the wizard's option on: Active Setup stays absent;
+  - a reinstall of 0.2.0 with unsaved data in two sessions;
+  - a declined wizard prompt;
+  - the tray item of an all-users install, as a standard user;
+  - the close request, as a standard user;
+  - the uninstall with unsaved data in two sessions, the order-only check and the first sign-in after the uninstall (passed on 677c31c, which is no longer the last code change);
+  - a "Just for me" update from the tray.
+
+  Verify: evidence in `C:\Users\Public\NavpakyTest\hv\out\i2\`, results in `deferred-by-hand.md`.
 
 ## Workflow follow-up
 

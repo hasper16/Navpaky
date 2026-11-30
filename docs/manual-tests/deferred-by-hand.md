@@ -365,7 +365,8 @@ Run: 2026-11-25, Hyper-V NavpakyLab, uk-UA, wizard and feed of 60e1940. Lab acco
   - Active Setup ran: HKCU Run was set and Navpaky started with the Welcome.
   - Turning sign-in off in the Welcome raised no prompt and removed the Run entry.
   - After the 0.2.0 update and a sign-out and sign-in, there was still no Run entry, Active Setup did not run again, and Navpaky did not start.
-- [x] **Update from the tray while two users are signed in.** Start from 0.1.0 (restore the checkpoint taken after the install, or uninstall and install 0.1.0 again): the feed offers nothing to a 0.2.0 install. Sign in both accounts and start Navpaky in each. In one session choose "Restart to update" and approve as an administrator.
+- [x] **Update from the tray while two users are signed in.** **Replaced (design D8):** an all-users install now updates through the wizard. This step and its result are about the earlier in-app update.
+  Start from 0.1.0 (restore the checkpoint taken after the install, or uninstall and install 0.1.0 again): the feed offers nothing to a 0.2.0 install. Sign in both accounts and start Navpaky in each. In one session choose "Restart to update" and approve as an administrator.
   Expected:
   - the other user's Navpaky closes;
   - the update applies and the Navpaky that asked for it restarts in the new version;
@@ -376,7 +377,8 @@ Run: 2026-11-25, Hyper-V NavpakyLab, uk-UA, wizard and feed of 60e1940. Lab acco
   - NavpakyTest's Navpaky in the other session closed after saving its settings.
   - 0.2.0 applied, and NavpakyTest2's Navpaky restarted.
   - HKLM shows 0.2.0 with one entry; NavConsent has no HKCU entry.
-- [x] **Declined update prompt.** Restore 0.1.0 as above, start Navpaky with the test feed, wait for the update, choose "Restart to update" and answer No.
+- [x] **Declined update prompt.** **Replaced (design D8):** an all-users install now updates through the wizard. This step and its result are about the earlier in-app update.
+  Restore 0.1.0 as above, start Navpaky with the test feed, wait for the update, choose "Restart to update" and answer No.
   Expected: Navpaky comes back in 0.1.0 and still offers the update, and its next start asks for no approval.
 
   2026-11-29: pass with 23ddb36 (NavpakyLab, NavpakyTest, uk-UA; evidence `j2-*`).
@@ -413,8 +415,21 @@ Run: 2026-11-25, Hyper-V NavpakyLab, uk-UA, wizard and feed of 60e1940. Lab acco
   **Rerun needed on the final build:** this and the order check passed on 677c31c, and the uninstall code has changed since (task 3.4).
 - [ ] **Uninstall while a Navpaky can't be closed.** Needs a Navpaky that survives being stopped. There is no known way to set that up in the VM without changing security settings, so only unit tests cover it.
   Expected: a message says that Navpaky is still running and nothing was removed; Program Files\Navpaky, the entry, the shared shortcut and Active Setup stay, and `Update.exe` doesn't start. When closing fails with an error, the message says only that the uninstall couldn't start and nothing was removed.
+- [ ] **Update through the wizard while Navpaky runs in two sessions.** Install 0.1.0 for all users with sign-in on. Close the Welcome in both sessions. Run the 0.2.0 wizard as a standard user, count new words in both sessions just before the approval, and approve as another administrator.
+  Expected:
+  - both Navpaky exit with code 0 before `Setup.exe` starts, and the new words are saved on exit, not by the 60 s save;
+  - the Options hint says that the sign-in choice is only for this account;
+  - afterwards there is one HKLM entry showing 0.2.0 and no HKCU entry for the approving administrator;
+  - the Active Setup key and the other user's Run entry haven't changed;
+  - before and after, `icacls` shows no write access for standard users on `Program Files\Navpaky`, `current` and `Update.exe`.
+- [ ] **Sign-in setup kept off.** Make the same update from an install with sign-in off, with the wizard's sign-in option on.
+  Expected: there is still no Active Setup key, the other user gets no Run entry, and the user who ran the wizard gets launch at sign-in.
+- [ ] **New version in the tray, all users.** As a standard user, run an all-users 0.1.0 with the test feed offering 0.2.0, and choose the new tray item. Then restart Navpaky.
+  Expected: the item reads "Get the new version" / "Отримати нову версію" and opens the releases page. No UAC prompt appears, no package is downloaded, no `Update.exe` starts, and Navpaky keeps running. Nothing is applied after the restart.
+- [ ] **"Just for me" update from the tray.** Update a per-user install from 0.1.0 to 0.2.0 with "Restart to update".
+  Expected: Navpaky restarts as 0.2.0 with no UAC prompt, and the settings stay.
 - [ ] **Reinstall for all users while Navpaky runs in two sessions.** Install the same version again through the wizard, with Navpaky running in both sessions. Close the Welcome in both first, and count new words in each just before approving.
-  Expected: after the approval, both Navpaky exit with code 0 before `Setup.exe` starts. The new words are saved on exit, not by the 60 s save. The wizard reaches Done. With the prompt declined, every Navpaky keeps running and the install is unchanged.
+  Expected: after the approval, both Navpaky exit with code 0 before `Setup.exe` starts. The new words are saved on exit, not by the 60 s save. The wizard reaches Done, with the same final state as the update above. With the prompt declined, every Navpaky keeps running and the install is unchanged.
 - [ ] **Install while a Navpaky can't be closed.** As for "Uninstall while a Navpaky can't be closed", only unit tests cover this.
   Expected: the wizard says that Navpaky is still running and nothing was changed, and offers Retry and Close. `Setup.exe` doesn't start, and the install stays as it was. When closing fails with an error, the wizard says only that the install couldn't start and nothing was changed.
 - [ ] **Close request as a standard user.** With an all-users install, as a standard user, try to:

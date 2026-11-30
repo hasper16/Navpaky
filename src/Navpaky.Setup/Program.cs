@@ -25,7 +25,9 @@ namespace Navpaky.Setup {
           (root, version, on) => MachineInstall.ForThisPc().Register(root, version, on),
           SessionCloser.For(MachineInstall.MachineRoot).Close,
           MachineInstall.MachineRoot,
-          Path.GetTempPath());
+          Path.GetTempPath()) {
+        IsRegistered = () => MachineInstall.ForThisPc().IsRegistered(MachineInstall.MachineRoot),
+      };
       return setup.RunAsync(attempt, signIn).GetAwaiter().GetResult();
     }
   }

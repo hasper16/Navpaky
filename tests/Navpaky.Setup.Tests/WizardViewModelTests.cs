@@ -546,7 +546,8 @@ namespace Navpaky.Setup.Tests {
           _data,
           _needed,
           _folders,
-          _machineFolder);
+          _machineFolder,
+          AllUsersRegistered: false);
       return new WizardViewModel(
           kept,
           folders,

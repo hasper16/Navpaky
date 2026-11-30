@@ -154,6 +154,51 @@ namespace Navpaky.App.Tests.Updates {
       Assert.Equal(0, _updates.Restarts);
     }
 
+    // The offer stays after it was chosen: the browser may not have opened.
+    [Fact]
+    public void ChoosingANewVersionOnlyOpensTheReleasesPage() {
+      _updates.Result = UpdateStatus.NewVersion;
+      using UpdateScheduler scheduler = Started(automatic: true);
+      int opened = 0;
+
+      scheduler.Choose(() => opened++);
+      scheduler.Choose(() => opened++);
+
+      Assert.Equal((2, 1, 0), (opened, _updates.Checks, _updates.Restarts));
+      Assert.Equal(UpdateStatus.NewVersion, scheduler.Status);
+    }
+
+    // A later check that fails must not take the offer away.
+    [Fact]
+    public void ANewVersionIsNotCheckedAgain() {
+      _updates.Result = UpdateStatus.NewVersion;
+      using UpdateScheduler scheduler = Started(automatic: true);
+
+      _clock.Advance(TimeSpan.FromHours(24));
+      scheduler.CheckNow();
+
+      Assert.Equal(1, _updates.Checks);
+    }
+
+    [Fact]
+    public void ChoosingAReadyUpdateRestarts() {
+      _updates.Result = UpdateStatus.ReadyToRestart;
+      using UpdateScheduler scheduler = Started(automatic: true);
+
+      scheduler.Choose(() => throw new InvalidOperationException());
+
+      Assert.Equal((1, 1), (_updates.Checks, _updates.Restarts));
+    }
+
+    [Fact]
+    public void OtherwiseChoosingTheItemChecks() {
+      using UpdateScheduler scheduler = Started(automatic: false);
+
+      scheduler.Choose(() => throw new InvalidOperationException());
+
+      Assert.Equal((1, 0), (_updates.Checks, _updates.Restarts));
+    }
+
     [Fact]
     public void UninstalledNavpakyNeverChecks() {
       _updates.Available = false;

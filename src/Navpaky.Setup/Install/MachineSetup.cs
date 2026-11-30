@@ -21,18 +21,19 @@ namespace Navpaky.Setup.Install {
     private readonly bool _elevated;
     private readonly Func<string, string> _extractSetup;
     private readonly ISetupLauncher _launcher;
-    private readonly Action<string, string, bool> _register;
+    private readonly Action<string, string, bool?> _register;
     private readonly Func<bool> _closeOthers;
     private readonly string _machineRoot;
     private readonly string _tempRoot;
 
-    // register gets the install root, the installed version and the sign-in choice; closeOthers
+    // register gets the install root, the installed version and the sign-in choice for every user,
+    // null to keep the sign-in setup as it is; closeOthers
     // says whether every Navpaky under that root exited.
     public MachineSetup(
         bool elevated,
         Func<string, string> extractSetup,
         ISetupLauncher launcher,
-        Action<string, string, bool> register,
+        Action<string, string, bool?> register,
         Func<bool> closeOthers,
         string machineRoot,
         string tempRoot) {
@@ -49,6 +50,9 @@ namespace Navpaky.Setup.Install {
     public TimeSpan Timeout { get; init; } = TimeSpan.FromMinutes(5);
 
     public TimeSpan KillWait { get; init; } = TimeSpan.FromSeconds(30);
+
+    // Whether the all-users install is already registered, which an update must keep as it is.
+    public required Func<bool> IsRegistered { get; init; }
 
     // Creates the work folder so that only administrators can write to it, or says it couldn't;
     // tests replace it, since they run unelevated.
@@ -95,6 +99,10 @@ namespace Navpaky.Setup.Install {
 
         exe = _extractSetup(work);
 
+        // Decided before the setup changes anything. The wizard's sign-in choice comes from the
+        // settings of whoever runs it, so an update must not apply it to every user.
+        bool? signInForAll = IsRegistered() ? null : signIn;
+
         // Velopack's setup kills every Navpaky it finds before any hook runs, so they close, and
         // save, first. Nothing has changed yet; the exe and the work folder are deleted below.
         if (WhyNotClosed() is { } exitCode) {
@@ -112,10 +120,11 @@ namespace Navpaky.Setup.Install {
           return 1;
         }
 
-        _register(_machineRoot, version, signIn);
+        _register(_machineRoot, version, signInForAll);
         return 0;
       } catch (Exception e) when (e is IOException or UnauthorizedAccessException
-          or Win32Exception or System.Runtime.InteropServices.COMException) {
+          or Win32Exception or System.Security.SecurityException
+          or System.Runtime.InteropServices.COMException) {
         Trace.WriteLine($"All-users setup failed: {e.GetType().Name}");
         return 1;
       } finally {

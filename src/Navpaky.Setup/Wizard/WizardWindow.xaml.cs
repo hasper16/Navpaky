@@ -112,7 +112,7 @@ namespace Navpaky.Setup.Wizard {
       ShowWelcomeBack();
       ShowFolder();
       string signInHint = string.Join(" ", new[] {
-          _model.ForAllUsers ? Text("OptionSignInAllUsers") : null,
+          _model.SignInScope is { } scope ? Text(scope) : null,
           Was(_model.SignInBefore),
       }.OfType<string>());
       SignInRow.Hint = signInHint.Length > 0 ? signInHint : null;

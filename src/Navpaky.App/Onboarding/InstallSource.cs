@@ -7,7 +7,8 @@ namespace Navpaky.App.Onboarding {
   internal static class InstallSource {
     public const string SetupName = "navpaky-app-win-Setup.exe";
 
-    public static readonly string ReleasesPage = VelopackUpdates.Repository + "/releases/latest";
+    public static readonly string ReleasesPage =
+        NavpakyUpdateManager.Repository + "/releases/latest";
 
     public static string For(string exeFolder, Func<string, bool> fileExists) {
       string setup = Path.Join(exeFolder, SetupName);

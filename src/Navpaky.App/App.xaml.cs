@@ -664,7 +664,7 @@ namespace Navpaky.App {
     }
 
     private void StartUpdates() {
-      VelopackUpdates service = VelopackUpdates.FromReleases(() => Shutdown(), RecordIncident);
+      NavpakyUpdateManager manager = NavpakyUpdateManager.FromReleases();
 #if DEBUG
       // For the by-hand update checks: a local feed folder instead of GitHub Releases, and a
       // test publisher (subject, then issuing CA thumbprint) instead of the Navpaky one; a test CA
@@ -676,14 +676,16 @@ namespace Navpaky.App {
         var publisher = pin >= 0 && pin + 2 < args.Length
             ? new PublisherPin(args[pin + 1], [args[pin + 2]])
             : PublisherPin.None;
-        var manager = new NavpakyUpdateManager(
+        manager = new NavpakyUpdateManager(
             new SimpleFileSource(new DirectoryInfo(args[feed + 1])),
             package => PackageSignature.Verify(
                 package, NavpakyPublisher.MainExe, publisher, checkRevocation: false));
-        service = new VelopackUpdates(
-            manager, () => Shutdown(), RecordIncident, TimeProvider.System);
       }
 #endif
+      IUpdateService service = MachineInstall.IsMachineRoot(Program.InstallRoot())
+          ? new AllUsersUpdates(manager)
+          : new VelopackUpdates(
+              manager, () => Shutdown(), RecordIncident, TimeProvider.System);
       _updates = new UpdateScheduler(
           service, TimeProvider.System, action => Dispatcher.BeginInvoke(action));
       _updates.StatusChanged += () => {
@@ -718,7 +720,8 @@ namespace Navpaky.App {
       _executableWatch.Start();
     }
 
-    // An all-users install closes in every session before an update (add-machine-wide-install).
+    // An all-users install closes in every session before the wizard installs over it and before
+    // it is uninstalled (add-machine-wide-install).
     private void StartCloseForUpdate() {
       if (!MachineInstall.IsMachineRoot(Program.InstallRoot())) {
         return;
@@ -731,13 +734,8 @@ namespace Navpaky.App {
       _closeForUpdate.Start();
     }
 
-    // The tray's update item checks for updates, or restarts into one that is ready.
     private void OnUpdatesItem() {
-      if (_updates?.Status == UpdateStatus.ReadyToRestart) {
-        _updates.RestartToUpdate();
-      } else {
-        _updates?.CheckNow();
-      }
+      _updates?.Choose(() => OpenWithShell(InstallSource.ReleasesPage));
     }
 
     private void RefreshTray() {

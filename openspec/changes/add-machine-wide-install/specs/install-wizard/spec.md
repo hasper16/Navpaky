@@ -18,9 +18,9 @@ Navpaky SHALL be installed through its own wizard, `NavpakySetup.exe`, drawn in 
 ## ADDED Requirements
 
 ### Requirement: Install mode
-The Folder page SHALL offer two modes: "Just for me", selected by default, and "For all users". "Just for me" keeps the per-user folder rules. "For all users" SHALL say that:
-- Windows asks for an administrator's approval when the install starts, and an account that isn't an administrator needs an administrator's password;
-- every update asks for that approval again;
+The Folder page SHALL offer two modes: "Just for me", selected by default, and "For all users". "For all users" SHALL say that:
+- Windows asks for an administrator's approval when the install starts, with an administrator's password for other accounts;
+- updates are installed with this wizard, and each one asks for that approval again;
 - Navpaky goes into `%ProgramFiles%\Navpaky` for every account on the PC, and each user keeps their own settings.
 
 #### Scenario: Default mode
@@ -33,7 +33,18 @@ The Folder page SHALL offer two modes: "Just for me", selected by default, and "
 
 #### Scenario: Back to just me
 - **WHEN** the user selects "For all users" and then "Just for me"
-- **THEN** the page shows the per-user folder again, without the warning
+- **THEN** the page shows the per-user folder again, with its rules and without the warning
+
+### Requirement: Sign-in choice over an all-users install
+When an all-users install is already registered, the sign-in hint on the Options page SHALL say that the choice applies only to the user's own account. Otherwise, for all users, it SHALL say that the choice applies at every user's first sign-in.
+
+#### Scenario: Update
+- **WHEN** Navpaky is installed for all users and any user reaches the Options page
+- **THEN** the sign-in hint says that the choice applies only to this account and doesn't change the setup for other users
+
+#### Scenario: First all-users install
+- **WHEN** no all-users install is registered and a user reaches the Options page with "For all users" selected
+- **THEN** the sign-in hint says that launch at sign-in turns on at each user's first sign-in
 
 ### Requirement: Folder rules for all users
 For all users, the target SHALL be `%ProgramFiles%\Navpaky`. The wizard SHALL still refuse it when it is not empty and holds no Navpaky install, and SHALL show the space needed and free, as for "Just for me". It SHALL NOT refuse it for being unwritable to the user: the setup runs with administrator rights.
@@ -80,7 +91,7 @@ When a Navpaky is still running after it was stopped, or closing fails, the setu
 - **THEN** the setup doesn't start, and the wizard says that the install couldn't start and nothing was changed, and does not say that Navpaky is running
 
 ### Requirement: Elevation for an all-users install
-For all users, pressing Install SHALL raise one UAC prompt for the Navpaky wizard. Everything that needs administrator rights SHALL run in that elevated wizard, with no window of its own. The elevated part SHALL NOT run, write or delete files at paths the unelevated user chose or can change. When the prompt is declined or times out, the wizard SHALL report the install as failed, change nothing, and offer Retry and Close. The user's own choices (interface language, sign-in, desktop shortcut, keep or start fresh) SHALL apply to the user who ran the wizard, also when an administrator approved with their own password.
+For all users, pressing Install SHALL raise one UAC prompt for the Navpaky wizard. Everything that needs administrator rights SHALL run in that elevated wizard, with no window of its own. The elevated part SHALL NOT run, write or delete files at paths the unelevated user chose or can change. When the prompt is declined or times out, the wizard SHALL report the install as failed, change nothing, and offer Retry and Close.
 
 #### Scenario: Approved
 - **WHEN** an administrator selects "For all users", presses Install and approves the UAC prompt
@@ -90,6 +101,9 @@ For all users, pressing Install SHALL raise one UAC prompt for the Navpaky wizar
 - **WHEN** the user presses Install for all users and declines the UAC prompt
 - **THEN** the wizard says the install failed and offers Retry and Close
 - **AND** nothing is installed and kept data is unchanged
+
+### Requirement: Own choices in an all-users install
+The choices in the wizard (interface language, sign-in, desktop shortcut, keep or start fresh) SHALL apply to the user who ran it, also when an administrator approved with their own password.
 
 #### Scenario: Standard user with an administrator's password
 - **WHEN** a standard user installs for all users and an administrator types their password at the prompt

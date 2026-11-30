@@ -30,14 +30,11 @@ namespace Navpaky.App {
         return StartAllUsersUninstall();
       }
 
-      // All users: a pending update is applied only from the tray, never at start or sign-in,
-      // where it would ask every user for an administrator's approval.
+      // All users: updates go through the wizard. A package left on the PC is never applied at
+      // start or sign-in, where it would ask every user for an administrator's approval.
       VelopackApp.Build()
           .SetAutoApplyOnStartup(!machine)
           .OnAfterInstallFastCallback(_ => ApplyInstall(machine))
-          .OnBeforeUpdateFastCallback(_ => InMachineMode(machine, hooks => hooks.BeforeUpdate()))
-          .OnAfterUpdateFastCallback(version => InMachineMode(
-              machine, hooks => hooks.AfterUpdate(version.ToString())))
           .OnBeforeUninstallFastCallback(_ => Uninstall(machine))
           .Run();
       var app = new App();
@@ -72,29 +69,18 @@ namespace Navpaky.App {
       }
     }
 
-    // Runs an elevated hook step of an all-users install; a per-user install has none. A step
-    // that fails leaves the rest of the update or uninstall to go on, as it did before.
-    private static void InMachineMode(bool machine, Action<MachineHooks> step) {
-      if (!machine) {
-        return;
-      }
-
+    // A step that fails leaves the rest of the uninstall to go on, as Velopack does anyway.
+    private static void UninstallForAllUsers() {
       try {
-        step(HooksForThisPc());
+        string root = InstallRoot();
+        new MachineHooks(
+            () => MachineInstall.ForThisPc().Unregister(root),
+            SessionCloser.For(root).CloseOrStop).BeforeUninstall();
       } catch (Exception e) when (e is IOException or UnauthorizedAccessException
           or System.Security.SecurityException
           or System.Runtime.InteropServices.COMException) {
-        Trace.WriteLine($"Navpaky could not finish an all-users step: {e.GetType().Name}");
+        Trace.WriteLine($"Navpaky could not finish the all-users uninstall: {e.GetType().Name}");
       }
-    }
-
-    private static MachineHooks HooksForThisPc() {
-      string root = InstallRoot();
-      MachineInstall install = MachineInstall.ForThisPc();
-      return new MachineHooks(
-          version => install.RefreshEntry(root, version),
-          () => install.Unregister(root),
-          SessionCloser.For(root).CloseOrStop);
     }
 
     private static int StartAllUsersUninstall() {
@@ -129,7 +115,10 @@ namespace Navpaky.App {
     }
 
     private static void Uninstall(bool machine) {
-      InMachineMode(machine, hooks => hooks.BeforeUninstall());
+      if (machine) {
+        UninstallForAllUsers();
+      }
+
       UseWindowsLanguage();
       new Uninstaller(
           DataFolders.ForCurrentUser(null),
