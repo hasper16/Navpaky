@@ -3,7 +3,6 @@ using System.IO;
 using System.Security;
 using System.Security.AccessControl;
 using System.Security.Principal;
-using System.Threading;
 using Microsoft.Win32;
 
 namespace Navpaky.Win32 {
@@ -54,7 +53,6 @@ namespace Navpaky.Win32 {
       // A leftover key would keep its own permissions, and might not be volatile.
       parent.DeleteSubKeyTree(_keyName, throwOnMissingSubKey: false);
       long deadline = Environment.TickCount64 + (long)_lifetime.TotalMilliseconds;
-      var raised = new Raised(root, deadline);
       using (RegistryKey key = parent.CreateSubKey(
           _keyName,
           RegistryKeyPermissionCheck.ReadWriteSubTree,
@@ -64,11 +62,11 @@ namespace Navpaky.Win32 {
       }
 
       if (!IsRaised(root)) {
-        raised.Dispose();
+        End(root, deadline);
         throw new UnauthorizedAccessException("Navpaky would not accept the close request.");
       }
 
-      return raised;
+      return new Raised(root, deadline);
     }
 
     /// <summary>
@@ -123,6 +121,24 @@ namespace Navpaky.Win32 {
       return who is SecurityIdentifier sid && sid.IsWellKnown(WellKnownSidType.CreatorOwnerSid);
     }
 
+    // Keeps a newer request of another elevated step. One that can't be deleted expires.
+    private static void End(RegistryRoot root, long deadline) {
+      try {
+        using RegistryKey? parent = root.Hive.OpenSubKey(root.Software, writable: true);
+        if (DeadlineIn(parent) == deadline) {
+          parent!.DeleteSubKeyTree(_keyName, throwOnMissingSubKey: false);
+        }
+      } catch (Exception e) when (e is SecurityException or UnauthorizedAccessException
+          or IOException) {
+        Trace.WriteLine($"Navpaky close request not ended: {e.GetType().Name}");
+      }
+    }
+
+    private static long? DeadlineIn(RegistryKey? parent) {
+      using RegistryKey? key = parent?.OpenSubKey(_keyName);
+      return key?.GetValue(_deadline) as long?;
+    }
+
     private static RegistrySecurity AdministratorsOnly() {
       var security = new RegistrySecurity();
       security.SetOwner(_administrators);
@@ -139,28 +155,8 @@ namespace Navpaky.Win32 {
     }
 
     private sealed class Raised(RegistryRoot root, long deadline) : IDisposable {
-      private int _ended;
-
-      // Keeps a newer request of another elevated step. One that can't be deleted expires.
       public void Dispose() {
-        if (Interlocked.Exchange(ref _ended, 1) != 0) {
-          return;
-        }
-
-        try {
-          using RegistryKey? parent = root.Hive.OpenSubKey(root.Software, writable: true);
-          if (DeadlineIn(parent) == deadline) {
-            parent!.DeleteSubKeyTree(_keyName, throwOnMissingSubKey: false);
-          }
-        } catch (Exception e) when (e is SecurityException or UnauthorizedAccessException
-            or IOException) {
-          Trace.WriteLine($"Navpaky close request not ended: {e.GetType().Name}");
-        }
-      }
-
-      private static long? DeadlineIn(RegistryKey? parent) {
-        using RegistryKey? key = parent?.OpenSubKey(_keyName);
-        return key?.GetValue(_deadline) as long?;
+        End(root, deadline);
       }
     }
   }

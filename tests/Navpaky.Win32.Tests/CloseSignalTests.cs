@@ -132,7 +132,7 @@ namespace Navpaky.Win32.Tests {
     public void RaisedByAnAdministratorUntilItEnds() {
       CreateAdministratorsParent();
 
-      IDisposable raised = CloseSignal.Raise(_root);
+      using IDisposable raised = CloseSignal.Raise(_root);
 
       Assert.True(CloseSignal.IsRaised(_root));
       raised.Dispose();
@@ -142,7 +142,7 @@ namespace Navpaky.Win32.Tests {
     [Fact]
     public void EndingTwiceIsHarmless() {
       CreateAdministratorsParent();
-      IDisposable raised = CloseSignal.Raise(_root);
+      using IDisposable raised = CloseSignal.Raise(_root);
 
       raised.Dispose();
       raised.Dispose();
@@ -177,7 +177,7 @@ namespace Navpaky.Win32.Tests {
     [Fact]
     public void EndingAnOlderRequestKeepsANewerOne() {
       CreateAdministratorsParent();
-      IDisposable older = CloseSignal.Raise(_root);
+      using IDisposable older = CloseSignal.Raise(_root);
       long written = Environment.TickCount64;
       Assert.True(SpinWait.SpinUntil(() => Environment.TickCount64 > written, 1000));
       using IDisposable newer = CloseSignal.Raise(_root);
