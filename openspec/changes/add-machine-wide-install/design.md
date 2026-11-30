@@ -87,7 +87,7 @@ One class owns every machine-wide artifact. Its keys sit under an injectable `Re
   - `UninstallString` = `"<root>\current\Navpaky.App.exe" --uninstall-all-users`;
   - `NoModify` = 1, `NoRepair` = 1.
 
-  `InstallLocation` is the last value it writes to the entry. It then deletes the HKCU entry. The same key name keeps `UninstallEntry` lookups simple.
+  It then deletes the HKCU entry, and only after that writes `InstallLocation`, the last step. The same key name keeps `UninstallEntry` lookups simple.
 - **Shortcuts**: deletes Velopack's per-user `Programs\Navpaky.lnk` when it points into the root. It creates `%ProgramData%\Microsoft\Windows\Start Menu\Programs\Navpaky.lnk` → `<root>\Navpaky.exe` with the existing `DesktopShortcut.Create` (a shell link).
 - **Active Setup**: when sign-in is on, writes `HKLM\SOFTWARE\Microsoft\Active Setup\Installed Components\Navpaky` with:
   - `(default)` = `Navpaky`;
@@ -128,12 +128,12 @@ When the administrator is the same account, Velopack's install hook (elevated, s
 
 ### D6. Closing Navpaky in every session
 The elevated install step (before `Setup.exe` starts, D2), the elevated `--uninstall-all-users` (before Velopack starts) and, as a fallback, the uninstall hook close the others. All run elevated. The shared steps are in `Navpaky.Win32` (`SessionCloser`, `OtherSessions`, `CloseSignal`), which the wizard and the app both use; the uninstall hook stays in the app. The steps:
-1. Write the close request (`CloseSignal.Raise`): the QWORD value `Deadline` in the volatile key `HKLM\SOFTWARE\NavpakyCloseRequest`, always in the 64-bit view.
-   - `Raise` deletes a key left from before and creates a new one with a protected access list: SYSTEM and Administrators get full control, Users get read access, and Administrators own it.
+1. Write the close request (`CloseSignal.Raise`): a QWORD deadline, in a value with a random name of its own, in the volatile key `HKLM\SOFTWARE\NavpakyCloseRequest`, always in the 64-bit view.
+   - `Raise` creates the key, or opens one that is already there, and sets its owner and a protected access list before it writes the value: SYSTEM and Administrators get full control, Users get read access, and Administrators own it. It never deletes the key, which another elevated step may be using. A key that an administrator made by hand may not be volatile; its requests expire all the same.
    - It refuses when anyone but Administrators or SYSTEM can write to `HKLM\SOFTWARE` or to the key itself. Windows' default permissions on `HKLM\SOFTWARE` pass this check; their full-control entry for `CREATOR OWNER` grants nothing on that key itself: the SID is a placeholder that Windows replaces on inheritance (Microsoft Learn, "Well-known SIDs"), and no account has it.
    - The deadline is 15 s ahead in `Environment.TickCount64` time, a little more than the 13 s of waits below.
-   - `Raise` succeeds only when reading the request back, with the same code every Navpaky uses, accepts it. Otherwise it clears what it wrote and throws.
-   - Ending the request deletes the key, unless another elevated step has written a newer deadline. If the elevated process crashes, the request expires.
+   - `Raise` succeeds only when reading its own value back, with the same code every Navpaky uses, accepts it. Otherwise it removes that value and throws.
+   - Ending the request removes only its own value, so two elevated steps can't end each other's request, and no lock is needed. A standard user could create a named lock first and block the request. The empty key stays until a full shutdown. If the elevated process crashes, the request expires.
 2. Wait up to 10 s (design decision) for every other `Navpaky.App` process whose image is under the install root to exit.
 3. Kill the ones left, wait up to 3 s for them to go, then end the request. `SessionCloser.Close` returns whether all of them exited.
 
@@ -145,7 +145,7 @@ Only `--uninstall-all-users` and the install step act on the result; the uninsta
 
 Every Navpaky started from a machine root checks the request every 2 s (design decision) on a timer thread, and shuts down on the UI thread. That is one registry read, and only in machine mode. A request counts only if:
 - the key is owned by Administrators or SYSTEM, and no one else can write to it;
-- the deadline is a QWORD, still ahead, and at most 15 s ahead.
+- at least one value is a QWORD deadline, still ahead, and at most 15 s ahead.
 
 Anything else, also a key that can't be read, is no request, and Navpaky keeps running. A request that counts calls the normal `Shutdown()`, so `OnExit` saves settings, word lists and statistics. The reader doesn't look at the process that wrote the request: a standard user may not be allowed to open another account's elevated process.
 

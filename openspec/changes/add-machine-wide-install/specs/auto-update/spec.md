@@ -120,6 +120,10 @@ Installing over an all-users install that is already registered SHALL leave the 
 - **WHEN** the all-users install was made with launch at sign-in on, and it is updated with the wizard's sign-in option off
 - **THEN** a user who signs in for the first time still gets launch at sign-in
 
+#### Scenario: Per-user entry not removed
+- **WHEN** registering a first all-users install fails because the approving administrator's own entry can't be removed, and the user installs again
+- **THEN** sign-in is set up for every user as a first install does
+
 #### Scenario: Retry after an unfinished first install
 - **WHEN** a first all-users install left files but was not registered, and the user installs again with launch at sign-in on
 - **THEN** a user who signs in for the first time gets launch at sign-in
@@ -141,7 +145,7 @@ The Installed apps entry of an all-users install SHALL start an uninstall that a
 - **THEN** Navpaky stays installed and listed, and no file is removed
 
 ### Requirement: Close request
-Only an administrator or Windows itself SHALL be able to ask the Navpaky of an all-users install to close. A standard user SHALL NOT be able to make, change, remove or block that request. A request SHALL end when the uninstall or install step that made it is done with it, and by itself after at most 15 s of the time the PC is awake. A Navpaky that cannot read the request SHALL keep running.
+Only an administrator or Windows itself SHALL be able to ask the Navpaky of an all-users install to close. A standard user SHALL NOT be able to make, change, remove or block that request. A request SHALL end when the uninstall or install step that made it is done with it, and by itself after at most 15 s of the time the PC is awake. Ending one step's request SHALL NOT end another step's. A Navpaky that cannot read the request SHALL keep running.
 
 #### Scenario: Standard user tries to make a request
 - **WHEN** a standard user tries to create, change or delete the request
@@ -150,6 +154,10 @@ Only an administrator or Windows itself SHALL be able to ask the Navpaky of an a
 #### Scenario: The requester crashes
 - **WHEN** the process that made the request ends without ending the request
 - **THEN** a Navpaky started more than 15 s later, not counting sleep, keeps running
+
+#### Scenario: Two requests
+- **WHEN** two steps have each made a request, also at the same moment, and either of them ends its own
+- **THEN** the other request still counts
 
 #### Scenario: Request that cannot be trusted
 - **WHEN** the request is missing, malformed, expired or too far ahead, cannot be read, or could have been written by a standard user

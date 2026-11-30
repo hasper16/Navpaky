@@ -63,6 +63,7 @@
 - [x] 6.2 Remove the machine-mode update hooks and the code only they used. Keep the uninstall hook and `SetAutoApplyOnStartup(!machine)`. Verify: `dotnet test tests/Navpaky.App.Tests --filter MachineHooks` and a Release build with no warnings.
 - [x] 6.3 Test first: `MachineInstall` writes the Installed apps entry last and its `InstallLocation` last, `IsRegistered` compares it with the root, and `Register` can keep Active Setup as it is, on or off. `MachineSetup` checks this before the setup starts. A retry after an unfinished first install sets up Active Setup, and a failed registration is a failed install. Verify: `dotnet test tests/Navpaky.Win32.Tests --filter MachineInstall` and `dotnet test tests/Navpaky.Setup.Tests --filter MachineSetup`.
 - [x] 6.4 Test first: the Options hint says that the sign-in choice applies only to this account when the all-users install is registered, and the Folder page says that updates go through the wizard (English and Ukrainian). Verify: `dotnet test tests/Navpaky.Setup.Tests --filter WizardWindow`.
+- [ ] 6.5 Test first (CodeRabbit on 8872e3f): each close request is its own value, so ending one keeps the others, also when they have the same deadline; and `InstallLocation` is written after Velopack's per-user entry is deleted. Verify: `dotnet test tests/Navpaky.Win32.Tests --filter "CloseSignal|MachineInstall"`; the tests that raise a request need an elevated run (CI).
 
 ## 7. Checks and docs
 

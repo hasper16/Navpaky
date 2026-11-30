@@ -12,7 +12,6 @@ namespace Navpaky.Win32 {
   /// </summary>
   public static class CloseSignal {
     private const string _keyName = "NavpakyCloseRequest";
-    private const string _deadline = "Deadline";
 
     // A little more than the longest wait for the others to close and stop (13 s). A request left
     // by a crash ends then.
@@ -43,6 +42,7 @@ namespace Navpaky.Win32 {
     /// <exception cref="SecurityException">
     /// The current user can't write where the request goes.
     /// </exception>
+    /// <exception cref="IOException">The request could not be written.</exception>
     public static IDisposable Raise(RegistryRoot root) {
       using RegistryKey parent = root.Hive.OpenSubKey(root.Software, writable: true)
           ?? throw new UnauthorizedAccessException("The close request has nowhere to go.");
@@ -50,23 +50,16 @@ namespace Navpaky.Win32 {
         throw new UnauthorizedAccessException("Others could change the close request.");
       }
 
-      // A leftover key would keep its own permissions, and might not be volatile.
-      parent.DeleteSubKeyTree(_keyName, throwOnMissingSubKey: false);
-      long deadline = Environment.TickCount64 + (long)_lifetime.TotalMilliseconds;
-      using (RegistryKey key = parent.CreateSubKey(
-          _keyName,
-          RegistryKeyPermissionCheck.ReadWriteSubTree,
-          RegistryOptions.Volatile,
-          AdministratorsOnly())) {
-        key.SetValue(_deadline, deadline, RegistryValueKind.QWord);
-      }
-
-      if (!IsRaised(root)) {
-        End(root, deadline);
+      // Its own value, so that ending this request leaves those of other elevated steps alone. A
+      // lock for a shared one could be taken by any user first.
+      string request = Guid.NewGuid().ToString("N");
+      Write(parent, request);
+      if (!Accepts(root, request)) {
+        End(root, request);
         throw new UnauthorizedAccessException("Navpaky would not accept the close request.");
       }
 
-      return new Raised(root, deadline);
+      return new Raised(root, request);
     }
 
     /// <summary>
@@ -78,18 +71,7 @@ namespace Navpaky.Win32 {
     /// <see langword="true" /> if the request is raised; otherwise, <see langword="false" />.
     /// </returns>
     public static bool IsRaised(RegistryRoot root) {
-      try {
-        using RegistryKey? key = root.Hive.OpenSubKey($@"{root.Software}\{_keyName}");
-        return key is not null
-            && IsCurrent(key.GetValue(_deadline), Environment.TickCount64)
-            && OnlyAdministratorsWrite(key.GetAccessControl());
-      } catch (Exception e) when (e is SecurityException or UnauthorizedAccessException
-          or IOException or InvalidOperationException) {
-        // Denied, or deleted while it was read: InvalidOperationException comes from reading the
-        // permissions of a deleted key.
-        Trace.WriteLine($"Navpaky close request not read: {e.GetType().Name}");
-        return false;
-      }
+      return Accepts(root, request: null);
     }
 
     internal static bool IsCurrent(object? deadline, long now) {
@@ -121,22 +103,54 @@ namespace Navpaky.Win32 {
       return who is SecurityIdentifier sid && sid.IsWellKnown(WellKnownSidType.CreatorOwnerSid);
     }
 
-    // Keeps a newer request of another elevated step. One that can't be deleted expires.
-    private static void End(RegistryRoot root, long deadline) {
+    // Whether the given request counts, or any request when it is null.
+    private static bool Accepts(RegistryRoot root, string? request) {
       try {
-        using RegistryKey? parent = root.Hive.OpenSubKey(root.Software, writable: true);
-        if (DeadlineIn(parent) == deadline) {
-          parent!.DeleteSubKeyTree(_keyName, throwOnMissingSubKey: false);
+        using RegistryKey? key = root.Hive.OpenSubKey($@"{root.Software}\{_keyName}");
+        if (key is null) {
+          return false;
         }
+
+        long now = Environment.TickCount64;
+        string[] requests = request is null ? key.GetValueNames() : [request];
+        return requests.Any(name => IsCurrent(key.GetValue(name), now))
+            && OnlyAdministratorsWrite(key.GetAccessControl());
+      } catch (Exception e) when (e is SecurityException or UnauthorizedAccessException
+          or IOException or InvalidOperationException) {
+        // Denied, or deleted while it was read: InvalidOperationException comes from reading the
+        // permissions of a deleted key.
+        Trace.WriteLine($"Navpaky close request not read: {e.GetType().Name}");
+        return false;
+      }
+    }
+
+    // A key that is already there keeps its own permissions, so they are set before the value. It
+    // isn't deleted: another elevated step may be using it.
+    private static void Write(RegistryKey parent, string request) {
+      RegistrySecurity security = AdministratorsOnly();
+      parent.CreateSubKey(
+          _keyName,
+          RegistryKeyPermissionCheck.ReadWriteSubTree,
+          RegistryOptions.Volatile,
+          security).Dispose();
+      using RegistryKey key = parent.OpenSubKey(
+          _keyName, RegistryKeyPermissionCheck.ReadWriteSubTree, RegistryRights.FullControl)
+              ?? throw new IOException("The close request's key is gone.");
+      key.SetAccessControl(security);
+      long deadline = Environment.TickCount64 + (long)_lifetime.TotalMilliseconds;
+      key.SetValue(request, deadline, RegistryValueKind.QWord);
+    }
+
+    // A request that can't be removed expires.
+    private static void End(RegistryRoot root, string request) {
+      try {
+        using RegistryKey? key =
+            root.Hive.OpenSubKey($@"{root.Software}\{_keyName}", writable: true);
+        key?.DeleteValue(request, throwOnMissingValue: false);
       } catch (Exception e) when (e is SecurityException or UnauthorizedAccessException
           or IOException) {
         Trace.WriteLine($"Navpaky close request not ended: {e.GetType().Name}");
       }
-    }
-
-    private static long? DeadlineIn(RegistryKey? parent) {
-      using RegistryKey? key = parent?.OpenSubKey(_keyName);
-      return key?.GetValue(_deadline) as long?;
     }
 
     private static RegistrySecurity AdministratorsOnly() {
@@ -154,9 +168,9 @@ namespace Navpaky.Win32 {
       return new RegistryAccessRule(who, rights, AccessControlType.Allow);
     }
 
-    private sealed class Raised(RegistryRoot root, long deadline) : IDisposable {
+    private sealed class Raised(RegistryRoot root, string request) : IDisposable {
       public void Dispose() {
-        End(root, deadline);
+        End(root, request);
       }
     }
   }

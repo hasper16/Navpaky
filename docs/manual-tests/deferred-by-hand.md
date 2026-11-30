@@ -434,7 +434,7 @@ Run: 2026-11-25, Hyper-V NavpakyLab, uk-UA, wizard and feed of 60e1940. Lab acco
   Expected: the wizard says that Navpaky is still running and nothing was changed, and offers Retry and Close. `Setup.exe` doesn't start, and the install stays as it was. When closing fails with an error, the wizard says only that the install couldn't start and nothing was changed.
 - [ ] **Close request as a standard user.** With an all-users install, as a standard user, try to:
   - create `HKLM\SOFTWARE\NavpakyCloseRequest`;
-  - while a request is active, change its `Deadline` value and delete the key;
+  - while a request is active, change or delete its value, add another value and delete the key;
   - create any other key in `HKLM\SOFTWARE`.
 
   Windows refuses each attempt, and every Navpaky keeps running until an administrator's request. Then create the event name that earlier builds used, `Global\NavpakyCloseForUpdate`, keep it open, and uninstall with unsaved data in both sessions: each Navpaky still saves and exits with code 0.

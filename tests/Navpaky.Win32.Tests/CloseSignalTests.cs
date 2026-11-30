@@ -136,7 +136,9 @@ namespace Navpaky.Win32.Tests {
 
       Assert.True(CloseSignal.IsRaised(_root));
       raised.Dispose();
-      Assert.Null(Registry.CurrentUser.OpenSubKey(_request));
+      using RegistryKey request = Registry.CurrentUser.OpenSubKey(_request)!;
+      Assert.Equal(0, request.ValueCount);
+      Assert.False(CloseSignal.IsRaised(_root));
     }
 
     [Fact]
@@ -162,7 +164,7 @@ namespace Navpaky.Win32.Tests {
 
     // A crash can leave a request behind, and an administrator can have made the key differently.
     [Fact]
-    public void ReplacesALeftoverKeyAndItsPermissions() {
+    public void ReplacesThePermissionsOfALeftoverKey() {
       CreateAdministratorsParent();
       using (RegistryKey leftover = Registry.CurrentUser.CreateSubKey(_request)) {
         leftover.SetAccessControl(AccessList("D:P(A;;KA;;;WD)"));
@@ -174,17 +176,20 @@ namespace Navpaky.Win32.Tests {
       Assert.True(CloseSignal.IsRaised(_root));
     }
 
-    [Fact]
-    public void EndingAnOlderRequestKeepsANewerOne() {
+    // Without a wait in between, both can have the same deadline.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void EndingOneRequestKeepsTheOther(bool endOlder) {
       CreateAdministratorsParent();
       using IDisposable older = CloseSignal.Raise(_root);
-      long written = Environment.TickCount64;
-      Assert.True(SpinWait.SpinUntil(() => Environment.TickCount64 > written, 1000));
       using IDisposable newer = CloseSignal.Raise(_root);
 
-      older.Dispose();
+      (endOlder ? older : newer).Dispose();
 
       Assert.True(CloseSignal.IsRaised(_root));
+      (endOlder ? newer : older).Dispose();
+      Assert.False(CloseSignal.IsRaised(_root));
     }
 
     private static RegistrySecurity Security(string sddl) {

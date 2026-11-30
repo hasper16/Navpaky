@@ -1,4 +1,6 @@
 using System.IO;
+using System.Security.AccessControl;
+using System.Security.Principal;
 using Microsoft.Win32;
 using Xunit;
 
@@ -151,6 +153,35 @@ namespace Navpaky.Win32.Tests {
       Assert.ThrowsAny<Exception>(() => _install.Register(_root, "0.1.0", signIn: true));
 
       Assert.False(_install.IsRegistered(_root));
+    }
+
+    // Otherwise a retry of a first install would keep the failed attempt's sign-in choice.
+    [Fact]
+    public void AnEntryOfTheUserThatCannotBeDeletedLeavesTheInstallUnregistered() {
+      using RegistryKey velopack = Registry.CurrentUser.CreateSubKey(
+          _userEntry, RegistryKeyPermissionCheck.ReadWriteSubTree);
+      RegistrySecurity locked = velopack.GetAccessControl(AccessControlSections.Access);
+      locked.AddAccessRule(new RegistryAccessRule(
+          new SecurityIdentifier(WellKnownSidType.WorldSid, null),
+          RegistryRights.Delete,
+          AccessControlType.Deny));
+      velopack.SetAccessControl(locked);
+      try {
+        Assert.ThrowsAny<Exception>(() => _install.Register(_root, "0.1.0", signIn: false));
+
+        Assert.False(_install.IsRegistered(_root));
+      } finally {
+        locked.RemoveAccessRuleAll(new RegistryAccessRule(
+            new SecurityIdentifier(WellKnownSidType.WorldSid, null),
+            RegistryRights.Delete,
+            AccessControlType.Deny));
+        velopack.SetAccessControl(locked);
+      }
+
+      _install.Register(_root, "0.1.0", signIn: true);
+
+      Assert.True(_install.IsRegistered(_root));
+      Assert.NotNull(Registry.CurrentUser.OpenSubKey(_machineActiveSetup));
     }
 
     [Fact]

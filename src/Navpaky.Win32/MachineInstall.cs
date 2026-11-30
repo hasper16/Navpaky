@@ -178,9 +178,10 @@ namespace Navpaky.Win32 {
       entry.SetValue("NoModify", 1, RegistryValueKind.DWord);
       entry.SetValue("NoRepair", 1, RegistryValueKind.DWord);
 
+      Delete(_user, _entryKey);
+
       // Last: IsRegistered reads it.
       entry.SetValue("InstallLocation", root);
-      Delete(_user, _entryKey);
     }
   }
 }
