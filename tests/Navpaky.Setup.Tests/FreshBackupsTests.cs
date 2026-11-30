@@ -70,6 +70,74 @@ namespace Navpaky.Setup.Tests {
       Assert.False(Directory.Exists(backup));
     }
 
+    // The hook could not move the local folder, so it still holds the originals.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void WithOnlyTheRoamingFolderMovedEverythingIsStillThere(bool atStart) {
+      Write(Path.Join(_data.Roaming + FreshBackups.Suffix(_attempt), "settings.json"), "kept");
+      Write(Path.Join(_data.Local, "stats.json"), "kept stats");
+      HandOff(_attempt).WriteTo(_data.Local);
+
+      RestoreAfterFailureOrAtStart(atStart);
+
+      Assert.Equal("kept", File.ReadAllText(Path.Join(_data.Roaming, "settings.json")));
+      Assert.Equal("kept stats", File.ReadAllText(Path.Join(_data.Local, "stats.json")));
+      Assert.False(File.Exists(Path.Join(_data.Local, InstallChoices.FileName)));
+    }
+
+    // The hook was stopped after the rename; its rerun only wrote the install marker.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AHookStoppedAfterTheRenameLosesNothing(bool atStart) {
+      string suffix = FreshBackups.Suffix(_attempt);
+      Write(Path.Join(_data.Roaming + suffix, "settings.json"), "kept");
+      Write(Path.Join(_data.Local + suffix, "stats.json"), "kept stats");
+      HandOff(_attempt).WriteTo(_data.Local + suffix);
+      Write(Path.Join(_data.Local, "install-id.txt"), "new marker");
+
+      RestoreAfterFailureOrAtStart(atStart);
+
+      Assert.Equal("kept", File.ReadAllText(Path.Join(_data.Roaming, "settings.json")));
+      Assert.Equal("kept stats", File.ReadAllText(Path.Join(_data.Local, "stats.json")));
+      Assert.False(File.Exists(Path.Join(_data.Local, InstallChoices.FileName)));
+      Assert.False(File.Exists(Path.Join(_data.Local, "install-id.txt")));
+    }
+
+    // Another attempt may be running: with no backup, or with another attempt's.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void AnotherAttemptsHandOffFileStays(bool withBackup) {
+      InstallChoices running = HandOff(Guid.NewGuid());
+      running.WriteTo(_data.Local);
+      if (withBackup) {
+        Write(Path.Join(_data.Roaming + FreshBackups.Suffix(_attempt), "settings.json"), "kept");
+      }
+
+      FreshBackups.RestoreLeftovers(_data);
+
+      Assert.Equal(running, InstallChoices.ReadFrom(_data.Local));
+    }
+
+    // The data is back, and the hook ignores the file after 10 minutes.
+    [Fact]
+    public void AHandOffFileThatCannotBeDeletedDoesNotFailTheRestore() {
+      MoveAsideLikeTheHook();
+      File.SetAttributes(
+          Path.Join(_data.Local + FreshBackups.Suffix(_attempt), InstallChoices.FileName),
+          FileAttributes.ReadOnly);
+
+      FreshBackups.Restore(_data, _attempt);
+
+      string handOff = Path.Join(_data.Local, InstallChoices.FileName);
+      Assert.True(File.Exists(handOff));
+      File.SetAttributes(handOff, FileAttributes.Normal);
+      Assert.Equal("kept stats", File.ReadAllText(Path.Join(_data.Local, "stats.json")));
+      Assert.Equal("kept", File.ReadAllText(Path.Join(_data.Roaming, "settings.json")));
+    }
+
     // What the failed install wrote can be in use too; the backup must stay whole then.
     [Fact]
     public void ANewFileInUseLeavesTheBackupWhole() {
@@ -155,6 +223,19 @@ namespace Navpaky.Setup.Tests {
       File.WriteAllText(path, text);
     }
 
+    private static InstallChoices HandOff(Guid attempt) {
+      return new InstallChoices(
+          attempt, UiLanguage.English, true, false, KeptData.Fresh, @"C:\Navpaky");
+    }
+
+    private void RestoreAfterFailureOrAtStart(bool atStart) {
+      if (atStart) {
+        FreshBackups.RestoreLeftovers(_data);
+      } else {
+        FreshBackups.Restore(_data, _attempt);
+      }
+    }
+
     // What InstallHook does for Start fresh, then what it writes afterwards.
     private void MoveAsideLikeTheHook() {
       string suffix = FreshBackups.Suffix(_attempt);
@@ -164,7 +245,8 @@ namespace Navpaky.Setup.Tests {
       Write(Path.Join(_data.Roaming, "settings.json"), "new");
       Write(Path.Join(_data.Local, "install-id.txt"), "new marker");
       Write(Path.Join(_data.Local, "install-done-x"), string.Empty);
-      Write(Path.Join(_data.Local, InstallChoices.FileName), "{}");
+      HandOff(_attempt).WriteTo(_data.Local + suffix);
+      HandOff(_attempt).WriteTo(_data.Local);
     }
   }
 }

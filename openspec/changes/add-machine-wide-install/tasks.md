@@ -77,6 +77,12 @@
   - A backup left next to either folder, with or without an acknowledgement, or a failed check, gives `BackupLeft`: its message, only Close, nothing started or written, and the backup unchanged. A Retry after the data was put back still works.
 
   Verify: `dotnet test tests/Navpaky.Setup.Tests --filter "FreshBackups|WizardViewModel|WizardWindow"` and a Release build with no warnings.
+- [x] 6.9 Test first (design D9): `InstallHook` moves the local folder aside with one rename and writes the hand-off file again.
+  - A locked file leaves every original in place and gives no acknowledgement; a rerun moves only the local folder.
+  - A run stopped before the new hand-off file leads to no acknowledgement. A normal rerun keeps the first backup.
+  - `FreshBackups` puts everything back from each of these states and removes that attempt's hand-off file, also at start-up. It keeps another attempt's, and a failed deletion doesn't fail the restore.
+
+  The hook and the restore are in two programs, so each side is tested on the state the other leaves. Verify: `dotnet test tests/Navpaky.App.Tests --filter InstallHook`, `dotnet test tests/Navpaky.Setup.Tests --filter "FreshBackups|WizardViewModel"` and a Release build with no warnings.
 
 ## 7. Checks and docs
 

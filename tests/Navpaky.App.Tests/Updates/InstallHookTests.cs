@@ -134,6 +134,54 @@ namespace Navpaky.App.Tests.Updates {
       Assert.Equal(2, Backups().Count());
     }
 
+    // Moving files one by one could stop partway; the ones left behind would be the only copies,
+    // and putting the data back deletes them. Enumeration is by name, so z.txt comes last.
+    [Fact]
+    public void ALockedFileKeepsEveryLocalFileInPlaceAndARerunMovesThem() {
+      KeepSomeData(new Settings(Hotkey: Hotkey.DoubleCtrl));
+      string[] kept = ["a.txt", "z.txt", "stats.json", InstallMarker.FileName];
+      File.WriteAllText(Path.Join(_data.Local, "a.txt"), "a");
+      File.WriteAllText(Path.Join(_data.Local, "z.txt"), "z");
+      InstallChoices choices = Write(KeptData.Fresh, signIn: true, shortcut: false);
+      string suffix = $".fresh-{choices.Attempt:N}";
+      using (File.Open(
+          Path.Join(_data.Local, "z.txt"), FileMode.Open, FileAccess.Read, FileShare.None)) {
+        Assert.ThrowsAny<IOException>(() => Hook().Run());
+      }
+
+      Assert.All(kept, name => Assert.True(File.Exists(Path.Join(_data.Local, name))));
+      Assert.True(File.Exists(Path.Join(_data.Local, InstallChoices.FileName)));
+      Assert.False(Directory.Exists(_data.Local + suffix));
+      Assert.False(File.Exists(Path.Join(_data.Local, choices.AcknowledgementName)));
+      Assert.Empty(_signIn);
+
+      Hook().Run();
+
+      Assert.All(kept, name => Assert.True(File.Exists(Path.Join(_data.Local + suffix, name))));
+      Assert.Equal(
+          Hotkey.DoubleCtrl, new SettingsStore(_data.Settings + suffix).Load().Hotkey);
+      Assert.Equal(choices, InstallChoices.ReadFrom(_data.Local));
+      Assert.True(File.Exists(Path.Join(_data.Local, choices.AcknowledgementName)));
+    }
+
+    // The state a hook leaves when it is stopped after the rename, before the new hand-off file.
+    [Fact]
+    public void ARerunWithoutTheHandOffFileLeavesNoAcknowledgement() {
+      KeepSomeData(new Settings(Hotkey: Hotkey.DoubleCtrl));
+      InstallChoices choices = Write(KeptData.Fresh, signIn: true, shortcut: false);
+      string suffix = $".fresh-{choices.Attempt:N}";
+      Directory.Move(_data.Settings, _data.Settings + suffix);
+      Directory.Move(_data.Local, _data.Local + suffix);
+
+      Hook().Run();
+
+      Assert.False(File.Exists(Path.Join(_data.Local, choices.AcknowledgementName)));
+      Assert.Empty(_signIn);
+      Assert.True(File.Exists(Path.Join(_data.Local + suffix, "stats.json")));
+      Assert.Equal(
+          Hotkey.DoubleCtrl, new SettingsStore(_data.Settings + suffix).Load().Hotkey);
+    }
+
     [Fact]
     public void AFailingStepLeavesNoAcknowledgement() {
       InstallChoices choices = Write(KeptData.New, signIn: true, shortcut: true);

@@ -28,7 +28,7 @@ namespace Navpaky.App.Updates {
     public void Run() {
       InstallChoices? choices = CurrentChoices();
       if (choices?.Data == KeptData.Fresh) {
-        MoveAside(choices.Attempt);
+        MoveAside(choices);
       }
 
       InstallMarker.Write(_data.Local);
@@ -50,6 +50,17 @@ namespace Navpaky.App.Updates {
 
       Remember(choices);
       File.WriteAllText(Path.Join(_data.Local, choices.AcknowledgementName), string.Empty);
+    }
+
+    // A folder whose backup of this attempt exists was moved by a run Velopack stopped; what is
+    // there now belongs to the new install.
+    private static bool MoveAside(string folder, string suffix) {
+      if (!Directory.Exists(folder) || Directory.Exists(folder + suffix)) {
+        return false;
+      }
+
+      Directory.Move(folder, folder + suffix);
+      return true;
     }
 
     // The wizard starts the setup right after writing its choices and gives it 5 minutes. An
@@ -81,30 +92,14 @@ namespace Navpaky.App.Updates {
     }
 
     // Start fresh: the kept data moves aside, deleting nothing, so a failed install can put it
-    // back. The wizard deletes it once the install completed. A part whose backup of this attempt
-    // exists was moved by a run Velopack stopped; what is there now belongs to the new install.
-    private void MoveAside(Guid attempt) {
-      string suffix = $".fresh-{attempt:N}";
-      if (Directory.Exists(_data.Settings) && !Directory.Exists(_data.Settings + suffix)) {
-        Directory.Move(_data.Settings, _data.Settings + suffix);
-      }
-
-      if (!Directory.Exists(_data.Local) || Directory.Exists(_data.Local + suffix)) {
-        return;
-      }
-
-      string backup = Directory.CreateDirectory(_data.Local + suffix).FullName;
-      foreach (string entry in Directory.EnumerateFileSystemEntries(_data.Local)) {
-        string name = Path.GetFileName(entry);
-        if (name == InstallChoices.FileName) {
-          continue;
-        }
-
-        if (Directory.Exists(entry)) {
-          Directory.Move(entry, Path.Join(backup, name));
-        } else {
-          File.Move(entry, Path.Join(backup, name));
-        }
+    // back. The wizard deletes it once the install completed. Each folder moves as a whole: after
+    // a move that stopped partway, the files left behind would be the only copies, and putting
+    // the data back would delete them. The hand-off file moves too; a rerun needs it again.
+    private void MoveAside(InstallChoices choices) {
+      string suffix = $".fresh-{choices.Attempt:N}";
+      MoveAside(_data.Settings, suffix);
+      if (MoveAside(_data.Local, suffix)) {
+        choices.WriteTo(_data.Local);
       }
     }
   }

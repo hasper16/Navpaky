@@ -55,8 +55,7 @@ namespace Navpaky.Setup.Install {
       }
     }
 
-    // Safe to repeat after a failure: each backup stays whole until it is renamed. The hand-off
-    // file goes with what the failed install wrote; nothing needs it any more.
+    // Safe to repeat after a failure: each backup stays whole until it is renamed.
     private static void Restore(DataFolderPair data, string suffix) {
       foreach (string folder in new[] { data.Roaming, data.Local }) {
         string backup = folder + suffix;
@@ -69,6 +68,24 @@ namespace Navpaky.Setup.Install {
         }
 
         Directory.Move(backup, folder);
+      }
+
+      RemoveHandOff(data.Local, suffix);
+    }
+
+    // The one that came back with the data, or that the hook never moved, must not steer a later
+    // setup. Another attempt may be running, so its file stays. The data is back either way, and
+    // the hook ignores a file older than 10 minutes.
+    private static void RemoveHandOff(string local, string suffix) {
+      if (InstallChoices.ReadFrom(local) is not { } choices
+          || !Suffix(choices.Attempt).Equals(suffix, StringComparison.OrdinalIgnoreCase)) {
+        return;
+      }
+
+      try {
+        File.Delete(Path.Join(local, InstallChoices.FileName));
+      } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
+        System.Diagnostics.Trace.WriteLine($"Hand-off file not deleted: {e.GetType().Name}");
       }
     }
 

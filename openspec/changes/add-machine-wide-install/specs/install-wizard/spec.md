@@ -22,6 +22,14 @@ After Start fresh, the kept data SHALL be deleted only after the whole install h
 - **WHEN** the user confirms Start fresh, the install fails, and the kept data can be put back
 - **THEN** the kept data is still there
 
+#### Scenario: A file is in use when the data is moved aside
+- **WHEN** the user confirms Start fresh, and a file in use keeps the local data folder from being moved aside
+- **THEN** no file in that folder has moved, and if the install fails, all the kept data is still there
+
+#### Scenario: Stopped right after the data was moved aside
+- **WHEN** the install hook stops after it moved the local data folder aside, before it could go on
+- **THEN** the install does not count as successful, and all the kept data is put back
+
 ### Requirement: Install progress and errors
 The Installing page SHALL show progress while the files are copied, and SHALL NOT allow going back. The install SHALL count as successful only when the setup succeeded and every choice was applied. When the install fails, the wizard SHALL say so in the chosen language, keep the earlier state except where another requirement here says otherwise, and offer Close. It SHALL also offer Retry unless "Retry only after the setup stopped" rules it out. Velopack's own windows SHALL NOT appear during the install.
 
