@@ -66,3 +66,16 @@ The Installed apps entry of an all-users install SHALL start an uninstall that a
 #### Scenario: Prompt declined
 - **WHEN** the uninstall prompt is declined
 - **THEN** Navpaky stays installed and listed, and no file is removed
+
+### Requirement: Uninstall when Navpaky cannot be closed
+When a Navpaky is still running after it was asked to close and then stopped, or closing fails, the uninstall started from Installed apps SHALL remove nothing and say so. It SHALL say that Navpaky is still running only when it knows that. The message SHALL be in the Windows display language as Navpaky's interface maps it, and SHALL name no user and no window.
+
+#### Scenario: Navpaky cannot be closed
+- **WHEN** an administrator approves the uninstall from Installed apps and a Navpaky keeps running after it was stopped
+- **THEN** a message says that Navpaky is still running and nothing was removed
+- **AND** the app files, the Installed apps entry, the shared Start-menu shortcut and the sign-in setup stay
+
+#### Scenario: Closing Navpaky fails
+- **WHEN** an administrator approves the uninstall from Installed apps and closing Navpaky fails with an error
+- **THEN** a message says that the uninstall could not start and nothing was removed, and does not say that Navpaky is running
+- **AND** the app files, the Installed apps entry, the shared Start-menu shortcut and the sign-in setup stay

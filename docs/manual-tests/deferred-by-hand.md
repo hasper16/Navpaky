@@ -408,6 +408,11 @@ Run: 2026-11-25, Hyper-V NavpakyLab, uk-UA, wizard and feed of 60e1940. Lab acco
   - NavpakyTest's `settings.json`, `incidents.jsonl` and `install-id.txt` kept the same hash and time. The only new file was the Debug build's `word-counts.txt`. Program Files\Navpaky, the HKLM entry, Active Setup and the shared link were gone.
   - Run 1 (`n2-*`) also saved both users' words, with the same order and exit codes. NavpakyTest's `settings.json` changed (`welcomeCompleted` and `launchAtSignIn`), because the Welcome was still open. That is why run 2 closed it first.
   - In both runs the other user's Navpaky ended first, so they don't prove that the uninstall waits for it. In a third run (`r2-*`), only that Navpaky was running: it ended with code 0 at 11:06:58.545, and `Update.exe` started at 11:06:58.596. That run was used only for the order; its uninstall wasn't followed to the end.
+  - In all three runs, NavpakyTest2's first Navpaky ended with code -1 before the uninstall. The test script had stopped it with `Stop-Process -Force`; it wasn't a crash (evidence `exit-code-minus-1.txt`).
+
+  **Rerun needed on the final build:** this and the order check passed on 677c31c, and the uninstall code has changed since (task 3.4).
+- [ ] **Uninstall while a Navpaky can't be closed.** Needs a Navpaky that survives being stopped. There is no known way to set that up in the VM without changing security settings, so only unit tests cover it.
+  Expected: a message says that Navpaky is still running and nothing was removed; Program Files\Navpaky, the entry, the shared shortcut and Active Setup stay, and `Update.exe` doesn't start. When closing fails with an error, the message says only that the uninstall couldn't start and nothing was removed.
 - [x] **First sign-in after the uninstall.** After the uninstall, sign in as a user who has never signed in before.
   Expected: that user has no Navpaky sign-in entry, and nothing tries to start Navpaky.
 
@@ -415,3 +420,5 @@ Run: 2026-11-25, Hyper-V NavpakyLab, uk-UA, wizard and feed of 60e1940. Lab acco
   - Run, RunOnce (user and machine), Active Setup, the startup folders, scheduled tasks and services held nothing that starts Navpaky. NavpakyTest2's only Run and RunOnce values were OneDrive's.
   - A log of every process start, running since before the uninstall, showed 162 starts from just before the sign-in until more than two minutes later. None was Navpaky, `Update.exe` or `reg.exe`. The same log did record Navpaky and `Update.exe` starting during the uninstall.
   - 39 command lines could not be read, but every program name could. Such a log can't show an attempt to start a file that no longer exists; the empty startup locations cover that.
+
+  **Rerun needed on the final build:** this passed on 677c31c, and the uninstall code has changed since (task 3.4).

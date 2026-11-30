@@ -7,6 +7,14 @@ namespace Navpaky.App.Tests.Updates {
   public sealed class AllUsersUninstallTests {
     private const string _root = @"C:\Program Files\Navpaky";
     private static readonly string _self = Path.Join(_root, "current", "Navpaky.App.exe");
+    private readonly List<string> _steps = [];
+
+    public static TheoryData<Exception> CloseFailures => [
+        new UnauthorizedAccessException(),
+        new System.ComponentModel.Win32Exception(5),
+        new InvalidOperationException(),
+        new NotSupportedException(),
+    ];
 
     // A per-user copy must never ask for elevation to run an Update.exe its user can replace.
     [Theory]
@@ -26,31 +34,34 @@ namespace Navpaky.App.Tests.Updates {
     // is too late: what they had not saved is lost.
     [Fact]
     public void ElevatedClosesEveryNavpakyBeforeVelopackStarts() {
-      List<string> steps = [];
+      Assert.Equal(0, Run(elevated: true, () => true));
 
-      AllUsersUninstall.Run(
-          elevated: true,
-          _self,
-          _root,
-          () => steps.Add("close"),
-          next => steps.Add(Path.GetFileName(next.FileName)));
-
-      Assert.Equal(["close", "Update.exe"], steps);
+      Assert.Equal(["close", "Update.exe"], _steps);
     }
 
     // Nothing may close before the administrator approves.
     [Fact]
     public void UnelevatedClosesNothing() {
-      List<string> steps = [];
+      Assert.Equal(0, Run(elevated: false, () => false));
 
-      AllUsersUninstall.Run(
-          elevated: false,
-          _self,
-          _root,
-          () => steps.Add("close"),
-          next => steps.Add(next.Verb));
+      Assert.Equal(["runas"], _steps);
+    }
 
-      Assert.Equal(["runas"], steps);
+    // Velopack would remove what it can around the running Navpaky and drop the entry.
+    [Fact]
+    public void ANavpakyStillRunningStopsTheUninstall() {
+      Assert.Equal(1, Run(elevated: true, () => false));
+
+      Assert.Equal(["close", Strings.UninstallStillRunning], _steps);
+    }
+
+    // After an error nobody knows whether a Navpaky is running, so the message doesn't say so.
+    [Theory]
+    [MemberData(nameof(CloseFailures))]
+    public void AFailedCloseStopsTheUninstall(Exception failure) {
+      Assert.Equal(1, Run(elevated: true, () => throw failure));
+
+      Assert.Equal(["close", Strings.UninstallNotStarted], _steps);
     }
 
     [Fact]
@@ -71,6 +82,19 @@ namespace Navpaky.App.Tests.Updates {
       Assert.Equal(["--uninstall"], next.ArgumentList);
       Assert.False(next.UseShellExecute);
       Assert.Equal(string.Empty, next.Verb);
+    }
+
+    private int Run(bool elevated, Func<bool> close) {
+      return AllUsersUninstall.Run(
+          elevated,
+          _self,
+          _root,
+          () => {
+            _steps.Add("close");
+            return close();
+          },
+          next => _steps.Add(elevated ? Path.GetFileName(next.FileName) : next.Verb),
+          _steps.Add);
     }
   }
 }

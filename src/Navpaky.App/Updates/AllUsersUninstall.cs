@@ -8,6 +8,9 @@ namespace Navpaky.App.Updates {
   internal static class AllUsersUninstall {
     public const string Argument = "--uninstall-all-users";
 
+    // Not every Navpaky is known to have exited; nothing was removed.
+    public const int NotClosedExitCode = 1;
+
     // Only an all-users install, whose root only administrators can write, elevates for this; a
     // per-user copy must not ask for elevation to run an Update.exe its user can replace.
     public static bool Applies(IReadOnlyList<string> args, bool machine) {
@@ -15,18 +18,22 @@ namespace Navpaky.App.Updates {
     }
 
     // Velopack's uninstall kills every Navpaky it finds before it runs our hook, so they are
-    // asked to close, and save, before it starts.
-    public static void Run(
+    // asked to close, and save, before it starts. Around one that is still running it would
+    // remove what it can and drop the entry, so then it doesn't start.
+    public static int Run(
         bool elevated,
         string self,
         string root,
-        Action closeOthers,
-        Action<ProcessStartInfo> start) {
-      if (elevated) {
-        closeOthers();
+        Func<bool> closeOthers,
+        Action<ProcessStartInfo> start,
+        Action<string> tell) {
+      if (elevated && WhyNotClosed(closeOthers) is { } reason) {
+        tell(reason);
+        return NotClosedExitCode;
       }
 
       start(Next(elevated, self, root));
+      return 0;
     }
 
     // Unelevated, Navpaky starts itself again through UAC, so the prompt names Navpaky; elevated,
@@ -39,6 +46,16 @@ namespace Navpaky.App.Updates {
       return new ProcessStartInfo(Path.Join(root, "Update.exe"), ["--uninstall"]) {
         UseShellExecute = false,
       };
+    }
+
+    // After any error, no one knows what is still running, so nothing may be removed.
+    private static string? WhyNotClosed(Func<bool> closeOthers) {
+      try {
+        return closeOthers() ? null : Strings.UninstallStillRunning;
+      } catch (Exception e) {
+        Trace.WriteLine($"Navpaky could not close the others: {e.GetType().Name}");
+        return Strings.UninstallNotStarted;
+      }
     }
   }
 }

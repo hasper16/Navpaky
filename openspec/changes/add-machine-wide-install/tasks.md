@@ -16,6 +16,8 @@
 - [x] 3.2 Test first: in machine mode, `InstallHook` marks Active Setup done for the current user, and not in per-user mode. Verify: `dotnet test tests/Navpaky.App.Tests --filter InstallHook`.
 - [x] 3.3 Test first: `--uninstall-all-users`. Unelevated, it asks to re-start itself elevated with the same argument. Elevated, it starts `<root>\Update.exe --uninstall` without waiting. Both through a fake starter. Verify: `dotnet test tests/Navpaky.App.Tests --filter AllUsersUninstall`.
 
+- [x] 3.4 Test first: `CloseOthers` returns whether every other Navpaky exited. If one didn't, or closing throws, the elevated `--uninstall-all-users` doesn't start `Update.exe`, shows the matching message (English and Ukrainian) and returns 1. The uninstall hook still unregisters. Verify: `dotnet test tests/Navpaky.App.Tests --filter "MachineHooks|AllUsersUninstall"` and `dotnet build -c Release` with no warnings.
+
 ## 4. Wizard mode and folder (design D1, D7)
 
 - [x] 4.1 Test first: `InstallLookup.Existing` reports an HKLM entry as an all-users install and an HKCU one as per-user. `InstallTarget.Check` for all users accepts an unwritable empty `%ProgramFiles%\Navpaky` and still refuses a non-empty foreign one. Verify: `dotnet test tests/Navpaky.Setup.Tests --filter "InstallLookup|InstallTarget"`.
@@ -62,6 +64,8 @@
   The parts that need a sign-in or an administrator's approval also ran the same day, in the VM with owner-approved empty-password lab accounts, and passed. They are recorded in `deferred-by-hand.md`: the standard user's install through another administrator's consent, a second user's first sign-in, the tray update with two users signed in, and the uninstall from Installed apps. The declined update prompt passed on 2026-11-29 (23ddb36). The uninstall while another user's Navpaky runs failed the same day: Velopack killed the uninstalling user's Navpaky before the hook, and its unsaved data was lost. 677c31c fixes it, and the check passed with that build on 2026-11-30, with unsaved words in both sessions. A new user's first sign-in after the uninstall passed the same day. An update with the final build has not been checked with unsaved data and exit codes (see the open risks in `design.md`).
 - [x] 6.2 Add an "All-users install" section to `docs/manual-tests/deferred-by-hand.md`: an over-the-shoulder password install by a standard user, and a declined UAC at Install, at update and at uninstall. Verify: the section exists.
 - [x] 6.3 Run the ponytail review of the branch and the `security-audit` review in guidance mode. Areas: installer, elevation, process execution. Record it in the PR body and fix or defer each finding. Verify: the PR body has the `## Security review` section with the reviewed commit.
+
+- [ ] 6.4 Run these in the VM on the final build, with process times and exit codes logged: the uninstall with unsaved data in two sessions, the order-only check and the first sign-in after the uninstall (all three passed on 677c31c, which is no longer the last code change), and the update and the reinstall with unsaved data. The update and the reinstall wait for the design decisions in `design.md`. Verify: evidence in `C:\Users\Public\NavpakyTest\hv\out\i2\`, results in `deferred-by-hand.md`.
 
 ## Workflow follow-up
 

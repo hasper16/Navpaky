@@ -27,7 +27,7 @@ namespace Navpaky.App {
 
       bool machine = MachineInstall.IsMachineRoot(InstallRoot());
       if (AllUsersUninstall.Applies(args, machine)) {
-        return StartAllUsersUninstall(machine);
+        return StartAllUsersUninstall();
       }
 
       // All users: a pending update is applied only from the tray, never at start or sign-in,
@@ -79,14 +79,8 @@ namespace Navpaky.App {
         return;
       }
 
-      string root = InstallRoot();
-      MachineInstall install = MachineInstall.ForThisPc();
       try {
-        step(new MachineHooks(
-            version => install.RefreshEntry(root, version),
-            () => install.Unregister(root),
-            () => CloseSignal.Raise(CloseSignal.Name),
-            new OtherSessions(root)));
+        step(HooksForThisPc());
       } catch (Exception e) when (e is IOException or UnauthorizedAccessException
           or System.Security.SecurityException or WaitHandleCannotBeOpenedException
           or System.Runtime.InteropServices.COMException) {
@@ -94,15 +88,26 @@ namespace Navpaky.App {
       }
     }
 
-    private static int StartAllUsersUninstall(bool machine) {
+    private static MachineHooks HooksForThisPc() {
+      string root = InstallRoot();
+      MachineInstall install = MachineInstall.ForThisPc();
+      return new MachineHooks(
+          version => install.RefreshEntry(root, version),
+          () => install.Unregister(root),
+          () => CloseSignal.Raise(CloseSignal.Name),
+          new OtherSessions(root));
+    }
+
+    private static int StartAllUsersUninstall() {
+      UseWindowsLanguage();
       try {
-        AllUsersUninstall.Run(
+        return AllUsersUninstall.Run(
             Environment.IsPrivilegedProcess,
             Environment.ProcessPath!,
             InstallRoot(),
-            () => InMachineMode(machine, hooks => hooks.CloseOthers()),
-            next => Process.Start(next)?.Dispose());
-        return 0;
+            () => HooksForThisPc().CloseOthers(),
+            next => Process.Start(next)?.Dispose(),
+            TellUninstallNotStarted);
       } catch (Win32Exception e) {
         // 1223: the administrator's approval was declined; nothing changed.
         Trace.WriteLine($"Navpaky uninstall not started: {e.NativeErrorCode}");
@@ -110,12 +115,23 @@ namespace Navpaky.App {
       }
     }
 
+    private static void TellUninstallNotStarted(string message) {
+      System.Windows.MessageBox.Show(
+          message,
+          Strings.UninstallTitle,
+          System.Windows.MessageBoxButton.OK,
+          System.Windows.MessageBoxImage.Warning);
+    }
+
+    // The uninstall texts follow the Windows display language, mapped as the "system" choice
+    // is; settings are not read, so uninstalling never writes to the data folder.
+    private static void UseWindowsLanguage() {
+      Strings.Culture = UiCulture.For(UiLanguage.System, CultureInfo.CurrentUICulture);
+    }
+
     private static void Uninstall(bool machine) {
       InMachineMode(machine, hooks => hooks.BeforeUninstall());
-
-      // The uninstall questions follow the Windows display language, mapped as the "system"
-      // choice is; settings are not read, so uninstalling never writes to the data folder.
-      Strings.Culture = UiCulture.For(UiLanguage.System, CultureInfo.CurrentUICulture);
+      UseWindowsLanguage();
       new Uninstaller(
           DataFolders.ForCurrentUser(null),
           () => new SignInLaunch().Set(false, string.Empty),

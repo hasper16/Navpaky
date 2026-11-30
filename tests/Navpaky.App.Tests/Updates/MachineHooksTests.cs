@@ -5,6 +5,7 @@ namespace Navpaky.App.Tests.Updates {
   public sealed class MachineHooksTests {
     private readonly List<string> _steps = [];
     private bool _othersExit;
+    private bool _othersStop;
     private Exception? _raiseFails;
 
     [Fact]
@@ -18,7 +19,7 @@ namespace Navpaky.App.Tests.Updates {
     public void AsksOthersToCloseAndWaits() {
       _othersExit = true;
 
-      Hooks().CloseOthers();
+      Assert.True(Hooks().CloseOthers());
 
       Assert.Equal(["raise", "wait 10", "lower"], _steps);
     }
@@ -26,9 +27,26 @@ namespace Navpaky.App.Tests.Updates {
     // Kill returns before the process is gone; the update must not start on a locked folder.
     [Fact]
     public void StopsTheOnesThatDidNotCloseAndWaitsForThemToGo() {
-      Hooks().CloseOthers();
+      _othersStop = true;
+
+      Assert.True(Hooks().CloseOthers());
 
       Assert.Equal(["raise", "wait 10", "stop", "wait 3", "lower"], _steps);
+    }
+
+    [Fact]
+    public void ReportsTheOnesStillRunningAfterTheStop() {
+      Assert.False(Hooks().CloseOthers());
+    }
+
+    // Velopack's uninstall goes on whatever this hook does; keeping the entry would leave one
+    // that points to removed files.
+    [Fact]
+    public void BeforeUninstallUnregistersEvenWhenOneIsStillRunning() {
+      Hooks().BeforeUninstall();
+
+      Assert.Equal(
+          ["raise", "wait 10", "stop", "wait 3", "lower", "unregister"], _steps);
     }
 
     [Fact]
@@ -62,7 +80,7 @@ namespace Navpaky.App.Tests.Updates {
             _steps.Add("raise");
             return new Lowered(_steps);
           },
-          new FakeOthers(_steps, () => _othersExit));
+          new FakeOthers(_steps, () => _othersExit, () => _othersStop));
     }
 
     private sealed class Lowered(List<string> steps) : IDisposable {
@@ -71,14 +89,18 @@ namespace Navpaky.App.Tests.Updates {
       }
     }
 
-    private sealed class FakeOthers(List<string> steps, Func<bool> exit) : IOtherSessions {
+    private sealed class FakeOthers(
+        List<string> steps, Func<bool> exit, Func<bool> stop) : IOtherSessions {
+      private bool _stopped;
+
       public bool WaitForExit(TimeSpan timeout) {
         steps.Add($"wait {timeout.TotalSeconds}");
-        return exit();
+        return _stopped ? stop() : exit();
       }
 
       public void Stop() {
         steps.Add("stop");
+        _stopped = true;
       }
     }
   }
