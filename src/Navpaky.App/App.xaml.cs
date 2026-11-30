@@ -725,7 +725,7 @@ namespace Navpaky.App {
       }
 
       _closeForUpdate = new CloseForUpdate(
-          () => CloseSignal.IsRaised(CloseSignal.Name),
+          () => CloseSignal.IsRaised(CloseSignal.ThisPc),
           () => Dispatcher.BeginInvoke(() => Shutdown()),
           CloseForUpdate.Period);
       _closeForUpdate.Start();

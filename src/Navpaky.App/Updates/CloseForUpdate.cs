@@ -1,8 +1,8 @@
 namespace Navpaky.App.Updates {
   // Closes an all-users Navpaky when the elevated update or uninstall asks every session to
-  // (design D6 of add-machine-wide-install). Polling: the event exists only while the hook runs.
+  // (design D6 of add-machine-wide-install). Polling: the request exists only while it is needed.
   internal sealed class CloseForUpdate : IDisposable {
-    // Design decision: often enough for the hook's 10 s wait, one kernel call per tick.
+    // Design decision: often enough for the 10 s wait, one registry read per tick.
     public static readonly TimeSpan Period = TimeSpan.FromSeconds(2);
 
     private readonly Func<bool> _isRaised;

@@ -67,8 +67,23 @@ The Installed apps entry of an all-users install SHALL start an uninstall that a
 - **WHEN** the uninstall prompt is declined
 - **THEN** Navpaky stays installed and listed, and no file is removed
 
+### Requirement: Close request
+Only an administrator or Windows itself SHALL be able to ask the Navpaky of an all-users install to close. A standard user SHALL NOT be able to make, change, remove or block that request. A request SHALL end when the step that made it is done with it, and by itself after at most 15 s of the time the PC is awake. A Navpaky that cannot read the request SHALL keep running.
+
+#### Scenario: Standard user tries to make a request
+- **WHEN** a standard user tries to create, change or delete the request
+- **THEN** Windows refuses, and no Navpaky closes
+
+#### Scenario: The requester crashes
+- **WHEN** the process that made the request ends without ending the request
+- **THEN** a Navpaky started more than 15 s later, not counting sleep, keeps running
+
+#### Scenario: Request that cannot be trusted
+- **WHEN** the request is missing, malformed, expired or too far ahead, cannot be read, or could have been written by a standard user
+- **THEN** Navpaky keeps running
+
 ### Requirement: Uninstall when Navpaky cannot be closed
-When a Navpaky is still running after it was asked to close and then stopped, or closing fails, the uninstall started from Installed apps SHALL remove nothing and say so. It SHALL say that Navpaky is still running only when it knows that. The message SHALL be in the Windows display language as Navpaky's interface maps it, and SHALL name no user and no window.
+When a Navpaky is still running after it was asked to close and then stopped, or closing fails, the uninstall started from Installed apps SHALL remove nothing and say so. When Navpaky cannot be asked to close, it SHALL also stop no Navpaky. It SHALL say that Navpaky is still running only when it knows that. The message SHALL be in the Windows display language as Navpaky's interface maps it, and SHALL name no user and no window.
 
 #### Scenario: Navpaky cannot be closed
 - **WHEN** an administrator approves the uninstall from Installed apps and a Navpaky keeps running after it was stopped
@@ -79,3 +94,7 @@ When a Navpaky is still running after it was asked to close and then stopped, or
 - **WHEN** an administrator approves the uninstall from Installed apps and closing Navpaky fails with an error
 - **THEN** a message says that the uninstall could not start and nothing was removed, and does not say that Navpaky is running
 - **AND** the app files, the Installed apps entry, the shared Start-menu shortcut and the sign-in setup stay
+
+#### Scenario: Navpaky cannot be asked to close
+- **WHEN** an administrator approves the uninstall from Installed apps and the close request cannot be made
+- **THEN** every Navpaky keeps running, and a message says that the uninstall could not start and nothing was removed

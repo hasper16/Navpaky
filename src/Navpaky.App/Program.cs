@@ -35,7 +35,7 @@ namespace Navpaky.App {
       VelopackApp.Build()
           .SetAutoApplyOnStartup(!machine)
           .OnAfterInstallFastCallback(_ => ApplyInstall(machine))
-          .OnBeforeUpdateFastCallback(_ => InMachineMode(machine, hooks => hooks.CloseOthers()))
+          .OnBeforeUpdateFastCallback(_ => InMachineMode(machine, hooks => hooks.BeforeUpdate()))
           .OnAfterUpdateFastCallback(version => InMachineMode(
               machine, hooks => hooks.AfterUpdate(version.ToString())))
           .OnBeforeUninstallFastCallback(_ => Uninstall(machine))
@@ -82,7 +82,7 @@ namespace Navpaky.App {
       try {
         step(HooksForThisPc());
       } catch (Exception e) when (e is IOException or UnauthorizedAccessException
-          or System.Security.SecurityException or WaitHandleCannotBeOpenedException
+          or System.Security.SecurityException
           or System.Runtime.InteropServices.COMException) {
         Trace.WriteLine($"Navpaky could not finish an all-users step: {e.GetType().Name}");
       }
@@ -94,7 +94,7 @@ namespace Navpaky.App {
       return new MachineHooks(
           version => install.RefreshEntry(root, version),
           () => install.Unregister(root),
-          () => CloseSignal.Raise(CloseSignal.Name),
+          () => CloseSignal.Raise(CloseSignal.ThisPc),
           new OtherSessions(root));
     }
 

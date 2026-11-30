@@ -8,6 +8,13 @@ namespace Navpaky.App.Tests.Updates {
     private bool _othersStop;
     private Exception? _raiseFails;
 
+    public static TheoryData<Exception> RaiseFailures => [
+        new UnauthorizedAccessException(),
+        new System.Security.SecurityException(),
+        new System.IO.IOException(),
+        new InvalidOperationException(),
+    ];
+
     [Fact]
     public void AfterUpdateRefreshesTheEntryWithTheNewVersion() {
       Hooks().AfterUpdate("0.2.0");
@@ -58,14 +65,44 @@ namespace Navpaky.App.Tests.Updates {
       Assert.Equal(["raise", "wait 10", "lower", "unregister"], _steps);
     }
 
-    // Someone else holds the event name: no graceful close, but the rest still happens.
-    [Fact]
-    public void ASignalThatCannotBeRaisedStillStopsOthersAndUnregisters() {
-      _raiseFails = new UnauthorizedAccessException();
+    // Nobody was asked to close, so nobody may be stopped: the caller doesn't go on.
+    [Theory]
+    [MemberData(nameof(RaiseFailures))]
+    public void ARequestThatCannotBeRaisedClosesNobody(Exception failure) {
+      _raiseFails = failure;
+
+      Assert.Throws(failure.GetType(), () => Hooks().CloseOthers());
+
+      Assert.Empty(_steps);
+    }
+
+    // Velopack goes on whatever its hooks do, so they still stop the others.
+    [Theory]
+    [MemberData(nameof(RaiseFailures))]
+    public void BeforeUninstallStopsOthersWhenTheRequestCannotBeRaised(Exception failure) {
+      _raiseFails = failure;
 
       Hooks().BeforeUninstall();
 
       Assert.Equal(["stop", "wait 3", "unregister"], _steps);
+    }
+
+    [Fact]
+    public void BeforeUpdateStopsOthersWhenTheRequestCannotBeRaised() {
+      _raiseFails = new UnauthorizedAccessException();
+
+      Hooks().BeforeUpdate();
+
+      Assert.Equal(["stop", "wait 3"], _steps);
+    }
+
+    [Fact]
+    public void BeforeUpdateAsksOthersToCloseAndWaits() {
+      _othersExit = true;
+
+      Hooks().BeforeUpdate();
+
+      Assert.Equal(["raise", "wait 10", "lower"], _steps);
     }
 
     private MachineHooks Hooks() {

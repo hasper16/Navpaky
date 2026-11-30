@@ -9,6 +9,13 @@
 
 - [x] 2.1 Test first: `CloseSignal`. `IsRaised` is false with no event, and true for an event created by `Raise` in the test, which runs elevated in CI and as a plain user locally. The owner check rejects an event whose owner is the current non-administrator user. Pass the event name in, so tests don't use the real one. Verify: `dotnet test tests/Navpaky.Win32.Tests --filter CloseSignal`.
 - [x] 2.2 `App` polls the signal every 2 s when started from a machine root and calls `Shutdown()`. Test first through `CloseSignal` with an injected name and a short timer. Verify: `dotnet test tests/Navpaky.App.Tests --filter CloseForUpdate`.
+- [ ] 2.3 Test first: the close request is a volatile registry key with a deadline (design D6) instead of the event. Tests pass their own key. Cover:
+  - a missing, malformed, expired or too distant deadline, and the limits;
+  - the owner and access list of the key and its parent, and a key that can't be read;
+  - raising, reading back, ending it once or twice, a leftover key with other permissions, and a newer request that ending the older one keeps.
+
+  Remove the event code. Verify: `dotnet test tests/Navpaky.Win32.Tests --filter CloseSignal`; the tests that raise a request need an elevated run (CI).
+- [x] 2.4 Test first: when raising fails, the uninstall from Installed apps stops and starts nothing and says it could not start; the hooks still stop the others. Verify: `dotnet test tests/Navpaky.App.Tests --filter "MachineHooks|AllUsersUninstall"`.
 
 ## 3. App hooks for machine mode (design D4, D5)
 

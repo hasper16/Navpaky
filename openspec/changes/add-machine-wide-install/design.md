@@ -108,7 +108,7 @@ Then:
 - `OnBeforeUninstallFastCallback`: in machine mode, closes any Navpaky still running (D6; a fallback, see `--uninstall-all-users`) and calls `Unregister(root)`, then runs today's `Uninstaller`. The data question is for the elevated account.
 - `--uninstall-all-users`, checked before `VelopackApp`:
   - unelevated: re-starts itself with `runas` and the same argument, and exits. A declined prompt exits with 1223 and changes nothing.
-  - elevated: closes Navpaky in every session (D6). If every one exited, it starts `<root>\Update.exe --uninstall` and exits at once, so it doesn't hold a file Velopack deletes. If one is still running, or closing throws, it doesn't start `Update.exe`, removes nothing, shows a short message and exits with 1. Only the first case says that Navpaky is still running. A process whose path can't be read is left alone (it may not be ours), so it doesn't count as still running.
+  - elevated: closes Navpaky in every session (D6). If every one exited, it starts `<root>\Update.exe --uninstall` and exits at once, so it doesn't hold a file Velopack deletes. If one is still running, or closing throws, it doesn't start `Update.exe`, removes nothing, shows a short message and exits with 1. When the close request can't be raised, it also stops no Navpaky (D6). Only the first case says that Navpaky is still running. A process whose path can't be read is left alone (it may not be ours), so it doesn't count as still running.
 
   Velopack's uninstall force-stops the Navpaky processes it finds **before** it runs `--veloapp-uninstall` (`uninstall.rs`), so closing them in that hook alone is too late. In the 2026-11-29 VM run on 23ddb36, that lost what the uninstalling user's Navpaky had not saved yet.
 
@@ -123,19 +123,39 @@ When the administrator is the same account, Velopack's install hook (elevated, s
 
 ### D6. Closing Navpaky in every session
 The obsolete hook, the elevated `--uninstall-all-users` (before Velopack starts) and, as a fallback, the uninstall hook close the others. All run elevated. In machine mode they:
-1. Create the event `Global\NavpakyCloseForUpdate` (`EventWaitHandleAcl.Create`):
-   - SYSTEM and Administrators get full control;
-   - Authenticated Users get `Synchronize` and `ReadPermissions` only;
-   - it is owned by Administrators, created unset, then set. Ending the request resets it before closing the handle, so a handle someone keeps open doesn't extend it.
+1. Write the close request (`CloseSignal.Raise`): the QWORD value `Deadline` in the volatile key `HKLM\SOFTWARE\NavpakyCloseRequest`, always in the 64-bit view.
+   - `Raise` deletes a key left from before and creates a new one with a protected access list: SYSTEM and Administrators get full control, Users get read access, and Administrators own it.
+   - It refuses when anyone but Administrators or SYSTEM can write to `HKLM\SOFTWARE` or to the key itself. Windows' default permissions on `HKLM\SOFTWARE` pass this check; their full-control entry for `CREATOR OWNER` grants nothing on that key itself: the SID is a placeholder that Windows replaces on inheritance (Microsoft Learn, "Well-known SIDs"), and no account has it.
+   - The deadline is 15 s ahead in `Environment.TickCount64` time, a little more than the 13 s of waits below.
+   - `Raise` succeeds only when reading the request back, with the same code every Navpaky uses, accepts it. Otherwise it clears what it wrote and throws.
+   - Ending the request deletes the key, unless another elevated step has written a newer deadline. If the elevated process crashes, the request expires.
 2. Wait up to 10 s (design decision) for every other `Navpaky.App` process whose image is under the install root to exit.
-3. Kill the ones left, wait up to 3 s for them to go, then end the request. `CloseOthers` returns whether all of them exited. Only `--uninstall-all-users` acts on that (D4); the hooks go on as before. In the obsolete hook, Velopack's 15 s also has to cover Navpaky's own start (see Risks).
+3. Kill the ones left, wait up to 3 s for them to go, then end the request. `CloseOthers` returns whether all of them exited.
 
-Every Navpaky started from a machine root polls `EventWaitHandleAcl.TryOpenExisting` every 2 s (design decision) on a timer thread, and shuts down on the UI thread. That is one kernel call, and only in machine mode. An event that is set and owned by Administrators or SYSTEM (`GetAccessControl().GetOwner`) calls the normal `Shutdown()`, so `OnExit` saves settings, word lists and statistics. An event owned by anyone else, or one that denies the check, is ignored, so a standard user can't close other users' Navpaky by creating the name first.
+When the request can't be raised, nobody was asked to close:
+- `--uninstall-all-users` stops nothing, starts nothing and removes nothing, and says that the uninstall could not start (D4).
+- The hooks can't cancel Velopack, so they still stop the others at once. That can lose unsaved data, but a standard user can no longer cause it through the request.
+
+Only `--uninstall-all-users` acts on the result of `CloseOthers`; the hooks go on as before. In the obsolete hook, Velopack's 15 s also has to cover Navpaky's own start (see Risks).
+
+Every Navpaky started from a machine root checks the request every 2 s (design decision) on a timer thread, and shuts down on the UI thread. That is one registry read, and only in machine mode. A request counts only if:
+- the key is owned by Administrators or SYSTEM, and no one else can write to it;
+- the deadline is a QWORD, still ahead, and at most 15 s ahead.
+
+Anything else, also a key that can't be read, is no request, and Navpaky keeps running. A request that counts calls the normal `Shutdown()`, so `OnExit` saves settings, word lists and statistics. The reader doesn't look at the process that wrote the request: a standard user may not be allowed to open another account's elevated process.
+
+**Clock and key across restart, Fast Startup and sleep:**
+- Since .NET 11, `TickCount64` on Windows comes from `QueryUnbiasedInterruptTime`. It starts at zero with the system, leaves out sleep and hibernation, and doesn't follow changes of the clock (Microsoft Learn: "Environment.TickCount made consistent with Windows timeout behavior", `QueryUnbiasedInterruptTime`). .NET 10 and earlier include sleep, so the writer and the reader must both run on .NET 11 or later. All Navpaky builds and the wizard do, and there is no released all-users build.
+- A volatile key in HKLM is lost only when its hive is unloaded at a full shutdown (`RegCreateKeyExW`). Restart is a full boot cycle. Fast Startup hibernates the kernel session instead of closing it (Microsoft Learn, "Fast startup causes hibernation or shutdown to fail"), so the key is expected to survive it.
+- A request left by a crash therefore lasts at most its remaining seconds of awake time after sleep or Fast Startup. In that time it can close Navpaky, which saves its data.
+- Not verified: whether the clock restarts at zero after Fast Startup. If it does, an old deadline counts only while it is at most 15 s ahead of the new clock, so for at most 15 s.
 
 Velopack's own force-stop then finds nothing running, and the `current` swap succeeds.
 
 *Alternatives:*
 - Kill only: loses up to 60 s of statistics, the save period, and the debounced word lists.
+- A `Global\` event: any user can create its name first. An owner check keeps that user from closing anyone, but it also hides an administrator's request, so every Navpaky is stopped without saving.
+- Checking the writer's process instead of a deadline: see above.
 - A per-session `Local\` event: the elevated hook would have to open other sessions' namespaces.
 
 ### D7. Wizard texts
@@ -150,7 +170,8 @@ The Options page's sign-in label stays. In all-users mode the hint says it appli
 
 - [The elevated wizard and the elevated hooks are single-file builds that extract native libraries into the elevated user's `%TEMP%\.net`.] With the same account, unelevated code of that account could plant files there. UAC is not a security boundary between one account's two tokens. With an over-the-shoulder administrator, that folder is in the administrator's profile, out of the standard user's reach. → Deferred to V2 (folder build), noted in the PR's security review.
 - [The wizard runs elevated from the download folder, which the user can write to.] This is the usual exposure of downloaded installers: a DLL planted next to the executable. → The elevated path loads no WPF. Signed, non-extracting binaries come with V2 and V3. Recorded as a deferred finding.
-- **Open, needs a decision:** [Any user can create `Global\NavpakyCloseForUpdate` first.] The owner check (D6) stops that user from closing anyone's Navpaky, but it also hides an administrator's request. If the event denies administrators access, the request can't be raised, and every other Navpaky is stopped at once. If it lets them set it, `Raise` seems to succeed (it doesn't check whether it created the event), but no Navpaky accepts the request, and they are stopped after 10 s. Either way, unsaved data is lost. This needs an update or uninstall that an administrator approved. It comes from the code; it hasn't been reproduced.
+- [A Navpaky that doesn't close within 10 s is stopped.] What it had not saved is lost. → Accepted: one that hangs must not block an approved uninstall.
+- [The close request can't be raised when someone other than Administrators or SYSTEM can write to `HKLM\SOFTWARE`.] The uninstall then doesn't start. → Accepted. Windows' default permissions don't allow it, and on such a PC that account could change far more than Navpaky's request.
 - [Other users' Navpaky stays closed after an update.] → Accepted (Non-Goals). The update keeps their data and sign-in entries.
 - **Open, to be fixed in this change; the design isn't chosen yet:** [The obsolete hook may run out of time.] Velopack 1.2.161 asks this hook to close Navpaky **before** it force-stops anything (`apply_windows_impl.rs`; the 2026-11-24 update logs show the same order), so updates don't have the uninstall's bug. But its 15 s also covers Navpaky's start. In the A5 log (`i2\a5-updated-hook-timeout.txt` in the lab evidence), the hook, which had no code of ours, took 6.9 s from launch to exit, and 7 + 10 + 3 s is more than 15 s. If a Navpaky hangs, Velopack can end the hook before it stops that Navpaky, and the update can fail. In the 2026-11-30 uninstall runs, every Navpaky closed within 3 s of the request.
 - **Open, to be fixed in this change; the design isn't chosen yet:** [The updated hook may run out of time.] It moves Velopack's new Installed apps entry from the administrator's profile to HKLM. In the same log, from a build without our hook, "About to launch" is at 15:29:40, "Waiting 15000ms" at 15:29:56, and the kill at 15:30:12. Velopack writes the second line after `CreateProcessW` returns (`process_win.rs`), so about 16 s passed before its 15 s limit started, and the limit itself then ran out. The log doesn't show why process creation was slow, how much of that time the process ran, or how far it got. It has no line from the hook's own process, which doesn't prove that the process never reached its code. If the hook is killed now, the HKLM version stays old and the administrator keeps a second entry. Both 2026-11-25 updates finished this step. No update has been checked with the final build, unsaved data and exit codes.

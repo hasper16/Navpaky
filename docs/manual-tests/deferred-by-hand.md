@@ -413,6 +413,13 @@ Run: 2026-11-25, Hyper-V NavpakyLab, uk-UA, wizard and feed of 60e1940. Lab acco
   **Rerun needed on the final build:** this and the order check passed on 677c31c, and the uninstall code has changed since (task 3.4).
 - [ ] **Uninstall while a Navpaky can't be closed.** Needs a Navpaky that survives being stopped. There is no known way to set that up in the VM without changing security settings, so only unit tests cover it.
   Expected: a message says that Navpaky is still running and nothing was removed; Program Files\Navpaky, the entry, the shared shortcut and Active Setup stay, and `Update.exe` doesn't start. When closing fails with an error, the message says only that the uninstall couldn't start and nothing was removed.
+- [ ] **Close request as a standard user.** With an all-users install, as a standard user, try to:
+  - create `HKLM\SOFTWARE\NavpakyCloseRequest`;
+  - while a request is active, change its `Deadline` value and delete the key;
+  - create any other key in `HKLM\SOFTWARE`.
+
+  Windows refuses each attempt, and every Navpaky keeps running until an administrator's request. Then create the event name that earlier builds used, `Global\NavpakyCloseForUpdate`, keep it open, and uninstall with unsaved data in both sessions: each Navpaky still saves and exits with code 0.
+
 - [x] **First sign-in after the uninstall.** After the uninstall, sign in as a user who has never signed in before.
   Expected: that user has no Navpaky sign-in entry, and nothing tries to start Navpaky.
 

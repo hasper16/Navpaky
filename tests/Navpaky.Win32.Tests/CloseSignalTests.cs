@@ -1,95 +1,214 @@
+using System.IO;
 using System.Security.AccessControl;
 using System.Security.Principal;
-using System.Threading;
+using Microsoft.Win32;
 using Xunit;
 
 namespace Navpaky.Win32.Tests {
-  // Each test uses its own name in the session namespace, never the real global one.
-  public sealed class CloseSignalTests {
-    private readonly string _name = $@"Local\Navpaky.Tests.{Guid.NewGuid():N}";
+  // Each test uses a throwaway key under HKCU, never the real request.
+  public sealed class CloseSignalTests : IDisposable {
+    private const long _now = 100_000;
+    private const string _needsElevation = "Raising needs an elevated test run.";
+    private readonly string _software = $@"Software\Navpaky.Tests\{Guid.NewGuid():N}";
+    private readonly RegistryRoot _root;
+    private readonly string _request;
 
-    [Fact]
-    public void NotRaisedWithoutTheEvent() {
-      Assert.False(CloseSignal.IsRaised(_name));
+    public CloseSignalTests() {
+      _root = new RegistryRoot(Registry.CurrentUser, _software);
+      _request = $@"{_software}\NavpakyCloseRequest";
     }
 
-    [Fact]
-    public void RaisedByAnAdministrator() {
-      Assert.SkipUnless(IsElevated(), "Raising needs an elevated test run.");
+    public static TheoryData<object> NoDeadlines => [
+        string.Empty,
+        "101000",
+        101_000,
+        new byte[] { 1 },
+        -1L,
+        long.MinValue,
+        long.MaxValue,
+        _now - 1,
+        _now,
+        _now + 15_001,
+    ];
 
-      using IDisposable signal = CloseSignal.Raise(_name);
-
-      Assert.True(CloseSignal.IsRaised(_name));
-    }
-
-    [Fact]
-    public void GoneOnceTheRaiserCloses() {
-      Assert.SkipUnless(IsElevated(), "Raising needs an elevated test run.");
-
-      CloseSignal.Raise(_name).Dispose();
-
-      Assert.False(CloseSignal.IsRaised(_name));
-    }
-
-    // A handle someone keeps open must not keep the request alive after the hook ends it.
-    [Fact]
-    public void EndsWhenTheRaiserIsDoneEvenIfAnotherHandleStaysOpen() {
-      Assert.SkipUnless(IsElevated(), "Raising needs an elevated test run.");
-      using IDisposable raised = CloseSignal.Raise(_name);
-      bool opened = EventWaitHandle.TryOpenExisting(_name, out EventWaitHandle? kept);
-      using (kept) {
-        Assert.True(opened);
-
-        raised.Dispose();
-
-        Assert.False(CloseSignal.IsRaised(_name));
+    public void Dispose() {
+      using (RegistryKey? locked = Registry.CurrentUser.OpenSubKey(
+          _request,
+          RegistryKeyPermissionCheck.ReadWriteSubTree,
+          RegistryRights.ChangePermissions)) {
+        locked?.SetAccessControl(AccessList("D:(A;;KA;;;WD)"));
       }
+
+      Registry.CurrentUser.DeleteSubKeyTree(_software, throwOnMissingSubKey: false);
+    }
+
+    [Fact]
+    public void NotRaisedWithoutTheKey() {
+      Assert.False(CloseSignal.IsRaised(_root));
+    }
+
+    [Theory]
+    [MemberData(nameof(NoDeadlines))]
+    public void MalformedExpiredOrTooDistantIsNoRequest(object deadline) {
+      Assert.False(CloseSignal.IsCurrent(deadline, _now));
+    }
+
+    [Fact]
+    public void AMissingDeadlineIsNoRequest() {
+      Assert.False(CloseSignal.IsCurrent(null, _now));
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(15_000)]
+    public void ADeadlineAheadWithinTheLimitIsARequest(long ahead) {
+      Assert.True(CloseSignal.IsCurrent(_now + ahead, _now));
+    }
+
+    [Theory]
+    [InlineData("O:BAD:P(A;;KA;;;SY)(A;;KA;;;BA)(A;;KR;;;BU)")]
+    [InlineData("O:SYD:P(A;;KA;;;SY)(A;;KR;;;WD)")]
+    [InlineData("O:BAD:PAI(A;CI;KA;;;CO)(A;CI;KA;;;SY)(A;CI;KA;;;BA)(A;CI;KR;;;BU)(A;CI;KR;;;AC)")]
+    [InlineData("O:BAD:P(A;;KA;;;BA)(A;CIIO;KA;;;BU)")]
+    public void AcceptsAKeyOnlyAdministratorsWrite(string sddl) {
+      Assert.True(CloseSignal.OnlyAdministratorsWrite(Security(sddl)));
+    }
+
+    // In turn: a user's own key; any user may set values, create keys, change the permissions or
+    // the owner, or delete the key; an owner-rights entry; no access list at all, which gives
+    // everyone full control; and no owner.
+    [Theory]
+    [InlineData("O:BUD:P(A;;KA;;;SY)(A;;KA;;;BA)")]
+    [InlineData("O:BAD:P(A;;KA;;;BA)(A;;0x2;;;BU)")]
+    [InlineData("O:BAD:P(A;;KA;;;BA)(A;;0x4;;;AU)")]
+    [InlineData("O:BAD:P(A;;KA;;;BA)(A;;WD;;;WD)")]
+    [InlineData("O:BAD:P(A;;KA;;;BA)(A;;WO;;;IU)")]
+    [InlineData("O:BAD:P(A;;KA;;;BA)(A;;SD;;;BU)")]
+    [InlineData("O:BAD:P(A;;KA;;;BA)(A;;KW;;;OW)")]
+    [InlineData("O:BAD:NO_ACCESS_CONTROL")]
+    [InlineData("D:P(A;;KA;;;BA)")]
+    public void RejectsAKeySomeoneElseMayChange(string sddl) {
+      Assert.False(CloseSignal.OnlyAdministratorsWrite(Security(sddl)));
+    }
+
+    // Windows' own permissions must pass, or no uninstall would ever start.
+    [Fact]
+    public void OnlyAdministratorsWriteThisPcsSoftwareKey() {
+      using RegistryKey software = CloseSignal.ThisPc.Hive.OpenSubKey(CloseSignal.ThisPc.Software)!;
+
+      Assert.Equal(RegistryView.Registry64, CloseSignal.ThisPc.Hive.View);
+      Assert.True(CloseSignal.OnlyAdministratorsWrite(software.GetAccessControl()));
+    }
+
+    [Fact]
+    public void IgnoresARequestAUserCouldWrite() {
+      using RegistryKey squatter = Registry.CurrentUser.CreateSubKey(_request);
+      squatter.SetValue(
+          "Deadline", Environment.TickCount64 + 10_000, RegistryValueKind.QWord);
+
+      Assert.False(CloseSignal.IsRaised(_root));
+    }
+
+    // The check runs on a timer thread, where an exception would end Navpaky.
+    [Fact]
+    public void IgnoresARequestItCannotRead() {
+      using (RegistryKey locked = Registry.CurrentUser.CreateSubKey(_request)) {
+        locked.SetAccessControl(AccessList("D:P"));
+      }
+
+      Assert.False(CloseSignal.IsRaised(_root));
+    }
+
+    // Whoever can write to the parent could delete the request or make its name their own.
+    [Fact]
+    public void RefusesAParentAUserCanWrite() {
+      Registry.CurrentUser.CreateSubKey(_software).Dispose();
+
+      Assert.Throws<UnauthorizedAccessException>(() => CloseSignal.Raise(_root));
+      Assert.Null(Registry.CurrentUser.OpenSubKey(_request));
+    }
+
+    [Fact]
+    public void RaisedByAnAdministratorUntilItEnds() {
+      CreateAdministratorsParent();
+
+      IDisposable raised = CloseSignal.Raise(_root);
+
+      Assert.True(CloseSignal.IsRaised(_root));
+      raised.Dispose();
+      Assert.Null(Registry.CurrentUser.OpenSubKey(_request));
     }
 
     [Fact]
     public void EndingTwiceIsHarmless() {
-      Assert.SkipUnless(IsElevated(), "Raising needs an elevated test run.");
-      using IDisposable raised = CloseSignal.Raise(_name);
+      CreateAdministratorsParent();
+      IDisposable raised = CloseSignal.Raise(_root);
 
       raised.Dispose();
       raised.Dispose();
 
-      Assert.False(CloseSignal.IsRaised(_name));
+      Assert.False(CloseSignal.IsRaised(_root));
     }
 
-    // A squatter can deny everyone the rights the check needs; that must not crash Navpaky.
+    // Windows refuses a lasting key below a volatile one.
     [Fact]
-    public void IgnoresAnEventItCannotRead() {
-      var security = new EventWaitHandleSecurity();
-      security.AddAccessRule(new EventWaitHandleAccessRule(
-          new SecurityIdentifier("S-1-3-4"),
-          EventWaitHandleRights.Synchronize,
-          AccessControlType.Allow));
-      using EventWaitHandle squatter = EventWaitHandleAcl.Create(
-          true, EventResetMode.ManualReset, _name, out _, security);
+    public void TheRequestDoesNotOutliveAFullShutdown() {
+      CreateAdministratorsParent();
+      using IDisposable raised = CloseSignal.Raise(_root);
 
-      Assert.False(CloseSignal.IsRaised(_name));
+      Assert.ThrowsAny<IOException>(
+          () => Registry.CurrentUser.CreateSubKey($@"{_request}\Lasting"));
     }
 
-    // A standard user can create the name first; owned by that user, it must close nothing.
+    // A crash can leave a request behind, and an administrator can have made the key differently.
     [Fact]
-    public void IgnoresAnEventOwnedByAUser() {
-      using var identity = WindowsIdentity.GetCurrent();
-      var security = new EventWaitHandleSecurity();
-      security.SetOwner(identity.User!);
-      security.AddAccessRule(new EventWaitHandleAccessRule(
-          new SecurityIdentifier(WellKnownSidType.WorldSid, null),
-          EventWaitHandleRights.FullControl,
-          AccessControlType.Allow));
-      using EventWaitHandle squatter = EventWaitHandleAcl.Create(
-          true, EventResetMode.ManualReset, _name, out _, security);
+    public void ReplacesALeftoverKeyAndItsPermissions() {
+      CreateAdministratorsParent();
+      using (RegistryKey leftover = Registry.CurrentUser.CreateSubKey(_request)) {
+        leftover.SetAccessControl(AccessList("D:P(A;;KA;;;WD)"));
+        leftover.SetValue("Deadline", "old");
+      }
 
-      Assert.False(CloseSignal.IsRaised(_name));
+      using IDisposable raised = CloseSignal.Raise(_root);
+
+      Assert.True(CloseSignal.IsRaised(_root));
     }
 
-    private static bool IsElevated() {
+    [Fact]
+    public void EndingAnOlderRequestKeepsANewerOne() {
+      CreateAdministratorsParent();
+      IDisposable older = CloseSignal.Raise(_root);
+      long written = Environment.TickCount64;
+      Assert.True(SpinWait.SpinUntil(() => Environment.TickCount64 > written, 1000));
+      using IDisposable newer = CloseSignal.Raise(_root);
+
+      older.Dispose();
+
+      Assert.True(CloseSignal.IsRaised(_root));
+    }
+
+    private static RegistrySecurity Security(string sddl) {
+      var security = new RegistrySecurity();
+      security.SetSecurityDescriptorSddlForm(sddl);
+      return security;
+    }
+
+    // Applying this leaves the key's owner alone.
+    private static RegistrySecurity AccessList(string sddl) {
+      var security = new RegistrySecurity();
+      security.SetSecurityDescriptorSddlForm(sddl, AccessControlSections.Access);
+      return security;
+    }
+
+    private void CreateAdministratorsParent() {
       using var identity = WindowsIdentity.GetCurrent();
-      return new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
+      Assert.SkipUnless(
+          new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator),
+          _needsElevation);
+      Registry.CurrentUser.CreateSubKey(
+          _software,
+          RegistryKeyPermissionCheck.ReadWriteSubTree,
+          Security("O:BAD:P(A;CI;KA;;;SY)(A;CI;KA;;;BA)")).Dispose();
     }
   }
 }

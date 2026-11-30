@@ -29,28 +29,39 @@ namespace Navpaky.App.Updates {
       _refreshEntry(version);
     }
 
+    // Velopack's own stop can miss other sessions, where a running Navpaky makes the update fail.
+    public void BeforeUpdate() {
+      CloseOrStopOthers();
+    }
+
     // Closes again what started after the uninstall closed them, or when Velopack's uninstall
     // was run directly; by then Velopack has killed the ones it found. It can't cancel that
     // uninstall, so it unregisters even when one is still running.
     public void BeforeUninstall() {
-      CloseOthers();
+      CloseOrStopOthers();
       _unregister();
     }
 
-    // Before an update and before Velopack's uninstall starts: Velopack's own stop can miss
-    // other sessions, where a running Navpaky makes the update fail, and it saves nothing.
-    // Each Navpaky saves its data as it closes; only the ones still running after the wait stop.
-    // When the signal can't be raised (someone else holds the name), they are stopped at once.
-    // Returns whether all of them exited.
+    // Before Velopack's uninstall starts: its own stop saves nothing. Each Navpaky saves its data
+    // as it closes; only the ones still running after the wait are stopped. Returns whether all
+    // of them exited. When the request can't be raised, nobody was asked to close: this throws
+    // and stops nobody.
     public bool CloseOthers() {
-      IDisposable? raised = TryRaise();
-      using (raised) {
-        if (raised is not null && _others.WaitForExit(CloseWait)) {
-          return true;
-        }
+      using IDisposable raised = _raiseClose();
+      return _others.WaitForExit(CloseWait) || StopOthers();
+    }
 
-        _others.Stop();
-        return _others.WaitForExit(StopWait);
+    private bool StopOthers() {
+      _others.Stop();
+      return _others.WaitForExit(StopWait);
+    }
+
+    // For the hooks, which can't cancel Velopack: without a request, the others are stopped at
+    // once, and what they had not saved is lost.
+    private void CloseOrStopOthers() {
+      using IDisposable? raised = TryRaise();
+      if (raised is null || !_others.WaitForExit(CloseWait)) {
+        StopOthers();
       }
     }
 
@@ -58,7 +69,8 @@ namespace Navpaky.App.Updates {
       try {
         return _raiseClose();
       } catch (Exception e) when (e is UnauthorizedAccessException
-          or WaitHandleCannotBeOpenedException or System.IO.IOException) {
+          or System.Security.SecurityException or System.IO.IOException
+          or InvalidOperationException) {
         System.Diagnostics.Trace.WriteLine($"Navpaky close request not raised: {e.GetType().Name}");
         return null;
       }
