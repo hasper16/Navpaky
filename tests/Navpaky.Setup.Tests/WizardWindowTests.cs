@@ -68,6 +68,42 @@ namespace Navpaky.Setup.Tests {
       });
     }
 
+    // Only the first text says that Navpaky is running; both say that nothing was changed.
+    [Theory]
+    [InlineData(
+        SetupOutcome.StillRunning,
+        UiLanguage.English,
+        "Navpaky is still running and could not be closed. Nothing was changed.")]
+    [InlineData(
+        SetupOutcome.StillRunning,
+        UiLanguage.Ukrainian,
+        "Navpaky досі працює, і його не вдалося закрити. Нічого не змінено.")]
+    [InlineData(
+        SetupOutcome.NotStarted,
+        UiLanguage.English,
+        "The install could not start. Nothing was changed.")]
+    [InlineData(
+        SetupOutcome.NotStarted,
+        UiLanguage.Ukrainian,
+        "Не вдалося почати встановлення. Нічого не змінено.")]
+    public void AnInstallThatDidNotStartSaysWhyAndOffersRetry(
+        object outcome, UiLanguage language, string expected) {
+      _outcome = (SetupOutcome)outcome;
+      Sta.Run(() => {
+        (WizardWindow window, WizardViewModel model) = Open(kept: null);
+        try {
+          model.Language = language;
+          Walk(model, WizardPage.Installing);
+
+          Assert.Equal(expected, window.FailureText.Text);
+          Assert.Equal(Visibility.Visible, window.FailureText.Visibility);
+          Assert.Equal(["Retry", "CloseWizard"], Buttons(window));
+        } finally {
+          window.Close();
+        }
+      });
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

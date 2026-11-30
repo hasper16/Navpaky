@@ -194,11 +194,18 @@ namespace Navpaky.Setup.Wizard {
 
     public SetupPhase Phase => _phase;
 
-    public bool Failed => _outcome is SetupOutcome.Failed or SetupOutcome.MayStillRun;
+    public bool Failed => _outcome is not (null or SetupOutcome.Succeeded);
 
     public bool MayStillRun => _outcome == SetupOutcome.MayStillRun;
 
-    public bool CanRetry => _outcome == SetupOutcome.Failed;
+    public bool CanRetry => Failed && !MayStillRun;
+
+    public string FailureText => _outcome switch {
+      SetupOutcome.MayStillRun => "InstallMayStillRun",
+      SetupOutcome.StillRunning => "InstallStillRunning",
+      SetupOutcome.NotStarted => "InstallNotStarted",
+      _ => "InstallFailed",
+    };
 
     public string? LogPath { get; private set; }
 
@@ -316,7 +323,7 @@ namespace Navpaky.Setup.Wizard {
       try {
         if (outcome == SetupOutcome.Succeeded) {
           FreshBackups.Discard(data, choices.Attempt);
-        } else if (outcome == SetupOutcome.Failed) {
+        } else if (outcome != SetupOutcome.MayStillRun) {
           FreshBackups.Restore(data, choices.Attempt);
         }
       } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {

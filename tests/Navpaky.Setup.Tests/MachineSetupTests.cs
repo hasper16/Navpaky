@@ -14,12 +14,21 @@ namespace Navpaky.Setup.Tests {
     private readonly string _work;
     private readonly Launcher _launcher = new();
     private readonly List<(string Root, string Version, bool SignIn)> _registered = [];
+    private readonly List<string> _steps = [];
+    private Func<bool> _close = () => true;
 
     public MachineSetupTests() {
       _temp = Directory.CreateDirectory(Path.Join(_root, "Temp")).FullName;
       _machine = Path.Join(_root, "Program Files", "Navpaky");
       _work = Path.Join(_temp, $"navpaky-setup-{_attempt:N}");
     }
+
+    public static TheoryData<Exception> CloseFailures => [
+        new UnauthorizedAccessException(),
+        new System.Security.SecurityException(),
+        new InvalidOperationException(),
+        new NotSupportedException(),
+    ];
 
     public void Dispose() {
       Directory.Delete(_root, recursive: true);
@@ -46,7 +55,7 @@ namespace Navpaky.Setup.Tests {
     [Fact]
     public async Task RefusesToRunUnelevated() {
       Assert.Equal(1, await Setup(elevated: false).RunAsync(_attempt, signIn: true));
-      Assert.Empty(_launcher.Runs);
+      Assert.Empty(_steps);
     }
 
     [Fact]
@@ -71,6 +80,39 @@ namespace Navpaky.Setup.Tests {
       Assert.False(File.Exists(exe));
     }
 
+    // Velopack's setup kills every Navpaky it finds before any hook runs, so what they had not
+    // saved would be lost.
+    [Fact]
+    public async Task ClosesEveryNavpakyBeforeTheSetupStarts() {
+      _launcher.Install = () => Installed("0.2.0");
+
+      await Setup().RunAsync(_attempt, signIn: true);
+
+      Assert.Equal(["extract", "close", "setup"], _steps);
+    }
+
+    [Fact]
+    public async Task ANavpakyStillRunningStopsTheInstall() {
+      _close = () => false;
+
+      Assert.Equal(
+          MachineSetup.StillRunningExitCode, await Setup().RunAsync(_attempt, signIn: true));
+
+      AssertNothingChanged();
+    }
+
+    // After an error nobody knows whether a Navpaky is running, so the code says nothing of it.
+    [Theory]
+    [MemberData(nameof(CloseFailures))]
+    public async Task AFailedCloseStopsTheInstall(Exception failure) {
+      _close = () => throw failure;
+
+      Assert.Equal(
+          MachineSetup.NotStartedExitCode, await Setup().RunAsync(_attempt, signIn: true));
+
+      AssertNothingChanged();
+    }
+
     [Fact]
     public async Task AFailedSetupRegistersNothing() {
       _launcher.ExitCode = 1;
@@ -87,11 +129,12 @@ namespace Navpaky.Setup.Tests {
           _ => throw new IOException("disk full"),
           _launcher,
           (root, version, signIn) => _registered.Add((root, version, signIn)),
+          Close,
           _machine,
           _temp) { CreateWorkFolder = PlainFolder };
 
       Assert.Equal(1, await setup.RunAsync(_attempt, signIn: true));
-      Assert.Empty(_launcher.Runs);
+      Assert.Empty(_steps);
     }
 
     // Same-account elevation: the user's unelevated programs could swap Setup.exe in a folder
@@ -103,11 +146,12 @@ namespace Navpaky.Setup.Tests {
           _ => throw new InvalidOperationException("must not extract"),
           _launcher,
           (root, version, signIn) => _registered.Add((root, version, signIn)),
+          Close,
           _machine,
           _temp) { CreateWorkFolder = _ => false };
 
       Assert.Equal(1, await refusing.RunAsync(_attempt, signIn: true));
-      Assert.Empty(_launcher.Runs);
+      Assert.Empty(_steps);
     }
 
     // Retry must not start a second setup while the first may still write Program Files.
@@ -132,16 +176,32 @@ namespace Navpaky.Setup.Tests {
       return true;
     }
 
+    private bool Close() {
+      _steps.Add("close");
+      return _close();
+    }
+
+    // The messages for these say so: no setup, no registration, no files left.
+    private void AssertNothingChanged() {
+      Assert.Equal(["extract", "close"], _steps);
+      Assert.Empty(_registered);
+      Assert.False(Directory.Exists(_work));
+      Assert.False(Directory.Exists(_machine));
+    }
+
     private MachineSetup Setup(bool elevated = true) {
+      _launcher.Started = () => _steps.Add("setup");
       return new MachineSetup(
           elevated,
           folder => {
+            _steps.Add("extract");
             string exe = Path.Join(folder, "Setup.exe");
             File.WriteAllText(exe, string.Empty);
             return exe;
           },
           _launcher,
           (root, version, signIn) => _registered.Add((root, version, signIn)),
+          Close,
           _machine,
           _temp) {
         CreateWorkFolder = PlainFolder,
@@ -166,8 +226,11 @@ namespace Navpaky.Setup.Tests {
 
       public Action Install { get; set; } = () => { };
 
+      public Action Started { get; set; } = () => { };
+
       public ISetupProcess Start(string exe, IReadOnlyList<string> args) {
         Runs.Add((exe, args));
+        Started();
         Install();
         return new Done(ExitCode, NeverExits);
       }

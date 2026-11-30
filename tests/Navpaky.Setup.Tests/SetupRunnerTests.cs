@@ -251,6 +251,20 @@ namespace Navpaky.Setup.Tests {
           await runner.RunAsync(_choices, forAllUsers: true, _data, _log, progress: null));
     }
 
+    [Theory]
+    [InlineData(MachineSetup.StillRunningExitCode, SetupOutcome.StillRunning)]
+    [InlineData(MachineSetup.NotStartedExitCode, SetupOutcome.NotStarted)]
+    public async Task ForAllUsersASetupThatDidNotStartSaysWhy(int exitCode, object expected) {
+      SetupRunner runner = new(Extract(Stub(0, acknowledge: true)), new ProcessSetupLauncher()) {
+        Elevated = new ElevatedFake(exitCode, Acknowledgement()),
+        Self = _self,
+      };
+
+      Assert.Equal(
+          (SetupOutcome)expected,
+          await runner.RunAsync(_choices, forAllUsers: true, _data, _log, progress: null));
+    }
+
     // The unelevated wizard can't stop the elevated one, so this is the usual timeout.
     [Fact]
     public async Task ForAllUsersAnElevatedSetupStillRunningMayStillRun() {

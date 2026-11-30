@@ -413,6 +413,10 @@ Run: 2026-11-25, Hyper-V NavpakyLab, uk-UA, wizard and feed of 60e1940. Lab acco
   **Rerun needed on the final build:** this and the order check passed on 677c31c, and the uninstall code has changed since (task 3.4).
 - [ ] **Uninstall while a Navpaky can't be closed.** Needs a Navpaky that survives being stopped. There is no known way to set that up in the VM without changing security settings, so only unit tests cover it.
   Expected: a message says that Navpaky is still running and nothing was removed; Program Files\Navpaky, the entry, the shared shortcut and Active Setup stay, and `Update.exe` doesn't start. When closing fails with an error, the message says only that the uninstall couldn't start and nothing was removed.
+- [ ] **Reinstall for all users while Navpaky runs in two sessions.** Install the same version again through the wizard, with Navpaky running in both sessions. Close the Welcome in both first, and count new words in each just before approving.
+  Expected: after the approval, both Navpaky exit with code 0 before `Setup.exe` starts. The new words are saved on exit, not by the 60 s save. The wizard reaches Done. With the prompt declined, every Navpaky keeps running and the install is unchanged.
+- [ ] **Install while a Navpaky can't be closed.** As for "Uninstall while a Navpaky can't be closed", only unit tests cover this.
+  Expected: the wizard says that Navpaky is still running and nothing was changed, and offers Retry and Close. `Setup.exe` doesn't start, and the install stays as it was. When closing fails with an error, the wizard says only that the install couldn't start and nothing was changed.
 - [ ] **Close request as a standard user.** With an all-users install, as a standard user, try to:
   - create `HKLM\SOFTWARE\NavpakyCloseRequest`;
   - while a request is active, change its `Deadline` value and delete the key;

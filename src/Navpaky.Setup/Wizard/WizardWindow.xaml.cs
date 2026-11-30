@@ -216,7 +216,7 @@ namespace Navpaky.Setup.Wizard {
       InstallingHint.Visibility = Shown(!_model.Failed);
       PhaseText.Visibility = Shown(!_model.Failed);
       Progress.Visibility = Shown(!_model.Failed);
-      FailureText.Text = Text(_model.MayStillRun ? "InstallMayStillRun" : "InstallFailed");
+      FailureText.Text = Text(_model.FailureText);
       FailureText.Visibility = Shown(_model.Failed);
       LogText.Text = _model.LogPath is { } log ? Text("InstallLog", log) : string.Empty;
       LogText.Visibility = Shown(_model.Failed && _model.HasLog);

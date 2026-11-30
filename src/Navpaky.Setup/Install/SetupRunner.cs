@@ -56,10 +56,7 @@ namespace Navpaky.Setup.Install {
             await Finish(elevated, choices, data, logPath, progress).ConfigureAwait(false);
 
         // A process that may still run has no exit code to read.
-        return outcome != SetupOutcome.MayStillRun
-            && elevated.ExitCode == MachineSetup.MayStillRunExitCode
-                ? SetupOutcome.MayStillRun
-                : outcome;
+        return outcome == SetupOutcome.Failed ? WhyFailed(elevated.ExitCode) : outcome;
       }
 
       DirectoryInfo temp = Directory.CreateTempSubdirectory("navpaky-setup-");
@@ -71,6 +68,15 @@ namespace Navpaky.Setup.Install {
       } finally {
         TryDelete(temp);
       }
+    }
+
+    private static SetupOutcome WhyFailed(int exitCode) {
+      return exitCode switch {
+        MachineSetup.MayStillRunExitCode => SetupOutcome.MayStillRun,
+        MachineSetup.StillRunningExitCode => SetupOutcome.StillRunning,
+        MachineSetup.NotStartedExitCode => SetupOutcome.NotStarted,
+        _ => SetupOutcome.Failed,
+      };
     }
 
     // The version Velopack passes to the hook, as the setup logged it.

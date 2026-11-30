@@ -9,5 +9,11 @@ namespace Navpaky.Setup.Install {
 
     // The setup ran out of time and could not be confirmed stopped: no Retry.
     MayStillRun,
+
+    // The all-users setup didn't start, and nothing changed: a Navpaky is still running.
+    StillRunning,
+
+    // The same, but closing Navpaky failed, so no one knows whether one is running.
+    NotStarted,
   }
 }

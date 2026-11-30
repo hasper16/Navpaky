@@ -244,6 +244,12 @@
   <data name="InstallFailed" xml:space="preserve">
     <value>The install failed. Everything is as it was before.</value>
   </data>
+  <data name="InstallStillRunning" xml:space="preserve">
+    <value>Navpaky is still running and could not be closed. Nothing was changed.</value>
+  </data>
+  <data name="InstallNotStarted" xml:space="preserve">
+    <value>The install could not start. Nothing was changed.</value>
+  </data>
   <data name="InstallMayStillRun" xml:space="preserve">
     <value>The setup did not stop and may still be running. Close the wizard and try again later.</value>
   </data>

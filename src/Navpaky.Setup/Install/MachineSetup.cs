@@ -14,25 +14,33 @@ namespace Navpaky.Setup.Install {
     // wizard then offers no Retry, as for a per-user setup that may still run.
     public const int MayStillRunExitCode = 2;
 
+    // Nothing was changed: a Navpaky is still running, or closing it failed.
+    public const int StillRunningExitCode = 3;
+    public const int NotStartedExitCode = 4;
+
     private readonly bool _elevated;
     private readonly Func<string, string> _extractSetup;
     private readonly ISetupLauncher _launcher;
     private readonly Action<string, string, bool> _register;
+    private readonly Func<bool> _closeOthers;
     private readonly string _machineRoot;
     private readonly string _tempRoot;
 
-    // register gets the install root, the installed version and the sign-in choice.
+    // register gets the install root, the installed version and the sign-in choice; closeOthers
+    // says whether every Navpaky under that root exited.
     public MachineSetup(
         bool elevated,
         Func<string, string> extractSetup,
         ISetupLauncher launcher,
         Action<string, string, bool> register,
+        Func<bool> closeOthers,
         string machineRoot,
         string tempRoot) {
       _elevated = elevated;
       _extractSetup = extractSetup;
       _launcher = launcher;
       _register = register;
+      _closeOthers = closeOthers;
       _machineRoot = machineRoot;
       _tempRoot = tempRoot;
     }
@@ -86,6 +94,13 @@ namespace Navpaky.Setup.Install {
         }
 
         exe = _extractSetup(work);
+
+        // Velopack's setup kills every Navpaky it finds before any hook runs, so they close, and
+        // save, first. Nothing has changed yet; the exe and the work folder are deleted below.
+        if (WhyNotClosed() is { } exitCode) {
+          return exitCode;
+        }
+
         using ISetupProcess setup = _launcher.Start(
             exe,
             ["--silent", "--log", LogOf(_tempRoot, attempt), "--installto", _machineRoot]);
@@ -105,16 +120,29 @@ namespace Navpaky.Setup.Install {
         return 1;
       } finally {
         if (exe is not null) {
-          TryDelete(exe);
+          TryDelete(() => File.Delete(exe));
+
+          // Fails when the setup left its log, which the failure message names.
+          TryDelete(() => Directory.Delete(work));
         }
       }
     }
 
-    private static void TryDelete(string file) {
+    private static void TryDelete(Action delete) {
       try {
-        File.Delete(file);
+        delete();
       } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
-        Trace.WriteLine($"Setup copy not deleted: {e.GetType().Name}");
+        Trace.WriteLine($"Setup work file or folder not deleted: {e.GetType().Name}");
+      }
+    }
+
+    // After any error, no one knows what is still running, so the setup may not start.
+    private int? WhyNotClosed() {
+      try {
+        return _closeOthers() ? null : StillRunningExitCode;
+      } catch (Exception e) {
+        Trace.WriteLine($"All-users setup could not close Navpaky: {e.GetType().Name}");
+        return NotStartedExitCode;
       }
     }
 

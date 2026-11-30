@@ -427,10 +427,13 @@ namespace Navpaky.Setup.Tests {
       Assert.False(model.CanRetry);
     }
 
-    [Fact]
-    public async Task AFailedFreshInstallPutsTheKeptDataBack() {
+    [Theory]
+    [InlineData(SetupOutcome.Failed)]
+    [InlineData(SetupOutcome.StillRunning)]
+    [InlineData(SetupOutcome.NotStarted)]
+    public async Task AFailedFreshInstallPutsTheKeptDataBack(object outcome) {
       KeepSettingsFile();
-      _outcome = SetupOutcome.Failed;
+      _outcome = (SetupOutcome)outcome;
       WizardViewModel model = Wizard(Kept(new Settings()), hook: MoveAside);
       await ToPage(model, WizardPage.WelcomeBack);
       model.StartsFresh = true;

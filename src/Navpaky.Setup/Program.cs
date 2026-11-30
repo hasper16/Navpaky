@@ -23,6 +23,7 @@ namespace Navpaky.Setup {
           SetupPayload.ExtractTo,
           new ProcessSetupLauncher(),
           (root, version, on) => MachineInstall.ForThisPc().Register(root, version, on),
+          SessionCloser.For(MachineInstall.MachineRoot).Close,
           MachineInstall.MachineRoot,
           Path.GetTempPath());
       return setup.RunAsync(attempt, signIn).GetAwaiter().GetResult();
