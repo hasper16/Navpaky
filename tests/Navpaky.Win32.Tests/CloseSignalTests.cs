@@ -102,7 +102,7 @@ namespace Navpaky.Win32.Tests {
 
     [Fact]
     public void IgnoresARequestAUserCouldWrite() {
-      using RegistryKey squatter = Registry.CurrentUser.CreateSubKey(_request);
+      using RegistryKey squatter = CreateForAllUsers(_request);
       squatter.SetValue(
           "Deadline", Environment.TickCount64 + 10_000, RegistryValueKind.QWord);
 
@@ -122,7 +122,7 @@ namespace Navpaky.Win32.Tests {
     // Whoever can write to the parent could delete the request or make its name their own.
     [Fact]
     public void RefusesAParentAUserCanWrite() {
-      Registry.CurrentUser.CreateSubKey(_software).Dispose();
+      CreateForAllUsers(_software).Dispose();
 
       Assert.Throws<UnauthorizedAccessException>(() => CloseSignal.Raise(_root));
       Assert.Null(Registry.CurrentUser.OpenSubKey(_request));
@@ -198,6 +198,13 @@ namespace Navpaky.Win32.Tests {
       var security = new RegistrySecurity();
       security.SetSecurityDescriptorSddlForm(sddl, AccessControlSections.Access);
       return security;
+    }
+
+    // Set here, since an elevated account's own keys can be administrators-only.
+    private static RegistryKey CreateForAllUsers(string path) {
+      RegistryKey key = Registry.CurrentUser.CreateSubKey(path);
+      key.SetAccessControl(AccessList("D:P(A;CI;KA;;;BA)(A;CI;KA;;;BU)"));
+      return key;
     }
 
     private void CreateAdministratorsParent() {
