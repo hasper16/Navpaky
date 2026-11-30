@@ -142,18 +142,21 @@ namespace Navpaky.Setup.Install {
 
     // Velopack 1.2.161 stops a hook after 30 s and still exits 0; a never-scanned app can take
     // that long to start. The installed app runs the same hook without that limit.
-    private async Task RunHookAgain(string installFolder, string logPath) {
+    // Returns whether no hook is running any more.
+    private async Task<bool> RunHookAgain(string installFolder, string logPath) {
       string app = Path.Join(installFolder, "current", "Navpaky.App.exe");
       string? version = PackageVersion(logPath) ?? PackageManifest.VersionIn(installFolder);
       if (!File.Exists(app) || version is not { Length: > 0 }) {
-        return;
+        return true;
       }
 
       using ISetupProcess hook = _launcher.Start(app, ["--veloapp-install", version]);
-      if (!await hook.WaitForExitAsync(HookWait).ConfigureAwait(false)) {
-        TryStop(hook);
-        await hook.WaitForExitAsync(KillWait).ConfigureAwait(false);
+      if (await hook.WaitForExitAsync(HookWait).ConfigureAwait(false)) {
+        return true;
       }
+
+      TryStop(hook);
+      return await hook.WaitForExitAsync(KillWait).ConfigureAwait(false);
     }
 
     private async Task<SetupOutcome> Finish(
@@ -178,11 +181,15 @@ namespace Navpaky.Setup.Install {
       }
 
       string acknowledgement = Path.Join(data.Local, choices.AcknowledgementName);
-      if (!File.Exists(acknowledgement)) {
-        await RunHookAgain(choices.InstallFolder, logPath).ConfigureAwait(false);
+      bool hookStopped = File.Exists(acknowledgement)
+          || await RunHookAgain(choices.InstallFolder, logPath).ConfigureAwait(false);
+      if (File.Exists(acknowledgement)) {
+        return SetupOutcome.Succeeded;
       }
 
-      return File.Exists(acknowledgement) ? SetupOutcome.Succeeded : SetupOutcome.Failed;
+      // A hook that still runs can change data that was put back, or acknowledge after the wizard
+      // deleted the acknowledgement; the next start would then delete the backup.
+      return hookStopped ? SetupOutcome.Failed : SetupOutcome.MayStillRun;
     }
 
     private async Task<bool> WaitWhileReporting(

@@ -156,6 +156,39 @@ namespace Navpaky.Setup.Tests {
       Assert.Single(hook.Runs);
     }
 
+    // It can still change the data or acknowledge, so nothing may be put back or retried.
+    [Theory]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    public async Task AHookRunAgainThatDoesNotStopMayStillRun(bool forAllUsers, bool killFails) {
+      var hook = new HookLauncher(null) { Survives = true, KillFails = killFails };
+
+      Assert.Equal(SetupOutcome.MayStillRun, await RunWithStubbornHook(hook, forAllUsers));
+      Assert.Single(hook.Runs);
+      Assert.True(hook.Killed);
+    }
+
+    // The hook acknowledges last, once every choice is applied.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task AHookThatAcknowledgedButDoesNotStopIsASuccess(bool forAllUsers) {
+      var hook = new HookLauncher(Acknowledgement()) { Survives = true };
+
+      Assert.Equal(SetupOutcome.Succeeded, await RunWithStubbornHook(hook, forAllUsers));
+    }
+
+    // Too slow, but the stop worked: the wizard may put the data back and offer Retry.
+    [Fact]
+    public async Task AHookRunAgainThatIsStoppedFails() {
+      var hook = new HookLauncher(null) { Survives = true, DiesWhenKilled = true };
+
+      Assert.Equal(SetupOutcome.Failed, await RunWithStubbornHook(hook, forAllUsers: false));
+      Assert.True(hook.Killed);
+    }
+
     [Fact]
     public async Task WithoutTheInstalledAppTheHookIsNotRunAgain() {
       var hook = new HookLauncher(Acknowledgement());
@@ -328,6 +361,15 @@ namespace Navpaky.Setup.Tests {
       Assert.False(Directory.Exists(_extractedTo[0]));
     }
 
+    private Task<SetupOutcome> RunWithStubbornHook(HookLauncher hook, bool forAllUsers) {
+      var runner = new SetupRunner(Extract(Stub(exitCode: 0, acknowledge: false)), hook) {
+        Elevated = new ElevatedFake(0, acknowledgement: null),
+        Self = _self,
+      };
+      Installed("0.1.0");
+      return runner.RunAsync(_choices, forAllUsers, _data, _log, progress: null);
+    }
+
     private Task<SetupOutcome> ForMe(SetupRunner runner) {
       return runner.RunAsync(_choices, forAllUsers: false, _data, _log, progress: null);
     }
@@ -406,6 +448,14 @@ namespace Navpaky.Setup.Tests {
 
       public List<(string Exe, IReadOnlyList<string> Args)> Runs { get; } = [];
 
+      public bool Survives { get; init; }
+
+      public bool DiesWhenKilled { get; init; }
+
+      public bool KillFails { get; init; }
+
+      public bool Killed { get; private set; }
+
       public ISetupProcess Start(string exe, IReadOnlyList<string> args) {
         if (!exe.EndsWith("Navpaky.App.exe", StringComparison.Ordinal)) {
           return _setup.Start(exe, args);
@@ -416,17 +466,22 @@ namespace Navpaky.Setup.Tests {
           File.WriteAllText(acknowledgement, string.Empty);
         }
 
-        return new Exited();
+        return new Hook(this);
       }
 
-      private sealed class Exited : ISetupProcess {
+      private sealed class Hook(HookLauncher launcher) : ISetupProcess {
         public int ExitCode => 0;
 
         public Task<bool> WaitForExitAsync(TimeSpan timeout) {
-          return Task.FromResult(true);
+          return Task.FromResult(
+              !launcher.Survives || (launcher.Killed && launcher.DiesWhenKilled));
         }
 
         public void KillTree() {
+          launcher.Killed = true;
+          if (launcher.KillFails) {
+            throw new System.ComponentModel.Win32Exception(5);
+          }
         }
 
         public void Dispose() {

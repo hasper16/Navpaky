@@ -39,12 +39,16 @@ The Installing page SHALL show progress while the files are copied, and SHALL NO
 - **AND** the earlier install, if any, still works
 
 ### Requirement: Retry only after the setup stopped
-The wizard SHALL offer Retry only once the failed setup is known to have stopped and no Start-fresh backup is left. If the setup may still be running, it SHALL offer only Close and say so, so two setups never write the same folder. If a backup is left, it SHALL offer only Close and SHALL NOT say that a setup may still be running.
+The wizard SHALL offer Retry only once the failed setup, and any install hook that the wizard ran again, is known to have stopped and no Start-fresh backup is left. If either may still be running, it SHALL offer only Close and say so, so two setups never write the same folder. If a backup is left, it SHALL offer only Close and SHALL NOT say that a setup may still be running.
 
 #### Scenario: Setup does not finish
 - **WHEN** the embedded setup is still running after the time limit
 - **THEN** the wizard stops it and offers Retry only after it has stopped
 - **AND** no second setup starts while the first one may still be running
+
+#### Scenario: Install hook does not stop
+- **WHEN** the install hook that the wizard ran again can't be stopped, and it hasn't confirmed the choices
+- **THEN** the wizard says that the setup may still be running, offers only Close and doesn't put kept data back
 
 #### Scenario: Choices not applied
 - **WHEN** the setup reports success but the choices were not all applied, even after the wizard ran the install hook again, and no kept data is left to put back

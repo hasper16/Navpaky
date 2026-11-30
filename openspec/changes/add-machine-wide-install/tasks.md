@@ -83,6 +83,7 @@
   - `FreshBackups` puts everything back from each of these states and removes that attempt's hand-off file, also at start-up. It keeps another attempt's, and a failed deletion doesn't fail the restore.
 
   The hook and the restore are in two programs, so each side is tested on the state the other leaves. Verify: `dotnet test tests/Navpaky.App.Tests --filter InstallHook`, `dotnet test tests/Navpaky.Setup.Tests --filter "FreshBackups|WizardViewModel"` and a Release build with no warnings.
+- [x] 6.10 Test first (CodeRabbit on 4a84df1): when the install hook that the wizard runs again can't be stopped, `SetupRunner` reports `MayStillRun` in both modes. If the acknowledgement is there, the install still succeeds; if the hook stops without one, it fails as before. Verify: `dotnet test tests/Navpaky.Setup.Tests --filter SetupRunner`.
 
 ## 7. Checks and docs
 
