@@ -435,10 +435,14 @@ Run: 2026-11-25, Hyper-V NavpakyLab, uk-UA, wizard and feed of 60e1940. Lab acco
   Expected: there is still no Active Setup key, the other user gets no Run entry, and the user who ran the wizard gets launch at sign-in.
 
   2026-11-30: pass with acb1e5c (run B, evidence `u2-signin-off.txt`, `u-watch-runB.txt`). The update kept Active Setup absent and gave NavpakyTest its Run entry. NavpakyTest2 then signed in for the first time: no Run entry, and no Navpaky or `Update.exe` started in its session in the next 90 s.
-- [x] **New version in the tray, all users.** As a standard user, run an all-users 0.1.0 with the test feed offering 0.2.0, and choose the new tray item. Then restart Navpaky.
-  Expected: the item reads "Get the new version" / "Отримати нову версію" and opens the releases page. No UAC prompt appears, no package is downloaded, no `Update.exe` starts, and Navpaky keeps running. Nothing is applied after the restart.
+- [ ] **New version in the tray, all users.** As a standard user, run an all-users 0.1.0 with the test feed offering 0.2.0, and choose the new tray item. Then restart Navpaky.
+  Expected: the item reads "Get the new version" / "Отримати нову версію" and opens the releases page. No UAC prompt appears, no package is downloaded, and Navpaky keeps running. Nothing is applied after the restart. The only `Update.exe` start allowed is the launcher's `Update.exe start --`, and only when Navpaky is started through the launcher.
 
-  2026-11-30: pass with acb1e5c (evidence `s1-install.txt`, `s5-tray.txt`). The Ukrainian item started the browser with the releases page's address. There was no prompt, new package or `Update.exe`. Navpaky kept running and still offered the item, and two restarts, one with the feed, applied nothing. Edge's first-run screen covered the page, so only its address was confirmed.
+  2026-11-30, acb1e5c (evidence `s1-install.txt`, `s5-tray.txt`): the Ukrainian item started the browser with the releases page's address. There was no new package, Navpaky kept running and still offered the item, and the version stayed 0.1.0 after two restarts, one with the feed. Edge's first-run screen covered the page, so only its address was confirmed. That watch polled and could miss short processes, so it doesn't show that no `Update.exe` or `consent.exe` ran.
+
+  2026-12-01, rerun with acb1e5c (evidence `x5-*`): **still open**, because the control wasn't met as written. The process event trace recorded the launcher's `Update.exe` start, but not its command line: the process had already ended. Three sources ran from before the first Navpaky start: that trace, the native watcher, and an added kernel trace that records each command line with the start. The kernel trace lost no events, and the event trace also has all 102 of its starts. The added trace and the watcher both recorded the control as `Update.exe start --`.
+  - From the direct start until 75 s after the click, the two traces recorded no `Update.exe` or `consent.exe`. Navpaky kept its process id, and the package list didn't change.
+  - After a direct restart, 38 s passed with no `Update.exe`. After a restart through the launcher, the only one in 38 s was `Update.exe start --`, according to the kernel trace and the watcher; the event trace has only its name. Neither trace recorded `consent.exe`. The version and the package list didn't change.
 - [x] **"Just for me" update from the tray.** Update a per-user install from 0.1.0 to 0.2.0 with "Restart to update".
   Expected: Navpaky restarts as 0.2.0 with no UAC prompt, and the settings stay.
 
@@ -470,6 +474,8 @@ Run: 2026-11-25, Hyper-V NavpakyLab, uk-UA, wizard and feed of 60e1940. Lab acco
   2026-11-30: pass with acb1e5c (evidence `t6-request.txt`). NavpakyTest tried this with no key, with an unused key, and with an active request during a reinstall and an uninstall.
   - Windows refused to create the key, to change, delete or add values, to change its permissions or owner, and to write to its parent. `RegDeleteKeyEx` returned 5 (access denied) with the unused key and during the uninstall. An earlier delete attempt, during the reinstall, ended in an error that proved nothing.
   - NavpakyTest held the old event name with access only for itself; an administrator couldn't open it. Both 2026-11-30 acb1e5c uninstalls with unsaved words in two sessions still closed and saved in each.
+
+  2026-12-01: pass with acb1e5c (evidence `x6-request.txt`, `x5-native-watch.txt`). The 2026-11-30 attempts with no active request were made while Navpaky wasn't running. This time it was running, and the key existed with no values. NavpakyTest tried to create the key, delete it with `RegDeleteKeyEx`, add a value to it, write a value to its parent and create another key there. Each attempt returned error 5. The key didn't change, and Navpaky kept the same process id for 20 s after the last attempt.
 - [x] **First sign-in after the uninstall.** After the uninstall, sign in as a user who has never signed in before.
   Expected: that user has no Navpaky sign-in entry, and nothing tries to start Navpaky.
 

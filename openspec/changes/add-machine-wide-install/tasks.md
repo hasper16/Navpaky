@@ -94,7 +94,7 @@
   - "Restart to update" as the admin while NavpakyTest runs Navpaky: the update is applied, NavpakyTest's Navpaky closed, HKLM version bumped, no HKCU entry;
   - uninstall from Installed apps: prompt names Navpaky; files, entry, link and Active Setup gone.
 
-  Steps the owner must do (a NavpakyTest sign-in) go through the orchestrator. Verify: evidence in `C:\Users\Public\NavpakyTest\hv\out\i2\`, summarised in the shared notes and the PR.
+  Steps the owner must do (a NavpakyTest sign-in) go through the orchestrator. Verify: evidence in the private lab evidence folder, summarised in the shared notes and the PR.
 
   2026-11-25: pass, through PowerShell Direct, from `test-session`:
   - the wizard's all-users page and a declined prompt;
@@ -108,7 +108,7 @@
 - [x] 7.2 Add an "All-users install" section to `docs/manual-tests/deferred-by-hand.md`: an over-the-shoulder password install by a standard user, and a declined UAC at Install, at update and at uninstall. Verify: the section exists.
 - [x] 7.3 Run the ponytail review of the branch and the `security-audit` review in guidance mode. Areas: installer, elevation, process execution. Record it in the PR body and fix or defer each finding. Verify: the PR body has the `## Security review` section with the reviewed commit.
 
-- [x] 7.4 Run these in the VM on the final build, with process times and exit codes logged:
+- [ ] 7.4 Run these in the VM on the final build, with process times and exit codes logged:
   - an update through the wizard, 0.1.0 to 0.2.0, with unsaved data in two sessions;
   - the same update from an install with sign-in off, with the wizard's option on: Active Setup stays absent;
   - a reinstall of 0.2.0 with unsaved data in two sessions;
@@ -119,9 +119,13 @@
   - the uninstall with unsaved data in two sessions, the order-only check and the first sign-in after the uninstall (first passed on 677c31c);
   - a "Just for me" update from the tray.
 
-  Verify: evidence in `C:\Users\Public\NavpakyTest\hv\out\i2\`, results in `deferred-by-hand.md`.
+  Verify: evidence in the private lab evidence folder, results in `deferred-by-hand.md`.
 
-  2026-11-30: all passed on acb1e5c, the last code change. Before the runs that followed the tray check, the VM's network adapter was disconnected, because Edge's own update was filling the host's disk. It was connected again afterwards.
+  2026-11-30: these ran on acb1e5c, the last code change, and all passed except the tray item, which is still open. Its process watch polled and could miss short processes, so it doesn't show that no `Update.exe` ran. Before the runs that followed the tray check, the VM's network adapter was disconnected, because Edge's own update was filling the host's disk. It was connected again afterwards.
+
+  2026-12-01, on acb1e5c, with the adapter disconnected for this run only:
+  - **Tray item: still open.** The event trace recorded the launcher's `Update.exe` start, but not its `start --`, so the control wasn't met as written. An added kernel trace, which lost no events, and the native watcher did record `start --`. Between them, the sources recorded no unexpected `Update.exe`, and neither trace recorded `consent.exe`. The only `Update.exe` start allowed is the launcher's `Update.exe start --`, and only on a launcher start.
+  - **Close request with Navpaky running and no active request: passed.**
 
 ## Workflow follow-up
 
