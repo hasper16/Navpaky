@@ -140,7 +140,9 @@ If the all-users Navpaky fails after step 3, the user may have no Navpaky runnin
 
 The folder itself doesn't have to be gone. `Update.exe` can stay until Velopack's delayed cleanup, and the all-users install may use that folder as its fallback.
 
-The all-users Navpaky keeps running after every result. If it is closed or restarts while it waits, the updater goes on and no result is shown. A later start checks D1 again, and offers the removal only if the per-user install is still usable.
+**Exit during a removal.** Right before step 5, the all-users Navpaky checks whether it has begun to exit (`OnExit` cancels the removal). If so, it doesn't start the updater and shows no result: it may be closing because the all-users install is being uninstalled. Choices that were already passed on stay passed on. A later start can offer the removal again if the conditions are met. The check and the start aren't one step, so an exit that begins between them can't stop the updater.
+
+The all-users Navpaky keeps running after every result. If it is closed or restarts while it waits for the updater, the updater goes on and no result is shown. A later start checks D1 again, and offers the removal only if the per-user install is still usable.
 
 No lock covers the time between the last check and the end of the uninstall. An administrator can remove the all-users install in that time, which leaves the user with their data but no installed Navpaky. So "the user never ends up with no working copy" **can't be guaranteed if an administrator removes the all-users install at that moment**. A per-user Navpaky that starts in that gap can be stopped without saving, and a reinstall into the same folder can be caught by Velopack's delayed deletion. Velopack's uninstall takes no shared lock, and an unelevated Navpaky must not be able to block an administrator.
 

@@ -149,6 +149,18 @@ After the checks, the all-users Navpaky SHALL pass on launch at sign-in and the 
 - **WHEN** the updater exits with 0, but the app or the launcher is still there
 - **THEN** Navpaky doesn't say that the copy was removed
 
+### Requirement: Exit during a removal
+If the all-users Navpaky has begun to exit when it is about to start the per-user updater, it SHALL NOT start it and SHALL show no result. It SHALL NOT undo choices that were already passed on.
+
+#### Scenario: Exit before the updater starts
+- **WHEN** the all-users Navpaky begins to exit after it passed on the choices, and before its last check before starting the updater
+- **THEN** the updater doesn't start, the per-user install stays, and no result is shown
+- **AND** launch at sign-in and the desktop shortcut stay passed on
+
+#### Scenario: Later start
+- **WHEN** Navpaky starts again after such an exit, and the conditions for the offer are met
+- **THEN** it can offer the removal again
+
 ### Requirement: Failed or unconfirmed removal
 After an error, Navpaky SHALL only say that the per-user install is still installed when it is still usable and no uninstall may be running. After 2 minutes (design decision), or when the result is neither complete nor unchanged, it SHALL say that the removal can't be confirmed. It SHALL NOT stop the updater. The all-users Navpaky SHALL keep running. The 7 days don't apply: the next start that still meets the conditions offers it again.
 
