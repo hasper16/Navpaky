@@ -29,7 +29,7 @@ namespace Navpaky.App.Tests.Updates {
         bool keepData, bool data) {
       Run(() => true, keepData, data);
 
-      Assert.Equal(["pass on"], _steps);
+      Assert.Equal(["forget", "pass on"], _steps);
     }
 
     [Theory]
@@ -41,7 +41,7 @@ namespace Navpaky.App.Tests.Updates {
         bool keepData, bool data, bool asks) {
       Run(() => false, keepData, data);
 
-      string[] cleanUp = ["sign-in off", "shortcut", "clear mark"];
+      string[] cleanUp = ["forget", "sign-in off", "shortcut", "clear mark"];
       Assert.Equal(asks ? [.. cleanUp, "ask"] : cleanUp, _steps);
     }
 
@@ -53,7 +53,7 @@ namespace Navpaky.App.Tests.Updates {
     public void WhenNobodyCanTellNothingChanges(bool keepData, bool data) {
       Run(() => throw new UnauthorizedAccessException("invented"), keepData, data);
 
-      Assert.Empty(_steps);
+      Assert.Equal(["forget"], _steps);
     }
 
     // Turning sign-in off instead would lose a choice the all-users install still needs.
@@ -61,7 +61,14 @@ namespace Navpaky.App.Tests.Updates {
     public void WhenPassingOnFailsNothingElseHappens() {
       Run(() => true, keepData: false, data: true, failing: "pass on");
 
-      Assert.Equal(["pass on"], _steps);
+      Assert.Equal(["forget", "pass on"], _steps);
+    }
+
+    [Fact]
+    public void ACopyThatCannotBeDeletedDoesNotStopTheRest() {
+      Run(() => true, keepData: false, data: true, failing: "forget");
+
+      Assert.Equal(["forget", "pass on"], _steps);
     }
 
     [Fact]
@@ -81,7 +88,12 @@ namespace Navpaky.App.Tests.Updates {
       var uninstaller = new Uninstaller(
           _data, () => Step("sign-in off"), () => Step("shortcut"), _ => Step("ask"));
       new PersonalUninstaller(
-          isLeft, () => Step("pass on"), () => Step("clear mark"), uninstaller, keepData).Run();
+          () => Step("forget"),
+          isLeft,
+          () => Step("pass on"),
+          () => Step("clear mark"),
+          uninstaller,
+          keepData).Run();
     }
 
     private void Step(string step) {

@@ -9,6 +9,7 @@ namespace Navpaky.App.Updates {
     // all-users install disappears meanwhile; none can delete it.
     public const string KeepDataVariable = "NAVPAKY_KEEP_DATA";
 
+    private readonly Action _forgetEntry;
     private readonly Func<bool> _isAllUsersLeft;
     private readonly Action _passOn;
     private readonly Action _clearMark;
@@ -16,11 +17,13 @@ namespace Navpaky.App.Updates {
     private readonly bool _keepData;
 
     public PersonalUninstaller(
+        Action forgetEntry,
         Func<bool> isAllUsersLeft,
         Action passOn,
         Action clearMark,
         Uninstaller uninstaller,
         bool keepData) {
+      _forgetEntry = forgetEntry;
       _isAllUsersLeft = isAllUsersLeft;
       _passOn = passOn;
       _clearMark = clearMark;
@@ -30,6 +33,7 @@ namespace Navpaky.App.Updates {
 
     // Any error in the check means that no one can tell, so everything stays.
     public void Run() {
+      Try(_forgetEntry);
       bool left;
       try {
         left = _isAllUsersLeft();

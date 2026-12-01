@@ -139,6 +139,7 @@ namespace Navpaky.App {
       }
 
       new PersonalUninstaller(
+          () => ThisPc.InstallEntryKeeper().Forget(),
           () => MachineInstall.ForThisPc().IsLeft(MachineInstall.MachineRoot),
           () => PassOn.ForThisPc().Run(InstallRoot()),
           () => MachineInstall.ForThisPc().ClearActiveSetupMark(),

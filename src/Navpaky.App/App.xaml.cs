@@ -81,6 +81,7 @@ namespace Navpaky.App {
 
     private readonly SignInLaunch _signIn = new();
     private readonly SignInChoice _signInChoice = SignInChoice.ForThisInstall();
+    private readonly InstallEntryStartup _installs = ThisPc.InstallEntryStartup();
 
     // The start-at-sign-in choice last written to or read from Windows; UI thread only.
     private bool _launchAtSignIn;
@@ -148,6 +149,7 @@ namespace Navpaky.App {
         return;
       }
 
+      _installs.Start();
       _incidents = new QueuedIncidentLog(new IncidentLog(_localFolder), ReportIncidentNotSaved);
       ApplicationThemeManager.ApplySystemTheme();
       BrandTheme.Follow();

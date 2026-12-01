@@ -57,35 +57,51 @@ namespace Navpaky.Win32.Tests {
       Assert.Equal(1, entry.GetValue("NoRepair"));
     }
 
-    [Fact]
-    public void MovesTheDisplayValuesOfVelopacksEntryAndDeletesIt() {
-      using (RegistryKey velopack = Registry.CurrentUser.CreateSubKey(_userEntry)) {
-        velopack.SetValue("DisplayName", "Navpaky (test)");
-        velopack.SetValue("DisplayIcon", @"C:\icon.ico");
-        velopack.SetValue("Publisher", "Someone");
+    // A per-user entry can be put back while a setup runs; its icon is a path in the profile.
+    [Theory]
+    [InlineData(null)]
+    [InlineData(@"C:\Program Files\Navpaky")]
+    [InlineData(@"C:\Users\Invented\Navpaky")]
+    public void TheDisplayValuesNeverComeFromTheUsersEntry(string? userRoot) {
+      using (RegistryKey earlier = Registry.CurrentUser.CreateSubKey(_machineEntry)) {
+        earlier.SetValue("DisplayName", "Earlier");
+        earlier.SetValue("DisplayIcon", @"C:\earlier.ico");
+        earlier.SetValue("Publisher", "Earlier");
       }
 
-      _install.Register(_root, "0.2.0", signIn: true);
-
-      using RegistryKey entry = Registry.CurrentUser.OpenSubKey(_machineEntry)!;
-      Assert.Equal("Navpaky (test)", entry.GetValue("DisplayName"));
-      Assert.Equal(@"C:\icon.ico", entry.GetValue("DisplayIcon"));
-      Assert.Equal("Someone", entry.GetValue("Publisher"));
-      Assert.Null(Registry.CurrentUser.OpenSubKey(_userEntry));
-    }
-
-    [Fact]
-    public void RegisteringAgainKeepsEarlierDisplayValuesAndBumpsTheVersion() {
-      using (RegistryKey velopack = Registry.CurrentUser.CreateSubKey(_userEntry)) {
-        velopack.SetValue("Publisher", "Someone");
+      if (userRoot is not null) {
+        using RegistryKey user = Registry.CurrentUser.CreateSubKey(_userEntry);
+        user.SetValue("DisplayName", "Navpaky (test)");
+        user.SetValue("DisplayIcon", $@"{userRoot}\current\Other.exe");
+        user.SetValue("Publisher", "Someone");
       }
 
       _install.Register(_root, "0.1.0", signIn: true);
+      AssertFixedDisplayValues("0.1.0");
+
       _install.Register(_root, "0.2.0", signIn: null);
+      AssertFixedDisplayValues("0.2.0");
+      Assert.Null(Registry.CurrentUser.OpenSubKey(_userEntry));
+    }
+
+    // Velopack wrote these from the package settings; ours must stay the same.
+    [Fact]
+    public void TheDisplayValuesMatchThePackage() {
+      string release = File.ReadAllText(
+          Path.Join(Repository(), ".github", "workflows", "release.yml"));
+
+      _install.Register(_root, "0.1.0", signIn: false);
 
       using RegistryKey entry = Registry.CurrentUser.OpenSubKey(_machineEntry)!;
-      Assert.Equal("0.2.0", entry.GetValue("DisplayVersion"));
-      Assert.Equal("Someone", entry.GetValue("Publisher"));
+      Assert.Contains("'--packId', 'navpaky-app'", release, StringComparison.Ordinal);
+      Assert.Contains(
+          $"'--packTitle', '{entry.GetValue("DisplayName")}'", release, StringComparison.Ordinal);
+      Assert.Contains(
+          $"'--packAuthors', '{entry.GetValue("Publisher")}'", release, StringComparison.Ordinal);
+      Assert.Contains(
+          $"'--mainExe', '{Path.GetFileName((string?)entry.GetValue("DisplayIcon"))}'",
+          release,
+          StringComparison.Ordinal);
     }
 
     [Fact]
@@ -242,8 +258,8 @@ namespace Navpaky.Win32.Tests {
     public void IsLeftWhenOnlyOneCheckWorks(
         string entry, bool setup, bool lockEntry, bool lockSetup) {
       WriteRegistration(entry, setup);
-      using IDisposable? first = lockEntry ? new Unreadable(_machineEntry) : null;
-      using IDisposable? second = lockSetup ? new Unreadable(_machineActiveSetup) : null;
+      using IDisposable? first = lockEntry ? Unreadable(_machineEntry) : null;
+      using IDisposable? second = lockSetup ? Unreadable(_machineActiveSetup) : null;
 
       Assert.True(_install.IsLeft(_root));
     }
@@ -255,8 +271,8 @@ namespace Navpaky.Win32.Tests {
     public void NobodyCanTellWhenACheckFailsAndNoneFindsIt(
         string entry, bool setup, bool lockEntry, bool lockSetup) {
       WriteRegistration(entry, setup);
-      using IDisposable? first = lockEntry ? new Unreadable(_machineEntry) : null;
-      using IDisposable? second = lockSetup ? new Unreadable(_machineActiveSetup) : null;
+      using IDisposable? first = lockEntry ? Unreadable(_machineEntry) : null;
+      using IDisposable? second = lockSetup ? Unreadable(_machineActiveSetup) : null;
 
       Assert.ThrowsAny<Exception>(() => _install.IsLeft(_root));
     }
@@ -328,6 +344,27 @@ namespace Navpaky.Win32.Tests {
       Assert.False(MachineInstall.IsMachineRoot(_root));
     }
 
+    private static DeniedKey Unreadable(string key) {
+      return new DeniedKey(key, RegistryRights.QueryValues);
+    }
+
+    private static string Repository() {
+      DirectoryInfo? folder = new(AppContext.BaseDirectory);
+      while (folder is not null && !File.Exists(Path.Join(folder.FullName, "Navpaky.slnx"))) {
+        folder = folder.Parent;
+      }
+
+      return folder?.FullName ?? throw new InvalidOperationException("No Navpaky.slnx above.");
+    }
+
+    private void AssertFixedDisplayValues(string version) {
+      using RegistryKey entry = Registry.CurrentUser.OpenSubKey(_machineEntry)!;
+      Assert.Equal("Navpaky", entry.GetValue("DisplayName"));
+      Assert.Equal(Path.Join(_root, "current", "Navpaky.App.exe"), entry.GetValue("DisplayIcon"));
+      Assert.Equal("Pavlo Yeremenko", entry.GetValue("Publisher"));
+      Assert.Equal(version, entry.GetValue("DisplayVersion"));
+    }
+
     private void WriteRegistration(string entry, bool setup) {
       if (entry != "none") {
         using RegistryKey key = Registry.CurrentUser.CreateSubKey(_machineEntry);
@@ -336,33 +373,6 @@ namespace Navpaky.Win32.Tests {
 
       if (setup) {
         Registry.CurrentUser.CreateSubKey(_machineActiveSetup).Dispose();
-      }
-    }
-
-    // Denies reading a throwaway key until disposed.
-    private sealed class Unreadable : IDisposable {
-      private static readonly RegistryAccessRule _deny = new(
-          new SecurityIdentifier(WellKnownSidType.WorldSid, null),
-          RegistryRights.QueryValues,
-          AccessControlType.Deny);
-
-      private readonly RegistryKey _key;
-
-      public Unreadable(string key) {
-        _key = Registry.CurrentUser.OpenSubKey(
-            key,
-            RegistryKeyPermissionCheck.ReadWriteSubTree,
-            RegistryRights.ReadPermissions | RegistryRights.ChangePermissions)!;
-        RegistrySecurity security = _key.GetAccessControl(AccessControlSections.Access);
-        security.AddAccessRule(_deny);
-        _key.SetAccessControl(security);
-      }
-
-      public void Dispose() {
-        RegistrySecurity security = _key.GetAccessControl(AccessControlSections.Access);
-        security.RemoveAccessRuleSpecific(_deny);
-        _key.SetAccessControl(security);
-        _key.Dispose();
       }
     }
   }

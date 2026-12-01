@@ -17,6 +17,8 @@
   <ItemGroup>
     <Compile Include="..\Navpaky.Core.Tests\ManualClock.cs" Link="ManualClock.cs" />
     <Compile Include="..\Navpaky.Win32.Tests\InstallLayout.cs" Link="InstallLayout.cs" />
+    <Compile Include="..\Navpaky.Win32.Tests\InstallEntry.cs" Link="InstallEntry.cs" />
+    <Compile Include="..\Navpaky.Win32.Tests\DeniedKey.cs" Link="DeniedKey.cs" />
   </ItemGroup>
 
 </Project>

@@ -23,10 +23,10 @@
 
 ## 3. Saved Installed apps entry (design D9)
 
-- [ ] 3.1 Test first: `Register` writes the fixed `DisplayName`, `DisplayIcon` and `Publisher`. Cover a first install and an update with other HKLM details, each with no HKCU entry, a Velopack one and a per-user one. Compare the name, publisher, main program and package id with `release.yml`. Replace the tests that expect values from HKCU. The HKCU entry is still deleted before HKLM `InstallLocation` is written. Verify: `dotnet test tests/Navpaky.Win32.Tests --filter "FullyQualifiedName~MachineInstall"` passes.
-- [ ] 3.2 Test first: the saved copy is one value with every supported type. Cover the exact round trip, unexpanded and empty values, an unsupported type, an unchanged copy, and a missing, malformed or incomplete one. A failed write keeps the last complete copy, and overlapping saves leave one complete copy. Verify: `dotnet test tests/Navpaky.Win32.Tests --filter "FullyQualifiedName~SavedInstallEntry"` passes.
-- [ ] 3.3 Test first: saving and the entry form. Cover each start folder, an elevated run, D1's checks, an entry for another folder, each changed or missing command or icon, and entries that mix the per-user install with the all-users install or with another per-user install. Verify: `dotnet test tests/Navpaky.App.Tests --filter "FullyQualifiedName~InstallEntryKeeper"` passes.
-- [ ] 3.4 Test first: putting the entry back. Cover:
+- [x] 3.1 Test first: `Register` writes the fixed `DisplayName`, `DisplayIcon` and `Publisher`. Cover a first install and an update with other HKLM details, each with no HKCU entry, a Velopack one and a per-user one. Compare the name, publisher, main program and package id with `release.yml`. Replace the tests that expect values from HKCU. The HKCU entry is still deleted before HKLM `InstallLocation` is written. Verify: `dotnet test tests/Navpaky.Win32.Tests --filter "FullyQualifiedName~MachineInstall"` passes.
+- [x] 3.2 Test first: the saved copy is one value with every supported type. Cover the exact round trip, unexpanded and empty values, an unsupported type, an unchanged copy, and a missing, malformed or incomplete one. A failed write keeps the last complete copy, and overlapping saves leave one complete copy. Verify: `dotnet test tests/Navpaky.Win32.Tests --filter "FullyQualifiedName~SavedInstallEntry"` passes.
+- [x] 3.3 Test first: saving and the entry form. Cover each start folder, an elevated run, D1's checks, an entry for another folder, each changed or missing command or icon, and entries that mix the per-user install with the all-users install or with another per-user install. Verify: `dotnet test tests/Navpaky.App.Tests --filter "FullyQualifiedName~InstallEntryKeeper"` passes.
+- [x] 3.4 Test first: putting the entry back. Cover:
   - a missing or incomplete entry, one that names `MachineRoot` in each checked value, a newer one, and read errors;
   - an invalid copy, an elevated run, and each failed check of the saved install;
   - a change to the entry, the copy or the install before the write, a write that stops after each value (also for a mixed entry) and is tried again, and two put-backs at once;
@@ -34,8 +34,8 @@
   - no path from the copy being run.
 
   Verify: `dotnet test tests/Navpaky.App.Tests --filter "FullyQualifiedName~InstallEntryKeeper"` and `dotnet test tests/Navpaky.Win32.Tests --filter "FullyQualifiedName~SavedInstallEntry"` pass.
-- [ ] 3.5 Test first: the per-user uninstall hook deletes only a copy that names its own root, and only unelevated. An error doesn't stop the hook. Then cover a successful uninstall with the copy left, and a reinstall into the same folder and another one. Verify: `dotnet test tests/Navpaky.App.Tests --filter "FullyQualifiedName~Uninstaller|FullyQualifiedName~InstallEntryKeeper"` passes.
-- [ ] 3.6 Test first: at each start, put back, save and D1 run once and in this order. Cover both start folders, an elevated run, a development run, and errors. D6's check and D3 after a takeover wait for them. Connect this in `App`, with no work before the claim and no put-back during a removal. Verify: `dotnet test tests/Navpaky.App.Tests --filter "FullyQualifiedName~InstallEntryStartup"` passes.
+- [x] 3.5 Test first: the per-user uninstall hook deletes only a copy that names its own root, and only unelevated. An error doesn't stop the hook. Then cover a successful uninstall with the copy left, and a reinstall into the same folder and another one. Verify: `dotnet test tests/Navpaky.App.Tests --filter "FullyQualifiedName~Uninstaller|FullyQualifiedName~InstallEntryKeeper"` passes.
+- [x] 3.6 Test first: at each start, put back, save and D1 run once and in this order. Cover both start folders, an elevated run, a development run, and errors. D6's check and D3 after a takeover wait for them. Connect this in `App`, with no work before the claim and no put-back during a removal. Verify: `dotnet test tests/Navpaky.App.Tests --filter "FullyQualifiedName~InstallEntryStartup"` passes.
 
 ## 4. Offer and texts (design D6, D7)
 

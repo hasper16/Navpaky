@@ -17,8 +17,6 @@ namespace Navpaky.Win32 {
     // turned it off.
     private const string _activeSetupVersion = "1,0,0,0";
 
-    private static readonly string[] _displayValues = ["DisplayName", "DisplayIcon", "Publisher"];
-
     private readonly RegistryRoot _machine;
     private readonly RegistryRoot _user;
     private readonly string _commonPrograms;
@@ -69,8 +67,8 @@ namespace Navpaky.Win32 {
 
     /// <summary>
     /// Registers an all-users install: the shared shortcut in place of Velopack's per-user one,
-    /// Active Setup, and the Installed apps entry in place of the one Velopack wrote for the
-    /// current user.
+    /// Active Setup, and the Installed apps entry, with fixed display values, in place of the one
+    /// Velopack wrote for the current user.
     /// </summary>
     /// <param name="root">The install root.</param>
     /// <param name="version">The installed version.</param>
@@ -213,24 +211,16 @@ namespace Navpaky.Win32 {
       key.SetValue("StubPath", stub);
     }
 
-    // Takes over the display values of the entry Velopack wrote for the current user, then
-    // deletes that entry.
+    // Replaces the entry Velopack wrote for the current user. The display values are the ones
+    // Velopack takes from our package (release.yml), never that entry's: it can already be the
+    // user's own again, whose icon lies in their profile (resolve-duplicate-install, design D9).
     private void WriteEntry(string root, string version) {
       using RegistryKey entry = Create(_machine, _entryKey);
-      using (RegistryKey? velopack = Open(_user, _entryKey)) {
-        foreach (string name in _displayValues) {
-          if (velopack?.GetValue(name) is string value) {
-            entry.SetValue(name, value);
-          }
-        }
-      }
-
-      if (entry.GetValue("DisplayName") is null) {
-        entry.SetValue("DisplayName", "Navpaky");
-      }
-
-      entry.SetValue("DisplayVersion", version);
       string app = Path.Join(root, "current", "Navpaky.App.exe");
+      entry.SetValue("DisplayName", "Navpaky");
+      entry.SetValue("DisplayIcon", app);
+      entry.SetValue("Publisher", "Pavlo Yeremenko");
+      entry.SetValue("DisplayVersion", version);
       entry.SetValue("UninstallString", $"\"{app}\" --uninstall-all-users");
       entry.SetValue("NoModify", 1, RegistryValueKind.DWord);
       entry.SetValue("NoRepair", 1, RegistryValueKind.DWord);
