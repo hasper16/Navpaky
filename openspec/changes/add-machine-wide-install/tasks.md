@@ -108,7 +108,7 @@
 - [x] 7.2 Add an "All-users install" section to `docs/manual-tests/deferred-by-hand.md`: an over-the-shoulder password install by a standard user, and a declined UAC at Install, at update and at uninstall. Verify: the section exists.
 - [x] 7.3 Run the ponytail review of the branch and the `security-audit` review in guidance mode. Areas: installer, elevation, process execution. Record it in the PR body and fix or defer each finding. Verify: the PR body has the `## Security review` section with the reviewed commit.
 
-- [ ] 7.4 Run these in the VM on the final build, with process times and exit codes logged:
+- [x] 7.4 Run these in the VM on the final build, with process times and exit codes logged:
   - an update through the wizard, 0.1.0 to 0.2.0, with unsaved data in two sessions;
   - the same update from an install with sign-in off, with the wizard's option on: Active Setup stays absent;
   - a reinstall of 0.2.0 with unsaved data in two sessions;
@@ -121,10 +121,10 @@
 
   Verify: evidence in the private lab evidence folder, results in `deferred-by-hand.md`.
 
-  2026-11-30: these ran on acb1e5c, the last code change, and all passed except the tray item, which is still open. Its process watch polled and could miss short processes, so it doesn't show that no `Update.exe` ran. Before the runs that followed the tray check, the VM's network adapter was disconnected, because Edge's own update was filling the host's disk. It was connected again afterwards.
+  2026-11-30: these ran on acb1e5c, the last code change, and all passed except the tray item, which passed in the 2026-12-01 rerun below. Its 2026-11-30 process watch polled and could miss short processes, so it doesn't show that no `Update.exe` or `consent.exe` ran. Edge's first-run screen covered the releases page, so only its address was confirmed. Before the runs that followed the tray check, the VM's network adapter was disconnected, because Edge's own update was filling the host's disk. It was connected again afterwards.
 
   2026-12-01, on acb1e5c, with the adapter disconnected for this run only:
-  - **Tray item: still open.** The event trace recorded the launcher's `Update.exe` start, but not its `start --`, so the control wasn't met as written. An added kernel trace, which lost no events, and the native watcher did record `start --`. Between them, the sources recorded no unexpected `Update.exe`, and neither trace recorded `consent.exe`. The only `Update.exe` start allowed is the launcher's `Update.exe start --`, and only on a launcher start.
+  - **Tray item: passed.** The control was first defined as run C's event trace. That trace recorded the launcher's `Update.exe`, but not its command line: the process had already ended. The kernel trace, which records each command line with the start, was added before the control ran and lost no events. It recorded `Update.exe start --`, and so did the native watcher. The owner accepted the kernel trace as the control on 2026-12-01, after the results were known. Between them, the sources recorded no unexpected `Update.exe`, and neither trace recorded `consent.exe`. The only `Update.exe` start allowed is the launcher's `Update.exe start --`, and only on a launcher start.
   - **Close request with Navpaky running and no active request: passed.**
 
 ## Workflow follow-up
