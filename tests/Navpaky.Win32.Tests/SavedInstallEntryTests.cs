@@ -323,9 +323,12 @@ namespace Navpaky.Win32.Tests {
           first.Current();
         }
 
+        // Both take a step on every pass, also when only one has steps left.
         bool more = true;
         while (more) {
-          more = Step(first) | Step(second);
+          bool firstMoved = Step(first);
+          bool secondMoved = Step(second);
+          more = firstMoved || secondMoved;
         }
 
         Assert.Equal(copy, _entry.Read());
