@@ -34,6 +34,28 @@ namespace Navpaky.Core.Tests {
     }
 
     [Fact]
+    public void WithoutAPostponedOfferTheTimeIsUnknown() {
+      Settings? settings = JsonSerializer.Deserialize(
+          """{ "version": 1 }""", SettingsJsonContext.Default.Settings);
+
+      Assert.NotNull(settings);
+      Assert.Null(settings.DuplicateOfferAfter);
+    }
+
+    [Fact]
+    public void APostponedOfferSurvivesASaveWithoutANewSchemaVersion() {
+      var settings = new Settings(
+          DuplicateOfferAfter: new DateTimeOffset(2026, 12, 8, 9, 30, 0, TimeSpan.FromHours(2)));
+
+      string json = JsonSerializer.Serialize(settings, SettingsJsonContext.Default.Settings);
+      Settings? restored = JsonSerializer.Deserialize(json, SettingsJsonContext.Default.Settings);
+
+      Assert.Equal(settings, restored);
+      using var document = JsonDocument.Parse(json);
+      Assert.Equal(1, document.RootElement.GetProperty("version").GetInt32());
+    }
+
+    [Fact]
     public void SensitivityDefaultsToBalanced() {
       Assert.Equal(Sensitivity.Balanced, new Settings().Sensitivity);
     }

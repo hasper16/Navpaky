@@ -2,16 +2,16 @@
 
 ## 1. Settings and detection (design D1, D6)
 
-- [ ] 1.1 Test first: the optional `DuplicateOfferAfter` setting is null when missing, survives a save and keeps the schema version. Verify: `dotnet test tests/Navpaky.Core.Tests --filter "FullyQualifiedName~Settings"` passes, with new tests for these cases.
-- [ ] 1.2 Test first: `MachineInstall.IsUsable()` for an unregistered install, each missing file and a complete install. Verify: `dotnet test tests/Navpaky.Win32.Tests --filter "FullyQualifiedName~MachineInstall"` passes.
-- [ ] 1.3 Test first: move `PackageManifest` and its tests from Setup to `Navpaky.Win32`, and make it return the id and the version. Cover a missing, locked or malformed file, a missing id or version, and a valid file. Setup uses the shared reader and handles a missing id, a missing version and errors as before. In App, cover a wrong id and a version that `SemanticVersion` can't parse. Verify: `dotnet test tests/Navpaky.Win32.Tests --filter "FullyQualifiedName~PackageManifest"`, `dotnet test tests/Navpaky.Setup.Tests --filter "FullyQualifiedName~MachineSetup|FullyQualifiedName~SetupRunner"` and `dotnet test tests/Navpaky.App.Tests --filter "FullyQualifiedName~InstallManifest"` pass.
-- [ ] 1.4 Test first: the per-user install. Cover:
+- [x] 1.1 Test first: the optional `DuplicateOfferAfter` setting is null when missing, survives a save and keeps the schema version. Verify: `dotnet test tests/Navpaky.Core.Tests --filter "FullyQualifiedName~Settings"` passes, with new tests for these cases.
+- [x] 1.2 Test first: `MachineInstall.IsUsable()` for an unregistered install, each missing file and a complete install. Verify: `dotnet test tests/Navpaky.Win32.Tests --filter "FullyQualifiedName~MachineInstall"` passes.
+- [x] 1.3 Test first: move `PackageManifest` and its tests from Setup to `Navpaky.Win32`, and make it return the id and the version. Cover a missing, locked or malformed file, a missing id or version, and a valid file. Setup uses the shared reader and handles a missing id, a missing version and errors as before. In App, cover a wrong id and a version that `SemanticVersion` can't parse. Verify: `dotnet test tests/Navpaky.Win32.Tests --filter "FullyQualifiedName~PackageManifest"`, `dotnet test tests/Navpaky.Setup.Tests --filter "FullyQualifiedName~MachineSetup|FullyQualifiedName~SetupRunner"` and `dotnet test tests/Navpaky.App.Tests --filter "FullyQualifiedName~InstallManifest"` pass.
+- [x] 1.4 Test first: the per-user install. Cover:
   - a missing, stale, relative or portable entry, the all-users root, and each missing file;
   - a custom folder inside the profile, one outside it, one whose path only starts like the profile's, and a folder link at each level;
   - the fallback folder with only `Update.exe` and packages.
 
   Verify: `dotnet test tests/Navpaky.App.Tests --filter "FullyQualifiedName~PersonalInstall"` passes.
-- [ ] 1.5 Test first: `DuplicateInstalls` started from each install, from a development folder, from an unregistered copy and elevated. Cover an all-users version that is the same, newer, older or unreadable. Verify: `dotnet test tests/Navpaky.App.Tests --filter "FullyQualifiedName~DuplicateInstalls"` passes.
+- [x] 1.5 Test first: `DuplicateInstalls` started from each install, from a development folder, from an unregistered copy and elevated. Cover an all-users version that is the same, newer, older or unreadable. Verify: `dotnet test tests/Navpaky.App.Tests --filter "FullyQualifiedName~DuplicateInstalls"` passes.
 
 ## 2. Sign-in choice, shortcuts and uninstall (design D4, D5)
 

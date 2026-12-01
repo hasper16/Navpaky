@@ -145,6 +145,33 @@ namespace Navpaky.Win32.Tests {
       Assert.False(_install.IsRegistered(_root + "2"));
     }
 
+    [Fact]
+    public void IsUsableWhenRegisteredWithAllItsFiles() {
+      InstallLayout.Create(_root);
+      _install.Register(_root, "0.1.0", signIn: false);
+
+      Assert.True(_install.IsUsable(_root));
+    }
+
+    [Fact]
+    public void FilesAloneAreNotUsable() {
+      InstallLayout.Create(_root);
+
+      Assert.False(_install.IsUsable(_root));
+    }
+
+    [Theory]
+    [InlineData("Navpaky.exe")]
+    [InlineData("Update.exe")]
+    [InlineData(@"current\Navpaky.App.exe")]
+    public void ARegisteredInstallWithoutAFileIsNotUsable(string missing) {
+      InstallLayout.Create(_root);
+      _install.Register(_root, "0.1.0", signIn: false);
+      File.Delete(Path.Join(_root, missing));
+
+      Assert.False(_install.IsUsable(_root));
+    }
+
     // Its files are there, but a retry must still set up sign-in for every user.
     [Fact]
     public void AnUnfinishedRegistrationDoesNotCount() {

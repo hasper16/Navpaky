@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.IO;
 using System.Runtime.CompilerServices;
 using Navpaky.Core;
+using Navpaky.Win32;
 
 namespace Navpaky.Setup.Install {
   // Runs Velopack's setup silently into the chosen folder and decides how it ended (design D3 of
@@ -145,7 +146,7 @@ namespace Navpaky.Setup.Install {
     // Returns whether no hook is running any more.
     private async Task<bool> RunHookAgain(string installFolder, string logPath) {
       string app = Path.Join(installFolder, "current", "Navpaky.App.exe");
-      string? version = PackageVersion(logPath) ?? PackageManifest.VersionIn(installFolder);
+      string? version = PackageVersion(logPath) ?? PackageManifest.Read(installFolder)?.Version;
       if (!File.Exists(app) || version is not { Length: > 0 }) {
         return true;
       }

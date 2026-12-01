@@ -8,7 +8,7 @@ namespace Navpaky.Win32 {
   /// design D3).
   /// </summary>
   public sealed class MachineInstall {
-    private const string _entryKey = @"Microsoft\Windows\CurrentVersion\Uninstall\navpaky-app";
+    private const string _entryKey = InstallEntryNames.Key;
     private const string _activeSetupKey = @"Microsoft\Active Setup\Installed Components\Navpaky";
 
     // Never changes: a new version would run the stub again and turn sign-in back on for users who
@@ -101,9 +101,21 @@ namespace Navpaky.Win32 {
     /// </returns>
     public bool IsRegistered(string root) {
       using RegistryKey? entry = Open(_machine, _entryKey);
-      return entry?.GetValue("InstallLocation") is string location
+      return entry?.GetValue(InstallEntryNames.Location) is string location
           && Path.TrimEndingDirectorySeparator(location).Equals(
               Path.TrimEndingDirectorySeparator(root), StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// Returns whether an all-users install is registered and has its files.
+    /// </summary>
+    /// <param name="root">The install root.</param>
+    /// <returns>
+    /// <see langword="true" /> if the install can take over from a per-user one, apart from its
+    /// manifest and version; otherwise, <see langword="false" />.
+    /// </returns>
+    public bool IsUsable(string root) {
+      return IsRegistered(root) && InstallFiles.AreComplete(root);
     }
 
     /// <summary>
@@ -181,7 +193,7 @@ namespace Navpaky.Win32 {
       Delete(_user, _entryKey);
 
       // Last: IsRegistered reads it.
-      entry.SetValue("InstallLocation", root);
+      entry.SetValue(InstallEntryNames.Location, root);
     }
   }
 }
