@@ -59,6 +59,19 @@ namespace Navpaky.Win32.Tests {
       Assert.True(new OtherSessions(_root).WaitForExit(_short));
     }
 
+    // For the removal of a per-user install, which never stops a process.
+    [Fact]
+    public void WaitingForTheCopiesOfAnInstallStopsNone() {
+      Process ours = Start(_root);
+      Start(_root + "2");
+
+      Assert.False(RunningCopies.WaitForExit(_root, _short));
+      Assert.False(ours.HasExited);
+
+      ours.Kill();
+      Assert.True(RunningCopies.WaitForExit(_root, _long));
+    }
+
     [Fact]
     public void ReadsTheFullPathOfAProcess() {
       Process process = Start(_root);

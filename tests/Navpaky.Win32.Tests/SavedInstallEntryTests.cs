@@ -268,6 +268,7 @@ namespace Navpaky.Win32.Tests {
 
       Assert.ThrowsAny<Exception>(() => _entry.IsLost(_machineRoot));
       Assert.ThrowsAny<Exception>(() => _entry.Read());
+      Assert.ThrowsAny<Exception>(() => _entry.Location());
     }
 
     // Stopped after any step, the next start still treats the entry as lost and completes it.

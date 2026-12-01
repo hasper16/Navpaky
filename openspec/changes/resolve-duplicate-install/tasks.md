@@ -52,18 +52,18 @@
 
 ## 5. Takeover and removal (design D2, D3, D8)
 
-- [ ] 5.1 Test first: the takeover argument counts only from the all-users root and with exactly one positive process id. Cover a wait that runs out, and a claim that can't be taken, which shows `DuplicateNotSwitched` and not `AlreadyRunning`. Other second starts behave as before. Verify: `dotnet test tests/Navpaky.App.Tests --filter "FullyQualifiedName~Takeover|FullyQualifiedName~SecondLaunch"` passes.
-- [ ] 5.2 Test first: after the user agrees, the per-user Navpaky checks again, then starts only the fixed all-users app in its own folder. It shuts down only if that start succeeds. Cover changed installs, an elevated run and a failed start. Verify: `dotnet test tests/Navpaky.App.Tests --filter "FullyQualifiedName~Takeover"` passes.
-- [ ] 5.3 Test first: a public wait for Navpaky processes under a root, which never stops one. Cover a process created suspended, one outside the root, none, the time limit and an error. Correct the comment in `OtherSessions`. Verify: `dotnet test tests/Navpaky.Win32.Tests --filter "FullyQualifiedName~OtherSessions"` passes.
-- [ ] 5.4 Test first: `PersonalRemoval` before the uninstall. Cover each failed check, installs that change during the wait, a process that keeps running, an elevated run, and a failed `PassOn` with the per-user install still usable or not. None of these starts `Update.exe`. Verify: `dotnet test tests/Navpaky.App.Tests --filter "FullyQualifiedName~PersonalRemoval"` passes.
-- [ ] 5.5 Test first: `PersonalRemoval` starts exactly the command in D3 with its environment and working directory, unelevated. Cover every row of the result table, and:
+- [x] 5.1 Test first: the takeover argument counts only from the all-users root and with exactly one positive process id. Cover a wait that runs out, and a claim that can't be taken, which shows `DuplicateNotSwitched` and not `AlreadyRunning`. Other second starts behave as before. Verify: `dotnet test tests/Navpaky.App.Tests --filter "FullyQualifiedName~Takeover|FullyQualifiedName~SecondLaunch"` passes.
+- [x] 5.2 Test first: after the user agrees, the per-user Navpaky checks again, then starts only the fixed all-users app in its own folder. It shuts down only if that start succeeds. Cover changed installs, an elevated run and a failed start. Verify: `dotnet test tests/Navpaky.App.Tests --filter "FullyQualifiedName~Takeover"` passes.
+- [x] 5.3 Test first: a public wait for Navpaky processes under a root, which never stops one. Cover a process created suspended, one outside the root, none and the time limit. Task 5.4 covers an error, because the list of real processes can't be made to fail safely. Correct the comment in `OtherSessions`. Verify: `dotnet test tests/Navpaky.Win32.Tests --filter "FullyQualifiedName~OtherSessions"` passes.
+- [x] 5.4 Test first: `PersonalRemoval` before the uninstall. Cover each failed check, installs that change during the wait, a process that keeps running, an elevated run, and a failed `PassOn` with the per-user install still usable or not. None of these starts `Update.exe`. Verify: `dotnet test tests/Navpaky.App.Tests --filter "FullyQualifiedName~PersonalRemoval"` passes.
+- [x] 5.5 Test first: `PersonalRemoval` starts exactly the command in D3 with its environment and working directory, unelevated. Cover every row of the result table, and:
   - `Update.exe` missing or blocked;
   - exit code 0 with files left, and only the entry gone;
   - only `Update.exe` and packages left;
   - 2 minutes passing without the updater being stopped, and an error while waiting or checking.
 
   Verify: `dotnet test tests/Navpaky.App.Tests --filter "FullyQualifiedName~PersonalRemoval"` passes.
-- [ ] 5.6 Test first: in both start orders, the removal starts only after a normal start of the all-users Navpaky, with its keyboard hooks installed. One result is shown, and none after exit. Connect "Remove my copy" to the takeover and the removal. Verify: `dotnet test tests/Navpaky.App.Tests --filter "FullyQualifiedName~Takeover|FullyQualifiedName~PersonalRemoval"` and a Release build pass.
+- [x] 5.6 Test first: in both start orders, the removal starts only after a normal start of the all-users Navpaky, with its keyboard hooks installed. One result is shown, and none after exit. Connect "Remove my copy" to the takeover and the removal. Verify: `dotnet test tests/Navpaky.App.Tests --filter "FullyQualifiedName~Takeover|FullyQualifiedName~PersonalRemoval"` and a Release build pass.
 
 ## 6. Integration checks
 

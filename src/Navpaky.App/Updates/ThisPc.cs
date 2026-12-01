@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Microsoft.Win32;
 using Navpaky.Win32;
 
@@ -33,9 +34,31 @@ namespace Navpaky.App.Updates {
           Environment.IsPrivilegedProcess);
     }
 
+    // passOn runs on the UI thread: its shortcut step needs an STA thread.
+    public static PersonalRemoval PersonalRemoval(
+        Func<Task<InstallPair?>> find, Func<string, Task> passOn) {
+      return new PersonalRemoval(
+          find,
+          RunningCopies.WaitForExit,
+          passOn,
+          StartUpdater,
+          PersonalInstall(),
+          new UserInstallEntry(_user));
+    }
+
     public static InstallEntryStartup InstallEntryStartup() {
       InstallEntryKeeper keeper = InstallEntryKeeper();
       return new InstallEntryStartup(keeper.PutBack, keeper.Save, DuplicateInstalls().Find);
+    }
+
+    private static Func<TimeSpan, bool> StartUpdater(ProcessStartInfo start) {
+      Process updater = Process.Start(start)
+          ?? throw new InvalidOperationException("The updater did not start.");
+      return timeout => {
+        using (updater) {
+          return updater.WaitForExit(timeout);
+        }
+      };
     }
   }
 }

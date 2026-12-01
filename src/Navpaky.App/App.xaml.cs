@@ -125,6 +125,10 @@ namespace Navpaky.App {
     private ExecutableWatch? _executableWatch;
     private CloseForUpdate? _closeForUpdate;
     private DuplicateOffer? _duplicateOffer;
+    private TakeoverFlow? _takeover;
+
+    // Whether the keyboard hooks were installed at the start; UI thread only.
+    private bool _hasHooks;
     private TelemetryHost? _telemetry;
     private ChordRecorder? _chords;
 
@@ -136,17 +140,20 @@ namespace Navpaky.App {
 
     protected override void OnStartup(StartupEventArgs e) {
       base.OnStartup(e);
+      bool machine = MachineInstall.IsMachineRoot(Program.InstallRoot());
+      int? replaced = TakeoverArgument.ProcessId(e.Args, machine);
+      if (replaced is { } personal) {
+        OldProcess.WaitForExit(personal, _oldProcessExitWait);
+      }
+
       WaitForFrozenInstance(e.Args);
 
       // The guard comes first: a second instance must leave without touching settings or the
       // tray.
       _guard = SingleInstanceGuard.TryAcquire(SingleInstanceGuard.NameForCurrentUser());
       if (_guard is null) {
-        if (SecondLaunch.Message(e.Args) is { } message) {
-          MessageBox.Show(message, Product.Name, MessageBoxButton.OK, MessageBoxImage.Information);
-        }
-
-        Shutdown();
+        _ = LeaveToTheOther(
+            SecondLaunch.Message(e.Args, replaced is not null), quietly: replaced is not null);
         return;
       }
 
@@ -220,7 +227,7 @@ namespace Navpaky.App {
         OpenWelcome();
       }
 
-      StartDuplicateOffer();
+      StartTakeover(machine, takesOver: replaced is not null);
 #if DEBUG
       if (e.Args.Contains(_checkFreeze)) {
         FreezeTwiceForCheck();
@@ -255,6 +262,9 @@ namespace Navpaky.App {
     }
 
     protected override void OnExit(ExitEventArgs e) {
+      // First, so nothing starts or is shown any more.
+      _duplicateOffer?.Dispose();
+      _takeover?.Dispose();
       try {
         FlushSettings();
         TraceWordCounts();
@@ -276,7 +286,6 @@ namespace Navpaky.App {
         _updates?.Dispose();
         _executableWatch?.Dispose();
         _closeForUpdate?.Dispose();
-        _duplicateOffer?.Dispose();
         _foregroundApps?.Dispose();
         _telemetry?.Flush();
         _telemetry?.Dispose();
@@ -390,6 +399,16 @@ namespace Navpaky.App {
       }
     }
 
+    // The type only: a message that can't be shown must not stop Navpaky.
+    private static async Task ShowQuietly(string text) {
+      try {
+        await QuietMessage.ShowAsync(
+            QuietMessage.Create(Product.Name, text, null, Strings.MovedClose));
+      } catch (Exception e) {
+        Trace.WriteLine($"Navpaky could not show a message: {e.GetType().Name}");
+      }
+    }
+
     private static Task<bool> AskToRemoveDuplicate() {
       return QuietMessage.ShowAsync(QuietMessage.Create(
           Strings.DuplicateTitle,
@@ -436,12 +455,7 @@ namespace Navpaky.App {
         return;
       }
 
-      try {
-        using var old = Process.GetProcessById(processId);
-        old.WaitForExit(_oldProcessExitWait);
-      } catch (ArgumentException) {
-        // The old process already exited.
-      }
+      OldProcess.WaitForExit(processId, _oldProcessExitWait);
     }
 
     private void StartInput(Settings settings) {
@@ -490,6 +504,7 @@ namespace Navpaky.App {
         return;
       }
 
+      _hasHooks = true;
       _freezeGuard = new FreezeGuard(
           _worker,
           settings,
@@ -750,6 +765,48 @@ namespace Navpaky.App {
       _closeForUpdate.Start();
     }
 
+    // A takeover's message doesn't take focus, like the other removal messages.
+    private async Task LeaveToTheOther(string? message, bool quietly) {
+      if (message is not null && quietly) {
+        ApplicationThemeManager.ApplySystemTheme();
+        await ShowQuietly(message);
+      } else if (message is not null) {
+        MessageBox.Show(message, Product.Name, MessageBoxButton.OK, MessageBoxImage.Information);
+      }
+
+      Shutdown();
+    }
+
+    private void StartTakeover(bool machine, bool takesOver) {
+      var takeover = new Takeover(
+          _installs.FindAsync,
+          MachineInstall.MachineRoot,
+          Environment.ProcessId,
+          start => Process.Start(start)?.Dispose(),
+          () => Shutdown(),
+          ShowRemovalResult);
+      PersonalRemoval removal = ThisPc.PersonalRemoval(
+          _installs.FindAsync,
+          root => Dispatcher.InvokeAsync(() => PassOn.ForThisPc().Run(root)).Task);
+      _takeover = new TakeoverFlow(
+          machine,
+          StartDuplicateOffer,
+          takeover.RunAsync,
+          () => _hasHooks,
+          stopping => Task.Run(() => removal.RunAsync(stopping), CancellationToken.None),
+          ShowRemovalResult);
+      _takeover.Started(takesOver);
+    }
+
+    private void ShowRemovalResult(RemovalResult result) {
+      string text = DuplicateTexts.For(result);
+      if (result == RemovalResult.Removed) {
+        _trayView?.Notify(Product.Name, text);
+      } else {
+        _ = ShowQuietly(text);
+      }
+    }
+
     private void StartDuplicateOffer() {
       _duplicateOffer = new DuplicateOffer(
           _installs.FindAsync,
@@ -757,7 +814,7 @@ namespace Navpaky.App {
           () => _hub!.Current.DuplicateOfferAfter,
           after => _hub!.Update(settings => settings with { DuplicateOfferAfter = after }),
           AskToRemoveDuplicate,
-          _ => { },
+          _ => _takeover!.Agreed(),
           TimeProvider.System,
           action => Dispatcher.BeginInvoke(action));
       _duplicateOffer.Start();

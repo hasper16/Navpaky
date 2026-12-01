@@ -28,9 +28,10 @@ namespace Navpaky.Win32 {
     /// <returns>
     /// The unchecked root, or <see langword="null" /> when there is no entry or it names none.
     /// </returns>
+    /// <exception cref="IOException">The value cannot be read.</exception>
     public string? Location() {
       using RegistryKey? entry = Open(writable: false);
-      return entry?.GetValue(InstallEntryNames.Location) as string;
+      return entry is null ? null : Text(entry, entry.GetValueNames(), InstallEntryNames.Location);
     }
 
     /// <summary>

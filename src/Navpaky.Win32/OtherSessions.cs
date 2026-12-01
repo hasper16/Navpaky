@@ -4,8 +4,9 @@ using System.IO;
 using Navpaky.Win32.Focus;
 
 namespace Navpaky.Win32 {
-  // Navpaky processes started from the install root, in every session, except this one. Only
-  // elevated code uses it: reading another user's process path needs administrator rights.
+  // Navpaky processes started from the install root, in every session, except this one. Reading
+  // another user's process path needs administrator rights, so unelevated code finds only its own
+  // user's. Only elevated code stops any.
   internal sealed class OtherSessions : IOtherSessions {
     private readonly string _root;
 
