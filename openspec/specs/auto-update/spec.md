@@ -123,10 +123,10 @@ Each user's settings and data SHALL stay in that user's own `%APPDATA%\Navpaky` 
 - **THEN** the change is saved in that user's own `%APPDATA%\Navpaky` only
 
 ### Requirement: Sign-in launch for every user
-When the all-users install was made with launch at sign-in on, every user's first sign-in after the install SHALL turn on that user's own launch at sign-in, once. A user, standard or not, SHALL be able to turn it off in Navpaky's settings or in Windows startup apps without an administrator, and an update SHALL NOT turn it on again. The user who ran the wizard SHALL get the choice made in the wizard. With launch at sign-in off in the wizard, no user's launch at sign-in is turned on.
+When the all-users install was made with launch at sign-in on, every user's first sign-in after the install SHALL turn on that user's own launch at sign-in, once. A user, standard or not, SHALL be able to turn it off in Navpaky's settings or in Windows startup apps without an administrator, and an update SHALL NOT turn it on again. The user who ran the wizard SHALL get the choice made in the wizard. With launch at sign-in off in the wizard, an all-users install that isn't registered yet turns on no user's launch at sign-in. Installing over a registered one follows "Sign-in setup kept".
 
 #### Scenario: Second user signs in
-- **WHEN** a user who has never signed in since the all-users install signs in
+- **WHEN** the all-users install was made with launch at sign-in on, and a user who has never signed in since then signs in
 - **THEN** Navpaky starts and shows its Welcome window
 
 #### Scenario: Standard user turns it off
