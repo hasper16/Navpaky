@@ -101,9 +101,7 @@ namespace Navpaky.Win32 {
     /// </returns>
     public bool IsRegistered(string root) {
       using RegistryKey? entry = Open(_machine, _entryKey);
-      return entry?.GetValue(InstallEntryNames.Location) is string location
-          && Path.TrimEndingDirectorySeparator(location).Equals(
-              Path.TrimEndingDirectorySeparator(root), StringComparison.OrdinalIgnoreCase);
+      return IsRoot(entry?.GetValue(InstallEntryNames.Location) as string, root);
     }
 
     /// <summary>
@@ -136,7 +134,9 @@ namespace Navpaky.Win32 {
       // An install one check finds counts, whatever the other one does.
       ExceptionDispatchInfo? failure = null;
       try {
-        if (IsRegistered(root)) {
+        using RegistryKey? entry = Open(_machine, _entryKey);
+        if (entry is not null
+            && IsRoot(InstallEntryNames.Text(entry, InstallEntryNames.Location), root)) {
           return true;
         }
       } catch (Exception e) when (e is IOException or UnauthorizedAccessException
@@ -178,6 +178,12 @@ namespace Navpaky.Win32 {
       Delete(_machine, _entryKey);
       Delete(_machine, _activeSetupKey);
       DesktopShortcut.Remove(Path.Join(_commonPrograms, DesktopShortcut.FileName), root);
+    }
+
+    private static bool IsRoot(string? location, string root) {
+      return location is not null
+          && Path.TrimEndingDirectorySeparator(location).Equals(
+              Path.TrimEndingDirectorySeparator(root), StringComparison.OrdinalIgnoreCase);
     }
 
     private static RegistryKey Create(RegistryRoot root, string key) {

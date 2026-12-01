@@ -8,12 +8,14 @@ namespace Navpaky.App.Updates {
   // resolve-duplicate-install). Other users' entries and profiles are never read.
   internal sealed class PersonalInstall {
     private readonly UserInstallEntry _entry;
-    private readonly string _profile;
+    private readonly string? _profile;
     private readonly string _machineRoot;
 
+    // profile is empty when Windows can't name the profile folder. No folder is the user's own
+    // then.
     public PersonalInstall(RegistryRoot user, string profile, string machineRoot) {
       _entry = new UserInstallEntry(user);
-      _profile = Normalize(profile);
+      _profile = profile.Length > 0 ? Normalize(profile) : null;
       _machineRoot = Normalize(machineRoot);
     }
 
@@ -56,7 +58,7 @@ namespace Navpaky.App.Updates {
     // Other users can write to a folder outside the profile, or behind a link, and may have
     // installed into it too.
     private bool IsOwnFolder(string root) {
-      if (SameRoot(root, _machineRoot) || SameRoot(root, _profile)
+      if (_profile is null || SameRoot(root, _machineRoot) || SameRoot(root, _profile)
           || !AppLocation.IsInside(_profile, root)) {
         return false;
       }

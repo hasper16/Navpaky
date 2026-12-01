@@ -31,7 +31,7 @@ namespace Navpaky.Win32 {
     /// <exception cref="IOException">The value cannot be read.</exception>
     public string? Location() {
       using RegistryKey? entry = Open(writable: false);
-      return entry is null ? null : Text(entry, entry.GetValueNames(), InstallEntryNames.Location);
+      return entry is null ? null : InstallEntryNames.Text(entry, InstallEntryNames.Location);
     }
 
     /// <summary>
@@ -63,9 +63,7 @@ namespace Navpaky.Win32 {
         return true;
       }
 
-      // Listing the values throws when the key can't be read; GetValue alone returns null then.
-      string[] names = entry.GetValueNames();
-      string?[] paths = [.. _paths.Select(name => Text(entry, names, name))];
+      string?[] paths = [.. _paths.Select(name => InstallEntryNames.Text(entry, name))];
       return string.IsNullOrEmpty(paths[0])
           || Array.Exists(paths, path => path is not null && Names(path, machineRoot));
     }
@@ -102,16 +100,6 @@ namespace Navpaky.Win32 {
     /// </summary>
     public void Delete() {
       _hive.DeleteSubKeyTree(_key, throwOnMissingSubKey: false);
-    }
-
-    private static string? Text(RegistryKey entry, string[] names, string name) {
-      if (!names.Contains(name, StringComparer.OrdinalIgnoreCase)) {
-        return null;
-      }
-
-      object value = entry.GetValue(name)
-          ?? throw new IOException("A listed registry value can't be read.");
-      return value as string;
     }
 
     // A path, or a command that starts with one, quoted or not.

@@ -111,6 +111,17 @@ namespace Navpaky.App.Tests.Updates {
       Assert.Null(_personal.Find());
     }
 
+    // Every start creates this; Windows can fail to name the profile folder.
+    [Fact]
+    public void WithoutAProfileFolderNothingIsFound() {
+      InstallLayout.Create(_root);
+      Register(_root);
+      var personal = new PersonalInstall(
+          new RegistryRoot(Registry.CurrentUser, _keys), string.Empty, _machineRoot);
+
+      Assert.Null(personal.Find());
+    }
+
     [Fact]
     public void TheProfileItselfIsNoInstall() {
       InstallLayout.Create(_profile);
