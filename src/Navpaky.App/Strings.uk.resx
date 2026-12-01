@@ -706,4 +706,34 @@
   <data name="HotkeyTwice" xml:space="preserve">
     <value>×2</value>
   </data>
+  <data name="DuplicateTitle" xml:space="preserve">
+    <value>Navpaky встановлено двічі</value>
+  </data>
+  <data name="DuplicateOffer" xml:space="preserve">
+    <value>На цьому ПК одна копія Navpaky встановлена для всіх користувачів, а інша — лише для вас. Потрібна тільки одна. Видалити копію, встановлену лише для вас? Тоді Navpaky працюватиме з копії для всіх користувачів. Ваші налаштування, списки слів, статистика та вибір щодо запуску під час входу не зміняться. Щоб оновити копію для всіх користувачів, потрібно буде запустити майстер встановлення й отримати дозвіл адміністратора.</value>
+  </data>
+  <data name="DuplicateRemove" xml:space="preserve">
+    <value>Видалити мою копію</value>
+  </data>
+  <data name="DuplicateRemoved" xml:space="preserve">
+    <value>Копію, встановлену лише для вас, видалено. Ваші налаштування та дані збережено.</value>
+  </data>
+  <data name="DuplicateChanged" xml:space="preserve">
+    <value>Не вдалося почати видалення. Можливо, встановлені копії змінилися. Нічого не видалено.</value>
+  </data>
+  <data name="DuplicateNotStarted" xml:space="preserve">
+    <value>Не вдалося запустити копію для всіх користувачів. Нічого не видалено, і Navpaky працює далі.</value>
+  </data>
+  <data name="DuplicateNotSwitched" xml:space="preserve">
+    <value>Не вдалося перейти на копію для всіх користувачів. Нічого не видалено. Якщо Navpaky не працює, запустіть його з меню «Пуск».</value>
+  </data>
+  <data name="DuplicateStillRunning" xml:space="preserve">
+    <value>Копія, встановлена лише для вас, досі працює, тому нічого не видалено. Закрийте її. Navpaky зможе знову запропонувати її видалити після наступного запуску.</value>
+  </data>
+  <data name="DuplicateNotRemoved" xml:space="preserve">
+    <value>Копію, встановлену лише для вас, не вдалося видалити, і вона досі встановлена. Navpaky зможе знову запропонувати її видалити після наступного запуску.</value>
+  </data>
+  <data name="DuplicateUnconfirmed" xml:space="preserve">
+    <value>Не вдалося підтвердити, що копію, встановлену лише для вас, видалено. Можливо, залишилися деякі її файли або видалення ще триває. Користуйтеся копією для всіх користувачів. Це видалення не стирає ваших налаштувань і даних.</value>
+  </data>
 </root>

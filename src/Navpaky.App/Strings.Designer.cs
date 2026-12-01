@@ -193,6 +193,96 @@ namespace Navpaky.App {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Navpaky couldn&apos;t start the removal. The installed copies may have changed. Nothing was removed..
+        /// </summary>
+        public static string DuplicateChanged {
+            get {
+                return ResourceManager.GetString("DuplicateChanged", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The copy installed just for you couldn&apos;t be removed and is still installed. Navpaky can offer to remove it again after its next start..
+        /// </summary>
+        public static string DuplicateNotRemoved {
+            get {
+                return ResourceManager.GetString("DuplicateNotRemoved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Navpaky couldn&apos;t start the copy for all users. Nothing was removed, and Navpaky is still running..
+        /// </summary>
+        public static string DuplicateNotStarted {
+            get {
+                return ResourceManager.GetString("DuplicateNotStarted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Navpaky couldn&apos;t switch to the copy for all users. Nothing was removed. If Navpaky isn&apos;t running, start it from the Start menu..
+        /// </summary>
+        public static string DuplicateNotSwitched {
+            get {
+                return ResourceManager.GetString("DuplicateNotSwitched", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This PC has one copy of Navpaky for all users and another just for you. You need only one. Remove the copy installed just for you? Navpaky will then run from the copy for all users. Your settings, word lists, statistics and launch at sign-in choice will stay the same. To update the copy for all users, you&apos;ll need to run the install wizard and get an administrator&apos;s approval..
+        /// </summary>
+        public static string DuplicateOffer {
+            get {
+                return ResourceManager.GetString("DuplicateOffer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove my copy.
+        /// </summary>
+        public static string DuplicateRemove {
+            get {
+                return ResourceManager.GetString("DuplicateRemove", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The copy installed just for you was removed. Your settings and data were kept..
+        /// </summary>
+        public static string DuplicateRemoved {
+            get {
+                return ResourceManager.GetString("DuplicateRemoved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The copy installed just for you is still running, so nothing was removed. Close that copy. Navpaky can offer to remove it again after its next start..
+        /// </summary>
+        public static string DuplicateStillRunning {
+            get {
+                return ResourceManager.GetString("DuplicateStillRunning", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Navpaky is installed twice.
+        /// </summary>
+        public static string DuplicateTitle {
+            get {
+                return ResourceManager.GetString("DuplicateTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Navpaky couldn&apos;t confirm that the copy installed just for you was removed. Some of its files may be left, or the removal may still be running. Keep using the copy for all users. The removal doesn&apos;t delete your settings or data..
+        /// </summary>
+        public static string DuplicateUnconfirmed {
+            get {
+                return ResourceManager.GetString("DuplicateUnconfirmed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Apps where Navpaky stays off.
         /// </summary>
         public static string ExcludedApps {

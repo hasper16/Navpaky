@@ -124,6 +124,7 @@ namespace Navpaky.App {
     private UpdateScheduler? _updates;
     private ExecutableWatch? _executableWatch;
     private CloseForUpdate? _closeForUpdate;
+    private DuplicateOffer? _duplicateOffer;
     private TelemetryHost? _telemetry;
     private ChordRecorder? _chords;
 
@@ -218,6 +219,8 @@ namespace Navpaky.App {
       if (WelcomeViewModel.OpensAtStart(_hub.Current)) {
         OpenWelcome();
       }
+
+      StartDuplicateOffer();
 #if DEBUG
       if (e.Args.Contains(_checkFreeze)) {
         FreezeTwiceForCheck();
@@ -273,6 +276,7 @@ namespace Navpaky.App {
         _updates?.Dispose();
         _executableWatch?.Dispose();
         _closeForUpdate?.Dispose();
+        _duplicateOffer?.Dispose();
         _foregroundApps?.Dispose();
         _telemetry?.Flush();
         _telemetry?.Dispose();
@@ -384,6 +388,14 @@ namespace Navpaky.App {
       if (answer == Wpf.Ui.Controls.MessageBoxResult.Primary) {
         Install(executable);
       }
+    }
+
+    private static Task<bool> AskToRemoveDuplicate() {
+      return QuietMessage.ShowAsync(QuietMessage.Create(
+          Strings.DuplicateTitle,
+          Strings.DuplicateOffer,
+          Strings.DuplicateRemove,
+          Strings.LocationNotNow));
     }
 
     private static LocationFolders FoldersOf(IVelopackLocator? locator) {
@@ -736,6 +748,19 @@ namespace Navpaky.App {
           () => Dispatcher.BeginInvoke(() => Shutdown()),
           CloseForUpdate.Period);
       _closeForUpdate.Start();
+    }
+
+    private void StartDuplicateOffer() {
+      _duplicateOffer = new DuplicateOffer(
+          _installs.FindAsync,
+          () => _welcomeWindow is not null || WelcomeViewModel.OpensAtStart(_hub!.Current),
+          () => _hub!.Current.DuplicateOfferAfter,
+          after => _hub!.Update(settings => settings with { DuplicateOfferAfter = after }),
+          AskToRemoveDuplicate,
+          _ => { },
+          TimeProvider.System,
+          action => Dispatcher.BeginInvoke(action));
+      _duplicateOffer.Start();
     }
 
     private void OnUpdatesItem() {

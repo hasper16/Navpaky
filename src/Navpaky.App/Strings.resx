@@ -706,4 +706,34 @@
   <data name="HotkeyTwice" xml:space="preserve">
     <value>×2</value>
   </data>
+  <data name="DuplicateTitle" xml:space="preserve">
+    <value>Navpaky is installed twice</value>
+  </data>
+  <data name="DuplicateOffer" xml:space="preserve">
+    <value>This PC has one copy of Navpaky for all users and another just for you. You need only one. Remove the copy installed just for you? Navpaky will then run from the copy for all users. Your settings, word lists, statistics and launch at sign-in choice will stay the same. To update the copy for all users, you'll need to run the install wizard and get an administrator's approval.</value>
+  </data>
+  <data name="DuplicateRemove" xml:space="preserve">
+    <value>Remove my copy</value>
+  </data>
+  <data name="DuplicateRemoved" xml:space="preserve">
+    <value>The copy installed just for you was removed. Your settings and data were kept.</value>
+  </data>
+  <data name="DuplicateChanged" xml:space="preserve">
+    <value>Navpaky couldn't start the removal. The installed copies may have changed. Nothing was removed.</value>
+  </data>
+  <data name="DuplicateNotStarted" xml:space="preserve">
+    <value>Navpaky couldn't start the copy for all users. Nothing was removed, and Navpaky is still running.</value>
+  </data>
+  <data name="DuplicateNotSwitched" xml:space="preserve">
+    <value>Navpaky couldn't switch to the copy for all users. Nothing was removed. If Navpaky isn't running, start it from the Start menu.</value>
+  </data>
+  <data name="DuplicateStillRunning" xml:space="preserve">
+    <value>The copy installed just for you is still running, so nothing was removed. Close that copy. Navpaky can offer to remove it again after its next start.</value>
+  </data>
+  <data name="DuplicateNotRemoved" xml:space="preserve">
+    <value>The copy installed just for you couldn't be removed and is still installed. Navpaky can offer to remove it again after its next start.</value>
+  </data>
+  <data name="DuplicateUnconfirmed" xml:space="preserve">
+    <value>Navpaky couldn't confirm that the copy installed just for you was removed. Some of its files may be left, or the removal may still be running. Keep using the copy for all users. The removal doesn't delete your settings or data.</value>
+  </data>
 </root>

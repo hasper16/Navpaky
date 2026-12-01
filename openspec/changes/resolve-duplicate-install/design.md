@@ -210,9 +210,9 @@ After an uninstall from Installed apps, nothing starts the all-users Navpaky at 
 - Asking the data question in an ordinary uninstall: "Yes" would delete data that the remaining install uses, possibly while it runs.
 
 ### D6. Offer window
-30 s after a normal start, also at sign-in, a one-shot UI-thread timer starts the D1 check, which waits for D9 to finish. By then the splash has gone. After a takeover, D3 runs instead. Only one offer or removal can be active, and exit stops the timer.
+30 s after a normal start, also at sign-in, a one-shot timer posts the D1 check to the UI thread, as `UpdateScheduler` does. The check waits for D9 to finish. By then the splash has gone. After a takeover, D3 runs instead. Only one offer or removal can be active, and exit stops the timer.
 
-If the Welcome window is due or open, there is no offer until a later start. This and whether Navpaky is exiting are checked again on the UI thread after D1. The offer doesn't wait for Settings, Statistics, the quick panel or updates, because it doesn't block them. If Navpaky exits or restarts to update with the offer open, that doesn't count as "Not now".
+If the Welcome window is due or open, there is no offer until a later start. This and whether Navpaky is exiting are checked again on the UI thread after D1. The offer doesn't wait for Settings, Statistics, the quick panel or updates, because it doesn't block them. If Navpaky exits or restarts to update with the offer open, that doesn't count as "Not now". WPF closes its windows before `OnExit` (`Application.DoShutdown`), so the answer is handled in a later dispatcher operation, which no longer runs after a shutdown.
 
 The window is the existing `Wpf.Ui.Controls.MessageBox` (WPF-UI 4.3.0), with:
 - `ShowActivated = false` and `ShowInTaskbar = true`;

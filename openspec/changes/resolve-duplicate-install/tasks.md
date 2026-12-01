@@ -39,7 +39,7 @@
 
 ## 4. Offer and texts (design D6, D7)
 
-- [ ] 4.1 Test first: the rules for the offer. Cover:
+- [x] 4.1 Test first: the rules for the offer. Cover:
   - 30 seconds after a start;
   - the Welcome window due or open, also when it opens during the check;
   - an exit before, during and after the check, and an offer that is already open;
@@ -47,8 +47,8 @@
   - a failed removal and an offer still open when Navpaky exits, neither of which starts the 7 days.
 
   Verify: `dotnet test tests/Navpaky.App.Tests --filter "FullyQualifiedName~DuplicateOffer"` passes.
-- [ ] 4.2 Test first: add the D7 texts and a message for each result. Check the exact English and Ukrainian texts and that they have no placeholders. Check that an error whose text has a made-up profile path adds that path to no message or log. Verify: `dotnet test tests/Navpaky.App.Tests --filter "FullyQualifiedName~DuplicateTexts|FullyQualifiedName~Localization"` passes.
-- [ ] 4.3 Test first: the window doesn't activate, isn't topmost or modal, and has a taskbar button. Connect its timer and the answers to `App`. "Remove my copy" does nothing yet. Verify: `dotnet test tests/Navpaky.App.Tests --filter "FullyQualifiedName~DuplicateOffer"` passes. Task 6.4 checks focus in the VM.
+- [x] 4.2 Test first: add the D7 texts and a message for each result. Check the exact English and Ukrainian texts and that they have no placeholders. Check that an error whose text has a made-up profile path adds that path to no message or log. Verify: `dotnet test tests/Navpaky.App.Tests --filter "FullyQualifiedName~DuplicateTexts|FullyQualifiedName~Localization"` passes.
+- [x] 4.3 Test first: the window doesn't activate, isn't topmost or modal, and has a taskbar button. Connect its timer and the answers to `App`. "Remove my copy" does nothing yet. Verify: `dotnet test tests/Navpaky.App.Tests --filter "FullyQualifiedName~DuplicateOffer"` passes. Task 6.4 checks focus in the VM.
 
 ## 5. Takeover and removal (design D2, D3, D8)
 
