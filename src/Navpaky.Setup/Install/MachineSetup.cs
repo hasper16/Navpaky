@@ -1,0 +1,183 @@
+using System.ComponentModel;
+using System.Diagnostics;
+using System.IO;
+
+namespace Navpaky.Setup.Install {
+  // The wizard started elevated for an all-users install (design D2 of add-machine-wide-install).
+  // Only an attempt id and a flag come from the unelevated side: the setup, its folder, its log and
+  // the target are all derived here, so a standard user whose administrator typed a password can't
+  // steer an elevated write or start.
+  internal sealed class MachineSetup {
+    public const string Argument = "--all-users-setup";
+
+    // The elevated step could not confirm that the setup it stopped is gone (design D2): the
+    // wizard then offers no Retry, as for a per-user setup that may still run.
+    public const int MayStillRunExitCode = 2;
+
+    // Nothing was changed: a Navpaky is still running, or closing it failed.
+    public const int StillRunningExitCode = 3;
+    public const int NotStartedExitCode = 4;
+
+    // The setup succeeded, so the new files are in place, but the install isn't registered.
+    public const int NotRegisteredExitCode = 5;
+
+    private readonly bool _elevated;
+    private readonly Func<string, string> _extractSetup;
+    private readonly ISetupLauncher _launcher;
+    private readonly Action<string, string, bool?> _register;
+    private readonly Func<bool> _closeOthers;
+    private readonly string _machineRoot;
+    private readonly string _tempRoot;
+
+    // register gets the install root, the installed version and the sign-in choice for every user,
+    // null to keep the sign-in setup as it is; closeOthers
+    // says whether every Navpaky under that root exited.
+    public MachineSetup(
+        bool elevated,
+        Func<string, string> extractSetup,
+        ISetupLauncher launcher,
+        Action<string, string, bool?> register,
+        Func<bool> closeOthers,
+        string machineRoot,
+        string tempRoot) {
+      _elevated = elevated;
+      _extractSetup = extractSetup;
+      _launcher = launcher;
+      _register = register;
+      _closeOthers = closeOthers;
+      _machineRoot = machineRoot;
+      _tempRoot = tempRoot;
+    }
+
+    // The same limit the unelevated wizard gives the whole setup.
+    public TimeSpan Timeout { get; init; } = TimeSpan.FromMinutes(5);
+
+    public TimeSpan KillWait { get; init; } = TimeSpan.FromSeconds(30);
+
+    // Whether the all-users install is already registered, which an update must keep as it is.
+    public required Func<bool> IsRegistered { get; init; }
+
+    // Creates the work folder so that only administrators can write to it, or says it couldn't;
+    // tests replace it, since they run unelevated.
+    public Func<string, bool> CreateWorkFolder { get; init; } = AdminFolder.TryCreate;
+
+    public static string[] Arguments(Guid attempt, bool signIn) {
+      return [Argument, attempt.ToString("N"), signIn ? "on" : "off"];
+    }
+
+    public static (Guid Attempt, bool SignIn)? Parse(IReadOnlyList<string> args) {
+      if (args is not [Argument, var id, var signIn] || signIn is not ("on" or "off")
+          || !Guid.TryParseExact(id, "N", out Guid attempt)) {
+        return null;
+      }
+
+      return (attempt, signIn == "on");
+    }
+
+    // Where the elevated wizard keeps the setup and its log: the elevated account's own temp
+    // folder, which the wizard can read for progress when that account is the same user.
+    public static string WorkFolder(string tempRoot, Guid attempt) {
+      return Path.Join(tempRoot, $"navpaky-setup-{attempt:N}");
+    }
+
+    public static string LogOf(string tempRoot, Guid attempt) {
+      return Path.Join(WorkFolder(tempRoot, attempt), "setup.log");
+    }
+
+    public async Task<int> RunAsync(Guid attempt, bool signIn) {
+      string work = WorkFolder(_tempRoot, attempt);
+
+      // A folder that is already there could be someone else's.
+      if (!_elevated || Directory.Exists(work)) {
+        return 1;
+      }
+
+      string? exe = null;
+      try {
+        // With the same account elevated, its unelevated programs can write to its temp folder
+        // and could swap the setup before it starts.
+        if (!CreateWorkFolder(work)) {
+          return 1;
+        }
+
+        exe = _extractSetup(work);
+
+        // Decided before the setup changes anything. The wizard's sign-in choice comes from the
+        // settings of whoever runs it, so an update must not apply it to every user.
+        bool? signInForAll = IsRegistered() ? null : signIn;
+
+        // Velopack's setup kills every Navpaky it finds before any hook runs, so they close, and
+        // save, first. Nothing has changed yet; the exe and the work folder are deleted below.
+        if (WhyNotClosed() is { } exitCode) {
+          return exitCode;
+        }
+
+        using ISetupProcess setup = _launcher.Start(
+            exe,
+            ["--silent", "--log", LogOf(_tempRoot, attempt), "--installto", _machineRoot]);
+        if (!await setup.WaitForExitAsync(Timeout).ConfigureAwait(false)) {
+          return await Stop(setup).ConfigureAwait(false);
+        }
+
+        return setup.ExitCode == 0 ? Register(signInForAll) : 1;
+      } catch (Exception e) when (e is IOException or UnauthorizedAccessException
+          or Win32Exception or System.Security.SecurityException
+          or System.Runtime.InteropServices.COMException) {
+        Trace.WriteLine($"All-users setup failed: {e.GetType().Name}");
+        return 1;
+      } finally {
+        if (exe is not null) {
+          TryDelete(() => File.Delete(exe));
+
+          // Fails when the setup left its log, which the failure message names.
+          TryDelete(() => Directory.Delete(work));
+        }
+      }
+    }
+
+    private static void TryDelete(Action delete) {
+      try {
+        delete();
+      } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
+        Trace.WriteLine($"Setup work file or folder not deleted: {e.GetType().Name}");
+      }
+    }
+
+    // After any error, no one knows what is still running, so the setup may not start.
+    private int? WhyNotClosed() {
+      try {
+        return _closeOthers() ? null : StillRunningExitCode;
+      } catch (Exception e) {
+        Trace.WriteLine($"All-users setup could not close Navpaky: {e.GetType().Name}");
+        return NotStartedExitCode;
+      }
+    }
+
+    // The new files are in place, so after any error here the wizard must not say that nothing
+    // changed.
+    private int Register(bool? signInForAll) {
+      try {
+        if (PackageManifest.VersionIn(_machineRoot) is { } version) {
+          _register(_machineRoot, version, signInForAll);
+          return 0;
+        }
+      } catch (Exception e) {
+        Trace.WriteLine($"All-users install not registered: {e.GetType().Name}");
+      }
+
+      return NotRegisteredExitCode;
+    }
+
+    // Kill returns before the process is gone, and may fail; only a confirmed exit allows Retry.
+    private async Task<int> Stop(ISetupProcess setup) {
+      try {
+        setup.KillTree();
+      } catch (Exception e) when (e is Win32Exception or AggregateException
+          or InvalidOperationException) {
+        Trace.WriteLine($"All-users setup not stopped: {e.GetType().Name}");
+      }
+
+      return await setup.WaitForExitAsync(KillWait).ConfigureAwait(false) ? 1 : MayStillRunExitCode;
+    }
+  }
+}

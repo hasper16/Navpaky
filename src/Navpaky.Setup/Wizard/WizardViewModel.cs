@@ -23,6 +23,10 @@ namespace Navpaky.Setup.Wizard {
     private bool _confirmingFresh;
     private bool _freshConfirmed;
     private FolderCheck _folder;
+    private bool _forAllUsers;
+
+    // The per-user folder, kept while all users is chosen so going back restores it.
+    private string _ownPick;
     private bool _launchAtSignIn = true;
     private bool _desktopShortcut;
     private SetupPhase _phase;
@@ -39,8 +43,10 @@ namespace Navpaky.Setup.Wizard {
               WizardPage.Installing, WizardPage.Done]
           : [WizardPage.Language, WizardPage.Licence, WizardPage.WelcomeBack, WizardPage.Folder,
               WizardPage.Options, WizardPage.Installing, WizardPage.Done];
-      _folder = Check(InstallLookup.Proposed(
-          folders.ExistingInstall, kept?.Settings?.InstallFolder, folders.DefaultFolder));
+      _forAllUsers = folders.Existing?.ForAllUsers ?? false;
+      _ownPick = InstallLookup.Proposed(
+          folders.Existing?.Folder, kept?.Settings?.InstallFolder, folders.DefaultFolder);
+      _folder = Check(_forAllUsers ? folders.MachineFolder : _ownPick);
       FreeBytes = folders.Probe.FreeBytes(_folder.Folder);
       Language = kept?.Settings?.UiLanguage ?? UiLanguage.System;
       PresetOptions();
@@ -130,6 +136,29 @@ namespace Navpaky.Setup.Wizard {
 
     public FolderCheck Folder => _folder;
 
+    // An existing install keeps its mode: two installs on one account would both run and update.
+    public bool ModeLocked => _folders.Existing is not null;
+
+    public bool ForAllUsers {
+      get {
+        return _forAllUsers;
+      }
+
+      set {
+        if (ModeLocked || value == _forAllUsers) {
+          return;
+        }
+
+        _forAllUsers = value;
+        UseFolder(value ? _folders.MachineFolder : _ownPick);
+      }
+    }
+
+    public bool JustForMe {
+      get => !ForAllUsers;
+      set => ForAllUsers = !value;
+    }
+
     // The user's yes to the setup deleting the folder's extra entries (warn-reinstall-extra-files).
     public bool ExtrasConfirmed {
       get => _extrasConfirmed;
@@ -158,6 +187,18 @@ namespace Navpaky.Setup.Wizard {
       set => Set(ref _desktopShortcut, value);
     }
 
+    // Who the sign-in choice is for, in an all-users install: an update keeps the setup of the
+    // other users (design D8 of add-machine-wide-install).
+    public string? SignInScope {
+      get {
+        if (!ForAllUsers) {
+          return null;
+        }
+
+        return _folders.AllUsersRegistered ? "OptionSignInOnlyMe" : "OptionSignInAllUsers";
+      }
+    }
+
     // What the kept settings had, shown as a hint after "Use previous settings"; null otherwise.
     public bool? SignInBefore => Previous()?.LaunchAtSignIn;
 
@@ -165,13 +206,29 @@ namespace Navpaky.Setup.Wizard {
 
     public SetupPhase Phase => _phase;
 
-    public bool Failed => _outcome is SetupOutcome.Failed or SetupOutcome.MayStillRun;
+    public bool Failed => _outcome is not (null or SetupOutcome.Succeeded);
 
     public bool MayStillRun => _outcome == SetupOutcome.MayStillRun;
 
-    public bool CanRetry => _outcome == SetupOutcome.Failed;
+    // After the last two, only a new start of the wizard deals with the kept data (design D9 of
+    // add-machine-wide-install).
+    public bool CanRetry => Failed && _outcome is not (SetupOutcome.MayStillRun
+        or SetupOutcome.DataNotRestored or SetupOutcome.BackupLeft);
+
+    public string FailureText => _outcome switch {
+      SetupOutcome.MayStillRun => "InstallMayStillRun",
+      SetupOutcome.StillRunning => "InstallStillRunning",
+      SetupOutcome.NotStarted => "InstallNotStarted",
+      SetupOutcome.NotRegistered => "InstallNotRegistered",
+      SetupOutcome.DataNotRestored => "InstallDataNotRestored",
+      SetupOutcome.BackupLeft => "InstallBackupLeft",
+      _ => "InstallFailed",
+    };
 
     public string? LogPath { get; private set; }
+
+    // A declined UAC prompt runs no setup, so there may be no log to point at.
+    public bool HasLog => LogPath is { } log && File.Exists(log);
 
     public bool StartNow { get; set; } = true;
 
@@ -214,10 +271,8 @@ namespace Navpaky.Setup.Wizard {
 
     public void Pick(string folder) {
       if (!Folder.Locked) {
-        _folder = Check(folder);
-        _extrasConfirmed = false;
-        FreeBytes = _folders.Probe.FreeBytes(_folder.Folder);
-        Changed();
+        _ownPick = folder;
+        UseFolder(folder);
       }
     }
 
@@ -254,17 +309,29 @@ namespace Navpaky.Setup.Wizard {
 
     private async Task InstallAsync() {
       var attempt = Guid.NewGuid();
-      LogPath = Path.Join(Path.GetTempPath(), $"NavpakySetup-{attempt:N}.log");
+      LogPath = ForAllUsers
+          ? MachineSetup.LogOf(Path.GetTempPath(), attempt)
+          : Path.Join(Path.GetTempPath(), $"NavpakySetup-{attempt:N}.log");
       _outcome = null;
       _phase = SetupPhase.Copying;
       Show(WizardPage.Installing);
+
+      // Nothing has started or been written yet, and the backup stays as it is: a later start
+      // could otherwise put it back over newer data.
+      if (FreshBackups.AnyLeft(_folders.Data)) {
+        _outcome = SetupOutcome.BackupLeft;
+        Changed();
+        return;
+      }
+
       InstallChoices choices = Choices(attempt);
       SetupOutcome outcome;
       try {
-        outcome = await _runSetup(choices, LogPath, new Progress<SetupPhase>(phase => {
+        var progress = new Progress<SetupPhase>(phase => {
           _phase = phase;
           Changed();
-        }));
+        });
+        outcome = await _runSetup(choices, ForAllUsers, LogPath, progress);
       } catch (Exception e) when (e is IOException or UnauthorizedAccessException
           or System.ComponentModel.Win32Exception) {
         outcome = SetupOutcome.Failed;
@@ -275,6 +342,7 @@ namespace Navpaky.Setup.Wizard {
 
     // Design D4: the Start-fresh backup goes only after a confirmed install and comes back after
     // a failed one. A setup that may still run keeps everything; the next wizard start restores.
+    // So does one whose data could not be put back now (design D9 of add-machine-wide-install).
     // A backup that could not be deleted keeps the acknowledgement, so the next start deletes it
     // rather than putting it back.
     private void Settle(InstallChoices choices, SetupOutcome outcome) {
@@ -283,12 +351,15 @@ namespace Navpaky.Setup.Wizard {
       try {
         if (outcome == SetupOutcome.Succeeded) {
           FreshBackups.Discard(data, choices.Attempt);
-        } else if (outcome == SetupOutcome.Failed) {
+        } else if (outcome != SetupOutcome.MayStillRun) {
+          // The hook may have left it before the install failed. If putting the data back fails,
+          // the next start must not take it for a complete install and delete the backup.
+          TryDelete(Path.Join(data.Local, choices.AcknowledgementName));
           FreshBackups.Restore(data, choices.Attempt);
         }
       } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
         settled = false;
-        outcome = outcome == SetupOutcome.Succeeded ? outcome : SetupOutcome.MayStillRun;
+        outcome = outcome == SetupOutcome.Succeeded ? outcome : SetupOutcome.DataNotRestored;
       }
 
       if (outcome != SetupOutcome.MayStillRun) {
@@ -318,7 +389,19 @@ namespace Navpaky.Setup.Wizard {
 
     private FolderCheck Check(string pick) {
       return InstallTarget.Check(
-          pick, _folders.ExistingInstall, _folders.Data, _folders.NeededBytes, _folders.Probe);
+          pick,
+          _folders.Existing?.Folder,
+          _folders.Data,
+          _folders.NeededBytes,
+          _folders.Probe,
+          _forAllUsers);
+    }
+
+    private void UseFolder(string pick) {
+      _folder = Check(pick);
+      _extrasConfirmed = false;
+      FreeBytes = _folders.Probe.FreeBytes(_folder.Folder);
+      Changed();
     }
 
     // The kept settings preset the options after "Use previous settings"; the defaults otherwise.

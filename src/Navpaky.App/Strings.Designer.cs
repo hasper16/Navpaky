@@ -598,6 +598,15 @@ namespace Navpaky.App {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Get the new version.
+        /// </summary>
+        public static string MenuGetNewVersion {
+            get {
+                return ResourceManager.GetString("MenuGetNewVersion", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Pause.
         /// </summary>
         public static string MenuPause {
@@ -1801,6 +1810,24 @@ namespace Navpaky.App {
         public static string UninstallDeleteData {
             get {
                 return ResourceManager.GetString("UninstallDeleteData", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The uninstall could not start. Nothing was removed..
+        /// </summary>
+        public static string UninstallNotStarted {
+            get {
+                return ResourceManager.GetString("UninstallNotStarted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Navpaky is still running and could not be closed. Nothing was removed..
+        /// </summary>
+        public static string UninstallStillRunning {
+            get {
+                return ResourceManager.GetString("UninstallStillRunning", resourceCulture);
             }
         }
         

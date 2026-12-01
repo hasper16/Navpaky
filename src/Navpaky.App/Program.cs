@@ -25,9 +25,17 @@ namespace Navpaky.App {
         return BrandFonts.Check() ? 0 : 1;
       }
 
+      bool machine = MachineInstall.IsMachineRoot(InstallRoot());
+      if (AllUsersUninstall.Applies(args, machine)) {
+        return StartAllUsersUninstall();
+      }
+
+      // All users: updates go through the wizard. A package left on the PC is never applied at
+      // start or sign-in, where it would ask every user for an administrator's approval.
       VelopackApp.Build()
-          .OnAfterInstallFastCallback(_ => ApplyInstall())
-          .OnBeforeUninstallFastCallback(_ => Uninstall())
+          .SetAutoApplyOnStartup(!machine)
+          .OnAfterInstallFastCallback(_ => ApplyInstall(machine))
+          .OnBeforeUninstallFastCallback(_ => Uninstall(machine))
           .Run();
       var app = new App();
       app.InitializeComponent();
@@ -47,23 +55,71 @@ namespace Navpaky.App {
     // Applies the install wizard's choices (design D4 of add-install-wizard). A step that fails
     // leaves no acknowledgement, so the wizard reports the install as failed; without the wizard
     // only the install marker is written, and its failure must not fail the install.
-    private static void ApplyInstall() {
+    private static void ApplyInstall(bool machine) {
       try {
         new InstallHook(
             DataFolders.ForCurrentUser(null),
             InstallRoot(),
             (on, exe) => new SignInLaunch().Set(on, exe),
-            new UserDesktopShortcut()).Run();
+            new UserDesktopShortcut(),
+            machine ? () => MachineInstall.ForThisPc().MarkActiveSetupDone() : null).Run();
       } catch (Exception e) when (e is IOException or UnauthorizedAccessException
           or System.Runtime.InteropServices.COMException) {
         Trace.WriteLine($"Navpaky could not apply its installation: {e.GetType().Name}");
       }
     }
 
-    private static void Uninstall() {
-      // The uninstall questions follow the Windows display language, mapped as the "system"
-      // choice is; settings are not read, so uninstalling never writes to the data folder.
+    // A step that fails leaves the rest of the uninstall to go on, as Velopack does anyway.
+    private static void UninstallForAllUsers() {
+      try {
+        string root = InstallRoot();
+        new MachineHooks(
+            () => MachineInstall.ForThisPc().Unregister(root),
+            SessionCloser.For(root).CloseOrStop).BeforeUninstall();
+      } catch (Exception e) when (e is IOException or UnauthorizedAccessException
+          or System.Security.SecurityException
+          or System.Runtime.InteropServices.COMException) {
+        Trace.WriteLine($"Navpaky could not finish the all-users uninstall: {e.GetType().Name}");
+      }
+    }
+
+    private static int StartAllUsersUninstall() {
+      UseWindowsLanguage();
+      try {
+        return AllUsersUninstall.Run(
+            Environment.IsPrivilegedProcess,
+            Environment.ProcessPath!,
+            InstallRoot(),
+            () => SessionCloser.For(InstallRoot()).Close(),
+            next => Process.Start(next)?.Dispose(),
+            TellUninstallNotStarted);
+      } catch (Win32Exception e) {
+        // 1223: the administrator's approval was declined; nothing changed.
+        Trace.WriteLine($"Navpaky uninstall not started: {e.NativeErrorCode}");
+        return e.NativeErrorCode;
+      }
+    }
+
+    private static void TellUninstallNotStarted(string message) {
+      System.Windows.MessageBox.Show(
+          message,
+          Strings.UninstallTitle,
+          System.Windows.MessageBoxButton.OK,
+          System.Windows.MessageBoxImage.Warning);
+    }
+
+    // The uninstall texts follow the Windows display language, mapped as the "system" choice
+    // is; settings are not read, so uninstalling never writes to the data folder.
+    private static void UseWindowsLanguage() {
       Strings.Culture = UiCulture.For(UiLanguage.System, CultureInfo.CurrentUICulture);
+    }
+
+    private static void Uninstall(bool machine) {
+      if (machine) {
+        UninstallForAllUsers();
+      }
+
+      UseWindowsLanguage();
       new Uninstaller(
           DataFolders.ForCurrentUser(null),
           () => new SignInLaunch().Set(false, string.Empty),

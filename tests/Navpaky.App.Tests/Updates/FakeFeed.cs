@@ -25,6 +25,10 @@ namespace Navpaky.App.Tests.Updates {
 
     public IVelopackLocator Locator { get; }
 
+    public int Downloads { get; private set; }
+
+    public bool Unreadable { get; set; }
+
     public string PackagesDir => Path.Join(_root, "packages");
 
     // Lists a full package; `served` is what the download delivers, the real file when null.
@@ -50,12 +54,17 @@ namespace Navpaky.App.Tests.Updates {
     public Task<VelopackAssetFeed> GetReleaseFeed(
         IVelopackLogger logger, string? appId, string channel, Guid? stagingId = null,
         VelopackAsset? latestLocalRelease = null) {
+      if (Unreadable) {
+        throw new IOException();
+      }
+
       return Task.FromResult(new VelopackAssetFeed { Assets = [.. _assets] });
     }
 
     public Task DownloadReleaseEntry(
         IVelopackLogger logger, VelopackAsset releaseEntry, string localFile,
         Action<int> progress, CancellationToken cancelToken = default) {
+      Downloads++;
       File.Copy(_files[releaseEntry.FileName], localFile, overwrite: true);
       return Task.CompletedTask;
     }

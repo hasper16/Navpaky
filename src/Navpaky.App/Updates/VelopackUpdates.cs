@@ -2,16 +2,11 @@ using System.Diagnostics;
 using Navpaky.Core;
 using Velopack;
 using Velopack.Exceptions;
-using Velopack.Sources;
 
 namespace Navpaky.App.Updates {
   // Checks, downloads and applies updates through Velopack (design D1 and D3 of
   // add-auto-update-and-installer).
   internal sealed class VelopackUpdates : IUpdateService {
-    // The public repository's GitHub Releases over HTTPS, fixed in the app: no access token
-    // ships and the user cannot point Navpaky elsewhere.
-    public const string Repository = "https://github.com/hasper16/Navpaky";
-
     private readonly NavpakyUpdateManager _manager;
     private readonly Action _exit;
     private readonly Action<Incident> _recordIncident;
@@ -30,15 +25,6 @@ namespace Navpaky.App.Updates {
     }
 
     public bool IsAvailable => _manager.IsInstalled;
-
-    public static VelopackUpdates FromReleases(Action exit, Action<Incident> recordIncident) {
-      var source = new GithubSource(Repository, null, prerelease: false);
-      return new VelopackUpdates(
-          new NavpakyUpdateManager(source, NavpakyPublisher.Verify),
-          exit,
-          recordIncident,
-          TimeProvider.System);
-    }
 
     public async Task<UpdateStatus> CheckAndDownloadAsync() {
       try {

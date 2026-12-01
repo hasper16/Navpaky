@@ -181,6 +181,24 @@
   <data name="FolderNotEnoughSpace" xml:space="preserve">
     <value>На цьому диску замало вільного місця.</value>
   </data>
+  <data name="FolderModeJustMe" xml:space="preserve">
+    <value>Лише для мене</value>
+  </data>
+  <data name="FolderModeAllUsers" xml:space="preserve">
+    <value>Для всіх користувачів</value>
+  </data>
+  <data name="FolderAllUsers" xml:space="preserve">
+    <value>Потрібні права адміністратора. Коли почнеться встановлення, Windows попросить дозвіл адміністратора; якщо ваш обліковий запис не адміністратор, адміністратор вводить свій пароль. Щоб оновити, завантажте й запустіть новий майстер; він знову попросить цей дозвіл. Запит закривається сам приблизно за 2 хвилини, а поле пароля використовує ввімкнену розкладку клавіатури. Navpaky встановлюється в Program Files для всіх облікових записів цього ПК, і кожен користувач зберігає власні налаштування.</value>
+  </data>
+  <data name="FolderModeMine" xml:space="preserve">
+    <value>Navpaky уже встановлено для вашого облікового запису, тож його можна перевстановити лише для вас.</value>
+  </data>
+  <data name="FolderModeAll" xml:space="preserve">
+    <value>Navpaky встановлено для всіх користувачів цього ПК, тож його можна перевстановити лише для всіх.</value>
+  </data>
+  <data name="OptionSignInAllUsers" xml:space="preserve">
+    <value>Для всіх користувачів: вмикається під час першого входу кожного користувача, і кожен може його вимкнути.</value>
+  </data>
   <data name="SizeMegabytes" xml:space="preserve">
     <value>{0:0} МБ</value>
   </data>
@@ -192,6 +210,9 @@
   </data>
   <data name="OptionsHint" xml:space="preserve">
     <value>Їх можна змінити пізніше в налаштуваннях.</value>
+  </data>
+  <data name="OptionSignInOnlyMe" xml:space="preserve">
+    <value>Лише для вашого облікового запису. Для інших користувачів нічого не зміниться.</value>
   </data>
   <data name="OptionSignIn" xml:space="preserve">
     <value>Запускати Navpaky під час входу в Windows</value>
@@ -225,6 +246,21 @@
   </data>
   <data name="InstallFailed" xml:space="preserve">
     <value>Встановлення не вдалося. Усе лишилося як було.</value>
+  </data>
+  <data name="InstallStillRunning" xml:space="preserve">
+    <value>Navpaky досі працює, і його не вдалося закрити. Нічого не змінено.</value>
+  </data>
+  <data name="InstallNotStarted" xml:space="preserve">
+    <value>Не вдалося почати встановлення. Нічого не змінено.</value>
+  </data>
+  <data name="InstallNotRegistered" xml:space="preserve">
+    <value>Файли Navpaky встановлено, але встановлення не завершено. Спробуйте ще раз.</value>
+  </data>
+  <data name="InstallDataNotRestored" xml:space="preserve">
+    <value>Встановлення не завершено, і файли Navpaky, можливо, вже на місці. Ваші попередні дані ще не повністю повернуто. Доки цього не зроблено, не користуйтеся Navpaky. Закрийте цей майстер, перезапустіть Windows, вийдіть із Navpaky, якщо він запуститься, і знову запустіть майстер.</value>
+  </data>
+  <data name="InstallBackupLeft" xml:space="preserve">
+    <value>Не вдалося почати встановлення, бо ще залишилися дані попередньої спроби. Ця спроба нічого не змінила. Перезапустіть Windows, вийдіть із Navpaky, якщо він запуститься, і знову запустіть майстер.</value>
   </data>
   <data name="InstallMayStillRun" xml:space="preserve">
     <value>Встановлювач не зупинився й може ще працювати. Закрийте майстер і спробуйте пізніше.</value>

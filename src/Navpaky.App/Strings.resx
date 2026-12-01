@@ -81,6 +81,9 @@
   <data name="MenuUpToDate" xml:space="preserve">
     <value>Navpaky is up to date</value>
   </data>
+  <data name="MenuGetNewVersion" xml:space="preserve">
+    <value>Get the new version</value>
+  </data>
   <data name="MenuRestartToUpdate" xml:space="preserve">
     <value>Restart to update</value>
   </data>
@@ -420,6 +423,12 @@
   </data>
   <data name="AlreadyRunning" xml:space="preserve">
     <value>Navpaky is already running. To start it with these options, quit it from the tray first.</value>
+  </data>
+  <data name="UninstallStillRunning" xml:space="preserve">
+    <value>Navpaky is still running and could not be closed. Nothing was removed.</value>
+  </data>
+  <data name="UninstallNotStarted" xml:space="preserve">
+    <value>The uninstall could not start. Nothing was removed.</value>
   </data>
   <data name="UninstallDataKept" xml:space="preserve">
     <value>Navpaky was installed again, so its settings and word lists were kept.</value>

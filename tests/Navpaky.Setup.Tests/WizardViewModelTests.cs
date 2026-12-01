@@ -18,14 +18,18 @@ namespace Navpaky.Setup.Tests {
     private readonly FakeFolders _folders = new();
     private readonly DataFolderPair _data;
     private readonly List<InstallChoices> _ran = [];
+    private readonly List<bool> _ranForAllUsers = [];
     private readonly List<string> _started = [];
     private readonly string _defaultFolder;
+    private readonly string _machineFolder;
     private SetupOutcome _outcome = SetupOutcome.Succeeded;
+    private Exception? _fails;
 
     public WizardViewModelTests() {
       _data = new DataFolderPair(
           Path.Join(_root, "Roaming", "Navpaky"), Path.Join(_root, "Local", "Navpaky"));
       _defaultFolder = Path.Join(_root, "Programs", "Navpaky");
+      _machineFolder = Path.Join(_root, "Program Files", "Navpaky");
       Localizer.Instance.Use(CultureInfo.GetCultureInfo("en"));
     }
 
@@ -187,6 +191,114 @@ namespace Navpaky.Setup.Tests {
       Assert.True(model.Folder.Locked);
     }
 
+    // Task 4.2 of add-machine-wide-install.
+    [Fact]
+    public async Task JustForMeIsTheDefault() {
+      WizardViewModel model = Wizard();
+      await ToPage(model, WizardPage.Folder);
+
+      Assert.False(model.ForAllUsers);
+      Assert.False(model.ModeLocked);
+      Assert.Equal(_defaultFolder, model.Folder.Folder);
+    }
+
+    [Fact]
+    public async Task ForAllUsersUsesTheLockedProgramFilesFolder() {
+      WizardViewModel model = Wizard();
+      await ToPage(model, WizardPage.Folder);
+
+      model.ForAllUsers = true;
+
+      Assert.Equal(_machineFolder, model.Folder.Folder);
+      Assert.True(model.Folder.Locked);
+      Assert.True(model.CanGoNext);
+    }
+
+    [Fact]
+    public async Task BackToJustMeRestoresThePickedFolder() {
+      WizardViewModel model = Wizard();
+      await ToPage(model, WizardPage.Folder);
+      model.Pick(Path.Join(_root, "Tools"));
+
+      model.ForAllUsers = true;
+      model.ForAllUsers = false;
+
+      Assert.Equal(Path.Join(_root, "Tools", "Navpaky"), model.Folder.Folder);
+      Assert.False(model.Folder.Locked);
+    }
+
+    [Fact]
+    public async Task APerUserInstallKeepsItsMode() {
+      string existing = Path.Join(_root, "navpaky-app");
+      _folders.Install(existing);
+      WizardViewModel model = Wizard(existing: existing);
+      await ToPage(model, WizardPage.Folder);
+
+      model.ForAllUsers = true;
+
+      Assert.False(model.ForAllUsers);
+      Assert.True(model.ModeLocked);
+      Assert.Equal(existing, model.Folder.Folder);
+    }
+
+    [Fact]
+    public async Task AnAllUsersInstallKeepsItsMode() {
+      _folders.Install(_machineFolder);
+      WizardViewModel model = Wizard(existing: _machineFolder, existingForAllUsers: true);
+      await ToPage(model, WizardPage.Folder);
+
+      model.ForAllUsers = false;
+
+      Assert.True(model.ForAllUsers);
+      Assert.True(model.ModeLocked);
+      Assert.Equal(_machineFolder, model.Folder.Folder);
+    }
+
+    [Fact]
+    public async Task TheInstallRunsInTheChosenMode() {
+      WizardViewModel model = Wizard();
+      await ToPage(model, WizardPage.Options);
+      model.Back();
+      model.ForAllUsers = true;
+      await ToPage(model, WizardPage.Options);
+
+      await model.Next();
+
+      Assert.Equal([true], _ranForAllUsers);
+      Assert.Equal(_machineFolder, _ran[0].InstallFolder);
+    }
+
+    // 1223: the UAC prompt was declined or timed out. No setup ran, so there is no log to name.
+    [Fact]
+    public async Task ADeclinedPromptFailsAndOffersRetry() {
+      _fails = new System.ComponentModel.Win32Exception(1223);
+      WizardViewModel model = Wizard();
+      model.ForAllUsers = true;
+      await ToPage(model, WizardPage.Options);
+
+      await model.Next();
+
+      Assert.True(model.Failed);
+      Assert.True(model.CanRetry);
+      Assert.False(model.HasLog);
+    }
+
+    [Fact]
+    public async Task AFailedSetupThatWroteALogNamesIt() {
+      _outcome = SetupOutcome.Failed;
+      WizardViewModel? model = null;
+      model = Wizard(hook: _ => File.WriteAllText(model!.LogPath!, "log"));
+      await ToPage(model, WizardPage.Options);
+
+      try {
+        await model.Next();
+
+        Assert.True(model.HasLog);
+      } finally {
+        File.Delete(model.LogPath!);
+      }
+    }
+
     // Task 2.1 of warn-reinstall-extra-files: the setup would delete the listed entries.
     [Fact]
     public async Task ExtraEntriesHoldNextUntilConfirmed() {
@@ -315,10 +427,14 @@ namespace Navpaky.Setup.Tests {
       Assert.False(model.CanRetry);
     }
 
-    [Fact]
-    public async Task AFailedFreshInstallPutsTheKeptDataBack() {
+    [Theory]
+    [InlineData(SetupOutcome.Failed)]
+    [InlineData(SetupOutcome.StillRunning)]
+    [InlineData(SetupOutcome.NotStarted)]
+    [InlineData(SetupOutcome.NotRegistered)]
+    public async Task AFailedFreshInstallPutsTheKeptDataBack(object outcome) {
       KeepSettingsFile();
-      _outcome = SetupOutcome.Failed;
+      _outcome = (SetupOutcome)outcome;
       WizardViewModel model = Wizard(Kept(new Settings()), hook: MoveAside);
       await ToPage(model, WizardPage.WelcomeBack);
       model.StartsFresh = true;
@@ -331,6 +447,157 @@ namespace Navpaky.Setup.Tests {
           Path.Join(_data.Roaming, "settings.json"), TestContext.Current.CancellationToken);
       Assert.Equal(_settingsJson, settings);
       Assert.False(File.Exists(Path.Join(_data.Local, InstallChoices.FileName)));
+    }
+
+    // The install hook left its acknowledgement before the install failed. With it, the next start
+    // would take the install as complete and delete the only copy of the kept data.
+    [Theory]
+    [InlineData(SetupOutcome.Failed)]
+    [InlineData(SetupOutcome.NotRegistered)]
+    public async Task KeptDataThatCannotBePutBackIsNotDeletedLater(object outcome) {
+      KeepSettingsFile();
+      _outcome = (SetupOutcome)outcome;
+      FileStream? locked = null;
+      WizardViewModel model = Wizard(Kept(new Settings()), hook: choices => {
+        MoveAside(choices);
+        File.WriteAllText(Path.Join(_data.Local, choices.AcknowledgementName), string.Empty);
+        locked = File.Open(
+            Path.Join(_data.Roaming + FreshBackups.Suffix(choices.Attempt), "settings.json"),
+            FileMode.Open,
+            FileAccess.Read,
+            FileShare.None);
+      });
+      await ToPage(model, WizardPage.WelcomeBack);
+      model.StartsFresh = true;
+      await model.Next();
+      model.ConfirmFresh();
+
+      try {
+        await ToPage(model, WizardPage.Installing);
+      } finally {
+        if (locked is not null) {
+          await locked.DisposeAsync();
+        }
+      }
+
+      Assert.False(File.Exists(Path.Join(_data.Roaming, "settings.json")));
+      Assert.Equal("InstallDataNotRestored", model.FailureText);
+      Assert.True(model.Failed);
+      Assert.False(model.MayStillRun);
+      Assert.False(model.CanRetry);
+      Assert.False(File.Exists(Path.Join(_data.Local, InstallChoices.FileName)));
+      await model.Retry();
+      Assert.Single(_ran);
+      FreshBackups.RestoreLeftovers(_data);
+      string settings = await File.ReadAllTextAsync(
+          Path.Join(_data.Roaming, "settings.json"), TestContext.Current.CancellationToken);
+      Assert.Equal(_settingsJson, settings);
+    }
+
+    // Its hook may still use the data, so nothing is put back.
+    [Fact]
+    public async Task ASetupThatMayStillRunKeepsItsOutcomeAndTheBackup() {
+      KeepSettingsFile();
+      _outcome = SetupOutcome.MayStillRun;
+      WizardViewModel model = Wizard(Kept(new Settings()), hook: MoveAside);
+      await ToPage(model, WizardPage.WelcomeBack);
+      model.StartsFresh = true;
+      await model.Next();
+      model.ConfirmFresh();
+
+      await ToPage(model, WizardPage.Installing);
+
+      Assert.Equal("InstallMayStillRun", model.FailureText);
+      Assert.True(Directory.Exists(_data.Roaming + FreshBackups.Suffix(_ran[0].Attempt)));
+    }
+
+    // A later start could put it back over newer data; one with an acknowledgement could look
+    // unfinished after another Start fresh.
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    public async Task ABackupThatIsLeftStopsTheInstallAndStaysAsItIs(
+        bool acknowledged, bool forAllUsers) {
+      var earlier = Guid.NewGuid();
+      string backup = _data.Roaming + FreshBackups.Suffix(earlier);
+      string kept = Path.Join(backup, "settings.json");
+      Directory.CreateDirectory(backup);
+      await File.WriteAllTextAsync(kept, _settingsJson, TestContext.Current.CancellationToken);
+      string done = Path.Join(_data.Local, $"install-done-{earlier:N}");
+      if (acknowledged) {
+        Directory.CreateDirectory(_data.Local);
+        await File.WriteAllTextAsync(done, string.Empty, TestContext.Current.CancellationToken);
+      }
+
+      WizardViewModel model = Wizard();
+      model.ForAllUsers = forAllUsers;
+      await ToPage(model, WizardPage.Options);
+
+      await model.Next();
+
+      Assert.Empty(_ran);
+      Assert.Equal(WizardPage.Installing, model.Page);
+      Assert.Equal("InstallBackupLeft", model.FailureText);
+      Assert.True(model.Failed);
+      Assert.False(model.CanRetry);
+      Assert.False(model.HasLog);
+      Assert.False(File.Exists(Path.Join(_data.Local, InstallChoices.FileName)));
+      string left = await File.ReadAllTextAsync(kept, TestContext.Current.CancellationToken);
+      Assert.Equal(_settingsJson, left);
+      Assert.Equal(acknowledged, File.Exists(done));
+      Assert.False(Directory.Exists(_data.Roaming));
+    }
+
+    [Fact]
+    public async Task ABackupThatAppearsBeforeARetryStopsIt() {
+      _outcome = SetupOutcome.Failed;
+      WizardViewModel model = Wizard();
+      await ToPage(model, WizardPage.Options);
+      await model.Next();
+      Directory.CreateDirectory(_data.Local + FreshBackups.Suffix(Guid.NewGuid()));
+
+      await model.Retry();
+
+      Assert.Single(_ran);
+      Assert.Equal("InstallBackupLeft", model.FailureText);
+    }
+
+    [Fact]
+    public async Task ARetryAfterTheKeptDataWasPutBackStillInstalls() {
+      KeepSettingsFile();
+      _outcome = SetupOutcome.Failed;
+      WizardViewModel model = Wizard(Kept(new Settings()), hook: MoveAside);
+      await ToPage(model, WizardPage.WelcomeBack);
+      model.StartsFresh = true;
+      await model.Next();
+      model.ConfirmFresh();
+      await ToPage(model, WizardPage.Installing);
+      Assert.True(model.CanRetry);
+      _outcome = SetupOutcome.Succeeded;
+
+      await model.Retry();
+
+      Assert.Equal(WizardPage.Done, model.Page);
+      Assert.Equal(2, _ran.Count);
+      Assert.False(FreshBackups.AnyLeft(_data));
+    }
+
+    [Fact]
+    public async Task AnInstallThatWasNotRegisteredCanBeRetried() {
+      _outcome = SetupOutcome.NotRegistered;
+      WizardViewModel model = Wizard();
+      await ToPage(model, WizardPage.Options);
+
+      await model.Next();
+
+      Assert.Equal(WizardPage.Installing, model.Page);
+      Assert.True(model.Failed);
+      Assert.Empty(_started);
+      _outcome = SetupOutcome.Succeeded;
+      await model.Retry();
+      Assert.Equal(WizardPage.Done, model.Page);
     }
 
     [Fact]
@@ -421,14 +688,29 @@ namespace Navpaky.Setup.Tests {
     }
 
     private WizardViewModel Wizard(
-        KeptItems? kept = null, string? existing = null, Action<InstallChoices>? hook = null) {
-      var folders = new WizardFolders(existing, _defaultFolder, _data, _needed, _folders);
+        KeptItems? kept = null,
+        string? existing = null,
+        Action<InstallChoices>? hook = null,
+        bool existingForAllUsers = false) {
+      var folders = new WizardFolders(
+          existing is null ? null : new ExistingInstall(existing, existingForAllUsers),
+          _defaultFolder,
+          _data,
+          _needed,
+          _folders,
+          _machineFolder,
+          AllUsersRegistered: false);
       return new WizardViewModel(
           kept,
           folders,
-          (choices, log, progress) => {
+          (choices, forAllUsers, log, progress) => {
+            if (_fails is not null) {
+              throw _fails;
+            }
+
             choices.WriteTo(_data.Local);
             _ran.Add(choices);
+            _ranForAllUsers.Add(forAllUsers);
             hook?.Invoke(choices);
             return Task.FromResult(_outcome);
           },

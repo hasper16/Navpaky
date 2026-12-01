@@ -181,6 +181,24 @@
   <data name="FolderNotEnoughSpace" xml:space="preserve">
     <value>There isn't enough free space on this drive.</value>
   </data>
+  <data name="FolderModeJustMe" xml:space="preserve">
+    <value>Just for me</value>
+  </data>
+  <data name="FolderModeAllUsers" xml:space="preserve">
+    <value>For all users</value>
+  </data>
+  <data name="FolderAllUsers" xml:space="preserve">
+    <value>Needs administrator rights. When the install starts, Windows asks for an administrator's approval; if your account isn't an administrator, an administrator types their password. To update, download and run the new wizard; it asks for this approval again. The prompt closes by itself after about 2 minutes, and the password field uses the keyboard layout that is on. Navpaky goes into Program Files for every account on this PC, and each user keeps their own settings.</value>
+  </data>
+  <data name="FolderModeMine" xml:space="preserve">
+    <value>Navpaky is already installed for your account, so it can only be reinstalled for you.</value>
+  </data>
+  <data name="FolderModeAll" xml:space="preserve">
+    <value>Navpaky is installed for all users of this PC, so it can only be reinstalled for all users.</value>
+  </data>
+  <data name="OptionSignInAllUsers" xml:space="preserve">
+    <value>For all users: it turns on at each user's first sign-in, and each user can turn it off.</value>
+  </data>
   <data name="SizeMegabytes" xml:space="preserve">
     <value>{0:0} MB</value>
   </data>
@@ -192,6 +210,9 @@
   </data>
   <data name="OptionsHint" xml:space="preserve">
     <value>You can change these later in Settings.</value>
+  </data>
+  <data name="OptionSignInOnlyMe" xml:space="preserve">
+    <value>Only for your account. It doesn't change the setup for other users.</value>
   </data>
   <data name="OptionSignIn" xml:space="preserve">
     <value>Start Navpaky when I sign in to Windows</value>
@@ -225,6 +246,21 @@
   </data>
   <data name="InstallFailed" xml:space="preserve">
     <value>The install failed. Everything is as it was before.</value>
+  </data>
+  <data name="InstallStillRunning" xml:space="preserve">
+    <value>Navpaky is still running and could not be closed. Nothing was changed.</value>
+  </data>
+  <data name="InstallNotStarted" xml:space="preserve">
+    <value>The install could not start. Nothing was changed.</value>
+  </data>
+  <data name="InstallNotRegistered" xml:space="preserve">
+    <value>Navpaky's files were installed, but the install didn't finish. Try again.</value>
+  </data>
+  <data name="InstallDataNotRestored" xml:space="preserve">
+    <value>The install didn't finish, and Navpaky's files may already be in place. Your earlier data isn't fully back in place yet. Don't use Navpaky until it is. Close this wizard, restart Windows, quit Navpaky if it starts, and run the wizard again.</value>
+  </data>
+  <data name="InstallBackupLeft" xml:space="preserve">
+    <value>The install could not start because data from an earlier attempt still needs to be dealt with. This attempt changed nothing. Restart Windows, quit Navpaky if it starts, and run the wizard again.</value>
   </data>
   <data name="InstallMayStillRun" xml:space="preserve">
     <value>The setup did not stop and may still be running. Close the wizard and try again later.</value>

@@ -27,14 +27,28 @@ namespace Navpaky.Win32.Focus {
     /// Navpaky's hook the same way.
     /// </remarks>
     public static (AppId App, bool IsElevated) Read(uint processId) {
-      using SafeFileHandle process = PInvoke.OpenProcess_SafeHandle(
-          PROCESS_ACCESS_RIGHTS.PROCESS_QUERY_LIMITED_INFORMATION, false, processId);
+      using SafeFileHandle process = Open(processId);
       if (process.IsInvalid) {
         return (new AppId(string.Empty), !_navpakyElevated);
       }
 
       var app = new AppId(ImagePath(process), Aumid(process));
       return (app, !_navpakyElevated && (IsElevated(process) ?? true));
+    }
+
+    /// <summary>
+    /// Returns the full image path of a process, also one that has loaded nothing yet.
+    /// </summary>
+    /// <param name="processId">The identifier of the process.</param>
+    /// <returns>The path; empty when it can't be read.</returns>
+    public static string ImagePath(uint processId) {
+      using SafeFileHandle process = Open(processId);
+      return process.IsInvalid ? string.Empty : ImagePath(process);
+    }
+
+    private static SafeFileHandle Open(uint processId) {
+      return PInvoke.OpenProcess_SafeHandle(
+          PROCESS_ACCESS_RIGHTS.PROCESS_QUERY_LIMITED_INFORMATION, false, processId);
     }
 
     private static bool ReadNavpakyElevation() {

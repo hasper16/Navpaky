@@ -8,10 +8,10 @@ Run `NavpakySetup.exe` from the latest release. It installs Navpaky for your acc
 2. **Licence:** accept it to continue.
 3. **Welcome back** appears only when an earlier install left Navpaky's data on this computer:
    - **Use previous settings** keeps the Hotkey, learned words, the app list and statistics. Navpaky then starts without the Welcome.
-   - **Start fresh** deletes all kept data after a confirmation, as on a first install. The data is deleted only once the install has succeeded; if it fails, everything stays as it was.
+   - **Start fresh** deletes all kept data after a confirmation, as on a first install. The data is deleted only once the install has succeeded. If it fails, the wizard puts the data back. If it can't, it tells you what to do next.
 4. **Install folder:** `%LOCALAPPDATA%\Programs\Navpaky` by default. Navpaky always installs into a folder named `Navpaky` inside the one you pick, and refuses a folder that holds other files, needs administrator rights, lacks space, or is Navpaky's data folder. If Navpaky is already installed, the wizard reuses its folder.
 5. **Options:** start Navpaky when you sign in to Windows (on by default) and a desktop shortcut (off by default; Navpaky is always in the Start menu and the tray).
-6. **Installing** and **Done:** Finish starts Navpaky when "Start Navpaky now" is checked. If the install fails, Retry tries again and the log path shows where the details are.
+6. **Installing** and **Done:** Finish starts Navpaky when "Start Navpaky now" is checked. If the install fails, Retry, when the wizard offers it, tries again, and the log path shows where the details are.
 
 Your choices take effect even if you don't start Navpaky right away. Installed with the plain `navpaky-app-win-Setup.exe` instead, Navpaky asks the language, sign-in and shortcut questions in its Welcome.
 

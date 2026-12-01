@@ -121,6 +121,7 @@ namespace Navpaky.App {
     private QueuedIncidentLog? _incidents;
     private UpdateScheduler? _updates;
     private ExecutableWatch? _executableWatch;
+    private CloseForUpdate? _closeForUpdate;
     private TelemetryHost? _telemetry;
     private ChordRecorder? _chords;
 
@@ -208,6 +209,7 @@ namespace Navpaky.App {
       _hub.Update(WelcomeViewModel.FirstStartDefaults);
       StartTrayFollowers();
       StartUpdates();
+      StartCloseForUpdate();
       StartLocationChecks();
       if (WelcomeViewModel.OpensAtStart(_hub.Current)) {
         OpenWelcome();
@@ -266,6 +268,7 @@ namespace Navpaky.App {
         _trayTimer?.Stop();
         _updates?.Dispose();
         _executableWatch?.Dispose();
+        _closeForUpdate?.Dispose();
         _foregroundApps?.Dispose();
         _telemetry?.Flush();
         _telemetry?.Dispose();
@@ -661,7 +664,7 @@ namespace Navpaky.App {
     }
 
     private void StartUpdates() {
-      VelopackUpdates service = VelopackUpdates.FromReleases(() => Shutdown(), RecordIncident);
+      NavpakyUpdateManager manager = NavpakyUpdateManager.FromReleases();
 #if DEBUG
       // For the by-hand update checks: a local feed folder instead of GitHub Releases, and a
       // test publisher (subject, then issuing CA thumbprint) instead of the Navpaky one; a test CA
@@ -673,14 +676,16 @@ namespace Navpaky.App {
         var publisher = pin >= 0 && pin + 2 < args.Length
             ? new PublisherPin(args[pin + 1], [args[pin + 2]])
             : PublisherPin.None;
-        var manager = new NavpakyUpdateManager(
+        manager = new NavpakyUpdateManager(
             new SimpleFileSource(new DirectoryInfo(args[feed + 1])),
             package => PackageSignature.Verify(
                 package, NavpakyPublisher.MainExe, publisher, checkRevocation: false));
-        service = new VelopackUpdates(
-            manager, () => Shutdown(), RecordIncident, TimeProvider.System);
       }
 #endif
+      IUpdateService service = MachineInstall.IsMachineRoot(Program.InstallRoot())
+          ? new AllUsersUpdates(manager)
+          : new VelopackUpdates(
+              manager, () => Shutdown(), RecordIncident, TimeProvider.System);
       _updates = new UpdateScheduler(
           service, TimeProvider.System, action => Dispatcher.BeginInvoke(action));
       _updates.StatusChanged += () => {
@@ -715,13 +720,22 @@ namespace Navpaky.App {
       _executableWatch.Start();
     }
 
-    // The tray's update item checks for updates, or restarts into one that is ready.
-    private void OnUpdatesItem() {
-      if (_updates?.Status == UpdateStatus.ReadyToRestart) {
-        _updates.RestartToUpdate();
-      } else {
-        _updates?.CheckNow();
+    // An all-users install closes in every session before the wizard installs over it and before
+    // it is uninstalled (add-machine-wide-install).
+    private void StartCloseForUpdate() {
+      if (!MachineInstall.IsMachineRoot(Program.InstallRoot())) {
+        return;
       }
+
+      _closeForUpdate = new CloseForUpdate(
+          () => CloseSignal.IsRaised(CloseSignal.ThisPc),
+          () => Dispatcher.BeginInvoke(() => Shutdown()),
+          CloseForUpdate.Period);
+      _closeForUpdate.Start();
+    }
+
+    private void OnUpdatesItem() {
+      _updates?.Choose(() => OpenWithShell(InstallSource.ReleasesPage));
     }
 
     private void RefreshTray() {

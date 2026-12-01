@@ -9,6 +9,10 @@ namespace Navpaky.App.Updates {
   // running one, and no package whose code the Navpaky publisher did not sign (spec auto-update
   // "No downgrades" and "Only authentic updates are applied").
   internal class NavpakyUpdateManager : UpdateManager {
+    // The public repository's GitHub Releases over HTTPS, fixed in the app: no access token
+    // ships and the user cannot point Navpaky elsewhere.
+    public const string Repository = "https://github.com/hasper16/Navpaky";
+
     private readonly Func<string, SignatureVerdict> _verifySignature;
 
     // Deltas are rebuilt into a full package that Velopack does not pass to
@@ -19,6 +23,11 @@ namespace Navpaky.App.Updates {
         IVelopackLocator? locator = null)
         : base(source, new UpdateOptions { MaximumDeltasBeforeFallback = -1 }, locator) {
       _verifySignature = verifySignature;
+    }
+
+    public static NavpakyUpdateManager FromReleases() {
+      return new NavpakyUpdateManager(
+          new GithubSource(Repository, null, prerelease: false), NavpakyPublisher.Verify);
     }
 
     public override async Task<UpdateInfo?> CheckForUpdatesAsync() {

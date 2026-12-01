@@ -332,3 +332,160 @@ Use the same VM, scripts and test-signed builds as add-install-wizard.
   - The Folder page listed `backup` and `notes.txt` with the box off and Next disabled.
   - After closing, both were still there.
   - After confirming, Next was enabled and the reinstall reached Done in 16 s, leaving only `current`, `packages`, `Navpaky.exe` and `Update.exe`.
+
+## add-machine-wide-install
+
+Use the same VM, scripts and test-signed builds as add-install-wizard, with the wizard and the 0.1.0/0.2.0 feed built from this change. On 2026-11-25 the VM check passed the elevated install, the pending update at start, the update while another session ran Navpaky, and the declined and approved uninstall, all driven through PowerShell Direct. The steps below need someone to type an administrator's password or sign in.
+
+Run: 2026-11-25, Hyper-V NavpakyLab, uk-UA, wizard and feed of 60e1940. Lab accounts: NavpakyTest and NavpakyTest2 are standard users and NavConsent is an administrator, all with empty passwords (owner-approved, lab only). Consent came from NavConsent with an empty password; evidence in the private lab evidence folder (`h*`).
+
+- [x] **Over-the-shoulder install.** Sign in as the standard user, choose "For all users" and Install. Type the administrator's password at the prompt, switching it to the English layout first.
+  Expected:
+  - the prompt names "Navpaky Setup";
+  - the wizard reaches Done;
+  - Installed apps lists Navpaky once, for every user;
+  - the standard user's interface language, sign-in and desktop shortcut follow the wizard;
+  - the administrator's own Installed apps shows no second entry.
+
+  2026-11-25: pass. NavpakyTest installed for all users through NavConsent's consent.
+  - The prompt named "Navpaky Setup" (verified publisher), and the wizard reached Done in 51 s.
+  - Results: the HKLM entry 0.1.0, no HKCU entry for NavpakyTest or NavConsent, only the shared ProgramData link, and Active Setup marked done for NavpakyTest.
+  - NavpakyTest's choices applied: sign-in on, no desktop link, language "Same as Windows".
+- [x] **Declined prompt at Install.** Same as above, but answer No.
+  Expected: the wizard says the install failed and offers Retry and Close; nothing is installed.
+
+  2026-11-25: pass. The page offered Retry and Close, showed no log line (fix 60e1940), and nothing was installed.
+- [x] **Second user's first sign-in.** After an all-users install with sign-in on, sign in as a user who never signed in since.
+  Expected:
+  - Navpaky starts and shows its Welcome window;
+  - turning off "Start Navpaky when I sign in to Windows" asks for no administrator;
+  - after the next update and sign-in, Navpaky still doesn't start for that user.
+
+  2026-11-25: pass. NavpakyTest2 signed in for the first time.
+  - Active Setup ran: HKCU Run was set and Navpaky started with the Welcome.
+  - Turning sign-in off in the Welcome raised no prompt and removed the Run entry.
+  - After the 0.2.0 update and a sign-out and sign-in, there was still no Run entry, Active Setup did not run again, and Navpaky did not start.
+- [x] **Update from the tray while two users are signed in.** **Replaced (design D8):** an all-users install now updates through the wizard. This step and its result are about the earlier in-app update.
+  Start from 0.1.0 (restore the checkpoint taken after the install, or uninstall and install 0.1.0 again): the feed offers nothing to a 0.2.0 install. Sign in both accounts and start Navpaky in each. In one session choose "Restart to update" and approve as an administrator.
+  Expected:
+  - the other user's Navpaky closes;
+  - the update applies and the Navpaky that asked for it restarts in the new version;
+  - Installed apps shows the new version once.
+
+  2026-11-25: pass. Both standard users were signed in; NavpakyTest2 chose "Перезапустити для оновлення" and NavConsent approved.
+  - The prompt names "Velopack 1.2.161", Velopack's own `Update.exe`.
+  - NavpakyTest's Navpaky in the other session closed after saving its settings.
+  - 0.2.0 applied, and NavpakyTest2's Navpaky restarted.
+  - HKLM shows 0.2.0 with one entry; NavConsent has no HKCU entry.
+- [x] **Declined update prompt.** **Replaced (design D8):** an all-users install now updates through the wizard. This step and its result are about the earlier in-app update.
+  Restore 0.1.0 as above, start Navpaky with the test feed, wait for the update, choose "Restart to update" and answer No.
+  Expected: Navpaky comes back in 0.1.0 and still offers the update, and its next start asks for no approval.
+
+  2026-11-29: pass with 23ddb36 (NavpakyLab, NavpakyTest, uk-UA; evidence `j2-*`).
+  - After No, Navpaky came back in 0.1.0 about a second later. No prompt followed in 45 s, and the downloaded package stayed.
+  - A start through the root launcher and one with the test feed showed no prompt and no `Update.exe`, with the update pending.
+  - The tray still offered "Перезапустити для оновлення". This was checked after the start with the test feed, since the Navpaky that came back no longer used it.
+- [x] **Uninstall from Installed apps.** Settings → Installed apps → Navpaky → Uninstall, then approve.
+  Expected:
+  - the prompt names "Navpaky";
+  - Program Files\Navpaky, the entry and the shared Start-menu shortcut are gone;
+  - the uninstalling user's running Navpaky closes.
+
+  2026-11-25: pass. NavpakyTest2 (standard) used Settings → Інстальовані програми, which listed Navpaky 0.2.0 once, with "Змінити" disabled; NavConsent approved.
+  - The prompt named "Navpaky", with the verified publisher.
+  - NavpakyTest2's running Navpaky closed. This run doesn't prove that it saved its data: `stats.json` is also written every 60 s, and the exit code wasn't recorded. See the next item.
+  - The data question was answered No.
+  - After Velopack's completion dialog, Program Files\Navpaky, the HKLM entry, Active Setup and the shared link were gone, and other users' data was kept.
+- [x] **Uninstall while another user's Navpaky runs.** An update closes the other user's Navpaky, so after one, switch to that user, start Navpaky again and check that it runs. Switch back without signing out, then uninstall from Installed apps.
+  Expected: both users' Navpaky exit with code 0 before Velopack's `Update.exe` starts, words both users counted just before the uninstall are saved on exit, not by the 60 s save, and Program Files\Navpaky is gone. The other user's `stats.json` changes because of those words; that user's other files stay the same. Close the Welcome in both sessions first: if it is still open, closing Navpaky saves `welcomeCompleted`. A Debug build also writes the counters file `word-counts.txt` on exit.
+
+  2026-11-29: **fail** with 23ddb36 (evidence `j3-*`, process exits and file writes logged).
+  - The uninstalling user's Navpaky was killed (exit code 1) before the uninstall hook started, and two words it had just counted were lost. Velopack's uninstall stops the processes it finds before it runs the hook.
+  - The other user's Navpaky, in a disconnected session, exited with code 0, and its files were unchanged. It had nothing unsaved, so this doesn't show that it saves on exit.
+  - Fixed in 677c31c, which closes every Navpaky before it starts the uninstall. That day's rerun stopped before the uninstall because the host disk was nearly full.
+
+  2026-11-30: **pass** with 677c31c (run 2, evidence `p4-*`). Start times, end times and exit codes come from process handles opened while the processes ran.
+  - NavpakyTest's Navpaky (disconnected session) ended at 10:54:31.840 and NavpakyTest2's at 10:54:32.737, both with code 0. `Update.exe` started at 10:54:32.782, and Velopack found nothing to kill.
+  - Both `stats.json` files were written as the processes ended, with 4 and 3 new words (0 before). The next 60 s save was due about 20 s later.
+  - NavpakyTest's `settings.json`, `incidents.jsonl` and `install-id.txt` kept the same hash and time. The only new file was the Debug build's `word-counts.txt`. Program Files\Navpaky, the HKLM entry, Active Setup and the shared link were gone.
+  - Run 1 (`n2-*`) also saved both users' words, with the same order and exit codes. NavpakyTest's `settings.json` changed (`welcomeCompleted` and `launchAtSignIn`), because the Welcome was still open. That is why run 2 closed it first.
+  - In both runs the other user's Navpaky ended first, so they don't prove that the uninstall waits for it. In a third run (`r2-*`), only that Navpaky was running: it ended with code 0 at 11:06:58.545, and `Update.exe` started at 11:06:58.596. That run was used only for the order; its uninstall wasn't followed to the end.
+  - In all three runs, NavpakyTest2's first Navpaky ended with code -1 before the uninstall. The test script had stopped it with `Stop-Process -Force`; it wasn't a crash (evidence `exit-code-minus-1.txt`).
+
+  2026-11-30: **pass** with acb1e5c, the final build, run twice while the old event name was held (run A, evidence `t7-*`, `t7b-*`, `t-watch-runA.txt`). The first run had no file hashes from before the uninstall, so it was repeated.
+  - First run: NavpakyTest's Navpaky ended at 20:49:33.761 and NavpakyTest2's at 20:49:34.132, both with code 0. `Update.exe` started at 20:49:34.175.
+  - Repeat: they ended at 20:56:31.793 and 20:56:32.662, both with code 0. `Update.exe` started at 20:56:32.683.
+  - In both runs, the 4 and 3 new words were saved on exit, outside the 60 s saves. In the repeat, only `stats.json` changed among NavpakyTest's 5 files. Program Files\Navpaky, the HKLM entry, Active Setup and the shared link were gone.
+  - **Order** (run B, `u7-order.txt`): with only NavpakyTest's Navpaky running, it ended with code 0 at 21:06:48.224, and `Update.exe` started at 21:06:48.263. This run was followed to the end.
+- [ ] **Uninstall while a Navpaky can't be closed.** Needs a Navpaky that survives being stopped. There is no known way to set that up in the VM without changing security settings, so only unit tests cover it.
+  Expected: a message says that Navpaky is still running and nothing was removed; Program Files\Navpaky, the entry, the shared shortcut and Active Setup stay, and `Update.exe` doesn't start. When closing fails with an error, the message says only that the uninstall couldn't start and nothing was removed.
+- [x] **Update through the wizard while Navpaky runs in two sessions.** Install 0.1.0 for all users with sign-in on. Close the Welcome in both sessions. Run the 0.2.0 wizard as a standard user, count new words in both sessions just before the approval, and approve as another administrator.
+  Expected:
+  - both Navpaky exit with code 0 before `Setup.exe` starts, and the new words are saved on exit, not by the 60 s save;
+  - the Options hint says that the sign-in choice is only for this account;
+  - afterwards there is one HKLM entry showing 0.2.0 and no HKCU entry for the approving administrator;
+  - the Active Setup key and the other user's Run entry haven't changed;
+  - before and after, `icacls` shows no write access for standard users on `Program Files\Navpaky`, `current` and `Update.exe`.
+
+  2026-11-30: pass with acb1e5c (run A, evidence `t0-*`, `t1-update.txt`, `t-watch-runA.txt`; wizard hashes in `s0-build.txt`). NavpakyTest started it and NavConsent approved.
+  - NavpakyTest2's Navpaky ended at 20:36:05.029 and NavpakyTest's at 20:36:06.010, both with code 0. `Setup.exe` started at 20:36:08.244.
+  - Both saved on exit, outside their 60 s saves: NavpakyTest2 3 words, NavpakyTest 2. NavpakyTest's counters show 4 words seen, 2 evaluated and 2 unconfirmed, probably because the typing began just as the prompt closed. Both evaluated words were saved.
+  - Afterwards there was one HKLM entry (0.2.0) and no entry for NavConsent. The Active Setup key (same hash) and NavpakyTest2's Run entry were unchanged. `icacls` was identical before and after, with read and execute only for Users.
+- [x] **Sign-in setup kept off.** Make the same update from an install with sign-in off, with the wizard's sign-in option on.
+  Expected: there is still no Active Setup key, the other user gets no Run entry, and the user who ran the wizard gets launch at sign-in.
+
+  2026-11-30: pass with acb1e5c (run B, evidence `u2-signin-off.txt`, `u-watch-runB.txt`). The update kept Active Setup absent and gave NavpakyTest its Run entry. NavpakyTest2 then signed in for the first time: no Run entry, and no Navpaky or `Update.exe` started in its session in the next 90 s.
+- [x] **New version in the tray, all users.** As a standard user, run an all-users 0.1.0 with the test feed offering 0.2.0, and choose the new tray item. Then restart Navpaky.
+  Expected: the item reads "Get the new version" / "Отримати нову версію" and opens the releases page. No UAC prompt appears, no package is downloaded, and Navpaky keeps running. Nothing is applied after the restart. The only `Update.exe` start allowed is the launcher's `Update.exe start --`, and only when Navpaky is started through the launcher.
+
+  2026-11-30, acb1e5c (evidence `s1-install.txt`, `s5-tray.txt`): the Ukrainian item started the browser with the releases page's address. There was no new package, Navpaky kept running and still offered the item, and the version stayed 0.1.0 after two restarts, one with the feed. Edge's first-run screen covered the page, so only its address was confirmed. That watch polled and could miss short processes, so it doesn't show that no `Update.exe` or `consent.exe` ran.
+
+  2026-12-01: pass with acb1e5c, in a rerun (evidence `x5-*`). Three sources ran from before Navpaky's first start after the install: run C's event trace, the native watcher and a kernel trace. The event trace also has all 102 of the kernel trace's starts.
+  - **Control:** The control was first defined as run C's event trace. That trace recorded the launcher's `Update.exe`, but not its command line: the process had already ended. The kernel trace, which records each command line with the start, was added before the control ran and lost no events. It recorded `Update.exe start --`, and so did the native watcher. The owner accepted the kernel trace as the control on 2026-12-01, after the results were known.
+  - From the direct start until 75 s after the click, the two traces recorded no `Update.exe` or `consent.exe`. Navpaky kept its process id, and the package list didn't change.
+  - After a direct restart, 38 s passed with no `Update.exe`. After a restart through the launcher, the only one in 38 s was `Update.exe start --`, according to the kernel trace and the watcher; the event trace has only its name. Neither trace recorded `consent.exe`. The version and the package list didn't change.
+- [x] **"Just for me" update from the tray.** Update a per-user install from 0.1.0 to 0.2.0 with "Restart to update".
+  Expected: Navpaky restarts as 0.2.0 with no UAC prompt, and the settings stay.
+
+  2026-11-30: pass with acb1e5c (run D, evidence `w8-for-me.txt`, `w-watch-runD.txt`). "Restart to update" moved 0.1.0 to 0.2.0, and `settings.json` kept the same hash, including sign-in off. No prompt appeared; the same watcher did record a control prompt raised on purpose and answered No.
+- [x] **Reinstall for all users while Navpaky runs in two sessions.** Install the same version again through the wizard, with Navpaky running in both sessions. Close the Welcome in both first, and count new words in each just before approving.
+  Expected: after the approval, both Navpaky exit with code 0 before `Setup.exe` starts. The new words are saved on exit, not by the 60 s save. The wizard reaches Done, with the same final state as the update above. With the prompt declined, every Navpaky keeps running and the install is unchanged.
+
+  2026-11-30: pass with acb1e5c (run A, evidence `t3-reinstall.txt`, `t-watch-runA.txt`).
+  - NavpakyTest's Navpaky ended at 20:40:57.440 and NavpakyTest2's at 20:40:57.567, both with code 0. `Setup.exe` started at 20:40:58.767.
+  - All 4 and 3 new words were saved on exit, outside the 60 s saves. The final state matched the update's.
+  - **Declined prompt** (0.2.0 wizard over 0.1.0, `t4-declined.txt`): pass. Both Navpaky kept their process ids, and the recorded install state didn't change.
+  - **A Navpaky that doesn't close in time** (`t3b-suspended.txt`): pass. NavpakyTest2 suspended its own Navpaky (all 29 threads). NavpakyTest's saved 4 words and ended with code 0 at 20:44:52.594. The suspended one was stopped at 20:45:00.495 with code -1, about 10 s after the request was seen. `Setup.exe` started at 20:45:01.541, and the install succeeded. NavpakyTest2's 3 unsaved words were lost, which is the accepted risk.
+- [ ] **Install while a Navpaky can't be closed.** As for "Uninstall while a Navpaky can't be closed", only unit tests cover this.
+  Expected: the wizard says that Navpaky is still running and nothing was changed, and offers Retry and Close. `Setup.exe` doesn't start, and the install stays as it was. When closing fails with an error, the wizard says only that the install couldn't start and nothing was changed.
+- [ ] **All-users install that isn't registered.** There is no known way to make registration fail in the VM without changing security settings, so only unit tests cover it.
+  Expected: the wizard says that Navpaky's files were installed but the install didn't finish, and offers Retry and Close. A Retry that succeeds registers the install.
+- [ ] **Kept data that can't be put back, and a leftover backup.** These need an install that fails after Start fresh, so only unit tests cover them.
+  Expected:
+  - when the data can't be put back, the wizard says so, doesn't say that a setup is running, and offers only Close;
+  - once the file is free, the next start puts every file back;
+  - while a backup is left, pressing Install starts no setup or prompt and leaves the backup as it is.
+- [x] **Close request as a standard user.** With an all-users install, as a standard user, try to:
+  - create `HKLM\SOFTWARE\NavpakyCloseRequest`;
+  - while a request is active, change or delete its value, add another value and delete the key;
+  - create any other key in `HKLM\SOFTWARE`.
+
+  Windows refuses each attempt, and every Navpaky keeps running until an administrator's request. Then create the event name that earlier builds used, `Global\NavpakyCloseForUpdate`, keep it open, and uninstall with unsaved data in both sessions: each Navpaky still saves and exits with code 0.
+
+  2026-11-30: pass with acb1e5c (evidence `t6-request.txt`). NavpakyTest tried this with no key, with an unused key, and with an active request during a reinstall and an uninstall.
+  - Windows refused to create the key, to change, delete or add values, to change its permissions or owner, and to write to its parent. `RegDeleteKeyEx` returned 5 (access denied) with the unused key and during the uninstall. An earlier delete attempt, during the reinstall, ended in an error that proved nothing.
+  - NavpakyTest held the old event name with access only for itself; an administrator couldn't open it. Both 2026-11-30 acb1e5c uninstalls with unsaved words in two sessions still closed and saved in each.
+
+  2026-12-01: pass with acb1e5c (evidence `x6-request.txt`, `x5-native-watch.txt`). The 2026-11-30 attempts with no active request were made while Navpaky wasn't running. This time it was running, and the key existed with no values. NavpakyTest tried to create the key, delete it with `RegDeleteKeyEx`, add a value to it, write a value to its parent and create another key there. Each attempt returned error 5. The key didn't change, and Navpaky kept the same process id for 20 s after the last attempt.
+- [x] **First sign-in after the uninstall.** After the uninstall, sign in as a user who has never signed in before.
+  Expected: that user has no Navpaky sign-in entry, and nothing tries to start Navpaky.
+
+  2026-11-30: pass with 677c31c (evidence `q1-*`, `q4-*`). NavpakyTest uninstalled, then NavpakyTest2, which had no profile, signed in for the first time.
+  - Run, RunOnce (user and machine), Active Setup, the startup folders, scheduled tasks and services held nothing that starts Navpaky. NavpakyTest2's only Run and RunOnce values were OneDrive's.
+  - A log of every process start, running since before the uninstall, showed 162 starts from just before the sign-in until more than two minutes later. None was Navpaky, `Update.exe` or `reg.exe`. The same log did record Navpaky and `Update.exe` starting during the uninstall.
+  - 39 command lines could not be read, but every program name could. Such a log can't show an attempt to start a file that no longer exists; the empty startup locations cover that.
+
+  2026-11-30: **pass** with acb1e5c, the final build (run C, evidence `v7-first-signin.txt`, `v-starts-runC.txt`). NavpakyTest uninstalled 0.2.0, then NavpakyTest2, which had no profile, signed in for the first time.
+  - Run, RunOnce, Active Setup, the startup folders, scheduled tasks and services held nothing that starts Navpaky.
+  - None of the 135 process starts from just before the sign-in until more than two minutes later was Navpaky, `Update.exe` or `reg.exe`. The same trace had recorded Navpaky (4) and `Update.exe` (1) starts earlier, around the install and uninstall. It recorded no `reg.exe` then either, so it has no control for that program.
+  - 32 command lines couldn't be read, but every program name could.

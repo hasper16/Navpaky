@@ -45,11 +45,27 @@ namespace Navpaky.App.Updates {
 
     public void CheckNow() {
       if (Status is UpdateStatus.Unavailable or UpdateStatus.Checking
-          or UpdateStatus.ReadyToRestart) {
+          or UpdateStatus.ReadyToRestart or UpdateStatus.NewVersion) {
         return;
       }
 
       _ = CheckAsync();
+    }
+
+    // The tray's update item: restarts into a ready update, opens the releases page for one that
+    // the wizard installs, and checks otherwise.
+    public void Choose(Action openReleasesPage) {
+      switch (Status) {
+        case UpdateStatus.ReadyToRestart:
+          RestartToUpdate();
+          break;
+        case UpdateStatus.NewVersion:
+          openReleasesPage();
+          break;
+        default:
+          CheckNow();
+          break;
+      }
     }
 
     public void RestartToUpdate() {

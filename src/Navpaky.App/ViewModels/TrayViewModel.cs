@@ -33,6 +33,7 @@ namespace Navpaky.App.ViewModels {
       UpdateStatus.Checking => Strings.MenuCheckingForUpdates,
       UpdateStatus.UpToDate => Strings.MenuUpToDate,
       UpdateStatus.ReadyToRestart => Strings.MenuRestartToUpdate,
+      UpdateStatus.NewVersion => Strings.MenuGetNewVersion,
       UpdateStatus.Failed => Strings.MenuUpdateCheckFailed,
       _ => Strings.MenuCheckForUpdates,
     };

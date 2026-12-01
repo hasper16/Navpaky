@@ -17,8 +17,31 @@ namespace Navpaky.Setup.Tests {
   // comparison with prototype v3.1.
   [Collection(nameof(SharedLanguage))]
   public sealed class WizardWindowTests : IDisposable {
+    private const string _notRestoredEnglish =
+        "The install didn't finish, and Navpaky's files may already be in place. Your "
+            + "earlier data isn't fully back in place yet. Don't use Navpaky until it is. "
+            + "Close this wizard, restart Windows, quit Navpaky if it starts, and run the "
+            + "wizard again.";
+
+    private const string _notRestoredUkrainian =
+        "Встановлення не завершено, і файли Navpaky, можливо, вже на місці. Ваші "
+            + "попередні дані ще не повністю повернуто. Доки цього не зроблено, не "
+            + "користуйтеся Navpaky. Закрийте цей майстер, перезапустіть Windows, вийдіть із "
+            + "Navpaky, якщо він запуститься, і знову запустіть майстер.";
+
+    private const string _backupLeftEnglish =
+        "The install could not start because data from an earlier attempt still needs "
+            + "to be dealt with. This attempt changed nothing. Restart Windows, quit Navpaky "
+            + "if it starts, and run the wizard again.";
+
+    private const string _backupLeftUkrainian =
+        "Не вдалося почати встановлення, бо ще залишилися дані попередньої спроби. Ця "
+            + "спроба нічого не змінила. Перезапустіть Windows, вийдіть із Navpaky, якщо він "
+            + "запуститься, і знову запустіть майстер.";
+
     private readonly string _root = Directory.CreateTempSubdirectory("navpaky-window").FullName;
     private readonly DataFolderPair _data;
+    private readonly List<string> _logs = [];
     private SetupOutcome _outcome = SetupOutcome.Succeeded;
 
     public WizardWindowTests() {
@@ -29,6 +52,7 @@ namespace Navpaky.Setup.Tests {
     public void Dispose() {
       Sta.Run(() => Localizer.Instance.Use(CultureInfo.GetCultureInfo("en")));
       Directory.Delete(_root, recursive: true);
+      _logs.ForEach(File.Delete);
     }
 
     [Fact]
@@ -60,6 +84,87 @@ namespace Navpaky.Setup.Tests {
 
           Assert.Equal(["Retry", "CloseWizard"], Buttons(window));
           Assert.Equal(Visibility.Visible, window.LogText.Visibility);
+        } finally {
+          window.Close();
+        }
+      });
+    }
+
+    // Only the first text says that Navpaky is running; the first two say that nothing was
+    // changed, and the third must not.
+    [Theory]
+    [InlineData(
+        SetupOutcome.StillRunning,
+        UiLanguage.English,
+        "Navpaky is still running and could not be closed. Nothing was changed.")]
+    [InlineData(
+        SetupOutcome.StillRunning,
+        UiLanguage.Ukrainian,
+        "Navpaky досі працює, і його не вдалося закрити. Нічого не змінено.")]
+    [InlineData(
+        SetupOutcome.NotStarted,
+        UiLanguage.English,
+        "The install could not start. Nothing was changed.")]
+    [InlineData(
+        SetupOutcome.NotStarted,
+        UiLanguage.Ukrainian,
+        "Не вдалося почати встановлення. Нічого не змінено.")]
+    [InlineData(
+        SetupOutcome.NotRegistered,
+        UiLanguage.English,
+        "Navpaky's files were installed, but the install didn't finish. Try again.")]
+    [InlineData(
+        SetupOutcome.NotRegistered,
+        UiLanguage.Ukrainian,
+        "Файли Navpaky встановлено, але встановлення не завершено. Спробуйте ще раз.")]
+    public void AnInstallThatDidNotFinishSaysWhyAndOffersRetry(
+        object outcome, UiLanguage language, string expected) {
+      _outcome = (SetupOutcome)outcome;
+      Sta.Run(() => {
+        (WizardWindow window, WizardViewModel model) = Open(kept: null);
+        try {
+          model.Language = language;
+          Walk(model, WizardPage.Installing);
+
+          Assert.Equal(expected, window.FailureText.Text);
+          Assert.Equal(Visibility.Visible, window.FailureText.Visibility);
+          Assert.Equal(["Retry", "CloseWizard"], Buttons(window));
+        } finally {
+          window.Close();
+        }
+      });
+    }
+
+    // Neither may say that a setup is running. The first must not say that nothing changed, and
+    // the second not that nothing was installed: an earlier attempt may have installed the files.
+    [Theory]
+    [InlineData(
+        SetupOutcome.DataNotRestored,
+        UiLanguage.English,
+        _notRestoredEnglish)]
+    [InlineData(
+        SetupOutcome.DataNotRestored,
+        UiLanguage.Ukrainian,
+        _notRestoredUkrainian)]
+    [InlineData(
+        SetupOutcome.BackupLeft,
+        UiLanguage.English,
+        _backupLeftEnglish)]
+    [InlineData(
+        SetupOutcome.BackupLeft,
+        UiLanguage.Ukrainian,
+        _backupLeftUkrainian)]
+    public void KeptDataLeftBehindIsExplainedWithoutRetry(
+        object outcome, UiLanguage language, string expected) {
+      _outcome = (SetupOutcome)outcome;
+      Sta.Run(() => {
+        (WizardWindow window, WizardViewModel model) = Open(kept: null);
+        try {
+          model.Language = language;
+          Walk(model, WizardPage.Installing);
+
+          Assert.Equal(expected, window.FailureText.Text);
+          Assert.Equal(["CloseWizard"], Buttons(window));
         } finally {
           window.Close();
         }
@@ -136,6 +241,103 @@ namespace Navpaky.Setup.Tests {
           Sta.Flush();
 
           Assert.True(window.Next.IsEnabled);
+        } finally {
+          window.Close();
+        }
+      });
+    }
+
+    // Task 4.3 of add-machine-wide-install.
+    [Fact]
+    public void TheAdministratorWarningShowsOnlyForAllUsers() {
+      Sta.Run(() => {
+        (WizardWindow window, WizardViewModel model) = Open(kept: null);
+        try {
+          Walk(model, WizardPage.Folder);
+          Sta.Flush();
+
+          Assert.Equal(Visibility.Collapsed, window.FolderAllUsers.Visibility);
+          Assert.Equal(Visibility.Visible, window.FolderHint.Visibility);
+          Assert.True(window.Browse.IsEnabled);
+
+          window.ModeAllUsers.IsChecked = true;
+          Sta.Flush();
+
+          Assert.True(model.ForAllUsers);
+          Assert.Equal(Visibility.Visible, window.FolderAllUsers.Visibility);
+          Assert.Equal(Visibility.Collapsed, window.FolderHint.Visibility);
+          Assert.Equal(Visibility.Collapsed, window.FolderModeLocked.Visibility);
+          Assert.False(window.Browse.IsEnabled);
+        } finally {
+          window.Close();
+        }
+      });
+    }
+
+    [Theory]
+    [InlineData(
+        false,
+        UiLanguage.English,
+        "For all users: it turns on at each user's first sign-in, and each user can turn it off.")]
+    [InlineData(
+        true,
+        UiLanguage.English,
+        "Only for your account. It doesn't change the setup for other users.")]
+    [InlineData(
+        true,
+        UiLanguage.Ukrainian,
+        "Лише для вашого облікового запису. Для інших користувачів нічого не зміниться.")]
+    public void TheSignInHintSaysWhoTheChoiceIsFor(
+        bool registered, UiLanguage language, string expected) {
+      Sta.Run(() => {
+        (WizardWindow window, WizardViewModel model) =
+            Open(kept: null, allUsersRegistered: registered);
+        try {
+          model.Language = language;
+          model.ForAllUsers = true;
+          Walk(model, WizardPage.Options);
+
+          Assert.Equal(expected, window.SignInRow.Hint);
+        } finally {
+          window.Close();
+        }
+      });
+    }
+
+    [Theory]
+    [InlineData(UiLanguage.English, "To update, download and run the new wizard")]
+    [InlineData(UiLanguage.Ukrainian, "Щоб оновити, завантажте й запустіть новий майстер")]
+    public void TheAdministratorWarningSaysHowUpdatesWork(UiLanguage language, string expected) {
+      Sta.Run(() => {
+        (WizardWindow window, WizardViewModel model) = Open(kept: null);
+        try {
+          model.Language = language;
+          Sta.Flush();
+
+          Assert.Contains(expected, window.FolderAllUsers.Text, StringComparison.Ordinal);
+        } finally {
+          window.Close();
+        }
+      });
+    }
+
+    [Fact]
+    public void AnExistingInstallDisablesTheModeAndSaysWhy() {
+      string existing = Path.Join(_root, "navpaky-app");
+      var probe = new FakeFolders { Free = 40_000_000_000 };
+      probe.Install(existing);
+
+      Sta.Run(() => {
+        (WizardWindow window, WizardViewModel model) = Open(kept: null, probe, existing);
+        try {
+          model.Language = UiLanguage.English;
+          Walk(model, WizardPage.Folder);
+          Sta.Flush();
+
+          Assert.False(window.FolderModes.IsEnabled);
+          Assert.Equal(Visibility.Visible, window.FolderModeLocked.Visibility);
+          Assert.StartsWith(
+              "Navpaky is already installed for your account", window.FolderModeLocked.Text);
         } finally {
           window.Close();
         }
@@ -225,15 +427,28 @@ namespace Navpaky.Setup.Tests {
     }
 
     private (WizardWindow Window, WizardViewModel Model) Open(
-        KeptItems? kept, FakeFolders? probe = null, string? existing = null) {
+        KeptItems? kept,
+        FakeFolders? probe = null,
+        string? existing = null,
+        bool allUsersRegistered = false) {
       var folders = new WizardFolders(
-          existing,
+          existing is null ? null : new ExistingInstall(existing, ForAllUsers: false),
           Path.Join(_root, "Programs", "Navpaky"),
           _data,
           230_000_000,
-          probe ?? new FakeFolders { Free = 40_000_000_000 });
+          probe ?? new FakeFolders { Free = 40_000_000_000 },
+          Path.Join(_root, "Program Files", "Navpaky"),
+          allUsersRegistered);
       var model = new WizardViewModel(
-          kept, folders, (_, _, _) => Task.FromResult(_outcome), _ => { });
+          kept,
+          folders,
+          (_, _, log, _) => {
+            // As a setup that ran: it leaves its log; Dispose deletes it.
+            File.WriteAllText(log, string.Empty);
+            _logs.Add(log);
+            return Task.FromResult(_outcome);
+          },
+          _ => { });
       var window = new WizardWindow(model) {
         WindowStartupLocation = WindowStartupLocation.Manual,
         Left = -20_000,
