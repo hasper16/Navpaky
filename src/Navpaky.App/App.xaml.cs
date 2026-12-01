@@ -80,6 +80,7 @@ namespace Navpaky.App {
         new(_wordsStore, TimeProvider.System, ReportWordsNotSaved);
 
     private readonly SignInLaunch _signIn = new();
+    private readonly SignInChoice _signInChoice = SignInChoice.ForThisInstall();
 
     // The start-at-sign-in choice last written to or read from Windows; UI thread only.
     private bool _launchAtSignIn;
@@ -207,6 +208,7 @@ namespace Navpaky.App {
 
       // After the subscription, so the first start's launch at sign-in reaches Windows.
       _hub.Update(WelcomeViewModel.FirstStartDefaults);
+      _signInChoice.TryRecord(_launchAtSignIn);
       StartTrayFollowers();
       StartUpdates();
       StartCloseForUpdate();
@@ -803,6 +805,7 @@ namespace Navpaky.App {
       if (settings.LaunchAtSignIn != _launchAtSignIn && Environment.ProcessPath is { } path) {
         _launchAtSignIn = settings.LaunchAtSignIn;
         _signIn.Set(settings.LaunchAtSignIn, path);
+        _signInChoice.TryRecord(settings.LaunchAtSignIn);
       }
 
       if (settings.DesktopShortcut != _desktopShortcut) {

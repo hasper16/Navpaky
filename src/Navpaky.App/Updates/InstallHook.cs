@@ -9,20 +9,20 @@ namespace Navpaky.App.Updates {
     private readonly DataFolders _data;
     private readonly string _installFolder;
     private readonly Action<bool, string> _setSignIn;
+    private readonly Action<bool> _recordSignIn;
     private readonly IDesktopShortcut _shortcut;
-    private readonly Action? _markActiveSetupDone;
 
     public InstallHook(
         DataFolders data,
         string installFolder,
         Action<bool, string> setSignIn,
-        IDesktopShortcut shortcut,
-        Action? markActiveSetupDone) {
+        Action<bool> recordSignIn,
+        IDesktopShortcut shortcut) {
       _data = data;
       _installFolder = installFolder;
       _setSignIn = setSignIn;
+      _recordSignIn = recordSignIn;
       _shortcut = shortcut;
-      _markActiveSetupDone = markActiveSetupDone;
     }
 
     public void Run() {
@@ -39,9 +39,9 @@ namespace Navpaky.App.Updates {
 
       _setSignIn(choices.LaunchAtSignIn, Path.Join(_installFolder, "Navpaky.exe"));
 
-      // All users: this user's choice is made, so Active Setup must not redo it at the next
-      // sign-in (design D3 of add-machine-wide-install).
-      _markActiveSetupDone?.Invoke();
+      // This user's choice is made, so Active Setup must not change it at a later sign-in (design
+      // D3 of add-machine-wide-install and D4 of resolve-duplicate-install).
+      _recordSignIn(choices.LaunchAtSignIn);
       if (choices.DesktopShortcut) {
         _shortcut.Create(_installFolder);
       } else {

@@ -1,4 +1,6 @@
 using System.IO;
+using System.Runtime.ExceptionServices;
+using System.Security;
 using Microsoft.Win32;
 
 namespace Navpaky.Win32 {
@@ -119,12 +121,55 @@ namespace Navpaky.Win32 {
     }
 
     /// <summary>
+    /// Returns whether anything of an all-users install is still registered, even if its files are
+    /// damaged or its registration never finished. Such an install can be repaired or finished,
+    /// and then needs each user's data and sign-in choice.
+    /// </summary>
+    /// <param name="root">The install root.</param>
+    /// <returns>
+    /// <see langword="true" /> if its Installed apps entry or its sign-in setup is there;
+    /// otherwise, <see langword="false" />.
+    /// </returns>
+    /// <exception cref="IOException">
+    /// Neither check found anything, and at least one could not be made. Other exceptions of
+    /// <see cref="RegistryKey" /> mean the same.
+    /// </exception>
+    public bool IsLeft(string root) {
+      // An install one check finds counts, whatever the other one does.
+      ExceptionDispatchInfo? failure = null;
+      try {
+        if (IsRegistered(root)) {
+          return true;
+        }
+      } catch (Exception e) when (e is IOException or UnauthorizedAccessException
+          or SecurityException) {
+        failure = ExceptionDispatchInfo.Capture(e);
+      }
+
+      using RegistryKey? setup = Open(_machine, _activeSetupKey);
+      if (setup is not null) {
+        return true;
+      }
+
+      failure?.Throw();
+      return false;
+    }
+
+    /// <summary>
     /// Marks Active Setup as done for the current user, so it never overrides the sign-in choice
     /// this user already made.
     /// </summary>
     public void MarkActiveSetupDone() {
       using RegistryKey key = Create(_user, _activeSetupKey);
       key.SetValue("Version", _activeSetupVersion);
+    }
+
+    /// <summary>
+    /// Removes the current user's Active Setup mark, so a later all-users install treats this user
+    /// as new. Only for when nothing of an all-users install is left: its setup would run again.
+    /// </summary>
+    public void ClearActiveSetupMark() {
+      Delete(_user, _activeSetupKey);
     }
 
     /// <summary>

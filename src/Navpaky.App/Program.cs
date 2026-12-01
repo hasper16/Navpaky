@@ -61,11 +61,19 @@ namespace Navpaky.App {
             DataFolders.ForCurrentUser(null),
             InstallRoot(),
             (on, exe) => new SignInLaunch().Set(on, exe),
-            new UserDesktopShortcut(),
-            machine ? () => MachineInstall.ForThisPc().MarkActiveSetupDone() : null).Run();
+            on => RecordSignIn(machine, on),
+            new UserDesktopShortcut()).Run();
       } catch (Exception e) when (e is IOException or UnauthorizedAccessException
           or System.Runtime.InteropServices.COMException) {
         Trace.WriteLine($"Navpaky could not apply its installation: {e.GetType().Name}");
+      }
+    }
+
+    private static void RecordSignIn(bool machine, bool on) {
+      if (machine) {
+        MachineInstall.ForThisPc().MarkActiveSetupDone();
+      } else {
+        SignInChoice.ForThisInstall().Record(on);
       }
     }
 
@@ -120,11 +128,23 @@ namespace Navpaky.App {
       }
 
       UseWindowsLanguage();
-      new Uninstaller(
+      var uninstaller = new Uninstaller(
           DataFolders.ForCurrentUser(null),
           () => new SignInLaunch().Set(false, string.Empty),
           () => new UserDesktopShortcut().Remove(InstallRoot()),
-          AskDeleteData).Run();
+          AskDeleteData);
+      if (machine) {
+        uninstaller.Run();
+        return;
+      }
+
+      new PersonalUninstaller(
+          () => MachineInstall.ForThisPc().IsLeft(MachineInstall.MachineRoot),
+          () => PassOn.ForThisPc().Run(InstallRoot()),
+          () => MachineInstall.ForThisPc().ClearActiveSetupMark(),
+          uninstaller,
+          Environment.GetEnvironmentVariable(PersonalUninstaller.KeepDataVariable) is not null)
+          .Run();
     }
 
     // Velopack shows "removal complete" once this hook returns, so the hook waits for the

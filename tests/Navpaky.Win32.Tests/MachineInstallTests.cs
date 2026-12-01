@@ -211,6 +211,68 @@ namespace Navpaky.Win32.Tests {
       Assert.NotNull(Registry.CurrentUser.OpenSubKey(_machineActiveSetup));
     }
 
+    [Theory]
+    [InlineData("own", true, true)]
+    [InlineData("own", false, true)]
+    [InlineData("none", true, true)]
+    [InlineData("other", true, true)]
+    [InlineData("none", false, false)]
+    [InlineData("other", false, false)]
+    public void IsLeftWhileTheEntryOrTheSignInSetupIs(string entry, bool setup, bool left) {
+      WriteRegistration(entry, setup);
+
+      Assert.Equal(left, _install.IsLeft(_root));
+    }
+
+    [Fact]
+    public void IsLeftWithoutItsFilesButNotWithThemAlone() {
+      InstallLayout.Create(_root);
+      Assert.False(_install.IsLeft(_root));
+
+      WriteRegistration("own", setup: false);
+      Directory.Delete(_root, recursive: true);
+
+      Assert.True(_install.IsLeft(_root));
+    }
+
+    // One check that finds it is enough, whatever the other one does.
+    [Theory]
+    [InlineData("own", true, false, true)]
+    [InlineData("own", true, true, false)]
+    public void IsLeftWhenOnlyOneCheckWorks(
+        string entry, bool setup, bool lockEntry, bool lockSetup) {
+      WriteRegistration(entry, setup);
+      using IDisposable? first = lockEntry ? new Unreadable(_machineEntry) : null;
+      using IDisposable? second = lockSetup ? new Unreadable(_machineActiveSetup) : null;
+
+      Assert.True(_install.IsLeft(_root));
+    }
+
+    [Theory]
+    [InlineData("other", false, true, false)]
+    [InlineData("none", true, false, true)]
+    [InlineData("own", true, true, true)]
+    public void NobodyCanTellWhenACheckFailsAndNoneFindsIt(
+        string entry, bool setup, bool lockEntry, bool lockSetup) {
+      WriteRegistration(entry, setup);
+      using IDisposable? first = lockEntry ? new Unreadable(_machineEntry) : null;
+      using IDisposable? second = lockSetup ? new Unreadable(_machineActiveSetup) : null;
+
+      Assert.ThrowsAny<Exception>(() => _install.IsLeft(_root));
+    }
+
+    [Fact]
+    public void ClearsTheActiveSetupMarkOfTheCurrentUserOnly() {
+      WriteRegistration("own", setup: true);
+      _install.MarkActiveSetupDone();
+
+      _install.ClearActiveSetupMark();
+      _install.ClearActiveSetupMark();
+
+      Assert.Null(Registry.CurrentUser.OpenSubKey($@"{_keys}\User\{_activeSetup}"));
+      Assert.NotNull(Registry.CurrentUser.OpenSubKey(_machineActiveSetup));
+    }
+
     [Fact]
     public void MarksActiveSetupDoneForTheCurrentUser() {
       _install.MarkActiveSetupDone();
@@ -264,6 +326,44 @@ namespace Navpaky.Win32.Tests {
     [Fact]
     public void APerUserFolderIsNotTheMachineRoot() {
       Assert.False(MachineInstall.IsMachineRoot(_root));
+    }
+
+    private void WriteRegistration(string entry, bool setup) {
+      if (entry != "none") {
+        using RegistryKey key = Registry.CurrentUser.CreateSubKey(_machineEntry);
+        key.SetValue("InstallLocation", entry == "own" ? _root : _root + "2");
+      }
+
+      if (setup) {
+        Registry.CurrentUser.CreateSubKey(_machineActiveSetup).Dispose();
+      }
+    }
+
+    // Denies reading a throwaway key until disposed.
+    private sealed class Unreadable : IDisposable {
+      private static readonly RegistryAccessRule _deny = new(
+          new SecurityIdentifier(WellKnownSidType.WorldSid, null),
+          RegistryRights.QueryValues,
+          AccessControlType.Deny);
+
+      private readonly RegistryKey _key;
+
+      public Unreadable(string key) {
+        _key = Registry.CurrentUser.OpenSubKey(
+            key,
+            RegistryKeyPermissionCheck.ReadWriteSubTree,
+            RegistryRights.ReadPermissions | RegistryRights.ChangePermissions)!;
+        RegistrySecurity security = _key.GetAccessControl(AccessControlSections.Access);
+        security.AddAccessRule(_deny);
+        _key.SetAccessControl(security);
+      }
+
+      public void Dispose() {
+        RegistrySecurity security = _key.GetAccessControl(AccessControlSections.Access);
+        security.RemoveAccessRuleSpecific(_deny);
+        _key.SetAccessControl(security);
+        _key.Dispose();
+      }
     }
   }
 }
