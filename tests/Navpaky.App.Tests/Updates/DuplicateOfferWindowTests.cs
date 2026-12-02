@@ -30,6 +30,24 @@ namespace Navpaky.App.Tests.Updates {
       });
     }
 
+    // WPF UI's style makes it a tool window, and Windows gives one that isn't activated no
+    // taskbar button. Minimised, so nothing appears on the desktop the tests run on.
+    [Fact]
+    public void ItGetsATaskbarButton() {
+      Sta.Run(() => {
+        Sta.EnsureApplication();
+        Wpf.Ui.Controls.MessageBox window = QuietMessage.Create("Title", "Text", "Yes", "No");
+        window.WindowState = WindowState.Minimized;
+
+        _ = QuietMessage.ShowAsync(window);
+
+        Assert.True(window.ShowInTaskbar);
+        Assert.NotEqual(WindowStyle.ToolWindow, window.WindowStyle);
+        ((Window)window).Close();
+        Sta.Flush();
+      });
+    }
+
     // A modal window would block here until it closes, and would disable the app's others.
     // Minimised, so nothing appears on the desktop the tests run on.
     [Fact]

@@ -49,6 +49,7 @@
   Verify: `dotnet test tests/Navpaky.App.Tests --filter "FullyQualifiedName~DuplicateOffer"` passes.
 - [x] 4.2 Test first: add the D7 texts and a message for each result. Check the exact English and Ukrainian texts and that they have no placeholders. Check that an error whose text has a made-up profile path adds that path to no message or log. Verify: `dotnet test tests/Navpaky.App.Tests --filter "FullyQualifiedName~DuplicateTexts|FullyQualifiedName~Localization"` passes.
 - [x] 4.3 Test first: the window doesn't activate, isn't topmost or modal, and has a taskbar button. Connect its timer and the answers to `App`. "Remove my copy" does nothing yet. Verify: `dotnet test tests/Navpaky.App.Tests --filter "FullyQualifiedName~DuplicateOffer"` passes. Task 6.4 checks focus in the VM.
+- [x] 4.4 Test first: with WPF UI's styles loaded, a shown offer is not a tool window, so it gets a taskbar button without being activated. The VM showed no button for an offer that was never activated. The removal messages use the same window. Verify: `dotnet test tests/Navpaky.App.Tests --filter "FullyQualifiedName~DuplicateOfferWindow"` passes. Task 6.4 checks the button in the VM.
 
 ## 5. Takeover and removal (design D2, D3, D8)
 

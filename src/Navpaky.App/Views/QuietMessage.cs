@@ -15,6 +15,9 @@ namespace Navpaky.App.Views {
         ShowActivated = false,
         ShowInTaskbar = true,
 
+        // WPF UI's style makes it a tool window, which gets no taskbar button.
+        WindowStyle = System.Windows.WindowStyle.SingleBorderWindow,
+
         // WPF UI's constructor turns it on.
         Topmost = false,
       };
