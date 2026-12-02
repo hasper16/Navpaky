@@ -58,10 +58,21 @@ namespace Navpaky.Win32 {
     /// <param name="linkPath">The full path of the <c>.lnk</c> file.</param>
     /// <param name="installFolder">The install root.</param>
     public static void Remove(string linkPath, string installFolder) {
-      string root = Path.TrimEndingDirectorySeparator(installFolder) + Path.DirectorySeparatorChar;
-      if (TargetOf(linkPath) is { } target
-          && target.StartsWith(root, StringComparison.OrdinalIgnoreCase)) {
+      if (StartsInside(linkPath, installFolder)) {
         File.Delete(linkPath);
+      }
+    }
+
+    /// <summary>
+    /// Makes a shortcut that starts something inside one install start another install's root
+    /// launcher. Without such a shortcut, or without that launcher, nothing changes.
+    /// </summary>
+    /// <param name="linkPath">The full path of the <c>.lnk</c> file.</param>
+    /// <param name="from">The install root the shortcut points into.</param>
+    /// <param name="to">The install root whose launcher it starts afterwards.</param>
+    public static void PassTo(string linkPath, string from, string to) {
+      if (File.Exists(Path.Join(to, _launcher)) && StartsInside(linkPath, from)) {
+        Create(linkPath, to);
       }
     }
 
@@ -90,6 +101,12 @@ namespace Navpaky.Win32 {
       } finally {
         Marshal.ReleaseComObject(link);
       }
+    }
+
+    private static bool StartsInside(string linkPath, string installFolder) {
+      string root = Path.TrimEndingDirectorySeparator(installFolder) + Path.DirectorySeparatorChar;
+      return TargetOf(linkPath) is { } target
+          && target.StartsWith(root, StringComparison.OrdinalIgnoreCase);
     }
   }
 }

@@ -24,8 +24,16 @@ namespace Navpaky.App.Updates {
     }
 
     public void Run() {
+      CleanUp();
+      AskAboutData();
+    }
+
+    public void CleanUp() {
       _turnOffSignIn();
       _removeShortcut();
+    }
+
+    public void AskAboutData() {
       if (Directory.Exists(_data.Settings) || Directory.Exists(_data.Local)) {
         _startDataQuestion(_data);
       }

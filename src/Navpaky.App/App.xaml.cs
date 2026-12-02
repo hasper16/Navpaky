@@ -80,6 +80,8 @@ namespace Navpaky.App {
         new(_wordsStore, TimeProvider.System, ReportWordsNotSaved);
 
     private readonly SignInLaunch _signIn = new();
+    private readonly SignInChoice _signInChoice = SignInChoice.ForThisInstall();
+    private readonly InstallEntryStartup _installs = ThisPc.InstallEntryStartup();
 
     // The start-at-sign-in choice last written to or read from Windows; UI thread only.
     private bool _launchAtSignIn;
@@ -122,6 +124,11 @@ namespace Navpaky.App {
     private UpdateScheduler? _updates;
     private ExecutableWatch? _executableWatch;
     private CloseForUpdate? _closeForUpdate;
+    private DuplicateOffer? _duplicateOffer;
+    private TakeoverFlow? _takeover;
+
+    // Whether the keyboard hooks were installed at the start; UI thread only.
+    private bool _hasHooks;
     private TelemetryHost? _telemetry;
     private ChordRecorder? _chords;
 
@@ -133,20 +140,24 @@ namespace Navpaky.App {
 
     protected override void OnStartup(StartupEventArgs e) {
       base.OnStartup(e);
+      bool machine = MachineInstall.IsMachineRoot(Program.InstallRoot());
+      int? replaced = TakeoverArgument.ProcessId(e.Args, machine);
+      if (replaced is { } personal) {
+        OldProcess.WaitForExit(personal, _oldProcessExitWait);
+      }
+
       WaitForFrozenInstance(e.Args);
 
       // The guard comes first: a second instance must leave without touching settings or the
       // tray.
       _guard = SingleInstanceGuard.TryAcquire(SingleInstanceGuard.NameForCurrentUser());
       if (_guard is null) {
-        if (SecondLaunch.Message(e.Args) is { } message) {
-          MessageBox.Show(message, Product.Name, MessageBoxButton.OK, MessageBoxImage.Information);
-        }
-
-        Shutdown();
+        _ = LeaveToTheOther(
+            SecondLaunch.Message(e.Args, replaced is not null), quietly: replaced is not null);
         return;
       }
 
+      _installs.Start();
       _incidents = new QueuedIncidentLog(new IncidentLog(_localFolder), ReportIncidentNotSaved);
       ApplicationThemeManager.ApplySystemTheme();
       BrandTheme.Follow();
@@ -207,6 +218,7 @@ namespace Navpaky.App {
 
       // After the subscription, so the first start's launch at sign-in reaches Windows.
       _hub.Update(WelcomeViewModel.FirstStartDefaults);
+      _signInChoice.TryRecord(_launchAtSignIn);
       StartTrayFollowers();
       StartUpdates();
       StartCloseForUpdate();
@@ -214,6 +226,8 @@ namespace Navpaky.App {
       if (WelcomeViewModel.OpensAtStart(_hub.Current)) {
         OpenWelcome();
       }
+
+      StartTakeover(machine, takesOver: replaced is not null);
 #if DEBUG
       if (e.Args.Contains(_checkFreeze)) {
         FreezeTwiceForCheck();
@@ -248,6 +262,9 @@ namespace Navpaky.App {
     }
 
     protected override void OnExit(ExitEventArgs e) {
+      // First, so nothing starts or is shown any more.
+      _duplicateOffer?.Dispose();
+      _takeover?.Dispose();
       try {
         FlushSettings();
         TraceWordCounts();
@@ -382,6 +399,24 @@ namespace Navpaky.App {
       }
     }
 
+    // The type only: a message that can't be shown must not stop Navpaky.
+    private static async Task ShowQuietly(string text) {
+      try {
+        await QuietMessage.ShowAsync(
+            QuietMessage.Create(Product.Name, text, null, Strings.MovedClose));
+      } catch (Exception e) {
+        Trace.WriteLine($"Navpaky could not show a message: {e.GetType().Name}");
+      }
+    }
+
+    private static Task<bool> AskToRemoveDuplicate() {
+      return QuietMessage.ShowAsync(QuietMessage.Create(
+          Strings.DuplicateTitle,
+          Strings.DuplicateOffer,
+          Strings.DuplicateRemove,
+          Strings.LocationNotNow));
+    }
+
     private static LocationFolders FoldersOf(IVelopackLocator? locator) {
       string localAppData =
           Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
@@ -420,12 +455,7 @@ namespace Navpaky.App {
         return;
       }
 
-      try {
-        using var old = Process.GetProcessById(processId);
-        old.WaitForExit(_oldProcessExitWait);
-      } catch (ArgumentException) {
-        // The old process already exited.
-      }
+      OldProcess.WaitForExit(processId, _oldProcessExitWait);
     }
 
     private void StartInput(Settings settings) {
@@ -474,6 +504,7 @@ namespace Navpaky.App {
         return;
       }
 
+      _hasHooks = true;
       _freezeGuard = new FreezeGuard(
           _worker,
           settings,
@@ -734,6 +765,61 @@ namespace Navpaky.App {
       _closeForUpdate.Start();
     }
 
+    // A takeover's message doesn't take focus, like the other removal messages.
+    private async Task LeaveToTheOther(string? message, bool quietly) {
+      if (message is not null && quietly) {
+        ApplicationThemeManager.ApplySystemTheme();
+        await ShowQuietly(message);
+      } else if (message is not null) {
+        MessageBox.Show(message, Product.Name, MessageBoxButton.OK, MessageBoxImage.Information);
+      }
+
+      Shutdown();
+    }
+
+    private void StartTakeover(bool machine, bool takesOver) {
+      var takeover = new Takeover(
+          _installs.FindAsync,
+          MachineInstall.MachineRoot,
+          Environment.ProcessId,
+          start => Process.Start(start)?.Dispose(),
+          () => Shutdown(),
+          ShowRemovalResult);
+      PersonalRemoval removal = ThisPc.PersonalRemoval(
+          _installs.FindAsync,
+          root => Dispatcher.InvokeAsync(() => PassOn.ForThisPc().Run(root)).Task);
+      _takeover = new TakeoverFlow(
+          machine,
+          StartDuplicateOffer,
+          takeover.RunAsync,
+          () => _hasHooks,
+          stopping => Task.Run(() => removal.RunAsync(stopping), CancellationToken.None),
+          ShowRemovalResult);
+      _takeover.Started(takesOver);
+    }
+
+    private void ShowRemovalResult(RemovalResult result) {
+      string text = DuplicateTexts.For(result);
+      if (result == RemovalResult.Removed) {
+        _trayView?.Notify(Product.Name, text);
+      } else {
+        _ = ShowQuietly(text);
+      }
+    }
+
+    private void StartDuplicateOffer() {
+      _duplicateOffer = new DuplicateOffer(
+          _installs.FindAsync,
+          () => _welcomeWindow is not null || WelcomeViewModel.OpensAtStart(_hub!.Current),
+          () => _hub!.Current.DuplicateOfferAfter,
+          after => _hub!.Update(settings => settings with { DuplicateOfferAfter = after }),
+          AskToRemoveDuplicate,
+          _ => _takeover!.Agreed(),
+          TimeProvider.System,
+          action => Dispatcher.BeginInvoke(action));
+      _duplicateOffer.Start();
+    }
+
     private void OnUpdatesItem() {
       _updates?.Choose(() => OpenWithShell(InstallSource.ReleasesPage));
     }
@@ -803,6 +889,7 @@ namespace Navpaky.App {
       if (settings.LaunchAtSignIn != _launchAtSignIn && Environment.ProcessPath is { } path) {
         _launchAtSignIn = settings.LaunchAtSignIn;
         _signIn.Set(settings.LaunchAtSignIn, path);
+        _signInChoice.TryRecord(settings.LaunchAtSignIn);
       }
 
       if (settings.DesktopShortcut != _desktopShortcut) {

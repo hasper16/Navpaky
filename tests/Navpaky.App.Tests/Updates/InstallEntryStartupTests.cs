@@ -1,0 +1,104 @@
+using System.IO;
+using Navpaky.App.Updates;
+using Velopack;
+using Xunit;
+
+namespace Navpaky.App.Tests.Updates {
+  public sealed class InstallEntryStartupTests {
+    private static readonly InstallPair _pair = new(
+        new InstalledCopy(@"C:\Users\Invented\Navpaky", SemanticVersion.Parse("0.2.0")),
+        new InstalledCopy(@"C:\Program Files\Navpaky", SemanticVersion.Parse("0.2.0")));
+
+    private readonly List<string> _steps = [];
+    private string? _failing;
+
+    [Fact]
+    public async Task PutsBackThenSavesThenLooksForTwoInstalls() {
+      InstallEntryStartup startup = Startup();
+
+      startup.Start();
+
+      Assert.Equal(_pair, await startup.FindAsync());
+      Assert.Equal(["put back", "save", "find"], _steps);
+    }
+
+    // The offer's check and a removal after a takeover both wait for the same run.
+    [Fact]
+    public async Task TheEntryIsPutBackAndSavedOncePerStart() {
+      InstallEntryStartup startup = Startup();
+
+      startup.Start();
+      startup.Start();
+      await startup.FindAsync();
+      await startup.FindAsync();
+
+      Assert.Equal(["put back", "save", "find", "find"], _steps);
+    }
+
+    [Fact]
+    public async Task LookingWaitsUntilTheEntryIsBackAndSaved() {
+      using var gate = new ManualResetEventSlim();
+      var startup = new InstallEntryStartup(
+          () => {
+            gate.Wait(TestContext.Current.CancellationToken);
+            _steps.Add("put back");
+          },
+          () => Step("save"),
+          Find);
+      startup.Start();
+
+      Task<InstallPair?> found = startup.FindAsync();
+      Assert.Empty(_steps);
+      gate.Set();
+      await found;
+
+      Assert.Equal(["put back", "save", "find"], _steps);
+    }
+
+    [Theory]
+    [InlineData("put back")]
+    [InlineData("save")]
+    public async Task AnErrorDoesNotStopTheLaterSteps(string failing) {
+      _failing = failing;
+      InstallEntryStartup startup = Startup();
+
+      startup.Start();
+
+      Assert.Equal(_pair, await startup.FindAsync());
+      Assert.Equal(["put back", "save", "find"], _steps);
+    }
+
+    [Fact]
+    public async Task AnErrorWhileLookingFindsNothing() {
+      _failing = "find";
+      InstallEntryStartup startup = Startup();
+      startup.Start();
+
+      Assert.Null(await startup.FindAsync());
+    }
+
+    // A second Navpaky exits before its start, so nothing happens without the claim.
+    [Fact]
+    public async Task NothingIsPutBackOrSavedWithoutAStart() {
+      await Assert.ThrowsAsync<InvalidOperationException>(() => Startup().FindAsync());
+
+      Assert.Empty(_steps);
+    }
+
+    private InstallEntryStartup Startup() {
+      return new InstallEntryStartup(() => Step("put back"), () => Step("save"), Find);
+    }
+
+    private InstallPair? Find() {
+      Step("find");
+      return _pair;
+    }
+
+    private void Step(string step) {
+      _steps.Add(step);
+      if (step == _failing) {
+        throw new IOException("invented");
+      }
+    }
+  }
+}
