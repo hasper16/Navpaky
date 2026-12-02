@@ -19,7 +19,7 @@ namespace Navpaky.Win32 {
     /// <param name="user">Where the current user's keys are.</param>
     public UserInstallEntry(RegistryRoot user) {
       _hive = user.Hive;
-      _key = $@"{user.Software}\{InstallEntryNames.Key}";
+      _key = $@"{user.Software}\{InstallEntryNames.UserKey}";
     }
 
     /// <summary>

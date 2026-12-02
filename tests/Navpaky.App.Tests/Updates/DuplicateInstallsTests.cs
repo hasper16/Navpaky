@@ -9,7 +9,7 @@ using Xunit;
 namespace Navpaky.App.Tests.Updates {
   // Both hives are throwaway keys under HKCU\Software; every folder is temporary.
   public sealed class DuplicateInstallsTests : IDisposable {
-    private const string _entry = @"Microsoft\Windows\CurrentVersion\Uninstall\navpaky-app";
+    private const string _uninstall = @"Microsoft\Windows\CurrentVersion\Uninstall";
 
     private readonly string _keys = $@"Software\Navpaky.Tests\{Guid.NewGuid():N}";
     private readonly string _folder = Directory.CreateTempSubdirectory("navpaky-tests").FullName;
@@ -86,7 +86,7 @@ namespace Navpaky.App.Tests.Updates {
     [Fact]
     public void TheVersionsComeFromTheFiles() {
       using (RegistryKey entry = Registry.CurrentUser.OpenSubKey(
-          $@"{_keys}\Machine\{_entry}", writable: true)!) {
+          $@"{_keys}\Machine\{_uninstall}\Navpaky", writable: true)!) {
         entry.SetValue("DisplayVersion", "0.1.0");
       }
 
@@ -107,7 +107,9 @@ namespace Navpaky.App.Tests.Updates {
 
     private void Install(string root, string version, string hive) {
       InstallLayout.Create(root, version: version);
-      using RegistryKey entry = Registry.CurrentUser.CreateSubKey($@"{_keys}\{hive}\{_entry}");
+      string name = hive == "Machine" ? "Navpaky" : "navpaky-app";
+      using RegistryKey entry =
+          Registry.CurrentUser.CreateSubKey($@"{_keys}\{hive}\{_uninstall}\{name}");
       entry.SetValue("InstallLocation", root);
     }
   }

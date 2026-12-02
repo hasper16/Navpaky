@@ -8,7 +8,7 @@ namespace Navpaky.Win32.Tests {
   // Both "hives" are throwaway keys under HKCU\Software and the Start menus are temporary folders,
   // so the tests never touch HKLM or the real Start menu.
   public sealed class MachineInstallTests : IDisposable {
-    private const string _entry = @"Microsoft\Windows\CurrentVersion\Uninstall\navpaky-app";
+    private const string _uninstall = @"Microsoft\Windows\CurrentVersion\Uninstall";
     private const string _activeSetup = @"Microsoft\Active Setup\Installed Components\Navpaky";
 
     private readonly string _keys = $@"Software\Navpaky.Tests\{Guid.NewGuid():N}";
@@ -22,8 +22,8 @@ namespace Navpaky.Win32.Tests {
     private readonly MachineInstall _install;
 
     public MachineInstallTests() {
-      _machineEntry = $@"{_keys}\Machine\{_entry}";
-      _userEntry = $@"{_keys}\User\{_entry}";
+      _machineEntry = $@"{_keys}\Machine\{_uninstall}\Navpaky";
+      _userEntry = $@"{_keys}\User\{_uninstall}\navpaky-app";
       _machineActiveSetup = $@"{_keys}\Machine\{_activeSetup}";
       _root = Path.Join(_folder, "Program Files", "Navpaky");
       Directory.CreateDirectory(_root);
@@ -55,6 +55,19 @@ namespace Navpaky.Win32.Tests {
           entry.GetValue("UninstallString"));
       Assert.Equal(1, entry.GetValue("NoModify"));
       Assert.Equal(1, entry.GetValue("NoRepair"));
+    }
+
+    // Installed apps merges entries with the same key name, so Velopack's per-user one would hide
+    // behind this one (design D11).
+    [Fact]
+    public void TheMachineEntryHasItsOwnKeyName() {
+      Registry.CurrentUser.CreateSubKey(_userEntry).Dispose();
+
+      _install.Register(_root, "0.2.0", signIn: true);
+
+      Assert.True(_install.IsRegistered(_root));
+      Assert.Null(Registry.CurrentUser.OpenSubKey($@"{_keys}\Machine\{_uninstall}\navpaky-app"));
+      Assert.Null(Registry.CurrentUser.OpenSubKey(_userEntry));
     }
 
     // A per-user entry can be put back while a setup runs; its icon is a path in the profile.

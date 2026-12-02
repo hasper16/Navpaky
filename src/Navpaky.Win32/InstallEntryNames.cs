@@ -2,10 +2,13 @@ using System.IO;
 using Microsoft.Win32;
 
 namespace Navpaky.Win32 {
-  // Navpaky's Installed apps entry: Velopack's in HKCU, named after the pack id (Velopack 1.2.161
-  // registry.rs), and the all-users one in HKLM under the same name.
+  // Navpaky's Installed apps entries: Velopack's in HKCU, named after the pack id (Velopack 1.2.161
+  // registry.rs), and the all-users one in HKLM. Their names differ because Installed apps merges
+  // entries with the same name (resolve-duplicate-install, design D11).
   internal static class InstallEntryNames {
-    public const string Key = @"Microsoft\Windows\CurrentVersion\Uninstall\navpaky-app";
+    public const string UserKey = @"Microsoft\Windows\CurrentVersion\Uninstall\navpaky-app";
+
+    public const string MachineKey = @"Microsoft\Windows\CurrentVersion\Uninstall\Navpaky";
 
     public const string Location = "InstallLocation";
 

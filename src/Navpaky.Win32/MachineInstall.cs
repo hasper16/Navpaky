@@ -10,7 +10,7 @@ namespace Navpaky.Win32 {
   /// design D3).
   /// </summary>
   public sealed class MachineInstall {
-    private const string _entryKey = InstallEntryNames.Key;
+    private const string _entryKey = InstallEntryNames.MachineKey;
     private const string _activeSetupKey = @"Microsoft\Active Setup\Installed Components\Navpaky";
 
     // Never changes: a new version would run the stub again and turn sign-in back on for users who
@@ -231,7 +231,7 @@ namespace Navpaky.Win32 {
       entry.SetValue("NoModify", 1, RegistryValueKind.DWord);
       entry.SetValue("NoRepair", 1, RegistryValueKind.DWord);
 
-      Delete(_user, _entryKey);
+      Delete(_user, InstallEntryNames.UserKey);
 
       // Last: IsRegistered reads it.
       entry.SetValue(InstallEntryNames.Location, root);

@@ -344,6 +344,7 @@ namespace Navpaky.Setup.Tests {
     // shared Start menu is missing.
     private sealed class FakePc : IDisposable {
       private const string _entry = @"Microsoft\Windows\CurrentVersion\Uninstall\navpaky-app";
+      private const string _machineEntry = @"Microsoft\Windows\CurrentVersion\Uninstall\Navpaky";
       private const string _activeSetup =
           @"Microsoft\Active Setup\Installed Components\Navpaky";
 
@@ -374,7 +375,8 @@ namespace Navpaky.Setup.Tests {
       }
 
       public (string? Version, bool SignIn, bool VelopackEntry) State() {
-        using RegistryKey? entry = Registry.CurrentUser.OpenSubKey($@"{_keys}\Machine\{_entry}");
+        using RegistryKey? entry =
+            Registry.CurrentUser.OpenSubKey($@"{_keys}\Machine\{_machineEntry}");
         using RegistryKey? signIn =
             Registry.CurrentUser.OpenSubKey($@"{_keys}\Machine\{_activeSetup}");
         using RegistryKey? velopack =

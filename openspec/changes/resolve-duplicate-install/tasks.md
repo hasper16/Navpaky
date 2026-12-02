@@ -65,7 +65,7 @@
 
   Verify: `dotnet test tests/Navpaky.App.Tests --filter "FullyQualifiedName~PersonalRemoval"` passes.
 - [x] 5.6 Test first: in both start orders, the removal starts only after a normal start of the all-users Navpaky, with its keyboard hooks installed. One result is shown, and none after exit. Connect "Remove my copy" to the takeover and the removal. Verify: `dotnet test tests/Navpaky.App.Tests --filter "FullyQualifiedName~Takeover|FullyQualifiedName~PersonalRemoval"` and a Release build pass.
-- [ ] 5.7 Test first: the all-users entry has its own key name (design D11). With test hives, `Register` writes the HKLM entry under `Navpaky`, not under the user entry's `navpaky-app`, and still deletes the user's `navpaky-app` entry. `IsRegistered`, `IsLeft` and `Unregister` use the new name. Setup reads the per-user entry from HKCU `navpaky-app` and the all-users one from HKLM `Navpaky`. Verify: `dotnet test tests/Navpaky.Win32.Tests --filter "FullyQualifiedName~MachineInstall"` and `dotnet test tests/Navpaky.Setup.Tests` pass.
+- [x] 5.7 Test first: the all-users entry has its own key name (design D11). With test hives, `Register` writes the HKLM entry under `Navpaky`, not under the user entry's `navpaky-app`, and still deletes the user's `navpaky-app` entry. `IsRegistered`, `IsLeft` and `Unregister` use the new name. Setup reads the per-user entry from HKCU `navpaky-app` and the all-users one from HKLM `Navpaky`. Verify: `dotnet test tests/Navpaky.Win32.Tests --filter "FullyQualifiedName~MachineInstall"` and `dotnet test tests/Navpaky.Setup.Tests` pass.
 
 ## 6. Integration checks
 
