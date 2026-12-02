@@ -407,6 +407,16 @@ This stays in **this change**, because detection depends on it. It doesn't depen
 
 **Order:** this change is I3, and it adds D9. The wizard change is I4. Both are merged before the first release (owner decision). I4 depends on I3 because the same person can be both the wizard user and the approver.
 
+### D11. The all-users entry's own key name
+
+The all-users Installed apps entry is written under its own key name, `Navpaky`, in `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall`. Velopack's per-user entry keeps its name, `navpaky-app` in HKCU, because Velopack names it after the pack id. This replaces the part of add-machine-wide-install D3 that gave both entries the same key name.
+
+**Why:** Installed apps merges entries that have the same key name. In the VM, an account with both installs saw one row in Settings. Programs and Features showed two rows, but both opened the all-users entry and asked for an administrator. So the per-user install couldn't be uninstalled from Installed apps, which the spec allows.
+
+- `MachineInstall` writes, checks and removes the HKLM entry under `Navpaky`. It still deletes the current user's Velopack entry under `navpaky-app` before it writes `InstallLocation`.
+- Setup reads the user's entry under `navpaky-app` in HKCU and the all-users entry under `Navpaky` in HKLM. The wizard's check for a per-user install still reads only HKCU.
+- An HKLM entry under `navpaky-app` isn't removed or moved. No build has been released, so no PC has one. A lab VM that has one uninstalls that build first.
+
 ## Risks / Trade-offs
 
 - [The all-users install is older, and its user can't update it with the wizard while they also have a per-user install.] → D10 says how often this blocks the offer. I4 is approved as a direction and merges before the first release, once its own proposal is approved. Until then, it can be updated from an account without a per-user install. Uninstalling the per-user install first keeps the data, but the older version may not read all of it.

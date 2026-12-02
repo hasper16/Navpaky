@@ -65,6 +65,7 @@
 
   Verify: `dotnet test tests/Navpaky.App.Tests --filter "FullyQualifiedName~PersonalRemoval"` passes.
 - [x] 5.6 Test first: in both start orders, the removal starts only after a normal start of the all-users Navpaky, with its keyboard hooks installed. One result is shown, and none after exit. Connect "Remove my copy" to the takeover and the removal. Verify: `dotnet test tests/Navpaky.App.Tests --filter "FullyQualifiedName~Takeover|FullyQualifiedName~PersonalRemoval"` and a Release build pass.
+- [ ] 5.7 Test first: the all-users entry has its own key name (design D11). With test hives, `Register` writes the HKLM entry under `Navpaky`, not under the user entry's `navpaky-app`, and still deletes the user's `navpaky-app` entry. `IsRegistered`, `IsLeft` and `Unregister` use the new name. Setup reads the per-user entry from HKCU `navpaky-app` and the all-users one from HKLM `Navpaky`. Verify: `dotnet test tests/Navpaky.Win32.Tests --filter "FullyQualifiedName~MachineInstall"` and `dotnet test tests/Navpaky.Setup.Tests` pass.
 
 ## 6. Integration checks
 
@@ -90,6 +91,7 @@ avpaky-app` holds only the all-users install's `Update.exe` and packages, nothin
   - with sign-in off in the per-user install, uninstall it while the all-users one is damaged but still registered, then in a separate run with only its Active Setup component registered. The data, missing sign-in entry and mark stay, and no question appears. After a real sign-in, and after another once it's repaired or reinstalled over, sign-in is still off;
   - repeat the damaged case with sign-in on and off in Task Manager. The entry names the all-users launcher and its `StartupApproved` state is unchanged. If it was on, it works after the repair;
   - with the all-users launcher missing, no desktop shortcut to it is created.
+- [ ] 6.6a Installed apps with both installs, after 5.7: install a new all-users build and a new per-user build in one standard account. Verify: Settings lists two Navpaky rows. The per-user row uninstalls in that account with no administrator prompt, and the all-users install stays registered and usable. Then repeat 6.6's Installed apps case this way.
 - [ ] 6.7 Failures:
   - the all-users install removed or replaced by an older version, before and after agreement, and removed after `Update.exe` starts;
   - the all-users app that can't start, or stops during startup;
