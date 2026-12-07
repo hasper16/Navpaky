@@ -75,7 +75,7 @@ Rules for the `NavpakyLab` checks:
 - Put no lab paths, accounts or passwords in tracked files. Use only invented words.
 - Use builds that all include this change, with different versions where needed. Record the commit.
 
-- [ ] 6.1 Run the full checks. Verify: `dotnet format Navpaky.slnx --verify-no-changes`, `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build` pass.
+- [x] 6.1 Run the full checks. Verify: `dotnet format Navpaky.slnx --verify-no-changes`, `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build` pass.
 - [ ] 6.2 All three ways to get two installs: (a) another account installs for all users, approved by an account other than this user's; (b) this user runs Velopack's own setup after an all-users install; (c) another account's all-users install is approved by an administrator who has a per-user install. Task 6.9 checks the details of (c). Verify: each way offers the removal when the versions allow it. In (c), the per-user copy has run unelevated with this build before the setup, and the offer is checked after an unelevated start that follows it. (b) is in `%LOCALAPPDATA%\navpaky-app`. When `%LOCALAPPDATA%
 avpaky-app` holds only the all-users install's `Update.exe` and packages, nothing is offered.
 - [ ] 6.3 When the offer appears: for each start order, start by hand and at a real sign-in. Cover a second start while one copy runs, the Welcome window, an older all-users install, "Not now" and closing the window. For the 7 days, change only the saved test date. Verify: the offer appears or stays away as in D6, and after "Not now" both installs are unchanged.
@@ -112,5 +112,5 @@ avpaky-app` holds only the all-users install's `Update.exe` and packages, nothin
 
 ## 7. Review
 
-- [ ] 7.1 Run `/ponytail-review branch`. Fix each must-fix finding, or say in the PR why it stays. Repeat 6.1 and every VM check that a fix could affect, and update the results. Verify: the PR lists how each finding was handled.
-- [ ] 7.2 After the last code commit, run `security-audit` in guidance mode on the branch diff, including each security point in D8 and D9. If a fix changes code, repeat 6.1 and every VM check it could affect, then review again. Verify: the PR has the complete security review section for the last code commit, and its findings contain no typed text or profile paths.
+- [x] 7.1 Run `/ponytail-review branch`. Fix each must-fix finding, or say in the PR why it stays. Repeat 6.1 and every VM check that a fix could affect, and update the results. Verify: the PR lists how each finding was handled.
+- [x] 7.2 After the last code commit, run `security-audit` in guidance mode on the branch diff, including each security point in D8 and D9. If a fix changes code, repeat 6.1 and every VM check it could affect, then review again. Verify: the PR has the complete security review section for the last code commit, and its findings contain no typed text or profile paths.
