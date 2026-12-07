@@ -489,3 +489,10 @@ Run: 2026-11-25, Hyper-V NavpakyLab, uk-UA, wizard and feed of 60e1940. Lab acco
   - Run, RunOnce, Active Setup, the startup folders, scheduled tasks and services held nothing that starts Navpaky.
   - None of the 135 process starts from just before the sign-in until more than two minutes later was Navpaky, `Update.exe` or `reg.exe`. The same trace had recorded Navpaky (4) and `Update.exe` (1) starts earlier, around the install and uninstall. It recorded no `reg.exe` then either, so it has no control for that program.
   - 32 command lines couldn't be read, but every program name could.
+
+## resolve-duplicate-install
+
+Written against the build of 1ac778b. The VM checks of this change are in its `tasks.md`; the items below need a person.
+
+- [ ] **Power loss during the removal.** With both installs, agree to "Remove my copy" and cut the power a few seconds later. Sign in again.
+  Expected: no message and no data question; the data is kept and the all-users Navpaky runs. Installed apps may still list a per-user row with no app, whose Uninstall does nothing. Running Velopack's own setup, choosing Repair and then uninstalling from Installed apps removes that row and keeps the data.

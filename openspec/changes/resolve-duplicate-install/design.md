@@ -428,6 +428,7 @@ The all-users Installed apps entry is written under its own key name, `Navpaky`,
 - [With both installs, an older all-users Navpaky can open newer data.] → Already possible today. This change only avoids starting a removal in that state.
 - [Per-user installs that are damaged, outside the profile or reached through a link aren't offered for removal.] → This avoids removing another user's install. Installed apps can still be used where the uninstaller works.
 - [Files are left after the HKCU entry is gone.] → Navpaky doesn't report success, but no later start can offer a cleanup.
+- [A power loss during the removal leaves the HKCU entry and the saved copy after the files are gone.] → Installed apps keeps a per-user row with no app, and its Uninstall does nothing. No data is lost and no offer appears. Recovery: run Velopack's own setup, choose Repair, then uninstall from Installed apps.
 - [The installs change between the last check and the end of the uninstall.] → There is no shared lock, so D3's limits apply. The flag still keeps the data.
 - [The process check misses a process whose path it can't read.] → This limit already exists. If such a process keeps the app or launcher in place, the result isn't success.
 - [Another program deletes the sign-in entry, and the per-user Navpaky doesn't start before the stub runs.] → The earlier choice can't be known, so D4's default applies.
