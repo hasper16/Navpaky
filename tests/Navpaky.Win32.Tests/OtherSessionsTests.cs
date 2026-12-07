@@ -11,6 +11,9 @@ namespace Navpaky.Win32.Tests {
     private static readonly TimeSpan _short = TimeSpan.FromMilliseconds(50);
     private static readonly TimeSpan _long = TimeSpan.FromSeconds(10);
 
+    // Longer than the wait's pause between listings, so a second listing happens in time.
+    private static readonly TimeSpan _pastPause = TimeSpan.FromMilliseconds(500);
+
     private readonly string _root =
         Path.Join(AppContext.BaseDirectory, $"sessions-{Guid.NewGuid():N}");
 
@@ -75,17 +78,26 @@ namespace Navpaky.Win32.Tests {
     // A copy that starts while the wait runs is found by the next listing.
     [Fact]
     public void ACopyStartedDuringTheWaitIsStillRunning() {
-      Process first = Start(_root);
-      Process exited = Process.GetProcessById(first.Id);
-      first.Kill();
-      first.WaitForExit();
+      Process exited = StartExited();
       Process second = Start(_root + "2");
       var listings = new Queue<Func<Process>>(
           [() => exited, () => Process.GetProcessById(second.Id)]);
       var sessions = new OtherSessions(
           _root, () => listings.Count == 0 ? [] : [listings.Dequeue()()]);
 
-      Assert.False(sessions.WaitForExit(_short));
+      Assert.False(sessions.WaitForExit(_pastPause));
+      Assert.Empty(listings);
+    }
+
+    [Fact]
+    public void NoCopyInTheNextListingEndsTheWait() {
+      Process exited = StartExited();
+      var listings = new Queue<Func<Process>>([() => exited]);
+      var sessions = new OtherSessions(
+          _root, () => listings.Count == 0 ? [] : [listings.Dequeue()()]);
+
+      Assert.True(sessions.WaitForExit(_pastPause));
+      Assert.Empty(listings);
     }
 
     [Fact]
@@ -111,6 +123,15 @@ namespace Navpaky.Win32.Tests {
       } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
         return false;
       }
+    }
+
+    // A second handle: the wait disposes what it lists, and Dispose still needs the first one.
+    private Process StartExited() {
+      Process first = Start(_root);
+      Process exited = Process.GetProcessById(first.Id);
+      first.Kill();
+      first.WaitForExit();
+      return exited;
     }
 
     private Process Start(string root) {
