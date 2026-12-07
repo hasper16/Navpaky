@@ -21,7 +21,7 @@ The tray icon menu SHALL contain a Quit item that ends the process.
 - **THEN** the tray icon disappears and the Navpaky process exits with code 0
 
 ### Requirement: Single instance per user session
-Only one Navpaky process SHALL run per Windows user session. A second launch MUST exit without side effects and leave the running instance untouched. When the second launch carries command-line arguments, which the running instance does not receive, it SHALL tell the user that Navpaky is already running before it exits (design decision of add-final-acceptance).
+Only one Navpaky process SHALL run per Windows user session. A second launch MUST exit without side effects and leave the running instance untouched. When the second launch carries command-line arguments, which the running instance does not receive, it SHALL tell the user that Navpaky is already running before it exits (design decision of add-final-acceptance). The exception is an all-users Navpaky started to take over from the per-user one (spec `auto-update`): if a Navpaky is still running after it has waited up to 10 seconds (design decision), it SHALL say that it couldn't switch and nothing was removed. It SHALL then exit and change nothing. The limit of 2 seconds below doesn't apply to a takeover.
 
 #### Scenario: Second launch
 - **WHEN** Navpaky is already running and the user launches it again
@@ -36,6 +36,11 @@ Only one Navpaky process SHALL run per Windows user session. A second launch MUS
 #### Scenario: Another user session
 - **WHEN** Navpaky runs in user session A and is launched in user session B
 - **THEN** both instances run independently
+
+#### Scenario: Takeover that can't start
+- **WHEN** the all-users Navpaky is started to take over, and another Navpaky in this session is still running after the wait
+- **THEN** a message says that it couldn't switch and nothing was removed, and to start Navpaky from the Start menu if it isn't running
+- **AND** it exits without changing settings or either install
 
 ### Requirement: Per-user settings storage
 The app SHALL persist settings per Windows user in a file under `%APPDATA%\Navpaky`, write it atomically, and keep settings across restarts. Settings and word lists SHALL live in `%APPDATA%\Navpaky` (the roaming profile, so they may follow the user to another PC); statistics, the word-analysis log, Incidents, restart state, telemetry records and check files SHALL live in `%LOCALAPPDATA%\Navpaky` (the local profile, so logs and statistics that can hold typed words never roam). Both folders SHALL lie outside the install root (design decision of rename-to-navpaky).
