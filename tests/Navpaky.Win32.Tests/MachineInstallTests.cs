@@ -247,6 +247,8 @@ namespace Navpaky.Win32.Tests {
     [InlineData("other", true, true)]
     [InlineData("none", false, false)]
     [InlineData("other", false, false)]
+    [InlineData("unfinished", false, true)]
+    [InlineData("empty", false, true)]
     public void IsLeftWhileTheEntryOrTheSignInSetupIs(string entry, bool setup, bool left) {
       WriteRegistration(entry, setup);
 
@@ -379,9 +381,17 @@ namespace Navpaky.Win32.Tests {
     }
 
     private void WriteRegistration(string entry, bool setup) {
+      // "unfinished" is an entry whose registration stopped before InstallLocation was written.
       if (entry != "none") {
         using RegistryKey key = Registry.CurrentUser.CreateSubKey(_machineEntry);
-        key.SetValue("InstallLocation", entry == "own" ? _root : _root + "2");
+        key.SetValue("DisplayName", "Navpaky");
+        if (entry != "unfinished") {
+          key.SetValue("InstallLocation", entry switch {
+            "own" => _root,
+            "empty" => string.Empty,
+            _ => _root + "2",
+          });
+        }
       }
 
       if (setup) {

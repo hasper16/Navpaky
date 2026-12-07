@@ -100,6 +100,19 @@ namespace Navpaky.Win32.Tests {
       Assert.Equal("other.exe", run.GetValue("Other"));
     }
 
+    // Windows doesn't start a value that isn't a string, so it counts as off and must stay off.
+    [Fact]
+    public void PassingOnKeepsAValueThatIsNotAString() {
+      using RegistryKey run = Registry.CurrentUser.CreateSubKey(_launch.RunKey);
+      run.SetValue("Navpaky", 1, RegistryValueKind.DWord);
+
+      _launch.PassTo(_exe);
+
+      Assert.False(_launch.IsOn());
+      Assert.Equal(RegistryValueKind.DWord, run.GetValueKind("Navpaky"));
+      Assert.Equal(1, run.GetValue("Navpaky"));
+    }
+
     [Theory]
     [InlineData(0x02, true)]
     [InlineData(0x03, false)]

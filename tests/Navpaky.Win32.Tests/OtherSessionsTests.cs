@@ -72,6 +72,22 @@ namespace Navpaky.Win32.Tests {
       Assert.True(RunningCopies.WaitForExit(_root, _long));
     }
 
+    // A copy that starts while the wait runs is found by the next listing.
+    [Fact]
+    public void ACopyStartedDuringTheWaitIsStillRunning() {
+      Process first = Start(_root);
+      Process exited = Process.GetProcessById(first.Id);
+      first.Kill();
+      first.WaitForExit();
+      Process second = Start(_root + "2");
+      var listings = new Queue<Func<Process>>(
+          [() => exited, () => Process.GetProcessById(second.Id)]);
+      var sessions = new OtherSessions(
+          _root, () => listings.Count == 0 ? [] : [listings.Dequeue()()]);
+
+      Assert.False(sessions.WaitForExit(_short));
+    }
+
     [Fact]
     public void ReadsTheFullPathOfAProcess() {
       Process process = Start(_root);

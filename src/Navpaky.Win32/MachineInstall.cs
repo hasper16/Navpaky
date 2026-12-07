@@ -135,9 +135,13 @@ namespace Navpaky.Win32 {
       ExceptionDispatchInfo? failure = null;
       try {
         using RegistryKey? entry = Open(_machine, _entryKey);
-        if (entry is not null
-            && IsRoot(InstallEntryNames.Text(entry, InstallEntryNames.Location), root)) {
-          return true;
+        if (entry is not null) {
+          // InstallLocation is written last, so an entry without it is a registration that
+          // stopped partway, and counts as left to keep the data.
+          string? location = InstallEntryNames.Text(entry, InstallEntryNames.Location);
+          if (string.IsNullOrEmpty(location) || IsRoot(location, root)) {
+            return true;
+          }
         }
       } catch (Exception e) when (e is IOException or UnauthorizedAccessException
           or SecurityException) {

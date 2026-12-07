@@ -280,6 +280,9 @@ namespace Navpaky.Win32.Tests {
     public void AWriteThatStopsAfterAnyStepCanBeRepeated(string start) {
       InstallEntry.Write(_keys, _root, "0.2.0");
       InstallEntryValues copy = _entry.Read()!;
+
+      // The steps depend on the entry they start from, so count them from that state.
+      StartWith(start);
       int steps = _entry.PutBackSteps(copy).Count();
 
       for (int stop = 1; stop < steps; stop++) {
