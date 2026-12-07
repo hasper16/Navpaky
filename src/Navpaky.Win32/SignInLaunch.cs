@@ -85,5 +85,18 @@ namespace Navpaky.Win32 {
       using RegistryKey? approved = _hive.OpenSubKey(ApprovedKey, writable: true);
       approved?.DeleteValue(_name, throwOnMissingValue: false);
     }
+
+    /// <summary>
+    /// Changes which program starts at sign-in, if one does, and keeps the user's choice: a
+    /// missing entry stays missing, and one disabled in Task Manager stays disabled. An entry
+    /// that isn't a string stays as it is, since Windows doesn't start it.
+    /// </summary>
+    /// <param name="exePath">The program Windows starts from now on.</param>
+    public void PassTo(string exePath) {
+      using RegistryKey? run = _hive.OpenSubKey(RunKey, writable: true);
+      if (run?.GetValue(_name) is string) {
+        run.SetValue(_name, $"\"{exePath}\"", RegistryValueKind.String);
+      }
+    }
   }
 }

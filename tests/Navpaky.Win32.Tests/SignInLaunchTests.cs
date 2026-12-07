@@ -66,6 +66,75 @@ namespace Navpaky.Win32.Tests {
       Assert.True(_launch.IsOn());
     }
 
+    [Theory]
+    [InlineData(@"C:\Users\someone\Navpaky\Navpaky.exe")]
+    [InlineData(@"C:\Users\someone\Navpaky\current\Navpaky.App.exe")]
+    [InlineData(@"C:\Program Files\Navpaky\Navpaky.exe")]
+    public void PassingOnStartsTheOtherProgramAndStaysOn(string before) {
+      _launch.Set(true, before);
+
+      _launch.PassTo(@"C:\Program Files\Navpaky\Navpaky.exe");
+      _launch.PassTo(@"C:\Program Files\Navpaky\Navpaky.exe");
+
+      Assert.True(_launch.IsOn());
+      Assert.Equal("""
+          "C:\Program Files\Navpaky\Navpaky.exe"
+          """, RunValue());
+    }
+
+    [Fact]
+    public void PassingOnNothingCreatesNothing() {
+      _launch.PassTo(_exe);
+
+      Assert.Null(Registry.CurrentUser.OpenSubKey(_root));
+    }
+
+    [Fact]
+    public void PassingOnWithAnotherProgramsEntryCreatesNothing() {
+      using RegistryKey run = Registry.CurrentUser.CreateSubKey(_launch.RunKey);
+      run.SetValue("Other", "other.exe");
+
+      _launch.PassTo(_exe);
+
+      Assert.Null(RunValue());
+      Assert.Equal("other.exe", run.GetValue("Other"));
+    }
+
+    // Windows doesn't start a value that isn't a string, so it counts as off and must stay off.
+    [Fact]
+    public void PassingOnKeepsAValueThatIsNotAString() {
+      using RegistryKey run = Registry.CurrentUser.CreateSubKey(_launch.RunKey);
+      run.SetValue("Navpaky", 1, RegistryValueKind.DWord);
+
+      _launch.PassTo(_exe);
+
+      Assert.False(_launch.IsOn());
+      Assert.Equal(RegistryValueKind.DWord, run.GetValueKind("Navpaky"));
+      Assert.Equal(1, run.GetValue("Navpaky"));
+    }
+
+    [Theory]
+    [InlineData(0x02, true)]
+    [InlineData(0x03, false)]
+    public void PassingOnKeepsTheTaskManagerStateByteForByte(byte state, bool on) {
+      byte[] approved = [state, 0, 0, 0, 0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0xDC, 0x01];
+      _launch.Set(true, @"C:\Users\someone\Navpaky\Navpaky.exe");
+      WriteApproved(approved);
+
+      _launch.PassTo(_exe);
+
+      Assert.Equal(on, _launch.IsOn());
+      Assert.Equal($"\"{_exe}\"", RunValue());
+      using RegistryKey key = Registry.CurrentUser.OpenSubKey(_launch.ApprovedKey)!;
+      Assert.Equal(approved, key.GetValue("Navpaky"));
+      Assert.Equal(RegistryValueKind.Binary, key.GetValueKind("Navpaky"));
+    }
+
+    private string? RunValue() {
+      using RegistryKey? run = Registry.CurrentUser.OpenSubKey(_launch.RunKey);
+      return run?.GetValue("Navpaky") as string;
+    }
+
     private void WriteApproved(byte[] value) {
       using RegistryKey key = Registry.CurrentUser.CreateSubKey(_launch.ApprovedKey);
       key.SetValue("Navpaky", value, RegistryValueKind.Binary);

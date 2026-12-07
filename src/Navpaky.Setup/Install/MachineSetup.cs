@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using Navpaky.Win32;
 
 namespace Navpaky.Setup.Install {
   // The wizard started elevated for an all-users install (design D2 of add-machine-wide-install).
@@ -157,7 +158,7 @@ namespace Navpaky.Setup.Install {
     // changed.
     private int Register(bool? signInForAll) {
       try {
-        if (PackageManifest.VersionIn(_machineRoot) is { } version) {
+        if (PackageManifest.Read(_machineRoot)?.Version is { } version) {
           _register(_machineRoot, version, signInForAll);
           return 0;
         }

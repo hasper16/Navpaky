@@ -12,7 +12,7 @@ namespace Navpaky.App.Tests.Updates {
     private readonly string _install;
     private readonly List<(bool On, string Exe)> _signIn = [];
     private readonly FakeShortcut _shortcut = new();
-    private Action? _markActiveSetupDone;
+    private readonly List<bool> _recorded = [];
 
     public InstallHookTests() {
       _data = new DataFolders(
@@ -52,25 +52,22 @@ namespace Navpaky.App.Tests.Updates {
       Assert.True(File.Exists(Path.Join(_data.Local, choices.AcknowledgementName)));
     }
 
-    [Fact]
-    public void AnAllUsersInstallMarksActiveSetupDoneWithTheChoices() {
-      int marks = 0;
-      _markActiveSetupDone = () => marks++;
-      Write(KeptData.New, signIn: false, shortcut: false);
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void TheSignInChoiceIsRecorded(bool signIn) {
+      Write(KeptData.New, signIn, shortcut: false);
 
       Hook().Run();
 
-      Assert.Equal(1, marks);
+      Assert.Equal([signIn], _recorded);
     }
 
     [Fact]
-    public void WithoutChoicesActiveSetupStaysForTheNextSignIn() {
-      int marks = 0;
-      _markActiveSetupDone = () => marks++;
-
+    public void WithoutChoicesNoSignInChoiceIsRecorded() {
       Hook().Run();
 
-      Assert.Equal(0, marks);
+      Assert.Empty(_recorded);
     }
 
     [Fact]
@@ -211,7 +208,7 @@ namespace Navpaky.App.Tests.Updates {
 
     private InstallHook Hook() {
       return new InstallHook(
-          _data, _install, (on, exe) => _signIn.Add((on, exe)), _shortcut, _markActiveSetupDone);
+          _data, _install, (on, exe) => _signIn.Add((on, exe)), _recorded.Add, _shortcut);
     }
 
     private InstallChoices Write(KeptData data, bool signIn, bool shortcut) {

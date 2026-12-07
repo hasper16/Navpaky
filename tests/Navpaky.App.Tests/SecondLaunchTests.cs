@@ -1,3 +1,4 @@
+using Navpaky.App.Updates;
 using Xunit;
 
 namespace Navpaky.App.Tests {
@@ -6,19 +7,30 @@ namespace Navpaky.App.Tests {
   public sealed class SecondLaunchTests {
     [Fact]
     public void PlainSecondLaunchSaysNothing() {
-      Assert.Null(SecondLaunch.Message([]));
+      Assert.Null(SecondLaunch.Message([], takesOver: false));
     }
 
     [Fact]
     public void SecondLaunchWithArgumentsSaysNavpakyIsRunning() {
-      Assert.Equal(Strings.AlreadyRunning, SecondLaunch.Message(["--update-feed", "Feed"]));
+      Assert.Equal(
+          Strings.AlreadyRunning,
+          SecondLaunch.Message(["--update-feed", "Feed"], takesOver: false));
     }
 
     // A replacement Navpaky started after a freeze waits for the frozen one and must never stop
     // the user with a message.
     [Fact]
     public void RestartAfterAFreezeSaysNothing() {
-      Assert.Null(SecondLaunch.Message(["--restarted-after-freeze", "1234"]));
+      Assert.Null(
+          SecondLaunch.Message(["--restarted-after-freeze", "1234"], takesOver: false));
+    }
+
+    // Not AlreadyRunning: quitting Navpaky and trying again is not what helps then.
+    [Fact]
+    public void ATakeoverThatCannotStartSaysThatNothingWasRemoved() {
+      Assert.Equal(
+          Strings.DuplicateNotSwitched,
+          SecondLaunch.Message([TakeoverArgument.Name, "1234"], takesOver: true));
     }
   }
 }

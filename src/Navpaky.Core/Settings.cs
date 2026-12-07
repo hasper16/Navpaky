@@ -118,6 +118,11 @@ namespace Navpaky.Core {
   /// sign-in and the desktop shortcut, so the welcome window need not; otherwise,
   /// <see langword="false" />. The default is <see langword="false" />.
   /// </param>
+  /// <param name="DuplicateOfferAfter">
+  /// The time from which Navpaky may again offer to remove a per-user install beside the all-users
+  /// one, or <see langword="null" /> when the user never postponed the offer. The default is
+  /// <see langword="null" />.
+  /// </param>
   // Each setting is a constructor parameter with a default: since .NET 10, source-generated JSON
   // gives an init-only property that the file omits its type default, not its initializer.
   public sealed record Settings(
@@ -147,7 +152,8 @@ namespace Navpaky.Core {
       CursorIndicatorStyle CursorIndicatorStyle = CursorIndicatorStyle.Pill,
       string? InstallFolder = null,
       bool? DesktopShortcut = null,
-      bool InstallQuestionsAnswered = false) {
+      bool InstallQuestionsAnswered = false,
+      DateTimeOffset? DuplicateOfferAfter = null) {
     /// <summary>
     /// The <see cref="PausedUntil" /> value of a Pause that lasts until Navpaky restarts.
     /// </summary>
