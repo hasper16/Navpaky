@@ -492,7 +492,39 @@ Run: 2026-11-25, Hyper-V NavpakyLab, uk-UA, wizard and feed of 60e1940. Lab acco
 
 ## resolve-duplicate-install
 
-Written against the build of 1ac778b. The VM checks of this change are in its `tasks.md`; the items below need a person.
+The VM checks (tasks 6.2–6.9) ran on 2026-12-02 and 2026-12-07 against the builds of 3d1764b and 1ac778b. They used two standard test users and a separate approving account. Results are summarised here; the items below them need a person.
 
+**VM results**
+- **6.2 Two installs:**
+  - (a), another account installs for all users: the offer appeared in 4 of 4 starts. One earlier miss was not reproduced.
+  - (b), this user's own Velopack setup after an all-users install: pass.
+  - (c): by hand, below.
+- **6.3 When the offer appears:** pass for a second start, "Not now" and a sign-in while snoozed, the Welcome window, the offer at sign-in, closing with X, and an older all-users install in both start orders. The 7-day snooze is covered by unit tests only, because the checks don't change the saved date.
+- **6.4 Focus:** pass for typing in another app while the offer opens, with no Keystroke lost; a Correction while the offer is open; Settings while the offer is open; and the taskbar button and keyboard. A failure message while typing is covered by unit tests only.
+- **6.5 Agreeing:** pass in 4 runs: way (a) with the same version, and way (b) with the same and with a newer all-users version, in both start orders. In each, the all-users Navpaky started before `Update.exe`, with no setup window, prompt or elevated process, and the result matched the final state. Process starts were sampled every 200 ms, so a shorter process could be missed. Way (a) with a newer all-users version was not run: the wizard can't add a per-user install beside an all-users one, so it needs the all-users install removed and set up again. Way (c) is by hand, below.
+- **6.6 Sign-in:** pass for on, off in the wizard, off in Navpaky and off in Task Manager, also after an uninstall from Installed apps. The unknown case in D4 is covered by unit tests only.
+- **6.6a Installed apps with both installs:** pass. Two rows were listed, the per-user row uninstalled with no administrator prompt, and the all-users install stayed.
+- **6.7 Failures:** pass for:
+  - the all-users install removed before agreement;
+  - the all-users install replaced by an older version, 2 cases;
+  - a missing `Update.exe`;
+  - an all-users app that can't start;
+  - one that exits at start.
+
+  Navpaky stopped during the removal was not hit, because the removal finished first. A power loss during the removal is below. The removal after `Update.exe` starts, a per-user process that keeps running, a locked file, a stopped or slow updater, and Navpaky stopped while it saves or puts back the entry are covered by unit tests only.
+- **6.8 Data:** pass. The first user's settings and data kept their hashes through three uninstalls; only install markers changed. Nothing of the second user's changed. The data question appeared only with no all-users install left.
+- **6.9 Saved entry:** pass for:
+  - the fixed HKLM values after a setup;
+  - a lost entry put back unchanged by the next unelevated start of either copy;
+  - the saved copy gone after a D3 removal and after an ordinary uninstall.
+
+  A start during a setup, a copy restored by hand, a reinstall into the same folder and a second session of the same user are covered by unit tests only.
+- **Observation:** after the all-users Navpaky starts, the per-user folder can hold only `Update.exe`. Velopack's own setup then offers a repair instead of a fresh install.
+
+**By hand**
+- [ ] **Approver with their own per-user install (6.2 (c), 6.5 (c), 6.9).** As an administrator who has a per-user install and has started it once unelevated with this build, approve another account's all-users install. Then do an update through the wizard and a declined setup, and start each copy first in separate runs.
+  Expected: after each setup, the next unelevated start of either copy puts the administrator's Installed apps entry back and offers the removal when the versions allow it. Agreeing removes the per-user copy and keeps the data.
+- [ ] **Screen reader on the offer (6.4).** With Narrator on, select the offer from the taskbar and move through it with the keyboard.
+  Expected: the title, the text and both buttons are read, and both buttons work from the keyboard.
 - [ ] **Power loss during the removal.** With both installs, agree to "Remove my copy" and cut the power a few seconds later. Sign in again.
   Expected: no message and no data question; the data is kept and the all-users Navpaky runs. Installed apps may still list a per-user row with no app, whose Uninstall does nothing. Running Velopack's own setup, choosing Repair and then uninstalling from Installed apps removes that row and keeps the data.

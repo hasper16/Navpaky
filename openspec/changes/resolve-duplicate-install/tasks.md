@@ -108,7 +108,7 @@ avpaky-app` holds only the all-users install's `Update.exe` and packages, nothin
   - after a D3 removal and an ordinary uninstall, the copy is gone. With the copy restored by hand as if its deletion failed, two later starts don't put the entry back. After a reinstall into the same folder and another one, the new entry wins and the copy is replaced;
   - with a second session of the same user, if the lab supports one, the saved copy is complete. Otherwise, unit tests cover this;
   - the Run value, `StartupApproved` and mark are as in D4 after each sign-in, only the marker in the data folders changes before Navpaky starts, and the shared shortcut works.
-- [ ] 6.10 Record the results of 6.2–6.9 and any check that needs a person in `docs/manual-tests/deferred-by-hand.md`. Add this change to `docs/roadmap.md` as I3, after I2 and before the first release. Verify: each check has a result or a reason why it wasn't run, and `openspec validate resolve-duplicate-install --strict` passes.
+- [x] 6.10 Record the results of 6.2–6.9 and any check that needs a person in `docs/manual-tests/deferred-by-hand.md`. Add this change to `docs/roadmap.md` as I3, after I2 and before the first release. Verify: each check has a result or a reason why it wasn't run, and `openspec validate resolve-duplicate-install --strict` passes.
 
 ## 7. Review
 
