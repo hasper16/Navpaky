@@ -72,7 +72,7 @@ Applying an update in the app SHALL keep settings, word lists, statistics and la
 - **THEN** every other user's settings, word lists, statistics and launch at sign-in are unchanged
 
 ### Requirement: Clean uninstall
-Uninstalling SHALL remove the app files, the Start menu entry, the desktop shortcut Navpaky created and the sign-in entry. It SHALL ask once whether to delete Navpaky's data (settings, word lists, statistics, logs, in both data folders): both folders are kept if the user declines and deleted only on an explicit yes.
+Uninstalling SHALL remove the app files, the Start menu entry, the desktop shortcut Navpaky created and the sign-in entry. For an uninstall of the per-user install, "Uninstall beside an all-users install" applies instead when an all-users install is left or Navpaky can't tell, and "Data stays during the removal" when it was started from the offer. Otherwise, it SHALL ask once whether to delete Navpaky's data (settings, word lists, statistics, logs, in both data folders): both folders are kept if the user declines and deleted only on an explicit yes.
 
 The uninstaller SHALL wait for the answer before it reports the removal as complete, for at most 50 seconds (design decision: Velopack 1.2.161 ends its uninstall hook after 60 seconds). If the wait runs out, the question stays open and data is deleted only after an explicit yes.
 
@@ -108,14 +108,16 @@ A yes given while the uninstall is still running SHALL delete the data at once (
 ### Requirement: All-users installation
 An all-users install SHALL put Navpaky in `%ProgramFiles%\Navpaky` with:
 - one Installed apps entry for the whole PC, which reads "Navpaky" and shows the installed version;
-- no Installed apps entry in the profile of the administrator who approved the install;
-- one Start-menu shortcut shared by every user, and none per user.
+- no Installed apps entry for the all-users install in the profile of the administrator who approved the install;
+- one Start-menu shortcut shared by every user, and none per user for the all-users install.
+
+An account with a per-user install also lists that one in Installed apps. The approving administrator's own entry can be missing after a setup; "Put back a lost per-user entry" says when it can come back. If that administrator's Start menu has a shortcut to their own per-user install, the shared one can replace it.
 
 Each user's settings and data SHALL stay in that user's own `%APPDATA%\Navpaky` and `%LOCALAPPDATA%\Navpaky`.
 
 #### Scenario: Entries after an all-users install
 - **WHEN** an administrator installs Navpaky for all users
-- **THEN** Installed apps lists Navpaky once, for every user, with the installed version
+- **THEN** Installed apps lists the all-users entry once, for every user, with the installed version; a user's own per-user entry, if any, is listed separately
 - **AND** every user's Start menu shows one Navpaky shortcut that starts Navpaky
 
 #### Scenario: Second user's data
@@ -123,7 +125,7 @@ Each user's settings and data SHALL stay in that user's own `%APPDATA%\Navpaky` 
 - **THEN** the change is saved in that user's own `%APPDATA%\Navpaky` only
 
 ### Requirement: Sign-in launch for every user
-When the all-users install was made with launch at sign-in on, every user's first sign-in after the install SHALL turn on that user's own launch at sign-in, once. A user, standard or not, SHALL be able to turn it off in Navpaky's settings or in Windows startup apps without an administrator, and an update SHALL NOT turn it on again. The user who ran the wizard SHALL get the choice made in the wizard. With launch at sign-in off in the wizard, an all-users install that isn't registered yet turns on no user's launch at sign-in. Installing over a registered one follows "Sign-in setup kept".
+When the all-users install was made with launch at sign-in on, every user's first sign-in after the install SHALL turn on that user's own launch at sign-in, once. The only exception is a user who turned it off in their own per-user install, if that install recorded the choice and the record is still there: for them it SHALL stay off. Uninstalling the per-user install SHALL clear that record, and one left when the sign-in setup already ran for this user, only when no all-users install is left (see "When an all-users install is left"). Otherwise, or if Navpaky can't tell, the record SHALL stay. A user, standard or not, SHALL be able to turn it off in Navpaky's settings or in Windows startup apps without an administrator, and an update SHALL NOT turn it on again. The user who ran the wizard SHALL get the choice made in the wizard. With launch at sign-in off in the wizard, an all-users install that isn't registered yet turns on no user's launch at sign-in. Installing over a registered one follows "Sign-in setup kept".
 
 #### Scenario: Second user signs in
 - **WHEN** the all-users install was made with launch at sign-in on, and a user who has never signed in since then signs in
@@ -136,6 +138,18 @@ When the all-users install was made with launch at sign-in on, every user's firs
 #### Scenario: Off in the wizard
 - **WHEN** the all-users install was made with launch at sign-in off and a second user signs in
 - **THEN** Navpaky does not start
+
+#### Scenario: Off in the user's own install
+- **WHEN** a user turned launch at sign-in off in the wizard or in Navpaky, or in Windows before their per-user Navpaky last started, then someone installs Navpaky for all users with it on, and the user signs in
+- **THEN** it stays off for that user
+
+#### Scenario: Own install removed before the all-users install
+- **WHEN** a user turned launch at sign-in off in their per-user install, uninstalled it with no all-users install left, and Navpaky is then installed for all users with it on
+- **THEN** that user's first sign-in turns it on
+
+#### Scenario: Own install removed beside a damaged all-users install
+- **WHEN** a user turned launch at sign-in off in their per-user install, uninstalls it while the all-users one is registered but damaged or didn't finish registering, and it is repaired or installed over
+- **THEN** it stays off at that user's later sign-ins
 
 ### Requirement: Updates of an all-users install
 An all-users install SHALL be updated only through the install wizard. Navpaky SHALL check for a newer version, SHALL NOT download a package and SHALL NOT start the updater. When a newer version exists, the tray menu SHALL offer to get it. The menu item SHALL open the project's releases page, fixed in the app, in the browser. No administrator prompt SHALL appear, and Navpaky SHALL keep running.
@@ -157,11 +171,11 @@ An all-users install SHALL be updated only through the install wizard. Navpaky S
 - **THEN** no UAC or credential prompt appears and Navpaky runs the current version
 
 ### Requirement: All-users update through the wizard
-Installing a newer version for all users through the wizard SHALL first close Navpaky in every session (spec `install-wizard`). After it finishes, Installed apps SHALL list Navpaky once, with the installed version, and the approving administrator's profile SHALL hold no entry of its own. When registering the install fails, the wizard SHALL NOT report success.
+Installing a newer version for all users through the wizard SHALL first close Navpaky in every session (spec `install-wizard`). After it finishes, Installed apps SHALL list the all-users install once, with the installed version, and the approving administrator's profile SHALL hold no entry for it. A per-user install in an account is listed separately, but the approver's own can be missing until it can be put back (see "Put back a lost per-user entry"). When registering the install fails, the wizard SHALL NOT report success.
 
 #### Scenario: Entry after an update
 - **WHEN** an administrator approves an all-users update in the wizard, and it finishes
-- **THEN** Installed apps lists Navpaky once, with the new version
+- **THEN** Installed apps lists the all-users entry once, with the new version; a user's own per-user entry, if any, is listed separately
 
 #### Scenario: Registration fails
 - **WHEN** the setup finishes but registering the install fails
@@ -245,3 +259,375 @@ When a Navpaky is still running after it was asked to close and then stopped, or
 #### Scenario: Navpaky cannot be asked to close
 - **WHEN** an administrator approves the uninstall from Installed apps and the close request cannot be made
 - **THEN** every Navpaky keeps running, and a message says that the uninstall could not start and nothing was removed
+
+### Requirement: Detect two installs
+Navpaky SHALL detect two installs when its own install, the current user's per-user install and the all-users install are all usable (see the next two requirements), and it runs from one of these two. It SHALL read only the current user's and the machine-wide Installed apps entries and the folders they name, never another user's profile. A Navpaky that runs elevated SHALL NOT offer or start a removal.
+
+#### Scenario: Both usable
+- **WHEN** Navpaky starts unelevated from either install, and both are usable
+- **THEN** it detects two installs
+
+#### Scenario: Development, portable or unregistered run
+- **WHEN** Navpaky runs from a folder that is neither of the two registered installs
+- **THEN** it offers nothing
+
+#### Scenario: Elevated run
+- **WHEN** Navpaky runs elevated
+- **THEN** it offers nothing and starts no uninstall
+
+### Requirement: Usable all-users install
+The all-users install SHALL count as usable only when its machine-wide entry names `%ProgramFiles%\Navpaky` and that folder holds the launcher, the updater, the app and a readable Navpaky manifest.
+
+#### Scenario: Not registered yet
+- **WHEN** the files are in `%ProgramFiles%\Navpaky`, but the machine-wide entry is missing or doesn't name that folder
+- **THEN** the all-users install doesn't count, and nothing is offered
+
+#### Scenario: Damaged
+- **WHEN** the machine-wide entry is there, but the launcher, the updater, the app or a readable manifest is missing
+- **THEN** the all-users install doesn't count, and nothing is offered
+
+### Requirement: Usable per-user install
+The per-user install SHALL count as usable only when the current user's entry names its full path, and that folder holds the launcher, the updater, the app and a readable Navpaky manifest, and isn't portable. The folder SHALL be inside the current user's profile, and neither it nor any folder between it and the profile may be a link to another place. A folder outside the profile may be another user's install too.
+
+#### Scenario: Custom folder in the profile
+- **WHEN** the user's entry names a complete install in a custom folder inside their profile
+- **THEN** it counts as usable
+
+#### Scenario: Folder outside the profile
+- **WHEN** the user's entry names an install on another drive, or one reached through a folder link
+- **THEN** it doesn't count, and Navpaky offers nothing and removes nothing
+
+#### Scenario: Only the updater is left
+- **WHEN** the user's entry names `%LOCALAPPDATA%\navpaky-app`, and the folder holds only the updater and packages that the all-users install put there
+- **THEN** it doesn't count as a per-user install
+
+#### Scenario: Stale or damaged entry
+- **WHEN** the user's entry is missing, isn't a full path, or names a folder that is gone or incomplete
+- **THEN** the per-user install doesn't count, and nothing is offered
+
+### Requirement: Versions that allow removal
+Navpaky SHALL offer and start the removal only when the version in the all-users install's files is the same as or newer than the per-user install's. If either version can't be read, it SHALL offer nothing. This keeps an older version from taking over newer data through this flow.
+
+#### Scenario: Same or newer
+- **WHEN** both installs have version 0.2.0, or the per-user one has 0.2.0 and the all-users one 0.3.0
+- **THEN** the removal can be offered
+
+#### Scenario: Older all-users install
+- **WHEN** the per-user install has version 0.3.0 and the all-users one 0.2.0
+- **THEN** nothing is offered or removed until the all-users install has caught up
+
+### Requirement: Offer to remove the per-user install
+When it detects two installs and the versions allow removal, Navpaky SHALL offer to remove the per-user one or postpone, whichever install runs. The offer SHALL say what stays the same, that Navpaky will run from the all-users install, and that its updates need the install wizard and an administrator's approval. Nothing SHALL be removed unless the user chooses to remove it.
+
+#### Scenario: Per-user install starts first
+- **WHEN** Navpaky starts from the per-user install, and the conditions are met
+- **THEN** it offers to remove that install
+
+#### Scenario: All-users install starts first
+- **WHEN** Navpaky starts from the all-users install, and the conditions are met
+- **THEN** it makes the same offer
+
+#### Scenario: One copy is already running
+- **WHEN** a Navpaky is already running in this session, and the user starts the other install
+- **THEN** the second one exits as today, and neither one makes an offer because of that start
+
+### Requirement: When the offer appears
+The offer SHALL appear 30 seconds after a start, also at sign-in (design decision). If the Welcome window is due or open then, it SHALL wait for a later start. After "Not now", or after the window is closed, it SHALL stay away for 7 days (design decision), whichever install runs. It then appears at the next start that meets the conditions.
+
+#### Scenario: Start at sign-in
+- **WHEN** Navpaky starts at sign-in, the conditions are met and no Welcome window is due or open
+- **THEN** the offer appears after 30 seconds
+
+#### Scenario: Welcome window
+- **WHEN** the Welcome window is due or open at that time
+- **THEN** no offer appears at this start
+
+#### Scenario: Not now
+- **WHEN** the user chooses "Not now" or closes the window, and either install starts within 7 days
+- **THEN** no offer appears, and both installs stay as they are
+
+#### Scenario: Still two installs after 7 days
+- **WHEN** Navpaky starts more than 7 days later, and the conditions are still met
+- **THEN** the offer appears again
+
+### Requirement: Offer stays out of the way
+The offer and the messages about the removal's result SHALL NOT take focus or stay on top of other windows. The offer SHALL have a taskbar button and SHALL NOT block Navpaky's other windows or stop Corrections.
+
+#### Scenario: Typing when the window appears
+- **WHEN** the offer or a result message appears while the user types in another app
+- **THEN** every Keystroke still goes to that app, and a Correction there still happens
+
+#### Scenario: Other Navpaky windows
+- **WHEN** the offer is open and the user opens Settings
+- **THEN** Settings works, and the offer stays open
+
+### Requirement: The all-users install takes over first
+Only a running all-users Navpaky SHALL start the removal. If the user agrees in the per-user Navpaky, it SHALL check the conditions again, start the all-users one, save its data and exit. The all-users one SHALL wait for it to exit and start normally before it removes anything. If the user agrees in the all-users Navpaky, it keeps running. Neither SHALL use elevation.
+
+#### Scenario: Agreed in the per-user install
+- **WHEN** the user agrees in the per-user Navpaky
+- **THEN** it saves its data and exits, and the all-users Navpaky is running before the removal starts
+- **AND** no administrator prompt appears
+
+#### Scenario: Agreed in the all-users install
+- **WHEN** the user agrees in the all-users Navpaky
+- **THEN** it keeps running and starts the removal itself, without an administrator prompt
+
+#### Scenario: All-users install doesn't start
+- **WHEN** Windows can't start the all-users Navpaky, for example because a policy blocks it
+- **THEN** the per-user Navpaky keeps running, nothing is removed, and a message says so
+
+#### Scenario: All-users Navpaky stops during startup
+- **WHEN** the all-users Navpaky ends before it has started normally
+- **THEN** the per-user install is unchanged and can be started again
+
+### Requirement: Checks before removal
+Right before it starts the per-user uninstall, the all-users Navpaky SHALL check every condition again and wait up to 10 seconds (design decision) for any Navpaky still running from the per-user install to exit. If a condition fails, one is still running, or a check fails, it SHALL change nothing and say so. It SHALL NOT stop a Navpaky itself.
+
+#### Scenario: The all-users install is gone or older
+- **WHEN** the all-users install is no longer usable, or is older, after the user agrees and before the uninstall starts
+- **THEN** no uninstall starts, and a message says that the installed copies may have changed and nothing was removed
+
+#### Scenario: A per-user Navpaky keeps running
+- **WHEN** a Navpaky of the per-user install is still running after 10 seconds, also in another session of this user
+- **THEN** no uninstall starts, and a message says that it is still running and nothing was removed
+
+### Requirement: Removal of the per-user install
+After the checks, the all-users Navpaky SHALL pass on launch at sign-in and the desktop shortcut. If that succeeds, it SHALL start the per-user install's own updater unelevated to uninstall it, with no windows from the updater. It SHALL use a fixed command, never a command read from the registry. It SHALL only report success once the user's entry no longer names that folder and the app and the launcher are gone, whatever the updater's exit code.
+
+#### Scenario: Removed
+- **WHEN** the uninstall ends, the user's entry no longer names that folder, and the app and launcher are gone
+- **THEN** Navpaky says that the copy was removed, and the all-users Navpaky keeps running
+
+#### Scenario: Updater left behind
+- **WHEN** the same is true, but the folder still holds an updater or packages
+- **THEN** the removal counts as complete
+
+#### Scenario: Success code but files are left
+- **WHEN** the updater exits with 0, but the app or the launcher is still there
+- **THEN** Navpaky doesn't say that the copy was removed
+
+### Requirement: Exit during a removal
+If the all-users Navpaky has begun to exit when it is about to start the per-user updater, it SHALL NOT start it and SHALL show no result. It SHALL NOT undo choices that were already passed on.
+
+#### Scenario: Exit before the updater starts
+- **WHEN** the all-users Navpaky begins to exit after it passed on the choices, and before its last check before starting the updater
+- **THEN** the updater doesn't start, the per-user install stays, and no result is shown
+- **AND** launch at sign-in and the desktop shortcut stay passed on
+
+#### Scenario: Later start
+- **WHEN** Navpaky starts again after such an exit, and the conditions for the offer are met
+- **THEN** it can offer the removal again
+
+### Requirement: Failed or unconfirmed removal
+After an error, Navpaky SHALL only say that the per-user install is still installed when it is still usable and no uninstall may be running. After 2 minutes (design decision), or when the result is neither complete nor unchanged, it SHALL say that the removal can't be confirmed. It SHALL NOT stop the updater. The all-users Navpaky SHALL keep running. The 7 days don't apply: the next start that still meets the conditions offers it again.
+
+#### Scenario: Updater missing or blocked
+- **WHEN** the updater is missing after the checks, or Windows can't start it
+- **THEN** a message says that the copy couldn't be removed, and the all-users Navpaky keeps running
+
+#### Scenario: Uninstall fails and changes nothing
+- **WHEN** the updater exits and the per-user install is still usable
+- **THEN** a message says that the copy is still installed, and the next start that meets the conditions offers it again
+
+#### Scenario: Partial removal or no result in time
+- **WHEN** only some of the copy is gone, or the updater is still running after 2 minutes
+- **THEN** a message says that the removal can't be confirmed and files may be left, and Navpaky doesn't stop the updater
+
+#### Scenario: Interrupted
+- **WHEN** Navpaky or Windows stops during the removal, and Navpaky starts later
+- **THEN** it checks both installs again, and offers the removal only if the conditions are still met
+
+### Requirement: Data stays during the removal
+Removing the per-user install from the offer SHALL NOT ask the data question or delete this user's settings, word lists, statistics or logs. This also holds when the removal fails or is interrupted, or the all-users install disappears while the uninstall runs.
+
+#### Scenario: Removal or failure
+- **WHEN** the removal succeeds or fails at any step
+- **THEN** no data question appears, and all data in both data folders is kept
+
+#### Scenario: All-users install removed meanwhile
+- **WHEN** the all-users install is removed while the per-user uninstall runs
+- **THEN** the per-user uninstall still asks no data question and deletes no data
+
+### Requirement: When an all-users install is left
+For a per-user uninstall, an all-users install SHALL count as left when its machine-wide entry names `%ProgramFiles%\Navpaky` or names no folder yet, or its sign-in setup for every user is still registered on the PC. This holds even if files are missing. If either check fails with an error and neither shows an install, Navpaky can't tell.
+
+#### Scenario: Damaged but registered
+- **WHEN** the machine-wide entry names `%ProgramFiles%\Navpaky`, but files there are missing
+- **THEN** the all-users install counts as left, but isn't usable for the offer
+
+#### Scenario: Only the sign-in setup
+- **WHEN** an all-users install didn't finish registering, and only its sign-in setup is still registered
+- **THEN** it counts as left
+
+#### Scenario: Entry without a folder
+- **WHEN** an all-users install stopped registering after its machine-wide entry was created but before the entry named its folder, and its sign-in setup isn't registered
+- **THEN** it counts as left
+
+#### Scenario: Nothing registered
+- **WHEN** both checks work and neither finds a registration, even if files are left in `%ProgramFiles%\Navpaky`
+- **THEN** no all-users install counts as left
+
+### Requirement: Uninstall beside an all-users install
+Uninstalling the per-user install in any way while an all-users install is left SHALL NOT delete the user's data or ask the data question. It SHALL pass on launch at sign-in, and a desktop shortcut if the all-users launcher exists. It SHALL leave the all-users install and its shared Start-menu shortcut alone. If Navpaky can't tell, it SHALL keep the data, the sign-in entry and its record, and ask nothing. If none is left, "Clean uninstall" applies.
+
+#### Scenario: Uninstall from Installed apps
+- **WHEN** the user uninstalls the per-user install from Installed apps while the all-users one stays usable
+- **THEN** no data question appears, and settings, word lists, statistics and logs are kept
+- **AND** launch at sign-in stays on or off, as it was
+
+#### Scenario: Damaged all-users install repaired later
+- **WHEN** the user uninstalls the per-user install while the all-users one is registered but damaged, and the all-users one is repaired later
+- **THEN** no data question appears, and the data and the sign-in choice are still there after the repair
+
+#### Scenario: All-users launcher missing
+- **WHEN** the user uninstalls the per-user install while the all-users one is left but its launcher is missing
+- **THEN** no desktop shortcut to the missing launcher is created
+
+#### Scenario: No all-users install left
+- **WHEN** the user uninstalls the per-user install from Installed apps, and no all-users install is left
+- **THEN** the sign-in entry is removed, and the data question appears as before
+
+#### Scenario: The check fails
+- **WHEN** the per-user install is uninstalled, and Navpaky can't tell whether an all-users install is left
+- **THEN** no data question appears, and the data, the sign-in entry and the record of the sign-in choice are unchanged
+
+### Requirement: Launch at sign-in passes on
+Passing on launch at sign-in SHALL only change which program the user's sign-in entry starts. A missing entry SHALL stay missing, and one turned off in Windows SHALL stay off. Passing it on SHALL also keep the all-users setup from changing this choice at a later sign-in. If the entry changed outside Navpaky and the earlier choice isn't known, what Windows shows now SHALL stay.
+
+#### Scenario: On
+- **WHEN** launch at sign-in starts the per-user install, and the choice is passed on
+- **THEN** the next sign-in starts the all-users install
+
+#### Scenario: Turned off in Navpaky
+- **WHEN** the user has no sign-in entry, and the choice is passed on
+- **THEN** there is still no entry, also after the next sign-in
+
+#### Scenario: Turned off in Windows startup apps
+- **WHEN** the entry is turned off in Task Manager, and the choice is passed on
+- **THEN** the entry names the all-users install and is still turned off
+
+#### Scenario: The all-users setup ran first
+- **WHEN** the all-users setup has already pointed the entry at the all-users install, and the choice is passed on
+- **THEN** the entry stays on or turned off in Windows, as it was before passing on
+
+#### Scenario: Earlier choice not known
+- **WHEN** another program deleted the entry, the per-user Navpaky hasn't started since, and the all-users setup turned sign-in on
+- **THEN** it stays on, and the user can turn it off in Navpaky or Windows
+
+### Requirement: Shortcuts pass on
+When the user's desktop Navpaky shortcut starts the per-user install, passing it on SHALL make it start the all-users install. No new desktop shortcut SHALL be created, and one that starts something else SHALL stay unchanged. Removing the per-user install also removes its Start-menu shortcut and its pins.
+
+#### Scenario: Desktop shortcut
+- **WHEN** the desktop shortcut starts the per-user install, and that install is removed
+- **THEN** the desktop shortcut starts the all-users install
+
+#### Scenario: No desktop shortcut
+- **WHEN** the user has no Navpaky desktop shortcut, and the per-user install is removed
+- **THEN** there is still none
+
+#### Scenario: Start menu
+- **WHEN** the per-user install is removed
+- **THEN** its own Start-menu shortcut is gone, and the shared one still starts the all-users install
+
+### Requirement: Privacy of the removal
+The offer, its messages and its logs SHALL NOT contain user names, paths, Words or window titles. Logs SHALL carry only counts, types and codes. This limits only what Navpaky writes, not Velopack's own log on this PC.
+
+#### Scenario: Removal fails
+- **WHEN** a step fails with an error whose text contains a path in the user's profile
+- **THEN** the message and Navpaky's log don't contain that path or the user's name
+
+### Requirement: Save the per-user Installed apps entry
+At each start, an unelevated Navpaky running from the registered, usable per-user install SHALL save that install's Installed apps entry for the current user, with every value and its type. It SHALL save only an entry that names its own folder and has the expected uninstall commands and icon. An interrupted or failed save SHALL keep the last complete copy. A save SHALL NOT use elevation.
+
+#### Scenario: First start
+- **WHEN** the usable per-user Navpaky starts unelevated, and its entry names its own folder
+- **THEN** a copy of the whole entry is saved for that user
+
+#### Scenario: Save fails or is interrupted
+- **WHEN** a complete copy exists and a later save fails or stops partway
+- **THEN** the last complete copy can still be used
+
+#### Scenario: Mixed or changed entry
+- **WHEN** the entry names this folder, but its uninstall commands or icon are for another folder or aren't the expected ones
+- **THEN** nothing is saved, and the last complete copy stays
+
+#### Scenario: Two sessions
+- **WHEN** Navpaky saves the entry in two sessions of one user at the same time
+- **THEN** the saved copy is one complete copy, never a mix of both
+
+### Requirement: Put back a lost per-user entry
+Before it looks for two installs, an unelevated Navpaky started from a usable per-user install or the all-users folder SHALL try to put back a lost entry. It SHALL do so only if the current entry is missing, incomplete or names the all-users folder, and the saved copy is valid and names a full path to an install that passes the other checks in "Usable per-user install". It SHALL check both again right before writing. It SHALL NOT use elevation.
+
+#### Scenario: After an all-users setup
+- **WHEN** an all-users install or update removed the approver's entry, their per-user install is still usable and was saved, and they start either Navpaky unelevated after the setup
+- **THEN** the per-user install is listed again, and Navpaky can detect both installs
+
+#### Scenario: After a failed setup
+- **WHEN** a failed all-users setup left the entry missing or naming the all-users folder, and the other conditions are met
+- **THEN** the next unelevated start puts it back, even if the all-users install isn't registered
+
+#### Scenario: Newer entry
+- **WHEN** the entry names any other folder and nothing in it names the all-users folder, including when it changes to this right before the write
+- **THEN** it isn't changed
+
+#### Scenario: Mixed entry
+- **WHEN** the entry's folder, uninstall commands or icon name the all-users folder, and the saved per-user copy passes the checks
+- **THEN** the saved entry is put back
+
+#### Scenario: Start during a setup
+- **WHEN** Navpaky puts the entry back during an all-users setup, and the setup removes it again
+- **THEN** the saved copy stays, and an unelevated start after the setup can put the entry back
+
+#### Scenario: Never saved
+- **WHEN** this version of Navpaky never saved the entry before it was lost
+- **THEN** nothing is put back, and no removal is offered unless a new valid entry is written
+
+#### Scenario: Elevated or unchecked install
+- **WHEN** Navpaky runs elevated, or the saved install is outside the profile or fails another check
+- **THEN** nothing is put back
+
+### Requirement: Putting an entry back can be repeated
+A failed or interrupted put-back SHALL leave an entry that the next start still treats as lost, and SHALL keep the saved copy. Navpaky SHALL never run a command from that copy. If the saved install has gone by the time the entry is back, Navpaky SHALL remove the entry if it's unchanged and can be removed. After a successful uninstall, no later start SHALL put the uninstalled install's entry back.
+
+#### Scenario: Write stops partway
+- **WHEN** putting the entry back stops or fails before it's complete, and nothing else changes it
+- **THEN** the next start under the same conditions tries again and can complete it
+
+#### Scenario: Uninstall finishes during the write
+- **WHEN** the per-user uninstall finishes while the entry is being put back
+- **THEN** Navpaky removes the entry if it is still exactly what it wrote and can be removed
+
+#### Scenario: Successful uninstall
+- **WHEN** the per-user install was uninstalled successfully, also from the offer, and its saved copy couldn't be deleted
+- **THEN** no later start puts the entry back
+
+#### Scenario: Reinstall
+- **WHEN** Navpaky is installed again just for this user, in the same folder or another one
+- **THEN** its new entry isn't replaced, and its first unelevated start that passes the save checks replaces the saved copy
+
+### Requirement: Delete the saved entry on uninstall
+When the per-user install is uninstalled unelevated, its uninstall SHALL try to delete a saved copy that names its own folder, and no other copy. If that fails, or it runs elevated, the uninstall SHALL go on.
+
+#### Scenario: Own copy
+- **WHEN** the saved copy names the folder being uninstalled
+- **THEN** the unelevated uninstall deletes it
+
+#### Scenario: Another folder
+- **WHEN** the saved copy names a different folder
+- **THEN** the uninstall leaves it alone
+
+#### Scenario: Delete fails
+- **WHEN** the copy can't be deleted
+- **THEN** the rest of the uninstall goes on
+
+### Requirement: Fixed details in the all-users entry
+The all-users Installed apps entry SHALL show Navpaky's own name, publisher and icon. The icon SHALL come from `%ProgramFiles%\Navpaky`. These details SHALL NOT be taken from any user's entry, whatever changes during the setup.
+
+#### Scenario: Entry put back during a setup
+- **WHEN** the approver's per-user entry has another name, publisher or icon when the all-users install is registered
+- **THEN** the all-users entry shows `Navpaky`, the project's publisher and an icon from `%ProgramFiles%\Navpaky`
+
+#### Scenario: Update
+- **WHEN** an all-users install with other details is updated
+- **THEN** its entry shows the same fixed details

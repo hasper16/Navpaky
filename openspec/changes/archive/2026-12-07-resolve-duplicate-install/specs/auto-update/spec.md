@@ -299,7 +299,7 @@ At each start, an unelevated Navpaky running from the registered, usable per-use
 - **THEN** the saved copy is one complete copy, never a mix of both
 
 ### Requirement: Put back a lost per-user entry
-Before it looks for two installs, an unelevated Navpaky started from a usable per-user install or the all-users folder SHALL try to put back a lost entry. It SHALL do so only if the current entry is missing, incomplete or names the all-users folder, and the saved copy is valid and its install passes every check in "Usable per-user install". It SHALL check both again right before writing. It SHALL NOT use elevation.
+Before it looks for two installs, an unelevated Navpaky started from a usable per-user install or the all-users folder SHALL try to put back a lost entry. It SHALL do so only if the current entry is missing, incomplete or names the all-users folder, and the saved copy is valid and names a full path to an install that passes the other checks in "Usable per-user install". It SHALL check both again right before writing. It SHALL NOT use elevation.
 
 #### Scenario: After an all-users setup
 - **WHEN** an all-users install or update removed the approver's entry, their per-user install is still usable and was saved, and they start either Navpaky unelevated after the setup
@@ -449,7 +449,7 @@ Each user's settings and data SHALL stay in that user's own `%APPDATA%\Navpaky` 
 
 #### Scenario: Entries after an all-users install
 - **WHEN** an administrator installs Navpaky for all users
-- **THEN** Installed apps lists Navpaky once, for every user, with the installed version
+- **THEN** Installed apps lists the all-users entry once, for every user, with the installed version; a user's own per-user entry, if any, is listed separately
 - **AND** every user's Start menu shows one Navpaky shortcut that starts Navpaky
 
 #### Scenario: Second user's data
@@ -461,7 +461,7 @@ Installing a newer version for all users through the wizard SHALL first close Na
 
 #### Scenario: Entry after an update
 - **WHEN** an administrator approves an all-users update in the wizard, and it finishes
-- **THEN** Installed apps lists Navpaky once, with the new version
+- **THEN** Installed apps lists the all-users entry once, with the new version; a user's own per-user entry, if any, is listed separately
 
 #### Scenario: Registration fails
 - **WHEN** the setup finishes but registering the install fails
