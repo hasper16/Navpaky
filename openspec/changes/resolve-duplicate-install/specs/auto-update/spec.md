@@ -192,7 +192,7 @@ Removing the per-user install from the offer SHALL NOT ask the data question or 
 - **THEN** the per-user uninstall still asks no data question and deletes no data
 
 ### Requirement: When an all-users install is left
-For a per-user uninstall, an all-users install SHALL count as left when its machine-wide entry names `%ProgramFiles%\Navpaky`, or its sign-in setup for every user is still registered on the PC. This holds even if files are missing. If either check fails with an error and neither shows an install, Navpaky can't tell.
+For a per-user uninstall, an all-users install SHALL count as left when its machine-wide entry names `%ProgramFiles%\Navpaky` or names no folder yet, or its sign-in setup for every user is still registered on the PC. This holds even if files are missing. If either check fails with an error and neither shows an install, Navpaky can't tell.
 
 #### Scenario: Damaged but registered
 - **WHEN** the machine-wide entry names `%ProgramFiles%\Navpaky`, but files there are missing
@@ -200,6 +200,10 @@ For a per-user uninstall, an all-users install SHALL count as left when its mach
 
 #### Scenario: Only the sign-in setup
 - **WHEN** an all-users install didn't finish registering, and only its sign-in setup is still registered
+- **THEN** it counts as left
+
+#### Scenario: Entry without a folder
+- **WHEN** an all-users install stopped registering after its machine-wide entry was created but before the entry named its folder, and its sign-in setup isn't registered
 - **THEN** it counts as left
 
 #### Scenario: Nothing registered

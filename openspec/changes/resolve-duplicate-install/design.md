@@ -125,7 +125,7 @@ If the all-users Navpaky fails after step 3, the user may have no Navpaky runnin
 `PersonalRemoval` (Navpaky.App) does the removal. Tests replace its processes, time and registry. Checks and waits run on the thread pool. Passing on the choices and showing the result run on the UI thread, because Shell Link needs an STA thread.
 
 1. After a takeover, wait for D9 to finish. Then repeat D1. If it fails, show `DuplicateChanged`.
-2. Wait up to 10 s for `Navpaky.App` processes under the per-user root, in any session of this user. A small public method in Navpaky.Win32 makes `OtherSessions.WaitForExit` available, and the comment that only elevated code uses that class is corrected. Nothing is stopped. If one is still running, show `DuplicateStillRunning`. If the check throws, show `DuplicateChanged`.
+2. Wait up to 10 s for `Navpaky.App` processes under the per-user root, in any session of this user, listing them again after each one exits until none is found or the time is up. A copy started after the last check isn't found. A small public method in Navpaky.Win32 makes `OtherSessions.WaitForExit` available, and the comment that only elevated code uses that class is corrected. Nothing is stopped. If one is still running, show `DuplicateStillRunning`. If the check throws, show `DuplicateChanged`.
 3. Repeat D1 and compare the roots and versions with step 1. If they differ or D1 fails, show `DuplicateChanged`. Nothing has been changed yet.
 4. Run `PassOn` (D4). If it fails, don't start the uninstall. The entry may already point to the all-users install, which is running. The result is `DuplicateNotRemoved`, or `DuplicateUnconfirmed` if the per-user install is no longer usable.
 5. Start exactly `<per-user root>\Update.exe --uninstall --silent`, with `UseShellExecute = false`, System32 as the working directory and `NAVPAKY_KEEP_DATA=1` in its environment.
@@ -154,7 +154,7 @@ No lock covers the time between the last check and the end of the uninstall. An 
 ### D4. Sign-in choice and shortcuts
 `PassOn` is used by D3 and by the per-user uninstall hook (D5). It can safely run twice:
 1. It calls `MarkActiveSetupDone()` first, so a stub that hasn't run yet can't change the choice later.
-2. A new `SignInLaunch.PassTo(<MachineRoot>\Navpaky.exe)` replaces the Run value only if one exists. It never creates one, and it never touches `StartupApproved`. It doesn't matter which program the old value started.
+2. A new `SignInLaunch.PassTo(<MachineRoot>\Navpaky.exe)` replaces the Run value only if one exists and is a string. A value of another type stays as it is, because Windows doesn't start it. It never creates one, and it never touches `StartupApproved`. It doesn't matter which program the old value started.
 3. If the desktop's `Navpaky.lnk` starts something under the per-user root, and the all-users launcher exists, `DesktopShortcut.Create` replaces it with a link to the all-users launcher. Otherwise nothing changes. Velopack then finds no desktop shortcut into the per-user root.
 
 The shared Start-menu shortcut stays. Velopack removes the per-user one and any pins into that root, and Navpaky doesn't recreate pins.
@@ -181,7 +181,7 @@ Keeping what Windows shows is the safe default. Turning sign-in off could undo a
 - Asking about sign-in in the offer: this can't recover the earlier choice.
 
 ### D5. Per-user uninstall hook
-The offer needs a *usable* all-users install, but the hook only checks whether one is *left*. `MachineInstall.IsLeft()` is true when `IsRegistered(MachineRoot)` is true **or** the HKLM Active Setup component for Navpaky exists. Neither check needs any files. It tries the second check even if the first throws. It throws only when no check finds an install and at least one fails.
+The offer needs a *usable* all-users install, but the hook only checks whether one is *left*. `MachineInstall.IsLeft()` is true when the HKLM entry names `MachineRoot` or has no or an empty `InstallLocation`, **or** the HKLM Active Setup component for Navpaky exists. Neither check needs any files. It tries the second check even if the first throws. It throws only when no check finds an install and at least one fails.
 
 | All-users install | Sign-in, desktop shortcut and mark | Data question |
 |---|---|---|
@@ -193,6 +193,7 @@ This covers the states that are easy to mix up:
 - **Registered but damaged:** the sign-in entry points to the fixed all-users launcher. If it was on, it works again after a repair. Until then, it may start nothing or show an error.
 - **Active Setup component only:** a first install may have stopped during registration and can be finished with Retry. The mark stays, because a stub may still run.
 - **Registered, with no component:** sign-in was off in the first all-users install. `PassOn` doesn't create an entry, and updates don't set up Active Setup.
+- **Entry with no `InstallLocation`:** registration stopped after creating the entry, before writing `InstallLocation` last. With sign-in off there is no component either, so the entry alone counts as left. Erring this way keeps data.
 - **Files only:** nothing is registered, so nothing is left. Today's cleanup and data question apply.
 
 `NAVPAKY_KEEP_DATA` covers an all-users install that disappears during D3. Any value keeps the data, but doesn't show that an install is left. Velopack goes on with the uninstall in every case.
