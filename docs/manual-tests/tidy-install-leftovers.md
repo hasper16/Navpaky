@@ -35,7 +35,7 @@ For each sign-in state of TU1's per-user install (on; off in Navpaky; off in Tas
 4. No per-user install: as an administrator without one, uninstall the all-users install. **Pass:** the Run value is gone, the shortcut is removed and the data question appears, as before.
 5. Another approver: TU2 has a per-user install whose Run value names the all-users launcher (sign-in on). As TU2, uninstall the all-users install and approve with the other administrator's credentials. Run `c1` as TU2. Start the per-user copy by hand once, run `c1`, then sign out and in.
 
-**Pass:** before the start by hand, TU2's Run value still names the removed all-users launcher; after it, the value names TU2's per-user launcher, `StartupApproved` is unchanged, and the next sign-in starts the per-user copy.
+**Pass:** before the start by hand, TU2's Run value still names a program of the removed all-users install (its launcher, or its app when sign-in was turned on in Navpaky's settings); after it, the value names TU2's per-user launcher, `StartupApproved` is unchanged, and the next sign-in starts the per-user copy.
 
 ## 5.5 Updater-only folder in the wizard (design D2)
 
@@ -48,4 +48,27 @@ For each sign-in state of TU1's per-user install (on; off in Navpaky; off in Tas
 
 ## Results
 
-Not run yet.
+Run in the lab VM on 2026-12-08. Restores used: none (0 of 8); no checkpoint was created or changed. The VM was turned off hard twice, both for 5.3 step 2 (the first turn-off landed before the uninstall had changed anything, so the step was repeated with a later turn-off). Running `0.2.0`'s Velopack setup over the `0.1.0` per-user install stood in for the in-app update.
+
+Builds: 5.3, 5.4 step 4 and 5.5 ran on builds of `398df79`. 5.4 step 5 failed there and was re-run on builds of `a8e76cd`, whose only change is the sign-in repair (design D5).
+
+| Check | Step | Result |
+| --- | --- | --- |
+| 5.3 | 1: both installs, per-user copy started once, entry saved | pass |
+| 5.3 | 2: turned off inside the removal | pass: entry and saved copy present, folder gone |
+| 5.3 | 3: all-users copy started | pass: entry and saved copy gone, Installed apps lists 1 row, no file removed |
+| 5.3 | 4: control, 2 starts of each copy and an update | pass: entry and saved copy kept; hash changed only with the update, and the copy followed |
+| 5.4 | 1–3: administrator with a per-user install | not runnable in the lab (no administrator account there may hold a per-user install); covered by unit tests, listed in `deferred-by-hand.md` |
+| 5.4 | 4: all-users uninstall approved by an administrator | pass: the data question appears (the hook runs in the approver's account, which has no per-user install) |
+| 5.4 | 5: another approver, at `398df79` | fail: the Run value still named the all-users app after the start by hand |
+| 5.4 | 5: re-run at `a8e76cd` | pass: Run value names the per-user launcher, `StartupApproved` unchanged, the per-user copy starts at sign-in |
+| 5.5 | 1: updater-only folder with its entry | pass |
+| 5.5 | 2: wizard over it | pass: mode not locked, no "already installed", install into that folder works and the app starts |
+| 5.5 | 3: extra file; file named `packages` | pass: both refused, Next disabled |
+
+Notes:
+
+- 5.4 step 5 failure: Navpaky's settings switch writes the running app's path (`MachineRoot\current\Navpaky.App.exe`), while the repair matched only the launcher the installers write. Design D5 and the `auto-update` spec were revised, then fixed test first (task 3.5).
+- In the re-run, the start that repaired the Run value was the one Velopack's setup makes at its end (a Repair over the per-user install), not a start by hand; the next sign-in started the per-user copy.
+- 5.3 step 3: after the all-users start the per-user folder holds `Update.exe` again. Velopack's startup of the all-users copy copies its updater there when its own folder isn't writable; Navpaky removed nothing.
+- Observation: twice, the first start right after an install (by Velopack's setup or by the wizard) neither saved the entry copy nor repaired the Run value; a start by hand did. Not reproduced in two later installs. No change made.

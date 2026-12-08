@@ -528,3 +528,14 @@ The VM checks (tasks 6.2–6.9) ran on 2026-12-02 and 2026-12-07 against the bui
   Expected: the title, the text and both buttons are read, and both buttons work from the keyboard.
 - [ ] **Power loss during the removal.** With both installs, agree to "Remove my copy" and cut the power a few seconds later. Sign in again.
   Expected: no message and no data question; the data is kept and the all-users Navpaky runs. Installed apps may still list a per-user row with no app, whose Uninstall does nothing. Running Velopack's own setup, choosing Repair and then uninstalling from Installed apps removes that row and keeps the data.
+
+## tidy-install-leftovers
+
+Written against a8e76cd (PR #67). The VM checks 5.3, 5.4 steps 4–5 and 5.5 ran in the lab VM; see `docs/manual-tests/tidy-install-leftovers.md`. The lab can't run 5.4 steps 1–3: its test users are standard users, and the approving account never signs in, so no administrator there may hold a per-user install. Unit tests cover them (`AllUsersLeavingTests`).
+
+- [ ] **Administrator with a per-user install uninstalls the all-users one (5.4 steps 1–3, design D3).** As an administrator who has a per-user install, with a desktop shortcut pointing into `%ProgramFiles%\Navpaky`, uninstall Navpaky (all users) from Installed apps and approve the prompt as yourself. Do it once for each sign-in state of the per-user install: on; off in Navpaky; off in Task Manager. Sign out and in after each.
+  Expected: no data question appears and the data is unchanged; the Run value names the per-user launcher when it was on, and is missing or still disabled in Task Manager otherwise; the desktop shortcut starts the per-user launcher; after the sign-in, the per-user copy runs only when sign-in was on.
+  Observed:
+- [ ] **Entry lost (5.4 step 3).** Install the all-users build again as that administrator (this deletes their per-user Installed apps entry), don't start the per-user copy, then uninstall the all-users install as above.
+  Expected: as above; the saved copy finds the per-user install.
+  Observed:
