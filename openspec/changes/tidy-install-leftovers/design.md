@@ -59,7 +59,7 @@ The order matters: tidy runs before put-back, so a copy for a gone root can't be
 ### D2. The wizard ignores the updater-only folder as an install
 
 - `InstallLookup.Existing` counts the user's own entry only when its folder holds Navpaky as `InstallTarget` already defines it: `Update.exe` **and** `current\Navpaky.App.exe`. The check moves to one shared helper, used by both. The all-users entry keeps today's rule (`Update.exe` under `MachineRoot`): a damaged all-users install still locks the wizard to "For all users", which repairs it; only administrators can write there.
-- `InstallTarget` accepts a folder that holds only Velopack's leftovers as empty: `Update.exe` and `packages`, with no `current` and no `Navpaky.exe`. Its verdict is then as for an empty folder (writable, space), and there are no extras to warn about. Anything else in the folder keeps today's "not empty".
+- `InstallTarget` accepts a folder that holds only Velopack's leftovers as empty: `Update.exe` and `packages`, with no `current` and no `Navpaky.exe`. Its verdict is then as for an empty folder (writable, space), and there are no extras to warn about. `Update.exe` must be a file and `packages`, if present, a folder: a file named `packages` is the user's. Anything else in the folder keeps today's "not empty".
 - **The names, from Velopack 1.2.161's source (tag `1.2.161`):** `WindowsVelopackLocator.cs` creates `<LocalAppData>\<AppId>\packages` and copies `Update.exe` there when the root isn't writable. Its log goes to `<LocalAppData>\velopack\velopack_<AppId>.log` (same file, and `logging.rs` for the updater), not into the fallback folder. Velopack's setup (`commands/install.rs`) treats any non-empty root as "already installed"; in silent mode it renames the old folder away and installs into an empty one, so the leftovers don't stay.
 - Velopack's setup runs with `--silent --installto`, so its "already installed" dialog doesn't appear; the VM check confirms that the install into such a folder succeeds and the fallback updater is replaced.
 
@@ -71,13 +71,13 @@ The wizard runs these checks on the UI thread through `IFolderProbe`, as today.
 
 A new small class, `AllUsersLeaving` (Navpaky.App), decides what the all-users uninstall hook does with the shared sign-in entry, desktop shortcut and data, in the account the hook runs in. Tests pass its steps.
 
-**Own per-user install.** `ThisPc.PersonalInstall().Find()` (the HKCU entry, then D1's checks). If that finds none, the saved copy's root, if `PersonalInstall.At` finds it usable: the setup that this approver ran may have deleted their entry, and only an unelevated start puts it back.
+**Own per-user install.** The folders the HKCU entry and the saved copy name. The install is *found* when `PersonalInstall.At` finds either one usable (the saved copy matters because the setup this approver ran may have deleted their entry, and only an unelevated start puts it back). There is *none* only when each of them names nothing or a folder that is provably gone (`PersonalInstall.IsGone`, D1). Anything else is *can't tell*: an entry or copy for a damaged install, an unreadable manifest, a folder outside the profile or behind a link, or the entry still naming `MachineRoot` after a failed registration. Such an install may still share the data, and `At` hides its errors as "not usable", so only a positive "gone" allows the cleanup.
 
 | Own per-user install | Sign-in entry and desktop shortcut | Data question |
 |---|---|---|
 | Found | `SignInLaunch.PassTo(<root>\Navpaky.exe)`; `UserDesktopShortcut.PassTo(MachineRoot, <root>)` | No |
 | None | Today's cleanup (`Uninstaller.CleanUp`) | Yes, as today |
-| Can't tell (an error) | Left as they are | No |
+| Can't tell (an error, or a folder neither usable nor gone) | Left as they are | No |
 
 `PassTo` keeps the user's choice: a missing Run value stays missing, Task Manager's `StartupApproved` isn't touched, and a shortcut changes only if it points into `MachineRoot` and the per-user launcher exists. The Active Setup mark isn't touched: the HKLM component goes with the uninstall, and I3's per-user uninstall hook clears the mark later when no all-users install is left. "Can't tell" mirrors I3's D5: keeping data is the safe side.
 

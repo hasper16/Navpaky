@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: An updater-only folder isn't an install
-The wizard SHALL count the current user's Installed apps entry as an install only when the folder it names holds both Velopack's updater and the Navpaky app. A folder that holds only Velopack's leftovers (the updater and its packages folder), with no app and no launcher, SHALL be accepted as an empty install folder. Any other content SHALL keep today's "not empty" refusal. The rule for an all-users entry SHALL NOT change.
+The wizard SHALL count the current user's Installed apps entry as an install only when the folder it names holds both Velopack's updater and the Navpaky app. A folder that holds only Velopack's leftovers (the updater as a file and, optionally, its packages folder), with no app and no launcher, SHALL be accepted as an empty install folder. Any other content SHALL keep today's "not empty" refusal. The rule for an all-users entry SHALL NOT change.
 
 #### Scenario: Stale entry and the fallback folder
 - **WHEN** the user's entry names `%LOCALAPPDATA%\navpaky-app`, which holds only the updater, and the user runs the wizard

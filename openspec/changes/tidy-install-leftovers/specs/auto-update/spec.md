@@ -43,7 +43,7 @@ A per-user folder SHALL count as gone only when it is inside the user profile, i
 - **THEN** the folder doesn't count as gone
 
 ### Requirement: All-users uninstall beside a per-user install
-When the all-users uninstall runs in an account that has a usable per-user install, found from its Installed apps entry or else from its saved copy, it SHALL pass that account's launch at sign-in and desktop shortcut on to the per-user install, keeping the user's choice, and SHALL NOT ask the data question. Without one, it SHALL clean up and ask as before. When it can't tell, it SHALL change nothing of these and SHALL NOT ask.
+When the all-users uninstall runs in an account that has a usable per-user install, found from its Installed apps entry or else from its saved copy, it SHALL pass that account's launch at sign-in and desktop shortcut on to the per-user install, keeping the user's choice, and SHALL NOT ask the data question. Only when the entry and the copy each name nothing or a gone folder SHALL it clean up and ask as before. Otherwise, or on an error, it SHALL change nothing of these and SHALL NOT ask.
 
 #### Scenario: Same account has both installs
 - **WHEN** an administrator who also has a usable per-user install uninstalls the all-users install and approves the prompt
@@ -59,6 +59,10 @@ When the all-users uninstall runs in an account that has a usable per-user insta
 
 #### Scenario: Check fails
 - **WHEN** looking for the per-user install fails with an error
+- **THEN** the sign-in entry, the shortcut and the data stay, and no data question appears
+
+#### Scenario: Damaged per-user install
+- **WHEN** the entry or the saved copy names a per-user folder that is neither usable nor gone, such as one whose manifest can't be read
 - **THEN** the sign-in entry, the shortcut and the data stay, and no data question appears
 
 ### Requirement: Repair launch at sign-in after the all-users install is gone

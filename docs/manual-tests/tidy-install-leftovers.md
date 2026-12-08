@@ -39,12 +39,12 @@ For each sign-in state of TU1's per-user install (on; off in Navpaky; off in Tas
 
 ## 5.5 Updater-only folder in the wizard (design D2)
 
-1. As TU1, leave the per-user folder `%LOCALAPPDATA%\navpaky-app` holding only `Update.exe` and `packages` with a stale HKCU entry for it (the state after step 2 of 5.3, before the all-users copy starts). Run `c1`.
+1. Start from a checkpoint with **no all-users install** (otherwise the wizard locks to "For all users"). As TU2, install `0.1.0` through Velopack's setup into `%LOCALAPPDATA%\navpaky-app`, quit it, then delete its `current` folder and `Navpaky.exe` by hand, keeping `Update.exe`, `packages` and the HKCU entry. Run `c1`: the folder holds only the updater and packages, the entry names it, and no HKLM `Navpaky` entry exists.
 2. Run the `0.2.0` wizard.
 
 **Pass:** "For all users" is not disabled because of a per-user install; the Folder page doesn't say Navpaky is already installed and lets the folder change. Choosing that folder with "Just for me" shows no "not empty" message and no extra files; the install finishes and Navpaky starts from it; `c1` shows a complete install with its entry.
 
-3. Add a file `notes.txt` to an updater-only folder and pick it in the wizard. **Pass:** Next is disabled and the page says the folder is not empty.
+3. Add a file `notes.txt` to an updater-only folder and pick it in the wizard; then repeat with a file named `packages` instead of the folder. **Pass:** in both cases Next is disabled and the page says the folder is not empty.
 
 ## Results
 
