@@ -69,6 +69,15 @@ namespace Navpaky.Setup.Tests {
     }
 
     [Fact]
+    public void PackagesThatCannotBeCheckedAreRefused() {
+      _folders.Add(@"D:\Tools\Navpaky\Update.exe");
+      _folders.AddFolder(@"D:\Tools\Navpaky\packages");
+      _folders.Unchecked(@"D:\Tools\Navpaky\packages");
+
+      Assert.Equal(FolderVerdict.NotEmpty, Check(@"D:\Tools").Verdict);
+    }
+
+    [Fact]
     public void APackagesFolderWithoutTheUpdaterIsRefused() {
       _folders.Add(@"D:\Tools\Navpaky\packages\navpaky-app-0.1.0-full.nupkg");
 

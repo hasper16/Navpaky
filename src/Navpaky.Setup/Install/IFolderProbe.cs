@@ -18,6 +18,14 @@ namespace Navpaky.Setup.Install {
     /// <returns><see langword="true" /> when it exists.</returns>
     bool FileExists(string path);
 
+    /// <summary>Returns whether a path is a folder that isn't a link.</summary>
+    /// <param name="path">The full path.</param>
+    /// <returns>
+    /// <see langword="true" /> when it is; <see langword="false" /> when it isn't, is missing or
+    /// can't be checked.
+    /// </returns>
+    bool IsFolder(string path);
+
     /// <summary>
     /// Returns whether the user can create a file in the folder, or in its nearest existing
     /// parent when the folder doesn't exist yet.

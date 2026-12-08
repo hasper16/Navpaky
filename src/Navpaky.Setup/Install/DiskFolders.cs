@@ -22,6 +22,17 @@ namespace Navpaky.Setup.Install {
       return File.Exists(path);
     }
 
+    public bool IsFolder(string path) {
+      try {
+        FileAttributes attributes = File.GetAttributes(path);
+        return attributes.HasFlag(FileAttributes.Directory)
+            && !attributes.HasFlag(FileAttributes.ReparsePoint);
+      } catch (Exception e) when (e is IOException or UnauthorizedAccessException
+          or ArgumentException) {
+        return false;
+      }
+    }
+
     // Creates and deletes a probe file: folder rights and Controlled folder access both show.
     public bool CanWrite(string folder) {
       string? existing = folder;
