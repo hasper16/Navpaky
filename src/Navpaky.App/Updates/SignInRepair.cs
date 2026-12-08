@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using Navpaky.Win32;
 
 namespace Navpaky.App.Updates {
@@ -45,11 +46,12 @@ namespace Navpaky.App.Updates {
       }
 
       // Navpaky's settings switch writes the running app's path, the installers the launcher's.
-      foreach (string program in new[] { "Navpaky.exe", @"current\Navpaky.App.exe" }) {
-        string machineProgram = Path.Join(_machineRoot, program);
-        if (!_fileExists(machineProgram)) {
-          _passFrom(machineProgram, Path.Join(own.Root, "Navpaky.exe"));
-        }
+      string[] programs = ["Navpaky.exe", @"current\Navpaky.App.exe"];
+      IEnumerable<string> missing = programs
+          .Select(p => Path.Join(_machineRoot, p))
+          .Where(path => !_fileExists(path));
+      foreach (string machineProgram in missing) {
+        _passFrom(machineProgram, Path.Join(own.Root, "Navpaky.exe"));
       }
     }
   }
