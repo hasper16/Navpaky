@@ -47,7 +47,8 @@ namespace Navpaky.App.Updates {
         _entry.Delete();
       }
 
-      if (_saved.Read() is { } copy && _goneAt(copy.Location)) {
+      // Read again: another session may have saved a working install's copy meanwhile.
+      if (_saved.Read() is { } copy && _goneAt(copy.Location) && copy.Equals(_saved.Read())) {
         _saved.Delete();
       }
     }

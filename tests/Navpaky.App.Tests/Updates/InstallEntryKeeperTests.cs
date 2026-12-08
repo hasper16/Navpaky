@@ -493,6 +493,24 @@ namespace Navpaky.App.Tests.Updates {
       Assert.Null(_saved.Read());
     }
 
+    // Another session may save a working install's copy while the gone folder is checked.
+    [Fact]
+    public void ACopySavedDuringTheFolderCheckStays() {
+      InstallEntryValues gone = _entry.Read()!;
+      _saved.Save(gone);
+      _entry.Delete();
+      LeaveOnlyTheUpdater();
+      string other = Path.Join(_profile, "Other");
+      InstallEntry.Write(_keys, other);
+      InstallEntryValues working = _entry.Read()!;
+      _entry.Delete();
+      _atGone[1] = () => _saved.Save(working);
+
+      From(_machineRoot).Tidy();
+
+      Assert.Equal(working, _saved.Read());
+    }
+
     [Fact]
     public void NothingIsTidiedElevatedOrFromAnUncheckedFolder() {
       InstallEntryValues entry = _entry.Read()!;

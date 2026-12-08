@@ -224,6 +224,19 @@ namespace Navpaky.App.Tests.Updates {
     }
 
     [Fact]
+    public void AFolderInAProfileThatIsALinkIsNotGone() {
+      string target = Directory.CreateDirectory(Path.Join(_folder, "Elsewhere")).FullName;
+      string linkedProfile = Path.Join(_folder, "Linked");
+      CreateJunction(linkedProfile, target);
+      var personal = new PersonalInstall(
+          new RegistryRoot(Registry.CurrentUser, _keys), linkedProfile, _machineRoot);
+
+      Assert.False(personal.IsGone(Path.Join(linkedProfile, "Navpaky")));
+
+      Directory.Delete(linkedProfile);
+    }
+
+    [Fact]
     public void AFileWhereTheFolderShouldBeIsNotGone() {
       Directory.CreateDirectory(Path.GetDirectoryName(_root)!);
       File.WriteAllText(_root, string.Empty);

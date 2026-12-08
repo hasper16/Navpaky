@@ -1,3 +1,4 @@
+using System.IO;
 using Navpaky.App.Updates;
 using Velopack;
 using Xunit;
@@ -70,6 +71,55 @@ namespace Navpaky.App.Tests.Updates {
       Assert.Empty(_passed);
     }
 
+    [Fact]
+    public void OnlyAProgramThatIsSurelyMissingCountsAsMissing() {
+      DirectoryInfo folder = Directory.CreateTempSubdirectory("navpaky-tests");
+      try {
+        string program = Path.Join(folder.FullName, "Navpaky.exe");
+        Assert.True(SignInRepair.IsSurelyMissing(program));
+        Assert.True(SignInRepair.IsSurelyMissing(Path.Join(folder.FullName, "gone", "x.exe")));
+
+        File.WriteAllText(program, string.Empty);
+        Assert.False(SignInRepair.IsSurelyMissing(program));
+      } finally {
+        folder.Delete(recursive: true);
+      }
+    }
+
+    // File.Exists says false when the folder can't be read; the program may still be there.
+    [Fact]
+    public void AProgramInAFolderThatCannotBeReadIsNotMissing() {
+      DirectoryInfo folder = Directory.CreateTempSubdirectory("navpaky-tests");
+      var program = new FileInfo(Path.Join(folder.FullName, "Navpaky.exe"));
+      File.WriteAllText(program.FullName, string.Empty);
+      var folderSecurity = folder.GetAccessControl();
+      var programSecurity = program.GetAccessControl();
+      var noList = Deny(System.Security.AccessControl.FileSystemRights.ListDirectory);
+      var noAttributes = Deny(System.Security.AccessControl.FileSystemRights.ReadAttributes);
+      folderSecurity.AddAccessRule(noList);
+      programSecurity.AddAccessRule(noAttributes);
+      program.SetAccessControl(programSecurity);
+      folder.SetAccessControl(folderSecurity);
+      try {
+        Assert.False(File.Exists(program.FullName));
+        Assert.False(SignInRepair.IsSurelyMissing(program.FullName));
+      } finally {
+        folderSecurity.RemoveAccessRule(noList);
+        folder.SetAccessControl(folderSecurity);
+        programSecurity.RemoveAccessRule(noAttributes);
+        program.SetAccessControl(programSecurity);
+        folder.Delete(recursive: true);
+      }
+    }
+
+    private static System.Security.AccessControl.FileSystemAccessRule Deny(
+        System.Security.AccessControl.FileSystemRights rights) {
+      return new System.Security.AccessControl.FileSystemAccessRule(
+          System.Security.Principal.WindowsIdentity.GetCurrent().User!,
+          rights,
+          System.Security.AccessControl.AccessControlType.Deny);
+    }
+
     private SignInRepair Repair(string ownRoot, bool elevated = false) {
       return new SignInRepair(
           location => location == _root
@@ -78,8 +128,8 @@ namespace Navpaky.App.Tests.Updates {
           ownRoot,
           _machineRoot,
           elevated,
-          path => (path == _machineLauncher && _launcherExists)
-              || (path == _machineApp && _appExists),
+          path => !((path == _machineLauncher && _launcherExists)
+              || (path == _machineApp && _appExists)),
           (from, to) => _passed.Add($"{from} -> {to}"));
     }
   }

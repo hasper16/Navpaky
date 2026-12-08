@@ -11,22 +11,22 @@ namespace Navpaky.App.Updates {
     private readonly string _ownRoot;
     private readonly string _machineRoot;
     private readonly bool _elevated;
-    private readonly Func<string, bool> _fileExists;
+    private readonly Func<string, bool> _isMissing;
     private readonly Action<string, string> _passFrom;
 
-    // usableAt is PersonalInstall.At; passFrom is SignInLaunch.PassFrom.
+    // usableAt is PersonalInstall.At, isMissing IsSurelyMissing, passFrom SignInLaunch.PassFrom.
     public SignInRepair(
         Func<string?, InstalledCopy?> usableAt,
         string ownRoot,
         string machineRoot,
         bool elevated,
-        Func<string, bool> fileExists,
+        Func<string, bool> isMissing,
         Action<string, string> passFrom) {
       _usableAt = usableAt;
       _ownRoot = ownRoot;
       _machineRoot = machineRoot;
       _elevated = elevated;
-      _fileExists = fileExists;
+      _isMissing = isMissing;
       _passFrom = passFrom;
     }
 
@@ -36,8 +36,20 @@ namespace Navpaky.App.Updates {
           Program.InstallRoot(),
           MachineInstall.MachineRoot,
           Environment.IsPrivilegedProcess,
-          File.Exists,
+          IsSurelyMissing,
           new SignInLaunch().PassFrom);
+    }
+
+    // File.Exists says false when the folder can't be read, so only "not found" counts.
+    public static bool IsSurelyMissing(string path) {
+      try {
+        File.GetAttributes(path);
+        return false;
+      } catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) {
+        return true;
+      } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
+        return false;
+      }
     }
 
     public void Run() {
@@ -49,7 +61,7 @@ namespace Navpaky.App.Updates {
       string[] programs = ["Navpaky.exe", @"current\Navpaky.App.exe"];
       IEnumerable<string> missing = programs
           .Select(p => Path.Join(_machineRoot, p))
-          .Where(path => !_fileExists(path));
+          .Where(_isMissing);
       foreach (string machineProgram in missing) {
         _passFrom(machineProgram, Path.Join(own.Root, "Navpaky.exe"));
       }

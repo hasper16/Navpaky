@@ -62,7 +62,8 @@ namespace Navpaky.App.Updates {
         }
 
         string root = Normalize(location);
-        if (!IsUnderProfile(root)) {
+        if (!IsUnderProfile(root) || Attributes(_profile) is not { } profile
+            || !IsPlainFolder(profile)) {
           return false;
         }
 
