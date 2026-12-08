@@ -21,7 +21,7 @@
 
 ## 4. Manifest read errors (design D4)
 
-- [ ] 4.1 `PackageManifest.Read` writes a type-only trace line on each caught error and still returns `null`. Test first with a malformed manifest and a trace listener. Verify: the new test in `tests/Navpaky.Win32.Tests` passes and the line holds no path.
+- [x] 4.1 `PackageManifest.Read` writes a type-only trace line on each caught error and still returns `null`. Test first with a malformed manifest and a trace listener. Verify: the new test in `tests/Navpaky.Win32.Tests` passes and the line holds no path.
 
 ## 5. Integration checks
 

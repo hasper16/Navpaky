@@ -40,6 +40,27 @@ namespace Navpaky.Win32.Tests {
       Assert.Equal(new PackageManifest(id, version), PackageManifest.Read(_root));
     }
 
+    // The path can name the user profile, so only the type is traced (design D4 of
+    // tidy-install-leftovers).
+    [Fact]
+    public void AReadErrorLeavesATraceWithItsTypeOnly() {
+      Write("<package><metadata>");
+      using var log = new StringWriter(System.Globalization.CultureInfo.InvariantCulture);
+      using var listener = new System.Diagnostics.TextWriterTraceListener(
+          TextWriter.Synchronized(log));
+      System.Diagnostics.Trace.Listeners.Add(listener);
+      try {
+        Assert.Null(PackageManifest.Read(_root));
+      } finally {
+        System.Diagnostics.Trace.Listeners.Remove(listener);
+      }
+
+      listener.Flush();
+      Assert.Contains("manifest", log.ToString(), StringComparison.Ordinal);
+      Assert.Contains(nameof(System.Xml.XmlException), log.ToString(), StringComparison.Ordinal);
+      Assert.DoesNotContain(_root, log.ToString(), StringComparison.OrdinalIgnoreCase);
+    }
+
     [Fact]
     public void MalformedXmlIsNoManifest() {
       Write("<package><metadata>");
