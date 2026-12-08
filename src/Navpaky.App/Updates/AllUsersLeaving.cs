@@ -1,4 +1,7 @@
 using System.Diagnostics;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Security;
 
 namespace Navpaky.App.Updates {
   // The all-users uninstall hook's part for the account it runs in, which shares its sign-in
@@ -32,7 +35,8 @@ namespace Navpaky.App.Updates {
       InstalledCopy? personal;
       try {
         personal = _find() ?? _usableAt(_savedLocation());
-      } catch (Exception e) {
+      } catch (Exception e) when (e is IOException or UnauthorizedAccessException
+          or SecurityException or NotSupportedException) {
         Trace.WriteLine($"Navpaky could not look for a per-user install: {e.GetType().Name}");
         return;
       }
@@ -44,7 +48,8 @@ namespace Navpaky.App.Updates {
 
       try {
         _passOn(personal.Root);
-      } catch (Exception e) {
+      } catch (Exception e) when (e is IOException or UnauthorizedAccessException
+          or SecurityException or COMException) {
         Trace.WriteLine($"Navpaky could not pass its choices on: {e.GetType().Name}");
       }
     }
