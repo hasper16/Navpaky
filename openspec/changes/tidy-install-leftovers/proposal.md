@@ -9,6 +9,7 @@
 - **Orphan per-user entry.** At each unelevated start that may put an entry back (the all-users folder or a usable per-user install), Navpaky removes the current user's per-user Installed apps entry and its saved copy when the folder they name is provably gone: inside the profile, reached without links, and holding neither the launcher nor the app folder. An entry of a working install, an install being updated, or a folder that can't be checked is never removed.
 - **Updater-only folder.** The wizard counts the user's own entry as an install only when its folder holds the app, not just `Update.exe`. A folder that holds only Velopack's leftovers (the updater, the packages folder and its logs) is accepted as an empty target, so the wizard can install into it again.
 - **All-users uninstall beside a per-user install.** When the account whose uninstall hook runs has a usable per-user install, the all-users uninstall passes its sign-in entry and desktop shortcut on to the per-user install and doesn't ask the data question. Without one, it behaves as today.
+- **Sign-in repair at a per-user start.** When a usable per-user install starts unelevated and the user's sign-in entry names the all-users launcher, which no longer exists, the entry is pointed at the per-user launcher. A missing entry stays missing and Task Manager's choice stays. This covers an uninstall that another administrator approved.
 - **Manifest read errors.** `PackageManifest.Read` writes a trace line with the exception type only when it can't read the manifest.
 - Roadmap: a row for this change between I3 and I4.
 
@@ -22,7 +23,7 @@ None.
 
 ### Modified Capabilities
 
-- `auto-update`: removing an orphan per-user entry and its saved copy at start; the all-users uninstall keeps a per-user install's sign-in entry, shortcut and data ("Data after an all-users uninstall" changes).
+- `auto-update`: removing an orphan per-user entry and its saved copy at start; repairing launch at sign-in at a per-user start; the all-users uninstall keeps a per-user install's sign-in entry, shortcut and data ("Data after an all-users uninstall" changes).
 - `install-wizard`: an updater-only folder with a stale entry isn't an install and is accepted as a target.
 
 ## Impact

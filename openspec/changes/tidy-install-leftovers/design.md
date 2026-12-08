@@ -23,7 +23,7 @@ What the code and the I3 VM run show:
 
 **Non-Goals:**
 - Changing Velopack's own setup dialog, or stopping the all-users copy from creating the fallback folder (it comes from Velopack's locator; see Risks).
-- Covering another approver: when a standard user asks for the all-users uninstall and another administrator approves, the hook runs in the approver's account and can't see the requester's install (see Risks).
+- Changing another account's registry from the uninstall: when another administrator approves, the hook runs in the approver's account. The requester's sign-in entry is repaired at their next per-user start instead (D5).
 - Deleting leftover files. Only registry values are removed.
 - I4 (`update-all-users-beside-own-install`) and the removal of an older all-users copy.
 
@@ -84,7 +84,17 @@ A new small class, `AllUsersLeaving` (Navpaky.App), decides what the all-users u
 
 *Rejected:*
 - Deciding in the unelevated step before UAC and passing a flag: when another administrator approves, the flag would describe the requester while the hook acts on the approver's data.
-- Repairing the Run value at the next per-user start: the value would name a missing launcher until the user starts Navpaky by hand, so sign-in launch would silently stop.
+- Repairing the Run value only at the next per-user start: the value would name a missing launcher until the user starts Navpaky by hand, so sign-in launch would stop for the account that uninstalled. D5 adds that repair as a complement for the accounts the hook can't reach, not as a replacement.
+
+### D5. Repair the sign-in entry at a per-user start
+
+At each start, an unelevated Navpaky running from a usable per-user install (I3's put-back gate, without the all-users folder) checks the current user's Run value. If it is a string that names `MachineRoot\Navpaky.exe` (quoted or not, letter case ignored) and that launcher file is missing, it points the value at `<own root>\Navpaky.exe`. A missing value stays missing, and `StartupApproved` isn't touched, so "off in Task Manager" stays off. While the all-users launcher exists, nothing changes: the entry still works, and I3's D4 may have passed it there on purpose.
+
+This covers the account that asked for the uninstall when another administrator approved it, and any all-users install removed without our hook (files deleted by hand). It runs in the start's thread-pool task as its own step (order: tidy, put back, save, repair sign-in, then I3's D1); an error is traced by type and doesn't stop the other steps. Until that account starts its per-user Navpaky by hand once, launch at sign-in starts nothing.
+
+A new `SignInLaunch.PassFrom(fromExe, toExe)` in Navpaky.Win32 holds the comparison and the write, so the rule is tested with test hives.
+
+*Rejected:* checking HKLM for a left all-users install instead of the launcher file: a registered install with a missing launcher starts nothing either, and the file check is one call.
 
 ### D4. Trace on a manifest read error
 
@@ -95,7 +105,7 @@ A new small class, `AllUsersLeaving` (Navpaky.App), decides what the all-users u
 - [A tidy and a Velopack install or uninstall run at the same moment.] → The entry is deleted only if unchanged since the last check, and only when the launcher and `current` are both missing. A later Velopack install or update writes the entry again. The checks and the delete aren't atomic, as in I3.
 - [An install inside the profile is moved or renamed by hand.] → Its old entry names a folder without the app and is removed. The moved copy was already not listed correctly.
 - [The fallback folder keeps coming back.] → The all-users copy recreates `Update.exe` there through Velopack's locator, and Velopack's own setup still shows "already installed" with Repair. The wizard no longer trips over it, and Repair works. Avoiding the folder would need a change to how the all-users copy uses Velopack's update manager; not in this change.
-- [Another administrator approves the all-users uninstall.] → The hook acts on the approver's account, as the spec already says. The requester's per-user install keeps its files and data, but a Run value that names the all-users launcher stops working until they turn sign-in on again in Navpaky. Recorded as a limit; a start-time repair could follow if the owner wants it.
+- [Another administrator approves the all-users uninstall.] → The hook acts on the approver's account, as the spec already says. The requester's per-user install keeps its files and data; its Run value is repaired at its next start (D5), but until the user starts it by hand once, sign-in launch starts nothing.
 - [The approver's per-user install is unlisted and was never saved.] → The hook can't find it and asks the data question as today. "No" keeps the data.
 - [Windows or Velopack behaves differently than the source suggests.] → The VM checks cover the power-loss orphan, the updater-only folder in the wizard, and the all-users uninstall with and without a per-user install.
 

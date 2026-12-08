@@ -61,6 +61,25 @@ When the all-users uninstall runs in an account that has a usable per-user insta
 - **WHEN** looking for the per-user install fails with an error
 - **THEN** the sign-in entry, the shortcut and the data stay, and no data question appears
 
+### Requirement: Repair launch at sign-in after the all-users install is gone
+At each start, an unelevated Navpaky running from a usable per-user install SHALL point the current user's launch at sign-in to its own launcher when the entry names the all-users launcher and that launcher no longer exists. It SHALL NOT create a missing entry, SHALL NOT change a choice made in Task Manager, and SHALL NOT change an entry while the all-users launcher exists.
+
+#### Scenario: Another administrator approved the uninstall
+- **WHEN** the all-users install was uninstalled with another administrator's approval, this user's sign-in entry names the removed all-users launcher, and this user starts the per-user Navpaky
+- **THEN** at the next sign-in the per-user Navpaky starts
+
+#### Scenario: Off in Task Manager
+- **WHEN** the entry names the removed all-users launcher and is turned off in Task Manager
+- **THEN** it names the per-user launcher afterwards and stays off
+
+#### Scenario: No entry
+- **WHEN** there is no sign-in entry
+- **THEN** none is created
+
+#### Scenario: All-users install still there
+- **WHEN** the entry names the all-users launcher and that launcher exists
+- **THEN** the entry isn't changed
+
 ## MODIFIED Requirements
 
 ### Requirement: Data after an all-users uninstall

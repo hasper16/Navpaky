@@ -15,6 +15,8 @@
 ## 3. All-users uninstall beside a per-user install (design D3)
 
 - [ ] 3.1 Test first: `AllUsersLeaving` for each row of D3's table: found from the entry, found from the saved copy only, none, and an error. With a found install it passes sign-in and the shortcut on and asks nothing; with none it cleans up and asks; on an error it does neither. Verify: the new tests in `tests/Navpaky.App.Tests` pass.
+- [ ] 3.3 Test first: `SignInLaunch.PassFrom(fromExe, toExe)` with test hives replaces a string value naming `fromExe` (quoted or not, any case) and leaves a missing value, another program's value, a non-string value and `StartupApproved` alone. Verify: the new tests in `tests/Navpaky.Win32.Tests` pass.
+- [ ] 3.4 Test first: the start-time sign-in repair (design D5) runs only from a usable per-user install, unelevated, and only when the all-users launcher is missing; it is its own step in `InstallEntryStartup` after save. Verify: the new tests in `tests/Navpaky.App.Tests` pass.
 - [ ] 3.2 Wire it into `Program.Uninstall` for `machine: true`, after `MachineHooks.BeforeUninstall`, in place of `uninstaller.Run()`. Verify: `dotnet build` passes and the VM check 5.4 covers the wiring.
 
 ## 4. Manifest read errors (design D4)
@@ -26,7 +28,7 @@
 - [ ] 5.1 Run the full checks. Verify: `dotnet format Navpaky.slnx --verify-no-changes`, `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build` pass.
 - [ ] 5.2 Write `docs/manual-tests/tidy-install-leftovers.md` with the VM checks 5.3–5.5 (steps, evidence as counts and hashes, undo). Verify: the file exists and names each check; the orchestrator runs them.
 - [ ] 5.3 VM, orphan: power off the VM inside a D3 removal (as I3's 6.7), then start the all-users copy. Verify: the per-user row is gone from Installed apps, the saved copy is gone, the folder with only the updater stays; a working per-user install beside it keeps its entry across a start and an in-app update.
-- [ ] 5.4 VM, all-users uninstall: an administrator with a per-user install (sign-in on, off, off in Task Manager; desktop shortcut into `MachineRoot`) uninstalls the all-users install, also with their per-user entry lost after an all-users setup; then an administrator without one. Verify: D3's table, no data question in the first case, the data unchanged (hashes), and the per-user copy starts at the next sign-in when it was on.
+- [ ] 5.4 VM, all-users uninstall: an administrator with a per-user install (sign-in on, off, off in Task Manager; desktop shortcut into `MachineRoot`) uninstalls the all-users install, also with their per-user entry lost after an all-users setup; then an administrator without one; then a standard user with a per-user install whose uninstall another administrator approves. Verify: D3's table, no data question in the first case, the data unchanged (hashes), the per-user copy starts at the next sign-in when it was on; for the standard user, after one start by hand of the per-user copy (D5), its Run value names the per-user launcher and the next sign-in starts it.
 - [ ] 5.5 VM, wizard: with a stale entry and the updater-only fallback folder, run the wizard. Verify: the mode isn't locked, the install into that folder succeeds and the app starts; a folder with an extra file is refused.
 - [ ] 5.6 Record any check that needs a person in `docs/manual-tests/deferred-by-hand.md` under this change. Verify: the section exists or the PR says none was needed.
 
