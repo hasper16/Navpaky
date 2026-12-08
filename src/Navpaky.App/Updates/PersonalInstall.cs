@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using Navpaky.App.Onboarding;
 using Navpaky.Win32;
@@ -51,15 +52,69 @@ namespace Navpaky.App.Updates {
       }
     }
 
+    // The folder of a per-user install that was removed, so its entry may go (design D1 of
+    // tidy-install-leftovers). Only the profile is sure to be mounted, a link's target may be
+    // offline, and Velopack's uninstall can't delete the updater it runs from.
+    public bool IsGone(string? location) {
+      try {
+        if (location is null || !Path.IsPathFullyQualified(location)) {
+          return false;
+        }
+
+        string root = Normalize(location);
+        if (!IsUnderProfile(root)) {
+          return false;
+        }
+
+        for (string? folder = Path.GetDirectoryName(root);
+            folder is not null && !SameRoot(folder, _profile);
+            folder = Path.GetDirectoryName(folder)) {
+          if (Attributes(folder) is { } found && !IsPlainFolder(found)) {
+            return false;
+          }
+        }
+
+        return Attributes(root) switch {
+          null => true,
+          { } found when IsPlainFolder(found) => !HoldsApp(root),
+          _ => false,
+        };
+      } catch (Exception e) when (e is IOException or UnauthorizedAccessException
+          or ArgumentException) {
+        return false;
+      }
+    }
+
     private static string Normalize(string path) {
       return Path.TrimEndingDirectorySeparator(Path.GetFullPath(path));
+    }
+
+    // Null when nothing is there; any other error is thrown.
+    private static FileAttributes? Attributes(string path) {
+      try {
+        return File.GetAttributes(path);
+      } catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException) {
+        return null;
+      }
+    }
+
+    private static bool IsPlainFolder(FileAttributes attributes) {
+      return attributes.HasFlag(FileAttributes.Directory)
+          && !attributes.HasFlag(FileAttributes.ReparsePoint);
+    }
+
+    // Listed rather than probed: File.Exists says false when the folder can't be read.
+    private static bool HoldsApp(string root) {
+      return Directory.EnumerateFileSystemEntries(root).Select(Path.GetFileName).Any(name =>
+          name is not null
+          && (name.Equals("Navpaky.exe", StringComparison.OrdinalIgnoreCase)
+              || name.Equals("current", StringComparison.OrdinalIgnoreCase)));
     }
 
     // Other users can write to a folder outside the profile, or behind a link, and may have
     // installed into it too.
     private bool IsOwnFolder(string root) {
-      if (_profile is null || SameRoot(root, _machineRoot) || SameRoot(root, _profile)
-          || !AppLocation.IsInside(_profile, root)) {
+      if (!IsUnderProfile(root)) {
         return false;
       }
 
@@ -72,6 +127,12 @@ namespace Navpaky.App.Updates {
       }
 
       return true;
+    }
+
+    [MemberNotNullWhen(true, nameof(_profile))]
+    private bool IsUnderProfile(string root) {
+      return _profile is not null && !SameRoot(root, _machineRoot) && !SameRoot(root, _profile)
+          && AppLocation.IsInside(_profile, root);
     }
   }
 }

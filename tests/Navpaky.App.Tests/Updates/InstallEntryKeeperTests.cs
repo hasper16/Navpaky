@@ -19,7 +19,9 @@ namespace Navpaky.App.Tests.Updates {
     private readonly UserInstallEntry _entry;
     private readonly SavedInstallEntry _saved;
     private readonly Dictionary<int, Action> _atCheck = [];
+    private readonly Dictionary<int, Action> _atGone = [];
     private int _checks;
+    private int _goneChecks;
 
     public InstallEntryKeeperTests() {
       _profile = Directory.CreateDirectory(Path.Join(_folder, "Invented")).FullName;
@@ -415,12 +417,100 @@ namespace Navpaky.App.Tests.Updates {
       Assert.Equal(newer, _saved.Read());
     }
 
+    [Fact]
+    public void AStartRemovesAnOrphanEntryAndItsCopy() {
+      _saved.Save(_entry.Read()!);
+      LeaveOnlyTheUpdater();
+
+      From(_machineRoot).Tidy();
+
+      Assert.Null(_entry.Read());
+      Assert.Null(_saved.Read());
+    }
+
+    [Fact]
+    public void AWorkingInstallKeepsItsEntryAndCopy() {
+      InstallEntryValues entry = _entry.Read()!;
+      _saved.Save(entry);
+
+      From(_machineRoot).Tidy();
+      From(_root).Tidy();
+
+      Assert.Equal(entry, _entry.Read());
+      Assert.Equal(entry, _saved.Read());
+    }
+
+    [Theory]
+    [InlineData("UninstallString")]
+    [InlineData("DisplayIcon")]
+    [InlineData("InstallLocation")]
+    public void AMixedOrIncompleteEntryIsLeftToThePutBack(string name) {
+      LeaveOnlyTheUpdater();
+      Change(name, name == "InstallLocation" ? null : ValueOf(_machineRoot, name));
+      using RegistryKey before = Registry.CurrentUser.OpenSubKey(
+          $@"{_keys}\{InstallEntry.Key}")!;
+      int values = before.ValueCount;
+
+      From(_machineRoot).Tidy();
+
+      using RegistryKey after = Registry.CurrentUser.OpenSubKey(
+          $@"{_keys}\{InstallEntry.Key}")!;
+      Assert.Equal(values, after.ValueCount);
+    }
+
+    [Fact]
+    public void AnEntryOutsideTheProfileStays() {
+      string outside = Path.Join(_folder, "Elsewhere", "Navpaky");
+      InstallEntry.Write(_keys, outside);
+      InstallEntryValues entry = _entry.Read()!;
+
+      From(_machineRoot).Tidy();
+
+      Assert.Equal(entry, _entry.Read());
+    }
+
+    [Fact]
+    public void AnEntryThatChangesBeforeTheDeleteStays() {
+      LeaveOnlyTheUpdater();
+      string other = Path.Join(_profile, "Other");
+      _atGone[1] = () => InstallEntry.Write(_keys, other);
+
+      From(_machineRoot).Tidy();
+
+      Assert.Equal(other, _entry.Read()!.Location);
+    }
+
+    [Fact]
+    public void ACopyOfAGoneFolderGoesEvenWithoutAnEntry() {
+      _saved.Save(_entry.Read()!);
+      _entry.Delete();
+      LeaveOnlyTheUpdater();
+
+      From(_machineRoot).Tidy();
+
+      Assert.Null(_saved.Read());
+    }
+
+    [Fact]
+    public void NothingIsTidiedElevatedOrFromAnUncheckedFolder() {
+      InstallEntryValues entry = _entry.Read()!;
+      _saved.Save(entry);
+      LeaveOnlyTheUpdater();
+
+      From(_machineRoot, elevated: true).Tidy();
+      From(Path.Join(_folder, "bin")).Tidy();
+
+      Assert.Equal(entry, _entry.Read());
+      Assert.Equal(entry, _saved.Read());
+    }
+
     private static object ValueOf(string root, string name) {
       return InstallEntry.Values(root, "0.2.0").Single(value => value.Name == name).Value;
     }
 
     private InstallEntryKeeper From(string ownRoot, bool elevated = false) {
       _checks = 0;
+      _goneChecks = 0;
       PersonalInstall personal = Personal();
       return new InstallEntryKeeper(
           _entry,
@@ -436,6 +526,14 @@ namespace Navpaky.App.Tests.Updates {
 
             return personal.At(location);
           },
+          location => {
+            _goneChecks++;
+            if (_atGone.TryGetValue(_goneChecks, out Action? race)) {
+              race();
+            }
+
+            return personal.IsGone(location);
+          },
           _machineRoot,
           ownRoot,
           elevated);
@@ -443,6 +541,12 @@ namespace Navpaky.App.Tests.Updates {
 
     private PersonalInstall Personal() {
       return new PersonalInstall(_user, _profile, _machineRoot);
+    }
+
+    // What a power loss inside Velopack's uninstall leaves: the updater it ran from.
+    private void LeaveOnlyTheUpdater() {
+      Directory.Delete(Path.Join(_root, "current"), recursive: true);
+      File.Delete(Path.Join(_root, "Navpaky.exe"));
     }
 
     private InstallEntryValues SaveThenLose(string lost) {

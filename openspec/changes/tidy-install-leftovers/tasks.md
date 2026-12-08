@@ -2,9 +2,9 @@
 
 ## 1. Orphan per-user entry (design D1)
 
-- [ ] 1.1 Test first: a "gone" check for a per-user root (design D1 rules 1–3). With temp folders under a fake profile, cover: missing root; root with only `Update.exe` and `packages`; root with the launcher only; root with `current` only; a root outside the profile; `MachineRoot`; the profile itself; a junction on the path; an ancestor that can't be read. Verify: the new tests in `tests/Navpaky.App.Tests` pass, and only the first two count as gone.
-- [ ] 1.2 Test first: `InstallEntryKeeper.Tidy` with test hives. Removes an expected-form entry whose root is gone; leaves a working entry, a lost or mixed entry, an entry outside the profile, and one that changes between the check and the delete; deletes a saved copy whose root is gone and keeps one whose root is usable; does nothing elevated or outside the put-back gate. Verify: the new tests pass.
-- [ ] 1.3 Test first: `InstallEntryStartup` runs tidy, put back, save, in that order, and an error in tidy doesn't stop the others (type-only trace). Wire it in `ThisPc.InstallEntryStartup`. Verify: the new tests pass.
+- [x] 1.1 Test first: a "gone" check for a per-user root (design D1 rules 1–3). With temp folders under a fake profile, cover: missing root; root with only `Update.exe` and `packages`; root with the launcher only; root with `current` only; a root outside the profile; `MachineRoot`; the profile itself; a junction on the path; an ancestor that can't be read. Verify: the new tests in `tests/Navpaky.App.Tests` pass, and only the first two count as gone.
+- [x] 1.2 Test first: `InstallEntryKeeper.Tidy` with test hives. Removes an expected-form entry whose root is gone; leaves a working entry, a lost or mixed entry, an entry outside the profile, and one that changes between the check and the delete; deletes a saved copy whose root is gone and keeps one whose root is usable; does nothing elevated or outside the put-back gate. Verify: the new tests pass.
+- [x] 1.3 Test first: `InstallEntryStartup` runs tidy, put back, save, in that order, and an error in tidy doesn't stop the others (type-only trace). Wire it in `ThisPc.InstallEntryStartup`. Verify: the new tests pass.
 
 ## 2. Updater-only folder in the wizard (design D2)
 
