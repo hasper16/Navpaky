@@ -98,5 +98,19 @@ namespace Navpaky.Win32 {
         run.SetValue(_name, $"\"{exePath}\"", RegistryValueKind.String);
       }
     }
+
+    /// <summary>
+    /// Changes which program starts at sign-in only if the entry starts a given one, and keeps the
+    /// user's choice as <see cref="PassTo" /> does.
+    /// </summary>
+    /// <param name="fromExe">The program the entry must start, quoted or not, in any case.</param>
+    /// <param name="toExe">The program Windows starts from now on.</param>
+    public void PassFrom(string fromExe, string toExe) {
+      using RegistryKey? run = _hive.OpenSubKey(RunKey, writable: true);
+      if (run?.GetValue(_name) is string value
+          && value.Trim('"').Equals(fromExe, StringComparison.OrdinalIgnoreCase)) {
+        run.SetValue(_name, $"\"{toExe}\"", RegistryValueKind.String);
+      }
+    }
   }
 }

@@ -24,11 +24,15 @@ namespace Navpaky.App.Updates {
           Environment.IsPrivilegedProcess);
     }
 
+    public static SavedInstallEntry SavedInstallEntry() {
+      return new SavedInstallEntry(_user);
+    }
+
     public static InstallEntryKeeper InstallEntryKeeper() {
       PersonalInstall personal = PersonalInstall();
       return new InstallEntryKeeper(
           new UserInstallEntry(_user),
-          new SavedInstallEntry(_user),
+          SavedInstallEntry(),
           personal.At,
           personal.IsGone,
           MachineInstall.MachineRoot,
@@ -51,7 +55,8 @@ namespace Navpaky.App.Updates {
     public static InstallEntryStartup InstallEntryStartup() {
       InstallEntryKeeper keeper = InstallEntryKeeper();
       return new InstallEntryStartup(
-          [keeper.Tidy, keeper.PutBack, keeper.Save], DuplicateInstalls().Find);
+          [keeper.Tidy, keeper.PutBack, keeper.Save, SignInRepair.ForThisInstall().Run],
+          DuplicateInstalls().Find);
     }
 
     private static Func<TimeSpan, bool> StartUpdater(ProcessStartInfo start) {

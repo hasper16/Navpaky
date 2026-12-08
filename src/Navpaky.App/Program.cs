@@ -134,7 +134,13 @@ namespace Navpaky.App {
           () => new UserDesktopShortcut().Remove(InstallRoot()),
           AskDeleteData);
       if (machine) {
-        uninstaller.Run();
+        PersonalInstall personal = ThisPc.PersonalInstall();
+        new AllUsersLeaving(
+            personal.Find,
+            () => ThisPc.SavedInstallEntry().Read()?.Location,
+            personal.At,
+            PassToPersonal,
+            uninstaller).Run();
         return;
       }
 
@@ -146,6 +152,12 @@ namespace Navpaky.App {
           uninstaller,
           Environment.GetEnvironmentVariable(PersonalUninstaller.KeepDataVariable) is not null)
           .Run();
+    }
+
+    // The hook runs on Main's STA thread, which the shortcut needs.
+    private static void PassToPersonal(string personalRoot) {
+      new SignInLaunch().PassTo(Path.Join(personalRoot, "Navpaky.exe"));
+      UserDesktopShortcut.PassTo(MachineInstall.MachineRoot, personalRoot);
     }
 
     // Velopack shows "removal complete" once this hook returns, so the hook waits for the
