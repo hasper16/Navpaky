@@ -43,7 +43,7 @@ namespace Navpaky.App.Updates {
         entry = _entryLocation();
         saved = _savedLocation();
       } catch (Exception e) when (e is IOException or UnauthorizedAccessException
-          or SecurityException or NotSupportedException) {
+          or SecurityException or NotSupportedException or InvalidDataException) {
         Trace.WriteLine($"Navpaky could not look for a per-user install: {e.GetType().Name}");
         return;
       }

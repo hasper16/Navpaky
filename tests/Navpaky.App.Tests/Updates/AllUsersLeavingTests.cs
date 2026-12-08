@@ -68,6 +68,14 @@ namespace Navpaky.App.Tests.Updates {
       Assert.Empty(_steps);
     }
 
+    // A damaged copy may still name a per-user install that uses the data.
+    [Fact]
+    public void WhenTheCopyIsDamagedNothingChanges() {
+      Leaving(entry: () => null, saved: () => throw new InvalidDataException("invented")).Run();
+
+      Assert.Empty(_steps);
+    }
+
     [Fact]
     public void WhenTheCopyCannotBeReadNothingChanges() {
       Leaving(entry: () => null, saved: () => throw new NotSupportedException("invented")).Run();

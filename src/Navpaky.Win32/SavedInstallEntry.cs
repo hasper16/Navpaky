@@ -1,3 +1,4 @@
+using System.IO;
 using Microsoft.Win32;
 
 namespace Navpaky.Win32 {
@@ -32,6 +33,26 @@ namespace Navpaky.Win32 {
     /// </returns>
     public InstallEntryValues? Read() {
       return ReadJson() is { } json ? InstallEntryValues.Parse(json) : null;
+    }
+
+    /// <summary>
+    /// Returns the install root the saved copy names.
+    /// </summary>
+    /// <returns>
+    /// The unchecked root, or <see langword="null" /> when there is no copy.
+    /// </returns>
+    /// <exception cref="InvalidDataException">
+    /// There is a copy, but it isn't complete, so the root it names can't be trusted.
+    /// </exception>
+    public string? Location() {
+      using RegistryKey? key = _hive.OpenSubKey(_key);
+      object? value = key?.GetValue(_name);
+      if (value is null) {
+        return null;
+      }
+
+      return (value is string json ? InstallEntryValues.Parse(json)?.Location : null)
+          ?? throw new InvalidDataException("The saved install entry is damaged.");
     }
 
     /// <summary>

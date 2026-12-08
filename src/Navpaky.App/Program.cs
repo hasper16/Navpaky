@@ -137,7 +137,7 @@ namespace Navpaky.App {
         PersonalInstall personal = ThisPc.PersonalInstall();
         new AllUsersLeaving(
             ThisPc.UserInstallEntry().Location,
-            () => ThisPc.SavedInstallEntry().Read()?.Location,
+            ThisPc.SavedInstallEntry().Location,
             personal.At,
             personal.IsGone,
             PassToPersonal,

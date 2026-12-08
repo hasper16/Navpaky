@@ -62,7 +62,7 @@ When the all-users uninstall runs in an account that has a usable per-user insta
 - **THEN** the sign-in entry, the shortcut and the data stay, and no data question appears
 
 #### Scenario: Damaged per-user install
-- **WHEN** the entry or the saved copy names a per-user folder that is neither usable nor gone, such as one whose manifest can't be read
+- **WHEN** the entry or the saved copy names a per-user folder that is neither usable nor gone, such as one whose manifest can't be read, or the saved copy is there but damaged
 - **THEN** the sign-in entry, the shortcut and the data stay, and no data question appears
 
 ### Requirement: Repair launch at sign-in after the all-users install is gone
