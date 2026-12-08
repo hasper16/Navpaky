@@ -66,11 +66,15 @@ When the all-users uninstall runs in an account that has a usable per-user insta
 - **THEN** the sign-in entry, the shortcut and the data stay, and no data question appears
 
 ### Requirement: Repair launch at sign-in after the all-users install is gone
-At each start, an unelevated Navpaky running from a usable per-user install SHALL point the current user's launch at sign-in to its own launcher when the entry names the all-users launcher and that launcher no longer exists. It SHALL NOT create a missing entry, SHALL NOT change a choice made in Task Manager, and SHALL NOT change an entry while the all-users launcher exists.
+At each start, an unelevated Navpaky running from a usable per-user install SHALL point the current user's launch at sign-in to its own launcher when the entry names a program of the all-users install (its launcher, or its app as Navpaky's settings write it) and that program no longer exists. It SHALL NOT create a missing entry, SHALL NOT change a choice made in Task Manager, and SHALL NOT change an entry while the program it names exists.
 
 #### Scenario: Another administrator approved the uninstall
 - **WHEN** the all-users install was uninstalled with another administrator's approval, this user's sign-in entry names the removed all-users launcher, and this user starts the per-user Navpaky
 - **THEN** at the next sign-in the per-user Navpaky starts
+
+#### Scenario: Turned on in Navpaky's settings
+- **WHEN** this user turned launch at sign-in on in the all-users Navpaky's settings, so the entry names the all-users app, the all-users install was uninstalled with another administrator's approval, and this user starts the per-user Navpaky
+- **THEN** the entry names the per-user launcher and at the next sign-in the per-user Navpaky starts
 
 #### Scenario: Off in Task Manager
 - **WHEN** the entry names the removed all-users launcher and is turned off in Task Manager

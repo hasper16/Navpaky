@@ -2,7 +2,7 @@ using System.IO;
 using Navpaky.Win32;
 
 namespace Navpaky.App.Updates {
-  // Points a sign-in entry that names a removed all-users launcher at this per-user install, at its
+  // Points a sign-in entry that names a removed all-users program at this per-user install, at its
   // start (design D5 of tidy-install-leftovers). The uninstall hook can reach only the approver's
   // account, and files deleted by hand run no hook at all.
   internal sealed class SignInRepair {
@@ -44,9 +44,12 @@ namespace Navpaky.App.Updates {
         return;
       }
 
-      string machineLauncher = Path.Join(_machineRoot, "Navpaky.exe");
-      if (!_fileExists(machineLauncher)) {
-        _passFrom(machineLauncher, Path.Join(own.Root, "Navpaky.exe"));
+      // Navpaky's settings switch writes the running app's path, the installers the launcher's.
+      foreach (string program in new[] { "Navpaky.exe", @"current\Navpaky.App.exe" }) {
+        string machineProgram = Path.Join(_machineRoot, program);
+        if (!_fileExists(machineProgram)) {
+          _passFrom(machineProgram, Path.Join(own.Root, "Navpaky.exe"));
+        }
       }
     }
   }

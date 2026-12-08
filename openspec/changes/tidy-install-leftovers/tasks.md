@@ -17,6 +17,7 @@
 - [x] 3.1 Test first: `AllUsersLeaving` for each row of D3's table: found from the entry, found from the saved copy only, none, and an error. With a found install it passes sign-in and the shortcut on and asks nothing; with none it cleans up and asks; on an error it does neither. Verify: the new tests in `tests/Navpaky.App.Tests` pass.
 - [x] 3.3 Test first: `SignInLaunch.PassFrom(fromExe, toExe)` with test hives replaces a string value naming `fromExe` (quoted or not, any case) and leaves a missing value, another program's value, a non-string value and `StartupApproved` alone. Verify: the new tests in `tests/Navpaky.Win32.Tests` pass.
 - [x] 3.4 Test first: the start-time sign-in repair (design D5) runs only from a usable per-user install, unelevated, and only when the all-users launcher is missing; it is its own step in `InstallEntryStartup` after save. Verify: the new tests in `tests/Navpaky.App.Tests` pass.
+- [ ] 3.5 Test first: the sign-in repair (design D5) also takes over an entry naming the all-users app (`MachineRoot\current\Navpaky.App.exe`, as Navpaky's settings switch writes it) when that file is missing, and leaves it while it exists. Verify: the new tests in `tests/Navpaky.App.Tests` pass and the VM check 5.4 step 5 passes.
 - [x] 3.2 Wire it into `Program.Uninstall` for `machine: true`, after `MachineHooks.BeforeUninstall`, in place of `uninstaller.Run()`. Verify: `dotnet build` passes and the VM check 5.4 covers the wiring.
 
 ## 4. Manifest read errors (design D4)
