@@ -25,14 +25,14 @@
 
 ## 5. Integration checks
 
-- [ ] 5.1 Run the full checks. Verify: `dotnet format Navpaky.slnx --verify-no-changes`, `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build` pass.
-- [ ] 5.2 Write `docs/manual-tests/tidy-install-leftovers.md` with the VM checks 5.3–5.5 (steps, evidence as counts and hashes, undo). Verify: the file exists and names each check; the orchestrator runs them.
+- [x] 5.1 Run the full checks. Verify: `dotnet format Navpaky.slnx --verify-no-changes`, `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build` pass.
+- [x] 5.2 Write `docs/manual-tests/tidy-install-leftovers.md` with the VM checks 5.3–5.5 (steps, evidence as counts and hashes, undo). Verify: the file exists and names each check; the orchestrator runs them.
 - [ ] 5.3 VM, orphan: power off the VM inside a D3 removal (as I3's 6.7), then start the all-users copy. Verify: the per-user row is gone from Installed apps, the saved copy is gone, the folder with only the updater stays; a working per-user install beside it keeps its entry across a start and an in-app update.
 - [ ] 5.4 VM, all-users uninstall: an administrator with a per-user install (sign-in on, off, off in Task Manager; desktop shortcut into `MachineRoot`) uninstalls the all-users install, also with their per-user entry lost after an all-users setup; then an administrator without one; then a standard user with a per-user install whose uninstall another administrator approves. Verify: D3's table, no data question in the first case, the data unchanged (hashes), the per-user copy starts at the next sign-in when it was on; for the standard user, after one start by hand of the per-user copy (D5), its Run value names the per-user launcher and the next sign-in starts it.
 - [ ] 5.5 VM, wizard: with a stale entry and the updater-only fallback folder, run the wizard. Verify: the mode isn't locked, the install into that folder succeeds and the app starts; a folder with an extra file is refused.
-- [ ] 5.6 Record any check that needs a person in `docs/manual-tests/deferred-by-hand.md` under this change. Verify: the section exists or the PR says none was needed.
+- [x] 5.6 Record any check that needs a person in `docs/manual-tests/deferred-by-hand.md` under this change. Verify: the section exists or the PR says none was needed. None needed: every check that needs a person runs in the VM checks 5.3-5.5.
 
 ## 6. Review
 
-- [ ] 6.1 Run `/ponytail-review branch`. Fix each must-fix finding, or say in the PR why it stays. Repeat 5.1 and any VM check a fix could affect. Verify: the PR lists how each finding was handled.
-- [ ] 6.2 After the last code commit, run `security-audit` in guidance mode on the branch diff, covering D1's delete conditions and D3's elevated reads and Run-value write. Record it in the PR body as `docs/agents/orchestration.md` requires. Verify: the PR body has the four template lines.
+- [x] 6.1 Run `/ponytail-review branch`. Fix each must-fix finding, or say in the PR why it stays. Repeat 5.1 and any VM check a fix could affect. Verify: the PR lists how each finding was handled.
+- [x] 6.2 After the last code commit, run `security-audit` in guidance mode on the branch diff, covering D1's delete conditions and D3's elevated reads and Run-value write. Record it in the PR body as `docs/agents/orchestration.md` requires. Verify: the PR body has the four template lines.
