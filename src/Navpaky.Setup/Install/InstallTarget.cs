@@ -9,6 +9,11 @@ namespace Navpaky.Setup.Install {
     private static readonly HashSet<string> _installNames = new(
         ["current", "packages", "Update.exe", "Navpaky.exe"], StringComparer.OrdinalIgnoreCase);
 
+    // What an all-users Navpaky leaves in Velopack's fallback folder, which is also its default
+    // per-user root (design D2 of tidy-install-leftovers).
+    private static readonly HashSet<string> _leftoverNames = new(
+        ["packages", "Update.exe"], StringComparer.OrdinalIgnoreCase);
+
     public static FolderCheck Check(
         string pick,
         string? existingInstall,
@@ -31,6 +36,12 @@ namespace Navpaky.Setup.Install {
           Verdict(folder, data, neededBytes, folders, listed: extras is not null, forAllUsers),
           existingInstall is not null || forAllUsers,
           extras ?? []);
+    }
+
+    // The updater alone isn't an install: an all-users install can put one into the profile.
+    public static bool HoldsNavpaky(string folder, IFolderProbe folders) {
+      return folders.FileExists(Path.Join(folder, "Update.exe"))
+          && folders.FileExists(Path.Join(folder, "current", "Navpaky.App.exe"));
     }
 
     // The entries the setup would delete with the install it replaces; null when unlisted.
@@ -58,7 +69,8 @@ namespace Navpaky.Setup.Install {
         return FolderVerdict.NotWritable;
       }
 
-      if (folders.HasEntries(folder) && !HoldsNavpaky(folder, folders)) {
+      if (folders.HasEntries(folder) && !HoldsNavpaky(folder, folders)
+          && !HoldsOnlyLeftovers(folder, folders)) {
         return FolderVerdict.NotEmpty;
       }
 
@@ -79,9 +91,8 @@ namespace Navpaky.Setup.Install {
           : Path.Join(pick, _folderName);
     }
 
-    private static bool HoldsNavpaky(string folder, IFolderProbe folders) {
-      return folders.FileExists(Path.Join(folder, "Update.exe"))
-          && folders.FileExists(Path.Join(folder, "current", "Navpaky.App.exe"));
+    private static bool HoldsOnlyLeftovers(string folder, IFolderProbe folders) {
+      return folders.Entries(folder)?.All(_leftoverNames.Contains) ?? false;
     }
 
     private static bool Overlaps(string a, string b) {

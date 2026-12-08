@@ -8,9 +8,9 @@
 
 ## 2. Updater-only folder in the wizard (design D2)
 
-- [ ] 2.1 Read Velopack 1.2.161's locator and logging source and record in design D2 the exact names it writes into the fallback folder (updater, packages folder, log files). Verify: D2 names them, with the source files.
-- [ ] 2.2 Test first: `InstallLookup.Existing` ignores the user's entry when its folder holds `Update.exe` but not `current\Navpaky.App.exe`, then falls through to the all-users entry and the remembered folder; the all-users rule is unchanged. Share the "holds Navpaky" check with `InstallTarget`. Verify: the new tests in `tests/Navpaky.Setup.Tests` pass.
-- [ ] 2.3 Test first: `InstallTarget.Check` accepts a folder that holds only the names from 2.1 (no extras listed, verdict as for an empty folder) and still refuses one with any other entry. Verify: the new tests pass.
+- [x] 2.1 Read Velopack 1.2.161's locator and logging source and record in design D2 the exact names it writes into the fallback folder: `Update.exe` and `packages` (its logs go to `%LOCALAPPDATA%\velopack`). Verify: D2 names them, with the source files.
+- [x] 2.2 Test first: `InstallLookup.Existing` ignores the user's entry when its folder holds `Update.exe` but not `current\Navpaky.App.exe`, then falls through to the all-users entry and the remembered folder; the all-users rule is unchanged. Share the "holds Navpaky" check with `InstallTarget`. Verify: the new tests in `tests/Navpaky.Setup.Tests` pass.
+- [x] 2.3 Test first: `InstallTarget.Check` accepts a folder that holds only the names from 2.1 (no extras listed, verdict as for an empty folder) and still refuses one with any other entry. Verify: the new tests pass.
 
 ## 3. All-users uninstall beside a per-user install (design D3)
 

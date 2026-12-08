@@ -48,6 +48,28 @@ namespace Navpaky.Setup.Tests {
       Assert.Equal(FolderVerdict.Ok, Check(@"D:\Tools").Verdict);
     }
 
+    // Velopack's fallback folder (design D2 of tidy-install-leftovers).
+    [Fact]
+    public void AFolderWithOnlyTheUpdaterAndPackagesIsAcceptedAsEmpty() {
+      _folders.Add(@"D:\Tools\Navpaky\UPDATE.EXE");
+      _folders.Add(@"D:\Tools\Navpaky\packages\navpaky-app-0.1.0-full.nupkg");
+
+      FolderCheck check = Check(@"D:\Tools");
+
+      Assert.Equal(FolderVerdict.Ok, check.Verdict);
+      Assert.Empty(check.Extras);
+    }
+
+    [Theory]
+    [InlineData("notes.txt")]
+    [InlineData("Navpaky.exe")]
+    public void TheUpdaterBesideAnythingElseIsRefused(string other) {
+      _folders.Add(@"D:\Tools\Navpaky\Update.exe");
+      _folders.Add(@"D:\Tools\Navpaky\" + other);
+
+      Assert.Equal(FolderVerdict.NotEmpty, Check(@"D:\Tools").Verdict);
+    }
+
     [Fact]
     public void AFolderHoldingANavpakyInstallIsAccepted() {
       _folders.Install(@"D:\Tools\Navpaky");

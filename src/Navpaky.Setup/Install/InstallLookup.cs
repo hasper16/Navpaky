@@ -4,9 +4,11 @@ namespace Navpaky.Setup.Install {
   // Which install the wizard must reuse, and which folder the Folder page proposes (design D5).
   internal static class InstallLookup {
     // Only a real install counts: its Installed apps entry names a folder that still holds
-    // Velopack's Update.exe. The user's own install comes first, as before all-users installs.
+    // Velopack's Update.exe, and the user's own also the app (design D2 of
+    // tidy-install-leftovers). The user's own install comes first, as before all-users installs.
     public static ExistingInstall? Existing(IUninstallEntry entry, IFolderProbe folders) {
-      if (Installed(entry.InstallLocation(), folders) is { } mine) {
+      if (Installed(entry.InstallLocation(), folders) is { } mine
+          && InstallTarget.HoldsNavpaky(mine, folders)) {
         return new ExistingInstall(mine, ForAllUsers: false);
       }
 
