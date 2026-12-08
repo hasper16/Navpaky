@@ -11,6 +11,10 @@ namespace Navpaky.Win32 {
     // Task Manager marks a disabled entry with an odd first byte (3) and an enabled one with 2.
     private const byte _disabledBit = 0x01;
 
+    // A read-then-write must not undo a Set from another thread of this process, such as the
+    // start's sign-in repair against the user turning sign-in off.
+    private static readonly Lock _writes = new();
+
     private readonly RegistryKey _hive;
     private readonly string _name;
 
@@ -74,16 +78,9 @@ namespace Navpaky.Win32 {
     /// </param>
     /// <param name="exePath">The program Windows starts.</param>
     public void Set(bool on, string exePath) {
-      using RegistryKey run = _hive.CreateSubKey(RunKey);
-      if (on) {
-        run.SetValue(_name, $"\"{exePath}\"", RegistryValueKind.String);
-      } else {
-        run.DeleteValue(_name, throwOnMissingValue: false);
+      lock (_writes) {
+        SetUnlocked(on, exePath);
       }
-
-      // Turning it on in Navpaky overrides an earlier disable in Task Manager.
-      using RegistryKey? approved = _hive.OpenSubKey(ApprovedKey, writable: true);
-      approved?.DeleteValue(_name, throwOnMissingValue: false);
     }
 
     /// <summary>
@@ -93,9 +90,11 @@ namespace Navpaky.Win32 {
     /// </summary>
     /// <param name="exePath">The program Windows starts from now on.</param>
     public void PassTo(string exePath) {
-      using RegistryKey? run = _hive.OpenSubKey(RunKey, writable: true);
-      if (run?.GetValue(_name) is string) {
-        run.SetValue(_name, $"\"{exePath}\"", RegistryValueKind.String);
+      lock (_writes) {
+        using RegistryKey? run = _hive.OpenSubKey(RunKey, writable: true);
+        if (run?.GetValue(_name) is string) {
+          run.SetValue(_name, $"\"{exePath}\"", RegistryValueKind.String);
+        }
       }
     }
 
@@ -106,11 +105,26 @@ namespace Navpaky.Win32 {
     /// <param name="fromExe">The program the entry must start, quoted or not, in any case.</param>
     /// <param name="toExe">The program Windows starts from now on.</param>
     public void PassFrom(string fromExe, string toExe) {
-      using RegistryKey? run = _hive.OpenSubKey(RunKey, writable: true);
-      if (run?.GetValue(_name) is string value
-          && value.Trim('"').Equals(fromExe, StringComparison.OrdinalIgnoreCase)) {
-        run.SetValue(_name, $"\"{toExe}\"", RegistryValueKind.String);
+      lock (_writes) {
+        using RegistryKey? run = _hive.OpenSubKey(RunKey, writable: true);
+        if (run?.GetValue(_name) is string value
+            && value.Trim('"').Equals(fromExe, StringComparison.OrdinalIgnoreCase)) {
+          run.SetValue(_name, $"\"{toExe}\"", RegistryValueKind.String);
+        }
       }
+    }
+
+    private void SetUnlocked(bool on, string exePath) {
+      using RegistryKey run = _hive.CreateSubKey(RunKey);
+      if (on) {
+        run.SetValue(_name, $"\"{exePath}\"", RegistryValueKind.String);
+      } else {
+        run.DeleteValue(_name, throwOnMissingValue: false);
+      }
+
+      // Turning it on in Navpaky overrides an earlier disable in Task Manager.
+      using RegistryKey? approved = _hive.OpenSubKey(ApprovedKey, writable: true);
+      approved?.DeleteValue(_name, throwOnMissingValue: false);
     }
   }
 }

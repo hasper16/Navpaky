@@ -5,8 +5,9 @@ using Xunit;
 
 namespace Navpaky.App.Tests.Updates {
   public sealed class AllUsersLeavingTests : IDisposable {
-    private const string _personal = @"C:\Users\Invented\AppData\Local\Navpaky";
-    private const string _saved = @"C:\Users\Invented\Tools\Navpaky";
+    private const string _usable = @"C:\Users\Invented\AppData\Local\Navpaky";
+    private const string _gone = @"C:\Users\Invented\Tools\Navpaky";
+    private const string _damaged = @"C:\Users\Invented\Apps\Navpaky";
 
     private readonly string _root = Directory.CreateTempSubdirectory("navpaky-tests").FullName;
     private readonly DataFolders _data;
@@ -24,45 +25,52 @@ namespace Navpaky.App.Tests.Updates {
 
     [Fact]
     public void BesideAPersonalInstallTheChoicesPassToItAndNothingIsAsked() {
-      Leaving(find: () => Copy(_personal)).Run();
+      Leaving(entry: _usable).Run();
 
-      Assert.Equal([$"pass on {_personal}"], _steps);
+      Assert.Equal([$"pass on {_usable}"], _steps);
     }
 
     // The all-users setup this approver ran may have deleted their entry.
     [Fact]
     public void ASavedCopyFindsTheInstallWhenTheEntryIsLost() {
-      Leaving(find: () => null, savedLocation: () => _saved).Run();
+      Leaving(entry: null, saved: _usable).Run();
 
-      Assert.Equal([$"pass on {_saved}"], _steps);
+      Assert.Equal([$"pass on {_usable}"], _steps);
     }
 
-    [Fact]
-    public void ASavedCopyOfAnUnusableFolderFindsNothing() {
-      Leaving(find: () => null, savedLocation: () => _personal).Run();
+    [Theory]
+    [InlineData(null, null)]
+    [InlineData(_gone, null)]
+    [InlineData(null, _gone)]
+    [InlineData(_gone, _gone)]
+    public void WithNoPersonalInstallItCleansUpAndAsks(string? entry, string? saved) {
+      Leaving(entry, saved).Run();
 
       Assert.Equal(["sign-in off", "shortcut", "ask"], _steps);
     }
 
-    [Fact]
-    public void OnItsOwnItCleansUpAndAsks() {
-      Leaving(find: () => null).Run();
+    // A per-user install whose manifest or files can't be read still shares the data.
+    [Theory]
+    [InlineData(_damaged, null)]
+    [InlineData(null, _damaged)]
+    [InlineData(_gone, _damaged)]
+    public void WhenAnEntryOrCopyNamesAnUncheckedFolderNothingChanges(
+        string? entry, string? saved) {
+      Leaving(entry, saved).Run();
 
-      Assert.Equal(["sign-in off", "shortcut", "ask"], _steps);
+      Assert.Empty(_steps);
     }
 
     [Fact]
     public void WhenTheEntryCannotBeReadNothingChanges() {
-      Leaving(find: () => throw new IOException("invented")).Run();
+      Leaving(entry: () => throw new IOException("invented")).Run();
 
       Assert.Empty(_steps);
     }
 
     [Fact]
     public void WhenTheCopyCannotBeReadNothingChanges() {
-      Leaving(
-          find: () => null,
-          savedLocation: () => throw new NotSupportedException("invented")).Run();
+      Leaving(entry: () => null, saved: () => throw new NotSupportedException("invented")).Run();
 
       Assert.Empty(_steps);
     }
@@ -71,29 +79,31 @@ namespace Navpaky.App.Tests.Updates {
     [Fact]
     public void WhenPassingOnFailsNothingIsAsked() {
       AllUsersLeaving leaving = Leaving(
-          find: () => Copy(_personal),
-          passOn: root => {
+          () => _usable,
+          () => null,
+          root => {
             _steps.Add($"pass on {root}");
             throw new UnauthorizedAccessException("invented");
           });
 
       leaving.Run();
 
-      Assert.Equal([$"pass on {_personal}"], _steps);
+      Assert.Equal([$"pass on {_usable}"], _steps);
     }
 
-    private static InstalledCopy Copy(string root) {
-      return new InstalledCopy(root, SemanticVersion.Parse("0.2.0"));
+    private AllUsersLeaving Leaving(string? entry, string? saved = null) {
+      return Leaving(() => entry, () => saved);
     }
 
     private AllUsersLeaving Leaving(
-        Func<InstalledCopy?> find,
-        Func<string?>? savedLocation = null,
-        Action<string>? passOn = null) {
+        Func<string?> entry, Func<string?>? saved = null, Action<string>? passOn = null) {
       return new AllUsersLeaving(
-          find,
-          savedLocation ?? (() => null),
-          location => location == _saved ? Copy(_saved) : null,
+          entry,
+          saved ?? (() => null),
+          location => location == _usable
+              ? new InstalledCopy(_usable, SemanticVersion.Parse("0.2.0"))
+              : null,
+          location => location == _gone,
           passOn ?? (root => _steps.Add($"pass on {root}")),
           new Uninstaller(
               _data,

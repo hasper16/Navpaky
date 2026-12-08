@@ -91,8 +91,11 @@ namespace Navpaky.Setup.Install {
           : Path.Join(pick, _folderName);
     }
 
+    // The updater must be a file and packages a folder: a file named packages is the user's.
     private static bool HoldsOnlyLeftovers(string folder, IFolderProbe folders) {
-      return folders.Entries(folder)?.All(_leftoverNames.Contains) ?? false;
+      return folders.Entries(folder)?.All(_leftoverNames.Contains) == true
+          && folders.FileExists(Path.Join(folder, "Update.exe"))
+          && !folders.FileExists(Path.Join(folder, "packages"));
     }
 
     private static bool Overlaps(string a, string b) {

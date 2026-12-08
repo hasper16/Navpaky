@@ -469,11 +469,13 @@ namespace Navpaky.App.Tests.Updates {
       Assert.Equal(entry, _entry.Read());
     }
 
-    [Fact]
-    public void AnEntryThatChangesBeforeTheDeleteStays() {
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void AnEntryThatChangesBeforeTheDeleteStays(int check) {
       LeaveOnlyTheUpdater();
       string other = Path.Join(_profile, "Other");
-      _atGone[1] = () => InstallEntry.Write(_keys, other);
+      _atGone[check] = () => InstallEntry.Write(_keys, other);
 
       From(_machineRoot).Tidy();
 

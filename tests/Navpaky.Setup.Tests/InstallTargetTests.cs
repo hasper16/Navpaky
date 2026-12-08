@@ -60,6 +60,21 @@ namespace Navpaky.Setup.Tests {
       Assert.Empty(check.Extras);
     }
 
+    [Fact]
+    public void AFileNamedPackagesBesideTheUpdaterIsRefused() {
+      _folders.Add(@"D:\Tools\Navpaky\Update.exe");
+      _folders.Add(@"D:\Tools\Navpaky\packages");
+
+      Assert.Equal(FolderVerdict.NotEmpty, Check(@"D:\Tools").Verdict);
+    }
+
+    [Fact]
+    public void APackagesFolderWithoutTheUpdaterIsRefused() {
+      _folders.Add(@"D:\Tools\Navpaky\packages\navpaky-app-0.1.0-full.nupkg");
+
+      Assert.Equal(FolderVerdict.NotEmpty, Check(@"D:\Tools").Verdict);
+    }
+
     [Theory]
     [InlineData("notes.txt")]
     [InlineData("Navpaky.exe")]

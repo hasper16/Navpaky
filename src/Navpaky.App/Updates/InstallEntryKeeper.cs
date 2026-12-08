@@ -41,7 +41,9 @@ namespace Navpaky.App.Updates {
         return;
       }
 
-      if (Orphan() is { } orphan && orphan.Equals(Orphan())) {
+      // The folder is checked again, then the entry is read last, so an entry a reinstall wrote
+      // meanwhile differs and stays.
+      if (Orphan() is { } orphan && _goneAt(orphan.Location) && orphan.Equals(_entry.Read())) {
         _entry.Delete();
       }
 

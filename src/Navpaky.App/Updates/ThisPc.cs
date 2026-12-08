@@ -24,6 +24,10 @@ namespace Navpaky.App.Updates {
           Environment.IsPrivilegedProcess);
     }
 
+    public static UserInstallEntry UserInstallEntry() {
+      return new UserInstallEntry(_user);
+    }
+
     public static SavedInstallEntry SavedInstallEntry() {
       return new SavedInstallEntry(_user);
     }
