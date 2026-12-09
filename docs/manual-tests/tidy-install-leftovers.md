@@ -52,6 +52,8 @@ Run in the lab VM on 2026-12-08. Restores used: none (0 of 8); no checkpoint was
 
 Builds: 5.3, 5.4 step 4 and 5.5 ran on builds of `398df79`. 5.4 step 5 failed there and was re-run on builds of `a8e76cd`, whose only change is the sign-in repair (design D5).
 
+Re-run on builds of `d5862a1` on 2026-12-08/09, because that commit changes the saved-copy delete, the profile check and the sign-in repair: 5.3 steps 1–4, 5.4 step 5 and 5.5 step 2 (the mode check) all pass. Restores: none (0 of 8). The VM was turned off hard twice more, both for 5.3 step 2 (again the first turn-off landed before the uninstall started). In 5.4 step 5 a start by hand repaired the Run value, and the next sign-in started the per-user copy.
+
 | Check | Step | Result |
 | --- | --- | --- |
 | 5.3 | 1: both installs, per-user copy started once, entry saved | pass |
