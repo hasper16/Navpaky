@@ -1,26 +1,26 @@
 using System.Diagnostics;
 
 namespace Navpaky.App.Updates {
-  // What each start does with the per-user install's Installed apps entry before it looks for two
-  // installs: puts it back, then saves it (design D9 of resolve-duplicate-install). It all runs on
+  // What each start does with the per-user install's entries before it looks for two installs
+  // (design D9 of resolve-duplicate-install, D1 and D5 of tidy-install-leftovers). It all runs on
   // the thread pool; Start and FindAsync are called on the UI thread.
   internal sealed class InstallEntryStartup {
-    private readonly Action _putBack;
-    private readonly Action _save;
+    private readonly IReadOnlyList<Action> _steps;
     private readonly Func<InstallPair?> _find;
     private Task? _prepared;
 
-    public InstallEntryStartup(Action putBack, Action save, Func<InstallPair?> find) {
-      _putBack = putBack;
-      _save = save;
+    // The steps run in the given order, and an error in one doesn't stop the next.
+    public InstallEntryStartup(IReadOnlyList<Action> steps, Func<InstallPair?> find) {
+      _steps = steps;
       _find = find;
     }
 
     // Once per start, and only by the Navpaky that holds the claim.
     public void Start() {
       _prepared ??= Task.Run(() => {
-        Try(_putBack);
-        Try(_save);
+        foreach (Action step in _steps) {
+          Try(step);
+        }
       });
     }
 

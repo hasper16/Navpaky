@@ -130,6 +130,64 @@ namespace Navpaky.Win32.Tests {
       Assert.Equal(RegistryValueKind.Binary, key.GetValueKind("Navpaky"));
     }
 
+    [Theory]
+    [InlineData("\"C:\\Program Files\\Navpaky\\Navpaky.exe\"")]
+    [InlineData("C:\\PROGRAM FILES\\Navpaky\\Navpaky.exe")]
+    public void PassingFromTheGivenProgramReplacesIt(string value) {
+      WriteRun(value);
+
+      _launch.PassFrom(@"C:\Program Files\Navpaky\Navpaky.exe", _exe);
+
+      Assert.Equal($"\"{_exe}\"", RunValue());
+    }
+
+    [Theory]
+    [InlineData("\"C:\\Program Files\\Navpaky\\Navpaky.exe\" --minimized")]
+    [InlineData("\"C:\\Program Files\\Navpaky2\\Navpaky.exe\"")]
+    [InlineData("\"C:\\Users\\someone\\Navpaky\\Navpaky.exe\"")]
+    public void PassingFromKeepsAnotherProgram(string value) {
+      WriteRun(value);
+
+      _launch.PassFrom(@"C:\Program Files\Navpaky\Navpaky.exe", _exe);
+
+      Assert.Equal(value, RunValue());
+    }
+
+    [Fact]
+    public void PassingFromNothingCreatesNothing() {
+      _launch.PassFrom(@"C:\Program Files\Navpaky\Navpaky.exe", _exe);
+
+      Assert.Null(Registry.CurrentUser.OpenSubKey(_root));
+    }
+
+    [Fact]
+    public void PassingFromKeepsAValueThatIsNotAString() {
+      using RegistryKey run = Registry.CurrentUser.CreateSubKey(_launch.RunKey);
+      run.SetValue("Navpaky", 1, RegistryValueKind.DWord);
+
+      _launch.PassFrom(@"C:\Program Files\Navpaky\Navpaky.exe", _exe);
+
+      Assert.Equal(RegistryValueKind.DWord, run.GetValueKind("Navpaky"));
+    }
+
+    [Fact]
+    public void PassingFromKeepsTheTaskManagerState() {
+      byte[] approved = [0x03, 0, 0, 0, 0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0xDC, 0x01];
+      WriteRun(@"""C:\Program Files\Navpaky\Navpaky.exe""");
+      WriteApproved(approved);
+
+      _launch.PassFrom(@"C:\Program Files\Navpaky\Navpaky.exe", _exe);
+
+      Assert.False(_launch.IsOn());
+      using RegistryKey key = Registry.CurrentUser.OpenSubKey(_launch.ApprovedKey)!;
+      Assert.Equal(approved, key.GetValue("Navpaky"));
+    }
+
+    private void WriteRun(string value) {
+      using RegistryKey run = Registry.CurrentUser.CreateSubKey(_launch.RunKey);
+      run.SetValue("Navpaky", value);
+    }
+
     private string? RunValue() {
       using RegistryKey? run = Registry.CurrentUser.OpenSubKey(_launch.RunKey);
       return run?.GetValue("Navpaky") as string;

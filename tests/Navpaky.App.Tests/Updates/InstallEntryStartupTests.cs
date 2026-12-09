@@ -9,17 +9,19 @@ namespace Navpaky.App.Tests.Updates {
         new InstalledCopy(@"C:\Users\Invented\Navpaky", SemanticVersion.Parse("0.2.0")),
         new InstalledCopy(@"C:\Program Files\Navpaky", SemanticVersion.Parse("0.2.0")));
 
+    private static readonly string[] _names = ["tidy", "put back", "save", "repair sign-in"];
+
     private readonly List<string> _steps = [];
     private string? _failing;
 
     [Fact]
-    public async Task PutsBackThenSavesThenLooksForTwoInstalls() {
+    public async Task RunsEachStepInOrderThenLooksForTwoInstalls() {
       InstallEntryStartup startup = Startup();
 
       startup.Start();
 
       Assert.Equal(_pair, await startup.FindAsync());
-      Assert.Equal(["put back", "save", "find"], _steps);
+      Assert.Equal([.. _names, "find"], _steps);
     }
 
     // The offer's check and a removal after a takeover both wait for the same run.
@@ -32,18 +34,20 @@ namespace Navpaky.App.Tests.Updates {
       await startup.FindAsync();
       await startup.FindAsync();
 
-      Assert.Equal(["put back", "save", "find", "find"], _steps);
+      Assert.Equal([.. _names, "find", "find"], _steps);
     }
 
     [Fact]
     public async Task LookingWaitsUntilTheEntryIsBackAndSaved() {
       using var gate = new ManualResetEventSlim();
       var startup = new InstallEntryStartup(
-          () => {
-            gate.Wait(TestContext.Current.CancellationToken);
-            _steps.Add("put back");
-          },
-          () => Step("save"),
+          [
+            () => {
+              gate.Wait(TestContext.Current.CancellationToken);
+              _steps.Add("tidy");
+            },
+            .. _names.Skip(1).Select(name => (Action)(() => Step(name))),
+          ],
           Find);
       startup.Start();
 
@@ -52,12 +56,14 @@ namespace Navpaky.App.Tests.Updates {
       gate.Set();
       await found;
 
-      Assert.Equal(["put back", "save", "find"], _steps);
+      Assert.Equal([.. _names, "find"], _steps);
     }
 
     [Theory]
+    [InlineData("tidy")]
     [InlineData("put back")]
     [InlineData("save")]
+    [InlineData("repair sign-in")]
     public async Task AnErrorDoesNotStopTheLaterSteps(string failing) {
       _failing = failing;
       InstallEntryStartup startup = Startup();
@@ -65,7 +71,7 @@ namespace Navpaky.App.Tests.Updates {
       startup.Start();
 
       Assert.Equal(_pair, await startup.FindAsync());
-      Assert.Equal(["put back", "save", "find"], _steps);
+      Assert.Equal([.. _names, "find"], _steps);
     }
 
     [Fact]
@@ -86,7 +92,8 @@ namespace Navpaky.App.Tests.Updates {
     }
 
     private InstallEntryStartup Startup() {
-      return new InstallEntryStartup(() => Step("put back"), () => Step("save"), Find);
+      return new InstallEntryStartup(
+          [.. _names.Select(name => (Action)(() => Step(name)))], Find);
     }
 
     private InstallPair? Find() {

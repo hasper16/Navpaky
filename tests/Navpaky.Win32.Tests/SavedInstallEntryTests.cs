@@ -72,6 +72,7 @@ namespace Navpaky.Win32.Tests {
     public void AMissingEntryReadsAsNone() {
       Assert.Null(_entry.Read());
       Assert.Null(_saved.Read());
+      Assert.Null(_saved.Location());
     }
 
     [Theory]
@@ -115,11 +116,13 @@ namespace Navpaky.Win32.Tests {
       }
 
       Assert.Null(_saved.Read());
+      Assert.Throws<InvalidDataException>(() => _saved.Location());
 
       InstallEntry.Write(_keys, _root);
       _saved.Save(_entry.Read()!);
 
       Assert.Equal(_root, _saved.Read()!.Location);
+      Assert.Equal(_root, _saved.Location());
     }
 
     [Fact]
@@ -129,6 +132,7 @@ namespace Navpaky.Win32.Tests {
       }
 
       Assert.Null(_saved.Read());
+      Assert.Throws<InvalidDataException>(() => _saved.Location());
     }
 
     [Fact]

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Xml;
 using System.Xml.Linq;
@@ -27,6 +28,8 @@ namespace Navpaky.Win32 {
         return new PackageManifest(Value(manifest, "id"), Value(manifest, "version"));
       } catch (Exception e) when (e is IOException or UnauthorizedAccessException
           or XmlException) {
+        // The type only: the message can name a path inside the user profile.
+        Trace.WriteLine($"Navpaky could not read an install manifest: {e.GetType().Name}");
         return null;
       }
     }

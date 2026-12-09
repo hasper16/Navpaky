@@ -37,6 +37,36 @@ namespace Navpaky.Setup.Tests {
       Assert.Null(InstallLookup.Existing(new FakeEntry(_installed), _folders));
     }
 
+    // What an all-users Navpaky leaves in Velopack's fallback folder (design D2 of
+    // tidy-install-leftovers).
+    [Fact]
+    public void AStaleEntryOnTheUpdaterOnlyFolderIsNoInstall() {
+      _folders.Add(_installed + @"\Update.exe");
+      _folders.Add(_installed + @"\packages\navpaky-app-0.1.0-full.nupkg");
+
+      Assert.Null(InstallLookup.Existing(new FakeEntry(_installed), _folders));
+    }
+
+    [Fact]
+    public void AfterAStaleEntryTheAllUsersInstallCounts() {
+      _folders.Add(_installed + @"\Update.exe");
+      _folders.Install(_machine);
+
+      Assert.Equal(
+          new ExistingInstall(_machine, ForAllUsers: true),
+          InstallLookup.Existing(new FakeEntry(_installed, _machine), _folders));
+    }
+
+    // Only administrators can write there; locking to "For all users" repairs it.
+    [Fact]
+    public void AnAllUsersFolderWithOnlyTheUpdaterStillCounts() {
+      _folders.Add(_machine + @"\Update.exe");
+
+      Assert.Equal(
+          new ExistingInstall(_machine, ForAllUsers: true),
+          InstallLookup.Existing(new FakeEntry(null, _machine), _folders));
+    }
+
     [Fact]
     public void NoEntryIsNoInstall() {
       Assert.Null(InstallLookup.Existing(new FakeEntry(null), _folders));

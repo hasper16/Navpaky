@@ -20,6 +20,18 @@ namespace Navpaky.Setup.Tests {
       Assert.Equal(["backup", "notes.txt"], _disk.Entries(_root)!.Order());
     }
 
+    // Design D2 of tidy-install-leftovers: only a real folder counts as Velopack's packages.
+    [Fact]
+    public void OnlyAPlainFolderIsAFolder() {
+      Directory.CreateDirectory(Path.Join(_root, "packages"));
+      File.WriteAllText(Path.Join(_root, "notes.txt"), string.Empty);
+
+      Assert.True(_disk.IsFolder(Path.Join(_root, "packages")));
+      Assert.False(_disk.IsFolder(Path.Join(_root, "notes.txt")));
+      Assert.False(_disk.IsFolder(Path.Join(_root, "missing")));
+      Assert.False(_disk.IsFolder("C:\\Invented\0"));
+    }
+
     [Fact]
     public void AFolderThatCannotBeListedHasNoEntries() {
       Assert.Null(_disk.Entries(Path.Join(_root, "missing")));

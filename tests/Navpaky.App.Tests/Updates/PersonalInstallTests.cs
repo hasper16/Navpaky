@@ -158,6 +158,110 @@ namespace Navpaky.App.Tests.Updates {
       Directory.Delete(path);
     }
 
+    [Fact]
+    public void AMissingFolderInTheProfileIsGone() {
+      Assert.True(_personal.IsGone(_root));
+    }
+
+    [Fact]
+    public void AFolderWithOnlyTheUpdaterAndPackagesIsGone() {
+      Directory.CreateDirectory(Path.Join(_root, "packages"));
+      File.WriteAllText(Path.Join(_root, "Update.exe"), string.Empty);
+
+      Assert.True(_personal.IsGone(_root + @"\"));
+    }
+
+    [Theory]
+    [InlineData("Navpaky.exe")]
+    [InlineData("current")]
+    public void AFolderWithTheLauncherOrTheAppIsNotGone(string kept) {
+      InstallLayout.Create(_root);
+      if (kept == "current") {
+        File.Delete(Path.Join(_root, "Navpaky.exe"));
+      } else {
+        Directory.Delete(Path.Join(_root, "current"), recursive: true);
+      }
+
+      Assert.False(_personal.IsGone(_root));
+    }
+
+    [Fact]
+    public void ACompleteInstallIsNotGone() {
+      InstallLayout.Create(_root);
+
+      Assert.False(_personal.IsGone(_root));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData(@"Tools\Navpaky")]
+    [InlineData("outside")]
+    [InlineData("profile")]
+    [InlineData("all-users")]
+    public void OnlyAFolderInsideTheProfileCanBeGone(string? which) {
+      string? location = which switch {
+        "outside" => Path.Join(_folder, "Elsewhere", "Navpaky"),
+        "profile" => _profile,
+        "all-users" => _machineRoot,
+        _ => which,
+      };
+
+      Assert.False(_personal.IsGone(location));
+    }
+
+    [Theory]
+    [InlineData(@"Tools\Navpaky", "")]
+    [InlineData("Tools", "Navpaky")]
+    public void AFolderBehindALinkIsNotGone(string link, string below) {
+      string target = Directory.CreateDirectory(Path.Join(_folder, "Elsewhere")).FullName;
+      string path = Path.Join(_profile, link);
+      Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+      CreateJunction(path, target);
+
+      Assert.False(_personal.IsGone(Path.TrimEndingDirectorySeparator(Path.Join(path, below))));
+
+      Directory.Delete(path);
+    }
+
+    [Fact]
+    public void AFolderInAProfileThatIsALinkIsNotGone() {
+      string target = Directory.CreateDirectory(Path.Join(_folder, "Elsewhere")).FullName;
+      string linkedProfile = Path.Join(_folder, "Linked");
+      CreateJunction(linkedProfile, target);
+      var personal = new PersonalInstall(
+          new RegistryRoot(Registry.CurrentUser, _keys), linkedProfile, _machineRoot);
+
+      Assert.False(personal.IsGone(Path.Join(linkedProfile, "Navpaky")));
+
+      Directory.Delete(linkedProfile);
+    }
+
+    [Fact]
+    public void AFileWhereTheFolderShouldBeIsNotGone() {
+      Directory.CreateDirectory(Path.GetDirectoryName(_root)!);
+      File.WriteAllText(_root, string.Empty);
+
+      Assert.False(_personal.IsGone(_root));
+    }
+
+    [Fact]
+    public void AFolderThatCannotBeListedIsNotGone() {
+      DirectoryInfo root = Directory.CreateDirectory(_root);
+      var security = root.GetAccessControl();
+      var deny = new System.Security.AccessControl.FileSystemAccessRule(
+          System.Security.Principal.WindowsIdentity.GetCurrent().User!,
+          System.Security.AccessControl.FileSystemRights.ListDirectory,
+          System.Security.AccessControl.AccessControlType.Deny);
+      security.AddAccessRule(deny);
+      root.SetAccessControl(security);
+      try {
+        Assert.False(_personal.IsGone(_root));
+      } finally {
+        security.RemoveAccessRule(deny);
+        root.SetAccessControl(security);
+      }
+    }
+
     // A junction, because a symbolic link needs a privilege.
     private static void CreateJunction(string link, string target) {
       using Process made = Process.Start(new ProcessStartInfo(
