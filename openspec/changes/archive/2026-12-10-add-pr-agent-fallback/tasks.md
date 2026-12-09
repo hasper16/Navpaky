@@ -17,5 +17,5 @@
 
 ## 4. Post-merge checks (the orchestrator, after merge)
 
-- [ ] 4.1 PR-Agent live run: the owner added `GEMINI_API_KEY` on 2026-12-09. After merge, the orchestrator comments `/review` on an open PR. Verify: the PR-Agent job succeeds and posts a review. Can't run before merge: `issue_comment` runs the workflow from `main`.
+- [x] 4.1 PR-Agent live run: the owner added `GEMINI_API_KEY` on 2026-12-09. After merge, the orchestrator comments `/review` on an open PR. Verify: the PR-Agent job succeeds and posts a review. Can't run before merge: `issue_comment` runs the workflow from `main`. Done 2026-12-09: the orchestrator's `/review` comment on PR #71 ran the PR-Agent workflow, which posted a review ("PR Reviewer Guide", no major issues). Earlier tries on PR #69 failed only because Gemini was overloaded (503, read timeouts).
 - [x] 4.2 SonarQube Cloud live run: after the owner's one-time steps (design D8), a PR or a push to `main` runs `analyze`. Verify: the job succeeds and the project shows an analysis on sonarcloud.io. Done before merge: the owner added `SONAR_TOKEN` and imported the project on 2026-12-09, and this PR's run 48262881408 at 7afdba9 succeeded with Quality Gate passed for `hasper16_Navpaky`.
