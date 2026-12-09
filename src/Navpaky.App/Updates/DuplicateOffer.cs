@@ -15,12 +15,15 @@ namespace Navpaky.App.Updates {
     private readonly Action<DateTimeOffset> _postpone;
     private readonly Func<Task<bool>> _ask;
     private readonly Action<InstallPair> _remove;
+    private readonly Func<Task<bool>> _explain;
     private readonly TimeProvider _time;
     private readonly Action<Action> _post;
     private ITimer? _timer;
     private bool _stopped;
 
     // ask shows the offer and says whether the user agreed; "Not now" and closing it don't.
+    // explain shows the window for an older all-users install and says whether the releases page
+    // was opened, which sets no wait (design D8 of update-all-users-beside-own-install).
     public DuplicateOffer(
         Func<Task<InstallPair?>> find,
         Func<bool> isWelcomeDueOrOpen,
@@ -28,6 +31,7 @@ namespace Navpaky.App.Updates {
         Action<DateTimeOffset> postpone,
         Func<Task<bool>> ask,
         Action<InstallPair> remove,
+        Func<Task<bool>> explain,
         TimeProvider time,
         Action<Action> post) {
       _find = find;
@@ -36,6 +40,7 @@ namespace Navpaky.App.Updates {
       _postpone = postpone;
       _ask = ask;
       _remove = remove;
+      _explain = explain;
       _time = time;
       _post = post;
     }
@@ -55,6 +60,14 @@ namespace Navpaky.App.Updates {
     private async Task OfferAsync() {
       try {
         if (!MayOffer() || await _find() is not { } pair || !MayOffer()) {
+          return;
+        }
+
+        if (!pair.MayTakeOver) {
+          if (!await _explain()) {
+            _post(() => Answer(pair, agreed: false));
+          }
+
           return;
         }
 

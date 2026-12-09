@@ -202,6 +202,15 @@ namespace Navpaky.App {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Get the new version.
+        /// </summary>
+        public static string DuplicateGetNew {
+            get {
+                return ResourceManager.GetString("DuplicateGetNew", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to The copy installed just for you couldn&apos;t be removed and is still installed. Navpaky can offer to remove it again after its next start..
         /// </summary>
         public static string DuplicateNotRemoved {
@@ -234,6 +243,15 @@ namespace Navpaky.App {
         public static string DuplicateOffer {
             get {
                 return ResourceManager.GetString("DuplicateOffer", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This PC has one copy of Navpaky for all users and another just for you. The copy for all users is older, so Navpaky can&apos;t offer to remove yours yet. To update it, get the new version, run the install wizard and choose &quot;For all users&quot;. If it offers &quot;Use previous settings&quot;, choose that. You&apos;ll need an administrator&apos;s approval. After the update and the next start, Navpaky can offer to remove your copy..
+        /// </summary>
+        public static string DuplicateOlder {
+            get {
+                return ResourceManager.GetString("DuplicateOlder", resourceCulture);
             }
         }
         

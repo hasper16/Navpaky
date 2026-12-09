@@ -20,8 +20,8 @@
 
 ## 4. The window in Navpaky (design D8)
 
-- [ ] 4.1 Test first: `DuplicateInstalls.Find` also returns a pair whose all-users version is older, with `InstallPair.MayTakeOver` false; nothing when a version can't be read; `InstallEntryStartup.FindAsync` (takeover and removal) still returns only a pair that may take over, `FindBothAsync` (offer) any. Verify: the new and existing tests in `tests/Navpaky.App.Tests` pass.
-- [ ] 4.2 Show the window for a pair that may not take over from the existing offer timing in `App` (`QuietMessage`, D8 buttons): "Get the new version" opens `InstallSource.ReleasesPage`, closes the window, sets no wait, and leaves it open if the page can't be opened; "Not now" and closing set `DuplicateOfferAfter`. Add the two App texts in English and Ukrainian. Test first for the button outcomes on the offer's decision logic. Verify: the new tests pass and `dotnet build` passes; that the window takes no focus is checked in 5.4.
+- [x] 4.1 Test first: `DuplicateInstalls.Find` also returns a pair whose all-users version is older, with `InstallPair.MayTakeOver` false; nothing when a version can't be read; `InstallEntryStartup.FindAsync` (takeover and removal) still returns only a pair that may take over, `FindBothAsync` (offer) any. Verify: the new and existing tests in `tests/Navpaky.App.Tests` pass.
+- [x] 4.2 Show the window for a pair that may not take over from the existing offer timing in `App` (`QuietMessage`, D8 buttons): "Get the new version" opens `InstallSource.ReleasesPage`, closes the window, sets no wait, and leaves it open if the page can't be opened; "Not now" and closing set `DuplicateOfferAfter`. Add the two App texts in English and Ukrainian. Test first for the button outcomes on the offer's decision logic. Verify: the new tests pass and `dotnet build` passes; that the window takes no focus is checked in 5.4.
 
 ## 5. Integration checks
 

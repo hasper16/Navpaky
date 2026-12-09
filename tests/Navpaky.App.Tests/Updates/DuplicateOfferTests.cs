@@ -10,16 +10,22 @@ namespace Navpaky.App.Tests.Updates {
         new InstalledCopy(@"C:\Users\Invented\Navpaky", SemanticVersion.Parse("0.2.0")),
         new InstalledCopy(@"C:\Program Files\Navpaky", SemanticVersion.Parse("0.2.0")));
 
+    private static readonly InstallPair _older = _pair with {
+      Personal = new InstalledCopy(@"C:\Users\Invented\Navpaky", SemanticVersion.Parse("0.3.0")),
+    };
+
     private readonly ManualClock _clock = new();
     private readonly Queue<Action> _posted = [];
     private readonly TaskCompletionSource<InstallPair?> _found = new();
     private readonly TaskCompletionSource<bool> _answer = new();
+    private readonly TaskCompletionSource<bool> _opened = new();
     private readonly List<InstallPair> _accepted = [];
     private readonly DuplicateOffer _offer;
     private DateTimeOffset? _after;
     private bool _welcome;
     private int _finds;
     private int _asks;
+    private int _explains;
 
     public DuplicateOfferTests() {
       _offer = new DuplicateOffer(
@@ -35,6 +41,10 @@ namespace Navpaky.App.Tests.Updates {
             return _answer.Task;
           },
           _accepted.Add,
+          () => {
+            _explains++;
+            return _opened.Task;
+          },
           _clock,
           _posted.Enqueue);
     }
@@ -198,6 +208,51 @@ namespace Navpaky.App.Tests.Updates {
 
       Assert.Empty(_accepted);
       Assert.Null(_after);
+    }
+
+    // Design D8 of update-all-users-beside-own-install.
+    [Fact]
+    public void AnOlderAllUsersInstallGetsTheWindowInsteadOfTheOffer() {
+      _found.SetResult(_older);
+
+      StartAndWait();
+
+      Assert.Equal(0, _asks);
+      Assert.Equal(1, _explains);
+    }
+
+    [Fact]
+    public void GettingTheNewVersionSetsNoWait() {
+      _found.SetResult(_older);
+      StartAndWait();
+
+      _opened.SetResult(true);
+      RunPosted();
+
+      Assert.Null(_after);
+      Assert.Empty(_accepted);
+    }
+
+    [Fact]
+    public void NotNowOnTheWindowWaitsSevenDays() {
+      _found.SetResult(_older);
+      StartAndWait();
+
+      _opened.SetResult(false);
+      RunPosted();
+
+      Assert.Equal(_clock.GetUtcNow() + DuplicateOffer.Postponed, _after);
+      Assert.Empty(_accepted);
+    }
+
+    [Fact]
+    public void TheWindowWaitsLikeTheOffer() {
+      _found.SetResult(_older);
+      _after = _clock.GetUtcNow() + TimeSpan.FromDays(1);
+
+      StartAndWait();
+
+      Assert.Equal(0, _explains);
     }
 
     private void StartAndWait() {
