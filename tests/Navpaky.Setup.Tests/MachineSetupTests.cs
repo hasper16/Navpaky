@@ -62,7 +62,7 @@ namespace Navpaky.Setup.Tests {
       string[] args = MachineSetup.UpdateArguments(_attempt);
 
       Assert.Equal(["--all-users-setup", "6f9619ff8b86d011b42d00c04fc964ff", "update"], args);
-      Assert.Equal((_attempt, (bool?)null), MachineSetup.Parse(args));
+      Assert.Equal<(Guid, bool?)?>((_attempt, null), MachineSetup.Parse(args));
     }
 
     [Fact]
