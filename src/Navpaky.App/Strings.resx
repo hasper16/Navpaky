@@ -736,4 +736,10 @@
   <data name="DuplicateUnconfirmed" xml:space="preserve">
     <value>Navpaky couldn't confirm that the copy installed just for you was removed. Some of its files may be left, or the removal may still be running. Keep using the copy for all users. The removal doesn't delete your settings or data.</value>
   </data>
+  <data name="DuplicateOlder" xml:space="preserve">
+    <value>This PC has one copy of Navpaky for all users and another just for you. The copy for all users is older, so Navpaky can't offer to remove yours yet. To update it, get the new version, run the install wizard and choose "For all users". If it offers "Use previous settings", choose that. You'll need an administrator's approval. After the update and the next start, Navpaky can offer to remove your copy.</value>
+  </data>
+  <data name="DuplicateGetNew" xml:space="preserve">
+    <value>Get the new version</value>
+  </data>
 </root>

@@ -27,6 +27,12 @@ namespace Navpaky.App.Updates {
     // Both installs, if the all-users one may take over. Waits for the start's own work; an error
     // counts as nothing found.
     public async Task<InstallPair?> FindAsync() {
+      return await FindBothAsync() is { MayTakeOver: true } pair ? pair : null;
+    }
+
+    // Both installs, whatever their versions, for the offer (design D8 of
+    // update-all-users-beside-own-install).
+    public async Task<InstallPair?> FindBothAsync() {
       await (_prepared ?? throw new InvalidOperationException("Start comes first."));
       return await Task.Run(() => {
         InstallPair? found = null;

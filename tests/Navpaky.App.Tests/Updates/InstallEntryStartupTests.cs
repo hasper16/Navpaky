@@ -11,7 +11,12 @@ namespace Navpaky.App.Tests.Updates {
 
     private static readonly string[] _names = ["tidy", "put back", "save", "repair sign-in"];
 
+    private static readonly InstallPair _older = _pair with {
+      AllUsers = new InstalledCopy(@"C:\Program Files\Navpaky", SemanticVersion.Parse("0.1.0")),
+    };
+
     private readonly List<string> _steps = [];
+    private InstallPair? _found = _pair;
     private string? _failing;
 
     [Fact]
@@ -22,6 +27,18 @@ namespace Navpaky.App.Tests.Updates {
 
       Assert.Equal(_pair, await startup.FindAsync());
       Assert.Equal([.. _names, "find"], _steps);
+    }
+
+    // Design D8 of update-all-users-beside-own-install: the removal never sees an older all-users
+    // install; the offer does.
+    [Fact]
+    public async Task AnOlderAllUsersInstallIsFoundOnlyForTheOffer() {
+      _found = _older;
+      InstallEntryStartup startup = Startup();
+      startup.Start();
+
+      Assert.Null(await startup.FindAsync());
+      Assert.Equal(_older, await startup.FindBothAsync());
     }
 
     // The offer's check and a removal after a takeover both wait for the same run.
@@ -98,7 +115,7 @@ namespace Navpaky.App.Tests.Updates {
 
     private InstallPair? Find() {
       Step("find");
-      return _pair;
+      return _found;
     }
 
     private void Step(string step) {

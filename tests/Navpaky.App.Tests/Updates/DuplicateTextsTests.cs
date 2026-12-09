@@ -108,6 +108,33 @@ namespace Navpaky.App.Tests.Updates {
           "Close",
           "Закрити"
       },
+
+      // Design D9 of update-all-users-beside-own-install.
+      {
+          "DuplicateOlder",
+          "This PC has one copy of Navpaky for all users and another just for you. The copy "
+          + "for all users is older, so Navpaky can't offer to remove yours yet. To update "
+          + "it, get the new version, run the install wizard and choose \"For all users\". "
+          + "If it offers \"Use previous settings\", choose that. You'll need an "
+          + "administrator's approval. After the update and the next start, Navpaky can "
+          + "offer to remove your copy.",
+          "На цьому ПК одна копія Navpaky встановлена для "
+          + "всіх користувачів, а інша — лише для вас. "
+          + "Копія для всіх користувачів старіша, тому "
+          + "Navpaky поки не може запропонувати видалити "
+          + "вашу. Щоб оновити її, завантажте нову версію, "
+          + "запустіть майстер встановлення й виберіть «Для "
+          + "всіх користувачів». Якщо він запропонує "
+          + "«Використати попередні налаштування», виберіть "
+          + "це. Знадобиться дозвіл адміністратора. Після "
+          + "оновлення й наступного запуску Navpaky зможе "
+          + "запропонувати видалити вашу копію."
+      },
+      {
+          "DuplicateGetNew",
+          "Get the new version",
+          "Отримати нову версію"
+      },
     };
 
     [Theory]
@@ -143,6 +170,7 @@ namespace Navpaky.App.Tests.Updates {
             _ => Assert.Fail("Nothing was answered."),
             () => Task.FromResult(false),
             _ => Assert.Fail("Nothing was agreed."),
+            () => Task.FromResult(false),
             clock,
             action => action());
         offer.Start();

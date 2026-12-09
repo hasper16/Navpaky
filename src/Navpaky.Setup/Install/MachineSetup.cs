@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.IO;
+using Navpaky.Core;
 using Navpaky.Win32;
 
 namespace Navpaky.Setup.Install {
@@ -21,6 +22,12 @@ namespace Navpaky.Setup.Install {
 
     // The setup succeeded, so the new files are in place, but the install isn't registered.
     public const int NotRegisteredExitCode = 5;
+
+    // Only updating an older all-users install was asked, and it is no longer registered or
+    // older (design D4 of update-all-users-beside-own-install). Nothing was installed.
+    public const int NotOlderExitCode = 6;
+
+    private const string _update = "update";
 
     private readonly bool _elevated;
     private readonly Func<string, string> _extractSetup;
@@ -62,17 +69,25 @@ namespace Navpaky.Setup.Install {
     // tests replace it, since they run unelevated.
     public Func<string, bool> CreateWorkFolder { get; init; } = AdminFolder.TryCreate;
 
+    // The version this wizard installs; tests replace it.
+    public string OwnVersion { get; init; } = SetupVersion.Own;
+
     public static string[] Arguments(Guid attempt, bool signIn) {
       return [Argument, attempt.ToString("N"), signIn ? "on" : "off"];
     }
 
-    public static (Guid Attempt, bool SignIn)? Parse(IReadOnlyList<string> args) {
-      if (args is not [Argument, var id, var signIn] || signIn is not ("on" or "off")
+    public static string[] UpdateArguments(Guid attempt) {
+      return [Argument, attempt.ToString("N"), _update];
+    }
+
+    // SignIn is null when only an older all-users install may be updated.
+    public static (Guid Attempt, bool? SignIn)? Parse(IReadOnlyList<string> args) {
+      if (args is not [Argument, var id, var mode] || mode is not ("on" or "off" or _update)
           || !Guid.TryParseExact(id, "N", out Guid attempt)) {
         return null;
       }
 
-      return (attempt, signIn == "on");
+      return (attempt, mode == _update ? null : mode == "on");
     }
 
     // Where the elevated wizard keeps the setup and its log: the elevated account's own temp
@@ -85,7 +100,8 @@ namespace Navpaky.Setup.Install {
       return Path.Join(WorkFolder(tempRoot, attempt), "setup.log");
     }
 
-    public async Task<int> RunAsync(Guid attempt, bool signIn) {
+    // signIn null: only update an older all-users install, with the sign-in setup as it is.
+    public async Task<int> RunAsync(Guid attempt, bool? signIn) {
       string work = WorkFolder(_tempRoot, attempt);
 
       // A folder that is already there could be someone else's.
@@ -111,6 +127,13 @@ namespace Navpaky.Setup.Install {
         // save, first. Nothing has changed yet; the exe and the work folder are deleted below.
         if (WhyNotClosed() is { } exitCode) {
           return exitCode;
+        }
+
+        // Checked as late as possible and never taken from the unelevated side, so no wizard
+        // downgrades the install this way.
+        if (signIn is null && !(IsRegistered() && PackageVersions.IsOlder(
+            PackageManifest.Read(_machineRoot)?.Version, OwnVersion))) {
+          return NotOlderExitCode;
         }
 
         using ISetupProcess setup = _launcher.Start(

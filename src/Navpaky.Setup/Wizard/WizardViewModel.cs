@@ -14,6 +14,9 @@ namespace Navpaky.Setup.Wizard {
     private readonly WizardFolders _folders;
     private readonly RunSetup _runSetup;
     private readonly Action<string> _startApp;
+    private readonly IOwnShortcut _shortcut;
+    private readonly IReadOnlyList<WizardPage> _pages;
+    private readonly IReadOnlyList<WizardPage> _updatePages;
     private readonly CultureInfo _windowsCulture = CultureInfo.CurrentUICulture;
 
     private UiLanguage _language;
@@ -31,18 +34,25 @@ namespace Navpaky.Setup.Wizard {
     private bool _desktopShortcut;
     private SetupPhase _phase;
     private SetupOutcome? _outcome;
+    private bool _shortcutLost;
 
     public WizardViewModel(
-        KeptItems? kept, WizardFolders folders, RunSetup runSetup, Action<string> startApp) {
+        KeptItems? kept,
+        WizardFolders folders,
+        RunSetup runSetup,
+        Action<string> startApp,
+        IOwnShortcut shortcut) {
       Kept = kept;
       _folders = folders;
       _runSetup = runSetup;
       _startApp = startApp;
-      Pages = kept is null
+      _shortcut = shortcut;
+      _pages = kept is null
           ? [WizardPage.Language, WizardPage.Licence, WizardPage.Folder, WizardPage.Options,
               WizardPage.Installing, WizardPage.Done]
           : [WizardPage.Language, WizardPage.Licence, WizardPage.WelcomeBack, WizardPage.Folder,
               WizardPage.Options, WizardPage.Installing, WizardPage.Done];
+      _updatePages = [.. _pages.Where(page => page != WizardPage.Options)];
       _forAllUsers = folders.Existing?.ForAllUsers ?? false;
       _ownPick = InstallLookup.Proposed(
           folders.Existing?.Folder, kept?.Settings?.InstallFolder, folders.DefaultFolder);
@@ -58,7 +68,10 @@ namespace Navpaky.Setup.Wizard {
 
     public static string LicenceText => _licence.Value;
 
-    public IReadOnlyList<WizardPage> Pages { get; }
+    // The all-users update applies none of the options (design D2 of
+    // update-all-users-beside-own-install).
+    public IReadOnlyList<WizardPage> Pages =>
+        Mode == InstallMode.AllUsersUpdate ? _updatePages : _pages;
 
     public WizardPage Page { get; private set; }
 
@@ -78,7 +91,8 @@ namespace Navpaky.Setup.Wizard {
       _ => true,
     };
 
-    public bool IsInstallStep => Page == WizardPage.Options;
+    public bool IsInstallStep => Page == WizardPage.Options
+        || (Page == WizardPage.Folder && Mode == InstallMode.AllUsersUpdate);
 
     public UiLanguage Language {
       get {
@@ -122,6 +136,11 @@ namespace Navpaky.Setup.Wizard {
       set {
         _keepsData = value;
         _freshConfirmed = false;
+        if (!value && _forAllUsers && _folders.UpdatesAllUsers) {
+          _forAllUsers = false;
+          UseFolder(_ownPick);
+        }
+
         PresetOptions();
         Changed();
       }
@@ -137,7 +156,23 @@ namespace Navpaky.Setup.Wizard {
     public FolderCheck Folder => _folder;
 
     // An existing install keeps its mode: two installs on one account would both run and update.
-    public bool ModeLocked => _folders.Existing is not null;
+    // Beside an older all-users install, the user's own may also update that one, unless Start
+    // fresh was chosen: both copies use the same data.
+    public bool ModeLocked => _folders.Existing is not null && !UpdateOffered();
+
+    public string? ModeNote {
+      get {
+        if (_folders.UpdatesAllUsers) {
+          return UpdateOffered() ? "FolderModeBoth" : "FolderModeFresh";
+        }
+
+        if (!ModeLocked) {
+          return null;
+        }
+
+        return ForAllUsers ? "FolderModeAll" : "FolderModeMine";
+      }
+    }
 
     public bool ForAllUsers {
       get {
@@ -151,6 +186,16 @@ namespace Navpaky.Setup.Wizard {
 
         _forAllUsers = value;
         UseFolder(value ? _folders.MachineFolder : _ownPick);
+      }
+    }
+
+    public InstallMode Mode {
+      get {
+        if (!ForAllUsers) {
+          return InstallMode.JustForMe;
+        }
+
+        return _folders.UpdatesAllUsers ? InstallMode.AllUsersUpdate : InstallMode.AllUsers;
       }
     }
 
@@ -232,6 +277,16 @@ namespace Navpaky.Setup.Wizard {
 
     public bool StartNow { get; set; } = true;
 
+    public string DoneNote {
+      get {
+        if (Mode == InstallMode.AllUsersUpdate) {
+          return _shortcutLost ? "DoneShortcutNotBack" : "DoneAllUsersUpdated";
+        }
+
+        return Kept is not null && KeepsData ? "DoneKeep" : "DoneNew";
+      }
+    }
+
     public Task Next() {
       if (!CanGoNext) {
         return Task.CompletedTask;
@@ -243,7 +298,7 @@ namespace Navpaky.Setup.Wizard {
         return Task.CompletedTask;
       }
 
-      if (Page == WizardPage.Options) {
+      if (IsInstallStep) {
         return InstallAsync();
       }
 
@@ -325,16 +380,29 @@ namespace Navpaky.Setup.Wizard {
       }
 
       InstallChoices choices = Choices(attempt);
+      InstallMode mode = Mode;
+      string? ownRoot = mode == InstallMode.AllUsersUpdate ? _folders.Existing?.Folder : null;
+      bool hadShortcut = ownRoot is not null && _shortcut.Starts(ownRoot);
       SetupOutcome outcome;
       try {
         var progress = new Progress<SetupPhase>(phase => {
           _phase = phase;
           Changed();
         });
-        outcome = await _runSetup(choices, ForAllUsers, LogPath, progress);
+        outcome = await _runSetup(choices, mode, LogPath, progress);
       } catch (Exception e) when (e is IOException or UnauthorizedAccessException
           or System.ComponentModel.Win32Exception) {
         outcome = SetupOutcome.Failed;
+      }
+
+      // Design D6: Velopack's setup can replace the user's own shortcut with the shared one.
+      _shortcutLost = false;
+      if (ownRoot is not null && hadShortcut && !_shortcut.Starts(ownRoot)) {
+        _shortcutLost = !_shortcut.PutBack(ownRoot);
+      }
+
+      if (mode == InstallMode.AllUsersUpdate) {
+        StartNow = false;
       }
 
       Settle(choices, outcome);
@@ -388,9 +456,10 @@ namespace Navpaky.Setup.Wizard {
     }
 
     private FolderCheck Check(string pick) {
+      // The all-users update goes into the all-users folder, not into the user's own install.
       return InstallTarget.Check(
           pick,
-          _folders.Existing?.Folder,
+          _forAllUsers && _folders.UpdatesAllUsers ? null : _folders.Existing?.Folder,
           _folders.Data,
           _folders.NeededBytes,
           _folders.Probe,
@@ -408,6 +477,10 @@ namespace Navpaky.Setup.Wizard {
     private void PresetOptions() {
       _launchAtSignIn = Previous()?.LaunchAtSignIn ?? true;
       _desktopShortcut = Previous()?.DesktopShortcut ?? false;
+    }
+
+    private bool UpdateOffered() {
+      return _folders.UpdatesAllUsers && !(Kept is not null && StartsFresh);
     }
 
     private Settings? Previous() {

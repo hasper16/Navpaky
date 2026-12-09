@@ -119,7 +119,7 @@ namespace Navpaky.Setup.Wizard {
       ShortcutRow.Hint = string.Join(
           " ", new[] { Text("OptionShortcutHint"), Was(_model.ShortcutBefore) }.OfType<string>());
       ShowInstalling();
-      DoneNext.Text = Text(_model.Kept is not null && _model.KeepsData ? "DoneKeep" : "DoneNew");
+      DoneNext.Text = Text(_model.DoneNote);
     }
 
     private void ShowSteps() {
@@ -141,8 +141,8 @@ namespace Navpaky.Setup.Wizard {
 
     private void ShowButtons(WizardPage page) {
       Back.Visibility = _model.CanGoBack ? Visibility.Visible : Visibility.Hidden;
-      Next.Visibility = Shown(page is not (WizardPage.Options or WizardPage.Installing
-          or WizardPage.Done));
+      Next.Visibility = Shown(!_model.IsInstallStep
+          && page is not (WizardPage.Installing or WizardPage.Done));
       Next.IsEnabled = _model.CanGoNext;
       Install.Visibility = Shown(_model.IsInstallStep);
       Finish.Visibility = Shown(page == WizardPage.Done);
@@ -181,8 +181,8 @@ namespace Navpaky.Setup.Wizard {
       FolderPath.Text = folder.Folder;
       Browse.IsEnabled = !folder.Locked;
       FolderModes.IsEnabled = !_model.ModeLocked;
-      FolderModeLocked.Text = Text(_model.ForAllUsers ? "FolderModeAll" : "FolderModeMine");
-      FolderModeLocked.Visibility = Shown(_model.ModeLocked);
+      FolderModeLocked.Text = _model.ModeNote is { } note ? Text(note) : string.Empty;
+      FolderModeLocked.Visibility = Shown(_model.ModeNote is not null);
       FolderHint.Visibility = Shown(!_model.ForAllUsers);
       FolderQuiet.Visibility = Shown(!_model.ForAllUsers);
       FolderAllUsers.Visibility = Shown(_model.ForAllUsers);

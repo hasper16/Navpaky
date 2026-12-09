@@ -360,13 +360,15 @@ namespace Navpaky.App {
     }
 
     // Explorer by its full path opens a Settings page or a web page, as a shell link would.
-    private static void OpenWithShell(string target) {
+    private static bool OpenWithShell(string target) {
       string explorer = Path.Join(
           Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
       try {
         Process.Start(explorer, target)?.Dispose();
+        return true;
       } catch (Win32Exception) {
         Trace.WriteLine("Navpaky could not open a Settings or web page.");
+        return false;
       }
     }
 
@@ -407,6 +409,21 @@ namespace Navpaky.App {
       } catch (Exception e) {
         Trace.WriteLine($"Navpaky could not show a message: {e.GetType().Name}");
       }
+    }
+
+    // Shown again when the page can't be opened, so the window stays until an answer counts.
+    private static async Task<bool> ExplainOlderAllUsers() {
+      while (await QuietMessage.ShowAsync(QuietMessage.Create(
+          Strings.DuplicateTitle,
+          Strings.DuplicateOlder,
+          Strings.DuplicateGetNew,
+          Strings.LocationNotNow))) {
+        if (OpenWithShell(InstallSource.ReleasesPage)) {
+          return true;
+        }
+      }
+
+      return false;
     }
 
     private static Task<bool> AskToRemoveDuplicate() {
@@ -809,12 +826,13 @@ namespace Navpaky.App {
 
     private void StartDuplicateOffer() {
       _duplicateOffer = new DuplicateOffer(
-          _installs.FindAsync,
+          _installs.FindBothAsync,
           () => _welcomeWindow is not null || WelcomeViewModel.OpensAtStart(_hub!.Current),
           () => _hub!.Current.DuplicateOfferAfter,
           after => _hub!.Update(settings => settings with { DuplicateOfferAfter = after }),
           AskToRemoveDuplicate,
           _ => _takeover!.Agreed(),
+          ExplainOlderAllUsers,
           TimeProvider.System,
           action => Dispatcher.BeginInvoke(action));
       _duplicateOffer.Start();

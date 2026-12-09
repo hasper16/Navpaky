@@ -53,7 +53,48 @@ namespace Navpaky.Setup.Tests {
           MachineSetup.Arguments(_attempt, signIn: false));
       string[] args = MachineSetup.Arguments(_attempt, signIn: false);
 
-      Assert.Equal((_attempt, false), MachineSetup.Parse(args));
+      Assert.Equal((_attempt, (bool?)false), MachineSetup.Parse(args));
+    }
+
+    // Design D4 of update-all-users-beside-own-install: a fixed word, no version or path.
+    [Fact]
+    public void UpdateArgumentsCarryOnlyTheAttempt() {
+      string[] args = MachineSetup.UpdateArguments(_attempt);
+
+      Assert.Equal(["--all-users-setup", "6f9619ff8b86d011b42d00c04fc964ff", "update"], args);
+      Assert.Equal<(Guid, bool?)?>((_attempt, null), MachineSetup.Parse(args));
+    }
+
+    [Fact]
+    public async Task AnUpdateOfAnOlderInstallRunsAndKeepsTheSignInSetup() {
+      _isRegistered = true;
+      Installed("0.2.0");
+      _launcher.Install = () => Installed("0.4.0");
+
+      Assert.Equal(0, await Setup().RunAsync(_attempt, signIn: null));
+
+      Assert.Equal(["extract", "close", "setup"], _steps);
+      Assert.Equal([(_machine, "0.4.0", null)], _registered);
+    }
+
+    [Theory]
+    [InlineData(true, "0.4.0")]
+    [InlineData(true, "0.5.0")]
+    [InlineData(true, null)]
+    [InlineData(false, "0.2.0")]
+    public async Task AnUpdateRefusesAnInstallThatIsNoLongerOlderOrRegistered(
+        bool registered, string? before) {
+      _isRegistered = registered;
+      if (before is not null) {
+        Installed(before);
+      }
+
+      Assert.Equal(
+          MachineSetup.NotOlderExitCode, await Setup().RunAsync(_attempt, signIn: null));
+
+      Assert.Equal(["extract", "close"], _steps);
+      Assert.Empty(_registered);
+      Assert.False(Directory.Exists(_work));
     }
 
     [Theory]
@@ -329,6 +370,7 @@ namespace Navpaky.Setup.Tests {
         CreateWorkFolder = PlainFolder,
         Timeout = TimeSpan.FromMilliseconds(10),
         KillWait = TimeSpan.FromMilliseconds(10),
+        OwnVersion = "0.4.0",
       };
     }
 

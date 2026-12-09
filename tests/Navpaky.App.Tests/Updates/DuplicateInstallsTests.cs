@@ -43,12 +43,32 @@ namespace Navpaky.App.Tests.Updates {
       Assert.Equal(both, From(_machineRoot.ToUpperInvariant() + @"\").Find());
     }
 
+    // Design D8 of update-all-users-beside-own-install: an older all-users install is found, so
+    // Navpaky can explain why it doesn't offer the removal.
     [Theory]
     [InlineData("0.1.0")]
     [InlineData("0.2.0-beta.1")]
-    [InlineData("unreadable")]
-    public void NothingWhenTheAllUsersVersionIsOlderOrUnreadable(string machineVersion) {
+    public void FindsAnOlderAllUsersInstallThatMayNotTakeOver(string machineVersion) {
       Install(_machineRoot, machineVersion, "Machine");
+
+      InstallPair? found = From(_machineRoot).Find();
+
+      Assert.NotNull(found);
+      Assert.False(found.MayTakeOver);
+    }
+
+    [Theory]
+    [InlineData("0.2.0")]
+    [InlineData("0.3.0")]
+    public void ASameOrNewerAllUsersInstallMayTakeOver(string machineVersion) {
+      Install(_machineRoot, machineVersion, "Machine");
+
+      Assert.True(From(_machineRoot).Find()?.MayTakeOver);
+    }
+
+    [Fact]
+    public void NothingWhenTheAllUsersVersionIsUnreadable() {
+      Install(_machineRoot, "unreadable", "Machine");
 
       Assert.Null(From(_machineRoot).Find());
     }

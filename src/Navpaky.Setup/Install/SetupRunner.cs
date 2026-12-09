@@ -42,12 +42,16 @@ namespace Navpaky.Setup.Install {
 
     public async Task<SetupOutcome> RunAsync(
         InstallChoices choices,
-        bool forAllUsers,
+        InstallMode mode,
         DataFolderPair data,
         string logPath,
         IProgress<SetupPhase>? progress) {
+      if (mode == InstallMode.AllUsersUpdate) {
+        return await UpdateAllUsersAsync(choices, data, logPath, progress).ConfigureAwait(false);
+      }
+
       choices.WriteTo(data.Local);
-      if (forAllUsers) {
+      if (mode == InstallMode.AllUsers) {
         using ISetupProcess elevated = Elevated.Start(
             Self, MachineSetup.Arguments(choices.Attempt, choices.LaunchAtSignIn));
 
@@ -68,6 +72,20 @@ namespace Navpaky.Setup.Install {
         return await Finish(setup, choices, data, logPath, progress).ConfigureAwait(false);
       } finally {
         TryDelete(temp);
+      }
+    }
+
+    // Design D3 of update-all-users-beside-own-install: a hand-off left by an earlier attempt
+    // would be applied by the elevated hook in the approver's account, which can be this one.
+    private static bool DeleteHandOff(DataFolderPair data) {
+      try {
+        File.Delete(Path.Join(data.Local, InstallChoices.FileName));
+        return true;
+      } catch (DirectoryNotFoundException) {
+        return true;
+      } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
+        System.Diagnostics.Trace.WriteLine($"Hand-off file not deleted: {e.GetType().Name}");
+        return false;
       }
     }
 
@@ -160,23 +178,35 @@ namespace Navpaky.Setup.Install {
       return await hook.WaitForExitAsync(KillWait).ConfigureAwait(false);
     }
 
+    // No choices are applied, so success is the elevated step's: installed and registered.
+    private async Task<SetupOutcome> UpdateAllUsersAsync(
+        InstallChoices choices,
+        DataFolderPair data,
+        string logPath,
+        IProgress<SetupPhase>? progress) {
+      if (!DeleteHandOff(data)) {
+        return SetupOutcome.Failed;
+      }
+
+      using ISetupProcess elevated = Elevated.Start(
+          Self, MachineSetup.UpdateArguments(choices.Attempt));
+      if (await WaitOrStop(elevated, logPath, progress).ConfigureAwait(false) is { } stopped) {
+        return stopped;
+      }
+
+      return elevated.ExitCode == 0 ? SetupOutcome.Succeeded : WhyFailed(elevated.ExitCode);
+    }
+
     private async Task<SetupOutcome> Finish(
         ISetupProcess setup,
         InstallChoices choices,
         DataFolderPair data,
         string logPath,
         IProgress<SetupPhase>? progress) {
-      var reported = new StrongBox<int>();
-      bool exited = await WaitWhileReporting(setup, logPath, progress, reported)
-          .ConfigureAwait(false);
-      if (!exited) {
-        TryStop(setup);
-        return await setup.WaitForExitAsync(KillWait).ConfigureAwait(false)
-            ? SetupOutcome.Failed
-            : SetupOutcome.MayStillRun;
+      if (await WaitOrStop(setup, logPath, progress).ConfigureAwait(false) is { } stopped) {
+        return stopped;
       }
 
-      Report(logPath, progress, reported.Value);
       if (setup.ExitCode != 0) {
         return SetupOutcome.Failed;
       }
@@ -191,6 +221,23 @@ namespace Navpaky.Setup.Install {
       // A hook that still runs can change data that was put back, or acknowledge after the wizard
       // deleted the acknowledgement; the next start would then delete the backup.
       return hookStopped ? SetupOutcome.Failed : SetupOutcome.MayStillRun;
+    }
+
+    // Null when the setup exited in time; otherwise how it ended after it was stopped.
+    private async Task<SetupOutcome?> WaitOrStop(
+        ISetupProcess setup, string logPath, IProgress<SetupPhase>? progress) {
+      var reported = new StrongBox<int>();
+      bool exited = await WaitWhileReporting(setup, logPath, progress, reported)
+          .ConfigureAwait(false);
+      if (!exited) {
+        TryStop(setup);
+        return await setup.WaitForExitAsync(KillWait).ConfigureAwait(false)
+            ? SetupOutcome.Failed
+            : SetupOutcome.MayStillRun;
+      }
+
+      Report(logPath, progress, reported.Value);
+      return null;
     }
 
     private async Task<bool> WaitWhileReporting(

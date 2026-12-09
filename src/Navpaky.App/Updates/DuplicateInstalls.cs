@@ -2,8 +2,8 @@ using Navpaky.Win32;
 using Velopack;
 
 namespace Navpaky.App.Updates {
-  // Finds a per-user install beside the all-users one, where the all-users one may take over
-  // (design D1 of resolve-duplicate-install).
+  // Finds a per-user install beside the all-users one (design D1 of resolve-duplicate-install),
+  // whatever their versions (design D8 of update-all-users-beside-own-install).
   internal sealed class DuplicateInstalls {
     private readonly MachineInstall _machine;
     private readonly string _machineRoot;
@@ -25,14 +25,13 @@ namespace Navpaky.App.Updates {
     }
 
     // Elevated, Navpaky would run a program as administrator from a folder the user can write to.
-    // An older all-users version could lose newer settings. A registry that can't be read throws.
+    // A registry that can't be read throws.
     public InstallPair? Find() {
       if (_elevated || AllUsers() is not { } allUsers || _personal.Find() is not { } personal) {
         return null;
       }
 
-      bool mayTakeOver = RunsFrom(personal, allUsers) && allUsers.Version >= personal.Version;
-      return mayTakeOver ? new InstallPair(personal, allUsers) : null;
+      return RunsFrom(personal, allUsers) ? new InstallPair(personal, allUsers) : null;
     }
 
     private bool RunsFrom(InstalledCopy personal, InstalledCopy allUsers) {
