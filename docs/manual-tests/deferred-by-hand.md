@@ -539,3 +539,14 @@ Written against a8e76cd (PR #67). The VM checks 5.3, 5.4 steps 4–5 and 5.5 ran
 - [ ] **Entry lost (5.4 step 3).** Install the all-users build again as that administrator (this deletes their per-user Installed apps entry), don't start the per-user copy, then uninstall the all-users install as above.
   Expected: as above; the saved copy finds the per-user install.
   Observed:
+
+## update-all-users-beside-own-install
+
+The VM checks 5.3 and 5.4 ran in the lab VM; see `docs/manual-tests/update-all-users-beside-own-install.md`. The lab can't run these: its test users are standard users and the approving account never signs in, so no administrator there may hold a per-user install and approve their own prompt; and the lab doesn't change the guest clock.
+
+- [ ] **Administrator approves their own all-users update (5.3 step 2, design D5–D6).** As an administrator with a per-user install of an older version than the wizard, beside an older all-users install, run the newer wizard, choose "Use previous settings", select "For all users" on the Folder page, Install and approve the prompt as yourself.
+  Expected: Done says the copy for all users was updated and "Start Navpaky now" is unchecked; the all-users version is the wizard's and Installed apps lists it once; your per-user folder, data, sign-in choice and Start-menu shortcut (it still starts your per-user copy) are unchanged; your per-user Installed apps entry may be missing until you next start your copy, and comes back then.
+  Observed:
+- [ ] **The wait ends after 7 days (5.4 step 3, design D8).** After "Not now" in the window "Navpaky is installed twice" (older all-users copy), move the clock 8 days ahead and start your copy, then move the clock back.
+  Expected: the window appears again after about 30 seconds.
+  Observed:

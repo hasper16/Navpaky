@@ -31,6 +31,22 @@ Setup: as TU2, all-users `0.2.0`, per-user `0.3.0`, no wait set (`DuplicateOffer
 3. Press "Not now". **Pass:** `DuplicateOfferAfter` is about 7 days ahead; restart: nothing appears. Move the clock 8 days ahead and restart: the window appears again. Move the clock back.
 4. Do check 5.3 step 1 (update the all-users copy to `0.4.0`), clear the wait, update the per-user copy to `0.4.0` or leave it at `0.3.0`, and start the per-user copy. **Pass:** after 30 s the removal offer appears instead of the window; "Remove my copy" removes the per-user copy as in I3, keeping the data (hashes) and the sign-in choice.
 
+## Results
+
+Run in the lab VM on 2026-12-09 at dfcd0b0 (code as at a31ef1f), with no checkpoint restores. The lab builds were **unsigned**, because the lab's test signing certificate had expired: the wizard does no publisher check, and the updater, which checks signatures, isn't part of these checks. UAC showed "Unknown publisher". The older all-users copy was the `tidy-install-leftovers` build `0.2.0`; this branch was built as `0.3.0` and `0.4.0`. The test user's old wait from the I3 lab was cleared in its settings file before 5.4.
+
+- 5.3 step 1: PASS, except that the self-approval part is deferred: the lab has no administrator who holds a per-user install, so another administrator approved. All-users `0.4.0`, listed once; the per-user copy, entry, saved copy, data hashes, Run value, `StartupApproved` and Active Setup mark were unchanged; no `install-choices.json`; the user's Start-menu shortcut still targets the per-user copy.
+- 5.3 step 2: deferred to `deferred-by-hand.md` for the same reason.
+- 5.3 step 3: PASS. Start fresh disables "For all users" with the go-back note; "Use previous settings" enables it again; nothing changed.
+- 5.3 step 4: PASS. With all-users `0.4.0` the mode is locked as before I4.
+- 5.3 step 5: PASS. Another account updated the all-users copy to `0.4.0` while the user waited on the Folder page; Install then showed "The install failed…" with Retry and Close, and the user's state was unchanged.
+- 5.3 step 6: PASS. A declined prompt shows the failed page with Retry and Close, as for every elevated install since I2; nothing changed.
+- 5.3 step 7: PASS. "Start Navpaky now" checked after the update: the all-users copy started and exited at once; the per-user copy kept running.
+- 5.4 step 1: PASS. The window appeared about 30 s after the start without taking focus; typing went on in the other app; no removal was offered.
+- 5.4 step 2: PASS. "Get the new version" opened the browser and closed the window, and set no wait; the window came back after a restart. The address wasn't readable under the browser's first-run screen.
+- 5.4 step 3: PASS for "Not now" (the wait was exactly 7 days, and nothing appeared after a restart). The clock move is deferred to `deferred-by-hand.md`: the lab doesn't change the guest clock.
+- 5.4 step 4: PASS. After the update, the per-user copy showed the removal offer; "Remove my copy" removed the per-user copy, the data and settings hashes were unchanged, and the Run value moved to the all-users copy.
+
 ## By hand
 
-Nothing in this change needs a person beyond the VM run: the wizard and the window are checked by the orchestrator in the VM. Looks and wording of the new texts are covered by the deferred I3 checks of the same windows.
+5.3 step 2 and the clock part of 5.4 step 3 are in `deferred-by-hand.md` under this change. Looks and wording of the new texts are covered by the deferred I3 checks of the same windows.
