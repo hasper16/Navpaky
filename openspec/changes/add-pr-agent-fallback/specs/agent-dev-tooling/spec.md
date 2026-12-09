@@ -20,14 +20,14 @@ The repository SHALL provide PR-Agent as a fallback reviewer for when CodeRabbit
 - **THEN** the job fails with a message naming the missing secret and prints no key value
 
 ### Requirement: Fallback review when CodeRabbit is rate limited
-When CodeRabbit replies that it is rate limited, the implementer SHALL comment `/review` on the PR and SHALL resolve each PR-Agent finding like a CodeRabbit finding, by a fix or a reply. When PR-Agent is also unavailable or fails, the PR MAY merge on the other gates.
+When CodeRabbit replies that it is rate limited, the implementer SHALL comment `/review` on the PR and SHALL resolve each PR-Agent finding like a CodeRabbit finding, by a fix or a reply. When PR-Agent is also unavailable, that is, its job has finished and either failed or posted no review, the PR MAY merge on the other gates.
 
 #### Scenario: CodeRabbit rate limited
 - **WHEN** CodeRabbit replies to `@coderabbitai review` that it is rate limited
 - **THEN** the implementer comments `/review` and resolves each PR-Agent finding by a fix or a reply
 
 #### Scenario: Both reviewers unavailable
-- **WHEN** CodeRabbit is rate limited and the PR-Agent job fails or does not answer
+- **WHEN** CodeRabbit is rate limited and the PR-Agent job has finished and either failed or posted no review (a queued or running job does not qualify)
 - **THEN** the PR may merge once every other gate in `docs/agents/orchestration.md` step 3 holds
 
 ### Requirement: Local Release build and tests before a PR
