@@ -47,5 +47,5 @@ The window for an older all-users install SHALL have "Get the new version" and "
 - **THEN** neither the window nor the offer appears
 
 #### Scenario: After the update
-- **WHEN** the all-users install has been updated to the per-user version or a newer one, and Navpaky starts with no wait set
+- **WHEN** the all-users install has been updated to the per-user version or a newer one, and Navpaky starts with no wait set, no Welcome window due or open, and the other conditions for the offer met
 - **THEN** the removal offer appears instead of the window
