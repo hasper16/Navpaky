@@ -29,3 +29,26 @@ When CodeRabbit replies that it is rate limited, the implementer SHALL comment `
 #### Scenario: Both reviewers unavailable
 - **WHEN** CodeRabbit is rate limited and the PR-Agent job fails or does not answer
 - **THEN** the PR may merge once every other gate in `docs/agents/orchestration.md` step 3 holds
+
+### Requirement: Local Release build and tests before a PR
+Before opening a PR or marking it ready, the implementer SHALL run the full Release build of the solution, with SonarAnalyzer.CSharp and warnings as errors, and every test at the head commit, and SHALL state in the PR body that both passed and at which SHA.
+
+#### Scenario: Gate passed
+- **WHEN** the Release build and all tests pass at the head commit
+- **THEN** the PR body names that SHA and says both passed
+
+#### Scenario: Analyzer finding
+- **WHEN** the Release build fails on a Sonar rule
+- **THEN** the implementer fixes the code before opening the PR or marking it ready
+
+### Requirement: SonarQube Cloud analysis in CI
+The repository SHALL run SonarQube Cloud CI-based analysis with a version-pinned SonarScanner for .NET on pull requests and on pushes to `main`, with read-only contents permission and the token from the repository secret `SONAR_TOKEN`. When the secret is not available, the analysis SHALL be skipped without failing the workflow. The analysis SHALL NOT be a required check until the owner makes it one.
+
+#### Scenario: Token present
+- **WHEN** a PR from a branch of this repository is opened and `SONAR_TOKEN` is set
+- **THEN** the workflow builds the solution between the scanner's begin and end steps and sends the analysis to SonarQube Cloud
+
+#### Scenario: Token missing
+- **WHEN** a fork PR is opened, or `SONAR_TOKEN` is not set
+- **THEN** the analysis job is skipped and the workflow does not fail
+

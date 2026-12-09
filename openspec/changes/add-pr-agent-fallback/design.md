@@ -32,7 +32,24 @@ PR-Agent obeys a repository-level `.pr_agent.toml` read from the default branch.
 
 `tools/agent-dev-tooling/versions.json` pins tools installed on the developer machine and checked by `Test-AgentDevTooling.ps1`. PR-Agent runs only in CI; its pin (an image digest) lives in the workflow, like `snyk/actions` in `snyk.yml`.
 
+### D7. Local Sonar gate before a PR
+
+`sonarlint-cli` is archived (2017) and never supported C#. The Release build already runs SonarAnalyzer.CSharp with warnings as errors, so the local Sonar check is `dotnet build Navpaky.slnx -c Release` followed by `dotnet test Navpaky.slnx -c Release --no-build`, run at the head before a PR is opened or marked ready, with the result and SHA in the PR body. It is a documented implementer step in `docs/agents/orchestration.md`, not a hook: the pre-commit hook already runs format and Core tests, and a full build per commit is too slow.
+
+### D8. SonarQube Cloud through CI-based analysis
+
+Automatic analysis does not cover C#, so `.github/workflows/sonar.yml` runs SonarScanner for .NET (the setup from the SonarQube Cloud docs for GitHub Actions):
+
+- Triggers: `pull_request` and `push` to `main`. Not a required check yet.
+- A `token` job on ubuntu reads whether `SONAR_TOKEN` is set (secrets can't be used in a job `if`); the `analyze` job runs only when it is. Fork PRs have no secrets, so their analysis is skipped, not failed.
+- `analyze` on `windows-latest` (WPF): checkout with full history and `persist-credentials: false`, `actions/setup-java@v6` (Temurin 21, the scanner's JVM), `actions/setup-dotnet@v6` with `global.json`, `dotnet-sonarscanner` installed at a pinned version (12.1.0) into `RUNNER_TEMP`, then begin, `dotnet build -c Release`, end. Actions use major-version tags as in `ci.yml`.
+- Keys: organization and project come from repository variables `SONAR_ORGANIZATION` and `SONAR_PROJECT_KEY`, defaulting to `hasper16` and `hasper16_Navpaky` (SonarQube Cloud's defaults for a GitHub import). The token reaches the scanner only from `env`, never from expression text in the script.
+- Permissions: `contents: read`. PR decoration comes from the SonarQube Cloud GitHub App, not the workflow token.
+
+Owner's one-time steps: sign in at sonarcloud.io with GitHub, import `hasper16/Navpaky`, turn off Automatic Analysis, note the organization and project keys (set the two variables if they differ from the defaults), create a token and add it as the repository secret `SONAR_TOKEN`.
+
 ## Risks
 
 - **Prompt injection from the diff.** A PR's text could steer the model. The token can only comment and read; the trigger needs a trusted commenter, who reads the output as advice. Accepted.
+- **PR code runs with `SONAR_TOKEN`.** `pull_request` from a branch in this repository builds PR code with the token in the step env. Only collaborators can push branches here; fork PRs get no secrets. The token can only submit analyses. Accepted.
 - **Free-tier limits and data use.** Google may use free-tier inputs. The repository is public, so the diff is public already; no secrets or typed text are in diffs (privacy guardrails).
