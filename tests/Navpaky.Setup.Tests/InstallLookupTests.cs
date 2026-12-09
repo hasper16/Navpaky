@@ -18,6 +18,35 @@ namespace Navpaky.Setup.Tests {
           InstallLookup.Existing(new FakeEntry(_installed), _folders));
     }
 
+    // Design D1 of update-all-users-beside-own-install.
+    [Theory]
+    [InlineData("0.2.0", "0.4.0", true)]
+    [InlineData("0.4.0", "0.4.0", false)]
+    [InlineData("0.5.0", "0.4.0", false)]
+    [InlineData(null, "0.4.0", false)]
+    [InlineData("damaged", "0.4.0", false)]
+    [InlineData("0.2.0", "1.0.0+local", true)]
+    public void AnOlderAllUsersInstallBesideYourOwnCanBeUpdated(
+        string? allUsers, string wizard, bool expected) {
+      var mine = new ExistingInstall(_installed, ForAllUsers: false);
+
+      Assert.Equal(expected, InstallLookup.CanUpdateAllUsers(mine, allUsers, wizard));
+    }
+
+    [Fact]
+    public void WithoutYourOwnInstallTheAllUsersUpdateIsTheUsualOne() {
+      var allUsers = new ExistingInstall(_machine, ForAllUsers: true);
+
+      Assert.False(InstallLookup.CanUpdateAllUsers(allUsers, "0.2.0", "0.4.0"));
+      Assert.False(InstallLookup.CanUpdateAllUsers(null, "0.2.0", "0.4.0"));
+    }
+
+    [Fact]
+    public void TheWizardKnowsItsOwnVersion() {
+      Assert.True(InstallLookup.CanUpdateAllUsers(
+          new ExistingInstall(_installed, ForAllUsers: false), "0.0.1", SetupVersion.Own));
+    }
+
     [Fact]
     public void TheMachineEntryNamesAnAllUsersInstall() {
       _folders.Install(_machine);

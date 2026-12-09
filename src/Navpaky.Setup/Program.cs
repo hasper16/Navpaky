@@ -17,7 +17,7 @@ namespace Navpaky.Setup {
       return app.Run();
     }
 
-    private static int RunMachineSetup(Guid attempt, bool signIn) {
+    private static int RunMachineSetup(Guid attempt, bool? signIn) {
       var setup = new MachineSetup(
           Environment.IsPrivilegedProcess,
           SetupPayload.ExtractTo,

@@ -19,9 +19,11 @@ namespace Navpaky.Setup.Tests {
     private readonly DataFolderPair _data;
     private readonly List<InstallChoices> _ran = [];
     private readonly List<bool> _ranForAllUsers = [];
+    private readonly List<InstallMode> _ranModes = [];
     private readonly List<string> _started = [];
     private readonly string _defaultFolder;
     private readonly string _machineFolder;
+    private readonly string _ownInstall;
     private SetupOutcome _outcome = SetupOutcome.Succeeded;
     private Exception? _fails;
 
@@ -30,6 +32,7 @@ namespace Navpaky.Setup.Tests {
           Path.Join(_root, "Roaming", "Navpaky"), Path.Join(_root, "Local", "Navpaky"));
       _defaultFolder = Path.Join(_root, "Programs", "Navpaky");
       _machineFolder = Path.Join(_root, "Program Files", "Navpaky");
+      _ownInstall = Path.Join(_root, "navpaky-app");
       Localizer.Instance.Use(CultureInfo.GetCultureInfo("en"));
     }
 
@@ -252,6 +255,146 @@ namespace Navpaky.Setup.Tests {
       Assert.True(model.ForAllUsers);
       Assert.True(model.ModeLocked);
       Assert.Equal(_machineFolder, model.Folder.Folder);
+    }
+
+    // update-all-users-beside-own-install: the user's own install beside an older all-users one.
+    [Fact]
+    public async Task BesideAnOlderAllUsersInstallEitherCopyCanBeChosen() {
+      WizardViewModel model = UpdateWizard();
+      await ToPage(model, WizardPage.Folder);
+
+      Assert.True(model.JustForMe);
+      Assert.False(model.ModeLocked);
+      Assert.Equal("FolderModeBoth", model.ModeNote);
+
+      model.ForAllUsers = true;
+
+      Assert.Equal(InstallMode.AllUsersUpdate, model.Mode);
+      Assert.Equal(_machineFolder, model.Folder.Folder);
+      Assert.True(model.CanGoNext);
+      Assert.True(model.IsInstallStep);
+      Assert.DoesNotContain(WizardPage.Options, model.Pages);
+    }
+
+    [Fact]
+    public async Task TheAllUsersUpdateInstallsFromTheFolderPage() {
+      WizardViewModel model = UpdateWizard();
+      await ToPage(model, WizardPage.Folder);
+      model.ForAllUsers = true;
+
+      await model.Next();
+
+      Assert.Equal([InstallMode.AllUsersUpdate], _ranModes);
+      Assert.Equal(WizardPage.Done, model.Page);
+      Assert.False(model.StartNow);
+      Assert.Equal("DoneAllUsersUpdated", model.DoneNote);
+    }
+
+    [Fact]
+    public async Task FinishAfterTheAllUsersUpdateStartsTheAllUsersCopyWhenAsked() {
+      WizardViewModel model = UpdateWizard();
+      await ToPage(model, WizardPage.Folder);
+      model.ForAllUsers = true;
+      await model.Next();
+      model.StartNow = true;
+
+      model.Finish();
+
+      Assert.Equal([Path.Join(_machineFolder, "Navpaky.exe")], _started);
+    }
+
+    [Fact]
+    public async Task JustForMeBesideAnOlderAllUsersInstallIsTheUsualReinstall() {
+      WizardViewModel model = UpdateWizard();
+      await ToPage(model, WizardPage.Options);
+
+      await model.Next();
+
+      Assert.Equal([InstallMode.JustForMe], _ranModes);
+      Assert.Equal(_ownInstall, _ran[0].InstallFolder);
+      Assert.True(model.StartNow);
+    }
+
+    [Fact]
+    public async Task StartFreshBlocksTheAllUsersUpdateUntilPreviousSettingsAreChosen() {
+      WizardViewModel model = UpdateWizard(Kept(new Settings()));
+      await ToPage(model, WizardPage.WelcomeBack);
+      model.StartsFresh = true;
+      await model.Next();
+      model.ConfirmFresh();
+
+      model.ForAllUsers = true;
+
+      Assert.False(model.ForAllUsers);
+      Assert.True(model.ModeLocked);
+      Assert.Equal("FolderModeFresh", model.ModeNote);
+
+      model.Back();
+      model.KeepsData = true;
+      await model.Next();
+
+      Assert.False(model.ModeLocked);
+      Assert.Equal("FolderModeBoth", model.ModeNote);
+    }
+
+    [Fact]
+    public async Task ChoosingStartFreshAfterTheAllUsersUpdateGoesBackToJustForMe() {
+      WizardViewModel model = UpdateWizard(Kept(new Settings()));
+      await ToPage(model, WizardPage.Folder);
+      model.ForAllUsers = true;
+      model.Back();
+
+      model.StartsFresh = true;
+
+      Assert.True(model.JustForMe);
+      Assert.Equal(_ownInstall, model.Folder.Folder);
+    }
+
+    [Fact]
+    public async Task WithoutAnOlderAllUsersInstallYourOwnStaysLocked() {
+      _folders.Install(_ownInstall);
+      WizardViewModel model = Wizard(existing: _ownInstall);
+      await ToPage(model, WizardPage.Folder);
+
+      Assert.True(model.ModeLocked);
+      Assert.Equal("FolderModeMine", model.ModeNote);
+    }
+
+    [Theory]
+    [InlineData(true, true, false, "DoneAllUsersUpdated")]
+    [InlineData(true, false, true, "DoneAllUsersUpdated")]
+    [InlineData(true, false, false, "DoneShortcutNotBack")]
+    [InlineData(false, false, false, "DoneAllUsersUpdated")]
+    public async Task TheUpdatePutsYourStartMenuShortcutBack(
+        bool hadIt, bool keptIt, bool putBackWorks, string doneNote) {
+      var shortcut = new FakeShortcut(_ownInstall) {
+        PointsAtOwn = hadIt,
+        KeepsIt = keptIt,
+        PutBackWorks = putBackWorks,
+      };
+      WizardViewModel model = UpdateWizard(shortcut: shortcut);
+      await ToPage(model, WizardPage.Folder);
+      model.ForAllUsers = true;
+
+      await model.Next();
+
+      Assert.Equal(hadIt && !keptIt, shortcut.PutBackTried);
+      Assert.Equal(doneNote, model.DoneNote);
+    }
+
+    [Fact]
+    public async Task AFailedUpdateStillPutsTheShortcutBackAndShowsTheFailure() {
+      _outcome = SetupOutcome.Failed;
+      var shortcut = new FakeShortcut(_ownInstall) { PointsAtOwn = true, PutBackWorks = false };
+      WizardViewModel model = UpdateWizard(shortcut: shortcut);
+      await ToPage(model, WizardPage.Folder);
+      model.ForAllUsers = true;
+
+      await model.Next();
+
+      Assert.True(shortcut.PutBackTried);
+      Assert.True(model.Failed);
+      Assert.Equal("InstallFailed", model.FailureText);
     }
 
     [Fact]
@@ -691,7 +834,9 @@ namespace Navpaky.Setup.Tests {
         KeptItems? kept = null,
         string? existing = null,
         Action<InstallChoices>? hook = null,
-        bool existingForAllUsers = false) {
+        bool existingForAllUsers = false,
+        bool updatesAllUsers = false,
+        FakeShortcut? shortcut = null) {
       var folders = new WizardFolders(
           existing is null ? null : new ExistingInstall(existing, existingForAllUsers),
           _defaultFolder,
@@ -699,22 +844,57 @@ namespace Navpaky.Setup.Tests {
           _needed,
           _folders,
           _machineFolder,
-          AllUsersRegistered: false);
+          AllUsersRegistered: updatesAllUsers,
+          updatesAllUsers);
       return new WizardViewModel(
           kept,
           folders,
-          (choices, forAllUsers, log, progress) => {
+          (choices, mode, log, progress) => {
             if (_fails is not null) {
               throw _fails;
             }
 
             choices.WriteTo(_data.Local);
             _ran.Add(choices);
-            _ranForAllUsers.Add(forAllUsers);
+            _ranForAllUsers.Add(mode != InstallMode.JustForMe);
+            _ranModes.Add(mode);
+            if (shortcut is not null) {
+              shortcut.PointsAtOwn &= shortcut.KeepsIt;
+            }
+
             hook?.Invoke(choices);
             return Task.FromResult(_outcome);
           },
-          _started.Add);
+          _started.Add,
+          shortcut ?? new FakeShortcut(string.Empty));
+    }
+
+    private WizardViewModel UpdateWizard(
+        KeptItems? kept = null, FakeShortcut? shortcut = null) {
+      _folders.Install(_ownInstall);
+      _folders.Install(_machineFolder);
+      return Wizard(kept, _ownInstall, updatesAllUsers: true, shortcut: shortcut);
+    }
+
+    // The user's Start-menu shortcut; the setup run replaces it unless KeepsIt.
+    private sealed class FakeShortcut(string ownRoot) : IOwnShortcut {
+      public bool PointsAtOwn { get; set; }
+
+      public bool KeepsIt { get; init; }
+
+      public bool PutBackWorks { get; init; } = true;
+
+      public bool PutBackTried { get; private set; }
+
+      public bool Starts(string root) {
+        return PointsAtOwn && root == ownRoot;
+      }
+
+      public bool PutBack(string root) {
+        PutBackTried = true;
+        PointsAtOwn = PutBackWorks && root == ownRoot;
+        return PointsAtOwn;
+      }
     }
   }
 }

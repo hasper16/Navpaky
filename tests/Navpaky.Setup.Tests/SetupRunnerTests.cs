@@ -44,7 +44,7 @@ namespace Navpaky.Setup.Tests {
       List<SetupPhase> phases = [];
 
       SetupOutcome outcome = await runner.RunAsync(
-          _choices, forAllUsers: false, _data, _log, new Collect(phases));
+          _choices, InstallMode.JustForMe, _data, _log, new Collect(phases));
 
       Assert.Equal(SetupOutcome.Succeeded, outcome);
       Assert.Equal([SetupPhase.Copying, SetupPhase.Applying, SetupPhase.Finishing], phases);
@@ -236,9 +236,66 @@ namespace Navpaky.Setup.Tests {
       SetupRunner runner = new(Extract(Stub(0, acknowledge: true)), new LateExit());
       var phases = new Recorded();
 
-      await runner.RunAsync(_choices, forAllUsers: false, _data, _log, phases);
+      await runner.RunAsync(_choices, InstallMode.JustForMe, _data, _log, phases);
 
       Assert.Equal([SetupPhase.Copying, SetupPhase.Applying, SetupPhase.Finishing], phases.All);
+    }
+
+    // Design D3 of update-all-users-beside-own-install: no choices cross, and the hook isn't run
+    // again; the elevated step's exit code decides.
+    [Fact]
+    public async Task TheAllUsersUpdateHandsNoChoicesOver() {
+      Directory.CreateDirectory(_data.Local);
+      string handOff = Path.Join(_data.Local, InstallChoices.FileName);
+      await File.WriteAllTextAsync(handOff, "{}", TestContext.Current.CancellationToken);
+      var elevated = new ElevatedFake(0, acknowledgement: null);
+      var launcher = new HookLauncher(null);
+      SetupRunner runner = new(Extract(Stub(0, acknowledge: true)), launcher) {
+        Elevated = elevated,
+        Self = _self,
+      };
+
+      SetupOutcome outcome = await runner.RunAsync(
+          _choices, InstallMode.AllUsersUpdate, _data, _log, progress: null);
+
+      Assert.Equal(SetupOutcome.Succeeded, outcome);
+      Assert.False(File.Exists(handOff));
+      Assert.Equal(
+          [(_self, "--all-users-setup|6f9619ff8b86d011b42d00c04fc964ff|update")],
+          elevated.Runs.Select(run => (run.Exe, string.Join('|', run.Args))));
+      Assert.Empty(launcher.Runs);
+    }
+
+    [Theory]
+    [InlineData(1, SetupOutcome.Failed)]
+    [InlineData(MachineSetup.NotOlderExitCode, SetupOutcome.Failed)]
+    [InlineData(MachineSetup.NotRegisteredExitCode, SetupOutcome.NotRegistered)]
+    public async Task AFailedAllUsersUpdateSaysWhy(int exitCode, object expected) {
+      SetupRunner runner = new(Extract(Stub(0, acknowledge: true)), new ProcessSetupLauncher()) {
+        Elevated = new ElevatedFake(exitCode, acknowledgement: null),
+        Self = _self,
+      };
+
+      SetupOutcome outcome = await runner.RunAsync(
+          _choices, InstallMode.AllUsersUpdate, _data, _log, progress: null);
+
+      Assert.Equal(expected, outcome);
+    }
+
+    [Fact]
+    public async Task AHandOffThatCantBeDeletedStartsNothing() {
+      Directory.CreateDirectory(Path.Join(_data.Local, InstallChoices.FileName));
+      var elevated = new ElevatedFake(0, acknowledgement: null);
+      SetupRunner runner = new(Extract(Stub(0, acknowledge: true)), new ProcessSetupLauncher()) {
+        Elevated = elevated,
+        Self = _self,
+      };
+
+      SetupOutcome outcome = await runner.RunAsync(
+          _choices, InstallMode.AllUsersUpdate, _data, _log, progress: null);
+
+      Assert.Equal(SetupOutcome.Failed, outcome);
+      Assert.Empty(elevated.Runs);
     }
 
     // Task 5.1 of add-machine-wide-install: only the attempt and a flag cross the elevation.
@@ -251,7 +308,7 @@ namespace Navpaky.Setup.Tests {
       };
 
       SetupOutcome outcome = await runner.RunAsync(
-          _choices, forAllUsers: true, _data, _log, progress: null);
+          _choices, InstallMode.AllUsers, _data, _log, progress: null);
 
       Assert.Equal(SetupOutcome.Succeeded, outcome);
       Assert.Equal(
@@ -269,7 +326,7 @@ namespace Navpaky.Setup.Tests {
 
       Assert.Equal(
           SetupOutcome.Failed,
-          await runner.RunAsync(_choices, forAllUsers: true, _data, _log, progress: null));
+          await runner.RunAsync(_choices, InstallMode.AllUsers, _data, _log, progress: null));
     }
 
     [Fact]
@@ -281,7 +338,7 @@ namespace Navpaky.Setup.Tests {
 
       Assert.Equal(
           SetupOutcome.MayStillRun,
-          await runner.RunAsync(_choices, forAllUsers: true, _data, _log, progress: null));
+          await runner.RunAsync(_choices, InstallMode.AllUsers, _data, _log, progress: null));
     }
 
     [Theory]
@@ -295,7 +352,7 @@ namespace Navpaky.Setup.Tests {
 
       Assert.Equal(
           (SetupOutcome)expected,
-          await runner.RunAsync(_choices, forAllUsers: true, _data, _log, progress: null));
+          await runner.RunAsync(_choices, InstallMode.AllUsers, _data, _log, progress: null));
     }
 
     // Not a success, even with the hook's acknowledgement, and the hook doesn't run again.
@@ -313,7 +370,7 @@ namespace Navpaky.Setup.Tests {
 
       Assert.Equal(
           SetupOutcome.NotRegistered,
-          await runner.RunAsync(_choices, forAllUsers: true, _data, _log, progress: null));
+          await runner.RunAsync(_choices, InstallMode.AllUsers, _data, _log, progress: null));
       Assert.Empty(hook.Runs);
     }
 
@@ -329,7 +386,7 @@ namespace Navpaky.Setup.Tests {
 
       Assert.Equal(
           SetupOutcome.MayStillRun,
-          await runner.RunAsync(_choices, forAllUsers: true, _data, _log, progress: null));
+          await runner.RunAsync(_choices, InstallMode.AllUsers, _data, _log, progress: null));
     }
 
     // An administrator's own account ran the elevated hook without this user's choices.
@@ -343,7 +400,7 @@ namespace Navpaky.Setup.Tests {
       Installed("0.3.0");
 
       SetupOutcome outcome = await runner.RunAsync(
-          _choices, forAllUsers: true, _data, _log, progress: null);
+          _choices, InstallMode.AllUsers, _data, _log, progress: null);
 
       Assert.Equal(SetupOutcome.Succeeded, outcome);
       Assert.Equal(
@@ -367,11 +424,16 @@ namespace Navpaky.Setup.Tests {
         Self = _self,
       };
       Installed("0.1.0");
-      return runner.RunAsync(_choices, forAllUsers, _data, _log, progress: null);
+      return runner.RunAsync(
+          _choices,
+          forAllUsers ? InstallMode.AllUsers : InstallMode.JustForMe,
+          _data,
+          _log,
+          progress: null);
     }
 
     private Task<SetupOutcome> ForMe(SetupRunner runner) {
-      return runner.RunAsync(_choices, forAllUsers: false, _data, _log, progress: null);
+      return runner.RunAsync(_choices, InstallMode.JustForMe, _data, _log, progress: null);
     }
 
     private SetupRunner Runner(string stub) {

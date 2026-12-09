@@ -55,21 +55,29 @@ namespace Navpaky.Setup {
       var data = new DataFolderPair(Path.Join(roaming, "Navpaky"), Path.Join(local, "Navpaky"));
       RestoreLeftovers(data);
       var probe = new DiskFolders();
+      ExistingInstall? existing = InstallLookup.Existing(new UninstallEntry(), probe);
+      MachineInstall machine = MachineInstall.ForThisPc();
+      string root = MachineInstall.MachineRoot;
+      string? allUsersVersion = machine.IsUsable(root) ? PackageManifest.Read(root)?.Version : null;
       var folders = new WizardFolders(
-          InstallLookup.Existing(new UninstallEntry(), probe),
+          existing,
           Path.Join(local, "Programs", "Navpaky"),
           data,
           SetupPayload.RequiredBytes(),
           probe,
-          MachineInstall.MachineRoot,
-          MachineInstall.ForThisPc().IsRegistered(MachineInstall.MachineRoot));
+          root,
+          machine.IsRegistered(root),
+          InstallLookup.CanUpdateAllUsers(existing, allUsersVersion, SetupVersion.Own));
       var runner = new SetupRunner(SetupPayload.ExtractTo, new ProcessSetupLauncher());
       return new WizardViewModel(
           KeptItems.Find(data),
           folders,
-          (choices, forAllUsers, log, progress) => Task.Run(
-              () => runner.RunAsync(choices, forAllUsers, data, log, progress)),
-          StartNavpaky);
+          (choices, mode, log, progress) => Task.Run(
+              () => runner.RunAsync(choices, mode, data, log, progress)),
+          StartNavpaky,
+          new StartMenuShortcut(Path.Join(
+              Environment.GetFolderPath(Environment.SpecialFolder.Programs),
+              DesktopShortcut.FileName)));
     }
 
     // A backup a crashed run left is put back before the wizard looks for kept data (design D4);

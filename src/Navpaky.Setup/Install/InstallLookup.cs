@@ -1,4 +1,5 @@
 using System.IO;
+using Navpaky.Core;
 
 namespace Navpaky.Setup.Install {
   // Which install the wizard must reuse, and which folder the Folder page proposes (design D5).
@@ -15,6 +16,15 @@ namespace Navpaky.Setup.Install {
       return Installed(entry.MachineInstallLocation(), folders) is { } machine
           ? new ExistingInstall(machine, ForAllUsers: true)
           : null;
+    }
+
+    // With the user's own install beside an older all-users one, the wizard may also update the
+    // all-users copy (design D1 of update-all-users-beside-own-install). An all-users version that
+    // is missing or doesn't parse keeps the user's own install locked, as before.
+    public static bool CanUpdateAllUsers(
+        ExistingInstall? existing, string? allUsersVersion, string wizardVersion) {
+      return existing is { ForAllUsers: false }
+          && PackageVersions.IsOlder(allUsersVersion, wizardVersion);
     }
 
     // The existing install (locked) first, then the folder kept settings remember from an earlier,
