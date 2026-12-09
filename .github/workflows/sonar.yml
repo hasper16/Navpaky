@@ -1,0 +1,67 @@
+# SonarQube Cloud CI-based analysis (automatic analysis doesn't cover C#).
+# Not a required check yet. Skips when SONAR_TOKEN is absent: fork PRs get no secrets.
+name: SonarQube Cloud
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  token:
+    runs-on: ubuntu-latest
+    outputs:
+      present: ${{ steps.check.outputs.present }}
+    steps:
+      - id: check
+        env:
+          HAS_TOKEN: ${{ secrets.SONAR_TOKEN != '' }}
+        run: |
+          echo "present=$HAS_TOKEN" >> "$GITHUB_OUTPUT"
+          if [ "$HAS_TOKEN" != "true" ]; then
+            echo "::notice::SONAR_TOKEN is not available; SonarQube Cloud analysis is skipped."
+          fi
+
+  analyze:
+    needs: token
+    if: needs.token.outputs.present == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      DOTNET_NOLOGO: true
+      SCANNER_VERSION: 12.1.0
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # Sonar needs history for blame and new-code detection.
+          persist-credentials: false
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Install SonarScanner for .NET
+        shell: pwsh
+        run: dotnet tool install dotnet-sonarscanner --version $env:SCANNER_VERSION --tool-path "$env:RUNNER_TEMP/sonar"
+
+      - name: Build and analyze
+        shell: pwsh
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+          SONAR_ORGANIZATION: ${{ vars.SONAR_ORGANIZATION || 'hasper16' }}
+          SONAR_PROJECT_KEY: ${{ vars.SONAR_PROJECT_KEY || 'hasper16_Navpaky' }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $scanner = "$env:RUNNER_TEMP/sonar/dotnet-sonarscanner"
+          & $scanner begin /k:"$env:SONAR_PROJECT_KEY" /o:"$env:SONAR_ORGANIZATION" /d:sonar.token=$env:SONAR_TOKEN
+          dotnet build Navpaky.slnx -c Release
+          & $scanner end /d:sonar.token=$env:SONAR_TOKEN

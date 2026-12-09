@@ -1,0 +1,48 @@
+# Fallback PR reviewer for when CodeRabbit is rate limited (docs/agents/orchestration.md).
+# Runs only on a /review, /improve or /ask comment by a trusted person: the repo is public
+# and the job spends GEMINI_API_KEY.
+name: PR-Agent
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+jobs:
+  pr-agent:
+    if: >-
+      github.event.issue.pull_request &&
+      github.event.sender.type != 'Bot' &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'),
+        github.event.comment.author_association) &&
+      (startsWith(github.event.comment.body, '/review') ||
+        startsWith(github.event.comment.body, '/improve') ||
+        startsWith(github.event.comment.body, '/ask'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Require GEMINI_API_KEY
+        env:
+          HAS_KEY: ${{ secrets.GEMINI_API_KEY != '' }}
+        run: |
+          if [ "$HAS_KEY" != "true" ]; then
+            echo "::error::Repository secret GEMINI_API_KEY is not set."
+            exit 1
+          fi
+      # The action's own Dockerfile pulls a rolling tag, so pin the release image by digest
+      # (upstream SECURITY.md); attested by The-PR-Agent/pr-agent.
+      - name: PR-Agent
+        uses: docker://pragent/pr-agent@sha256:94c7134dc1d6addde4e3d62738d6076996e3cf0ef561fc5e15eb72d46667e2dd # 0.51.0-github_action
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          config.model: gemini/gemini-3.8-flash
+          config.fallback_models: '[]'
+          GOOGLE_AI_STUDIO.GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          github_action_config.auto_review: 'false'
+          github_action_config.auto_describe: 'false'
+          github_action_config.auto_improve: 'false'
