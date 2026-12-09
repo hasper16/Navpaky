@@ -21,7 +21,7 @@ Navpaky SHALL be installed through its own wizard, `NavpakySetup.exe`, drawn in 
 - **THEN** no UAC prompt appears and Navpaky is installed for that user
 
 ### Requirement: Wizard language
-The Language page SHALL offer "Same as Windows", English and Українська. The choice SHALL switch the wizard's texts at once, without restarting it, and SHALL become the app's interface language. "Same as Windows" SHALL be selected by default. When the wizard finds kept settings, their interface language SHALL be selected instead, so "Use previous settings" with every other default keeps it.
+The Language page SHALL offer "Same as Windows", English and Українська. The choice SHALL switch the wizard's texts at once, without restarting it, and SHALL become the app's interface language, except in the update mode of "Update the all-users install beside your own", where it affects only the wizard. "Same as Windows" SHALL be selected by default. When the wizard finds kept settings, their interface language SHALL be selected instead, so "Use previous settings" with every other default keeps it.
 
 #### Scenario: Switch to English
 - **WHEN** the wizard starts on a Ukrainian Windows and the user picks English on the first page
@@ -309,7 +309,7 @@ For all users, the target SHALL be `%ProgramFiles%\Navpaky`. The wizard SHALL st
 When Navpaky is installed for the current user, "For all users" SHALL be unavailable and the page SHALL say that Navpaky is already installed for this account, unless "Update the all-users install beside your own" applies. When Navpaky is installed for all users and not for the current user, "For all users" SHALL be selected and "Just for me" unavailable, and the page SHALL say that Navpaky is installed for all users. This keeps the wizard from adding a second install for the account that runs it. Two installs on one account share that user's data and launch at sign-in but update separately. Only one Navpaky runs in a session. Another account can still end up with both installs (spec `auto-update`).
 
 #### Scenario: Per-user install exists
-- **WHEN** Navpaky is installed for the user in `%LOCALAPPDATA%\Programs\Navpaky` and the user runs the wizard
+- **WHEN** Navpaky is installed for the user in `%LOCALAPPDATA%\Programs\Navpaky`, "Update the all-users install beside your own" does not apply, and the user runs the wizard
 - **THEN** "Just for me" is selected, "For all users" is disabled, and the page says why
 
 #### Scenario: All-users install exists
@@ -382,7 +382,7 @@ For all users, pressing Install SHALL raise one UAC prompt for the Navpaky wizar
 - **AND** nothing is installed and kept data is unchanged
 
 ### Requirement: Own choices in an all-users install
-The choices in the wizard (interface language, sign-in, desktop shortcut, keep or start fresh) SHALL apply to the user who ran it, also when an administrator approved with their own password.
+The choices in the wizard (interface language, sign-in, desktop shortcut, keep or start fresh) SHALL apply to the user who ran it, also when an administrator approved with their own password. In the update mode of "Update the all-users install beside your own" they SHALL NOT apply (see "The all-users update leaves the user's own copy alone").
 
 #### Scenario: Standard user with an administrator's password
 - **WHEN** a standard user installs for all users and an administrator types their password at the prompt
