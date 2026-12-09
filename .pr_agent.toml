@@ -1,0 +1,13 @@
+# PR-Agent reads this from the default branch. Keep reviews short: our own gates
+# (CI, security review, desktop checks) cover the rest.
+[pr_reviewer]
+num_max_findings = 3
+require_estimate_effort_to_review = false
+require_tests_review = false
+require_security_review = false
+require_ticket_analysis_review = false
+enable_review_labels_effort = false
+enable_review_labels_security = false
+enable_intro_text = false
+extra_instructions = "Be terse: one or two sentences per finding. Report only bugs, security issues and spec mismatches, no style nits."
+
