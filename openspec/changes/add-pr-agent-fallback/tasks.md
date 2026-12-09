@@ -2,7 +2,7 @@
 
 ## 1. Workflow and config
 
-- [ ] 1.1 Add `.github/workflows/pr-agent.yml` per design D1–D4 (trusted-comment guard, minimal permissions, no checkout, release image pinned by the v0.51.0 digest, Gemini model, missing-secret step). Verify: actionlint reports no errors.
+- [x] 1.1 Add `.github/workflows/pr-agent.yml` per design D1–D4 (trusted-comment guard, minimal permissions, no checkout, release image pinned by the v0.51.0 digest, Gemini model, missing-secret step). Verify: GitHub parses the workflow on every push with no invalid-workflow run, and CodeQL `Analyze (actions)` passes on this PR (actionlint not available locally).
 - [x] 1.2 Add `.pr_agent.toml` per design D5. Verify: it parses as TOML and every key it sets is a PR-Agent setting named in the v0.51.0 `configuration.toml`.
 
 ## 2. Docs
@@ -12,7 +12,7 @@
 ## 3. Sonar
 
 - [x] 3.1 Add the pre-PR gate (design D7) to the Implementer section of `docs/agents/orchestration.md`. Verify: the section names both commands, says the PR body records the result and SHA, and explains why `sonarlint-cli` isn't used.
-- [ ] 3.2 Add `.github/workflows/sonar.yml` per design D8. Verify: actionlint reports no errors, and a run on this PR passes (4.2).
+- [x] 3.2 Add `.github/workflows/sonar.yml` per design D8. Verify: GitHub parses the workflow on every push with no invalid-workflow run, CodeQL `Analyze (actions)` passes, and the SonarQube Cloud run on this PR passes (4.2).
 - [x] 3.3 Run the gate on this branch. Verify: `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build` pass at the head, recorded in the PR body.
 
 ## 4. Post-merge checks (the orchestrator, after merge)
