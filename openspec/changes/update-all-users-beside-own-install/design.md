@@ -32,9 +32,9 @@ See proposal.md for why. The direction, the texts and the smallest safe behavior
 
 ### D1. When the update mode applies
 
-`InstallLookup.Existing` keeps its result and also returns the all-users version when, besides the per-user install, `MachineInstall.IsUsable()` holds (registered and the three files, as I3 D1) and `PackageManifest.Read(MachineRoot)` gives a version. The update mode applies when that version parses and is older than the wizard's own version.
+`InstallLookup.Existing` keeps its result. At start the wizard also reads the all-users version, only when `MachineInstall.IsUsable(MachineRoot)` holds (registered and the three files, as I3 D1), from `PackageManifest.Read(MachineRoot)`. `InstallLookup.CanUpdateAllUsers(existing, allUsersVersion, wizardVersion)` decides: the update mode applies when the existing install is the user's own and that version parses and is older than the wizard's own version. The result goes into `WizardFolders.UpdatesAllUsers`.
 
-**The wizard's own version.** `release.yml` builds the wizard with `-p:Version=$VERSION`, the same value as `vpk pack --packVersion`. The wizard reads it from its `AssemblyInformationalVersion`, without the `+<build metadata>` suffix. A local build has the default `1.0.0`; the VM checks build the wizard and the package with matching versions.
+**The wizard's own version.** `release.yml` builds the wizard with `-p:Version=$VERSION`, the same value as `vpk pack --packVersion`. The wizard reads it from its `AssemblyInformationalVersion` (`SetupVersion.Own`); the `+<build metadata>` suffix the SDK may add is ignored by the comparer. A local build has the default `1.0.0`; the VM checks build the wizard and the package with matching versions.
 
 **Comparing versions.** Setup doesn't reference Velopack (only App does), and adding it for one comparison isn't worth a dependency in the elevated process. A small SemVer 2.0 precedence comparer goes into `Navpaky.Core` (pure: numeric major.minor.patch, then pre-release identifiers, build metadata ignored; anything else doesn't parse). A test in `Navpaky.App.Tests` checks that it orders a fixed list of versions the same way as Velopack's `SemanticVersion`, so the wizard and the app agree on "older".
 
@@ -50,7 +50,7 @@ In the update mode `ModeLocked` is false, "Just for me" is the default, and the 
 
 ### D3. No choices handed over
 
-`SetupRunner` gets an `UpdateOnly` flag (set only in the update mode with "For all users"):
+The wizard's `bool forAllUsers` becomes `InstallMode { JustForMe, AllUsers, AllUsersUpdate }`, so an update can't be combined with "Just for me". In `AllUsersUpdate`, `SetupRunner`:
 - it deletes `install-choices.json` in the user's `%LOCALAPPDATA%\Navpaky` instead of writing it; if the file exists and can't be deleted, it returns "failed" before any process starts. A missing file is fine;
 - it starts the elevated step with `--all-users-setup <attempt> update` (a third value in place of `on|off`);
 - `Finish` doesn't run `RunHookAgain` and doesn't wait for an acknowledgement; `Settle` still deletes any acknowledgement files, as today.
@@ -71,11 +71,11 @@ The check repeats D1 elevated because the unelevated wizard's result can be stal
 
 ### D5. The user's own install and its Installed apps entry
 
-The wizard writes nothing of the per-user install. When the same person approves, Velopack and `Register` still replace and then delete their HKCU `navpaky-app` entry, as in any all-users setup they approve (I3 Context). The wizard does **not** put it back: I3's D9 puts it back at the next unelevated start of either copy, and the removal offer's check waits for D9 at that start (I3 D6), so the offer still sees both installs. Until then the per-user copy isn't listed in Installed apps. Putting it back from the wizard would move `InstallEntryKeeper` and its checks from App into Win32 for a gap that the next start already closes (open question 1).
+The wizard writes nothing of the per-user install. When the same person approves, Velopack and `Register` still replace and then delete their HKCU `navpaky-app` entry, as in any all-users setup they approve (I3 Context). The wizard does **not** put it back: I3's D9 puts it back at the next unelevated start of either copy, and the removal offer's check waits for D9 at that start (I3 D6), so the offer still sees both installs. Until then the per-user copy isn't listed in Installed apps. Putting it back from the wizard would move `InstallEntryKeeper` and its checks from App into Win32 for a gap that the next start already closes.
 
 ### D6. Start-menu shortcut
 
-Before starting the elevated step in update mode, the unelevated wizard records whether the user's `Programs\Navpaky.lnk` exists and targets `<per-user root>\Navpaky.exe`, using `DesktopShortcut.TargetOf`. After the elevated step has stopped, whatever its result, if it was recorded and the shortcut no longer targets that file (missing, or now pointing into `MachineRoot`), the wizard recreates it in its own account with `DesktopShortcut.Create`. With another approver it still points there, so nothing is written. A failure is shown as `DoneShortcutNotBack` on a successful update; after a failed update the failure message stays and the shortcut failure is only traced (type only).
+Before starting the elevated step in update mode, the unelevated wizard records, through `IOwnShortcut` (`StartMenuShortcut` in the app, a fake in tests), whether the user's `Programs\Navpaky.lnk` exists and targets `<per-user root>\Navpaky.exe`, using `DesktopShortcut.TargetOf`. After the elevated step has stopped, whatever its result, if it was recorded and the shortcut no longer targets that file (missing, or now pointing into `MachineRoot`), the wizard recreates it in its own account with `DesktopShortcut.Create`. With another approver it still points there, so nothing is written. A failure is shown as `DoneShortcutNotBack` on a successful update; after a failed update the failure message stays and the shortcut failure is only traced (type only).
 
 The shared shortcut in `CommonPrograms` stays, so the Start menu shows two "Navpaky" entries for this user until the per-user copy is removed. This matches the state with both installs before I4.
 
@@ -87,8 +87,8 @@ In update mode, `StartNow` defaults to false and the Done text is `DoneAllUsersU
 
 ### D8. The window in Navpaky
 
-`DuplicateInstalls.Find` returns a result with a kind: `Removable` (today's result) or `AllUsersOlder`, under the same D1 conditions from I3 (unelevated, running from one of the two roots, both usable, both versions readable). `DuplicateOffer` timing and the 7-day wait apply to both kinds. For `AllUsersOlder`, `App` shows `QuietMessage` (no focus, not topmost, taskbar button, non-modal, as I3 D6) with `DuplicateTitle`, `DuplicateOlder` and the buttons `DuplicateGetNew` and `LocationNotNow`:
-- "Get the new version" opens `InstallSource.ReleasesPage` with the shell, as the existing callers at `App.xaml.cs` do. On success the window closes and no wait is set; on failure it stays open.
+`DuplicateInstalls.Find` returns both installs whatever their versions, under the same D1 conditions from I3 (unelevated, running from one of the two roots, both usable, both versions readable), and `InstallPair.MayTakeOver` holds the version rule. `InstallEntryStartup.FindAsync`, which the takeover and the removal use, still returns only a pair that may take over; the offer uses the new `FindBothAsync`. `DuplicateOffer` timing and the 7-day wait apply to both. For a pair that may not take over, `DuplicateOffer` calls `explain` instead of `ask`, and `App.ExplainOlderAllUsers` shows `QuietMessage` (no focus, not topmost, taskbar button, non-modal, as I3 D6) with `DuplicateTitle`, `DuplicateOlder` and the buttons `DuplicateGetNew` and `LocationNotNow`:
+- "Get the new version" opens `InstallSource.ReleasesPage` with the shell, as the existing callers at `App.xaml.cs` do. On success the window closes and no wait is set; on failure it is shown again, so it stays until an answer counts.
 - "Not now" or closing sets `DuplicateOfferAfter = now + 7 days`.
 - Exit or restart while it is open doesn't count as "Not now" (I3 D6).
 
@@ -121,7 +121,7 @@ From I3 D10, unchanged. No placeholders. Setup keys go into `Navpaky.Setup/Strin
 - [The per-user copy isn't listed in Installed apps between the update and the next start.] → D9 puts it back at the next unelevated start of either copy (D5). It still runs and updates.
 - [Two "Navpaky" entries in the user's Start menu.] → Same as with both installs before I4; the removal ends it.
 - [The wizard on the releases page is older than the per-user copy (a test build).] → The update still works, the removal stays withheld and the window comes back after 7 days. Releases are in version order, so a released wizard is never older than a released per-user copy.
-- [The window comes back at every start after "Get the new version" until the user updates or says "Not now".] → D10's choice: after the update, the removal offer should come at the next start without a wait (open question 2).
+- [The window comes back at every start after "Get the new version" until the user updates or says "Not now".] → D10's choice: after the update, the removal offer should come at the next start without a wait.
 - [A standard user without an administrator's password sees the update mode.] → The UAC prompt fails; the existing "declined" message applies and nothing changes.
 - [Windows or Velopack behaves differently than the source suggests.] → VM checks 5.3 and 5.4 cover the same and another approver, the shortcut, the refusal and the window through to the removal offer.
 
@@ -129,7 +129,8 @@ From I3 D10, unchanged. No placeholders. Setup keys go into `Navpaky.Setup/Strin
 
 Nothing to migrate. Merge after I3a and before the first release, so every released wizard has the update mode (I3 Migration Plan). Before the release a revert is enough.
 
-## Open Questions
+## Owner decisions
 
-1. Should the wizard put back the approver's per-user Installed apps entry right after the update (D5)? Recommended: no; the next start does it, and the offer still works.
-2. Should "Get the new version" also set the 7-day wait? Recommended: no, as D10 says; otherwise a user who updates at once waits up to 7 days for the removal offer.
+Approved by the owner on 2026-12-09, as recommended:
+1. The wizard doesn't put back the approver's per-user Installed apps entry after the update (D5). The next unelevated start does it (I3 D9).
+2. "Get the new version" sets no wait (D8). A user who updates at once gets the removal offer at the next start.
