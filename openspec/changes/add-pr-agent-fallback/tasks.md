@@ -12,10 +12,10 @@
 ## 3. Sonar
 
 - [x] 3.1 Add the pre-PR gate (design D7) to the Implementer section of `docs/agents/orchestration.md`. Verify: the section names both commands, says the PR body records the result and SHA, and explains why `sonarlint-cli` isn't used.
-- [ ] 3.2 Add `.github/workflows/sonar.yml` per design D8. Verify: actionlint reports no errors, and on this PR (no `SONAR_TOKEN` yet) the `analyze` job is skipped and the workflow passes.
+- [ ] 3.2 Add `.github/workflows/sonar.yml` per design D8. Verify: actionlint reports no errors, and a run on this PR passes (4.2).
 - [x] 3.3 Run the gate on this branch. Verify: `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build` pass at the head, recorded in the PR body.
 
 ## 4. Post-merge checks (the orchestrator, after merge)
 
 - [ ] 4.1 PR-Agent live run: the owner added `GEMINI_API_KEY` on 2026-12-09. After merge, the orchestrator comments `/review` on an open PR. Verify: the PR-Agent job succeeds and posts a review. Can't run before merge: `issue_comment` runs the workflow from `main`.
-- [ ] 4.2 SonarQube Cloud live run: after the owner's one-time steps (design D8), a push to `main` or a new PR runs `analyze`. Verify: the job succeeds and the project shows an analysis on sonarcloud.io.
+- [x] 4.2 SonarQube Cloud live run: after the owner's one-time steps (design D8), a PR or a push to `main` runs `analyze`. Verify: the job succeeds and the project shows an analysis on sonarcloud.io. Done before merge: the owner added `SONAR_TOKEN` and imported the project on 2026-12-09, and this PR's run 48262881408 at 7afdba9 succeeded with Quality Gate passed for `hasper16_Navpaky`.
