@@ -78,7 +78,7 @@ jobs:
             <CodeCoverage>
               <ModulePaths>
                 <Include>
-                  <ModulePath>.*Navpaky.*</ModulePath>
+                  <ModulePath>.*[\\/]Navpaky[^\\/]*\.dll$</ModulePath>
                 </Include>
                 <Exclude>
                   <ModulePath>.*\.Tests\.dll$</ModulePath>

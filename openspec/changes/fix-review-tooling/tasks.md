@@ -6,11 +6,11 @@
 
 ## 2. SonarQube Cloud test coverage
 
-- [ ] 2.1 Update `.github/workflows/sonar.yml` per design D2–D4: install pinned `dotnet-coverage` (`18.12.0`) into `$env:RUNNER_TEMP/coverage`, write the `.*Navpaky.*` (excluding `.*\.Tests\.dll$`) module filter XML, pass `/d:sonar.cs.vscoveragexml.reportsPaths=...` to `dotnet-sonarscanner begin`, run `dotnet-coverage collect` wrapping `dotnet test Navpaky.slnx -c Release --no-build` after `dotnet build Navpaky.slnx -c Release`, normalize `/_/` `<source_file path="...">` prefixes in the generated XML back to the checkout directory, and run `dotnet-sonarscanner end`. Verify: running the collection and path-normalization logic locally on `tests/Navpaky.Core.Tests` passes all 632 tests and produces an XML report with workspace-rooted `<source_file>` paths, and `SonarQube Cloud` + `CodeQL` pass on the PR with non-zero coverage reported on SonarCloud.
+- [x] 2.1 Update `.github/workflows/sonar.yml` per design D2–D4: install pinned `dotnet-coverage` (`18.12.0`) into `$env:RUNNER_TEMP/coverage`, write the `.*[\\/]Navpaky[^\\/]*\.dll$` (excluding `.*\.Tests\.dll$`) module filter XML, pass `/d:sonar.cs.vscoveragexml.reportsPaths=...` to `dotnet-sonarscanner begin`, run `dotnet-coverage collect` wrapping `dotnet test Navpaky.slnx -c Release --no-build` after `dotnet build Navpaky.slnx -c Release`, normalize `/_/` `<source_file path="...">` prefixes in the generated XML back to the checkout directory, and run `dotnet-sonarscanner end`. Verify: running the collection and path-normalization logic locally passes `tests/Navpaky.Core.Tests` (632/632) and produces an XML report with workspace-rooted `<source_file>` paths for product assemblies only, and `SonarQube Cloud` (`358/358` main files with coverage on PR #74 run `48529188784`) + `CodeQL` pass on the PR.
 
 ## 3. Pre-PR verification
 
-- [ ] 3.1 Run `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build` at the head commit and perform the guidance-mode `security-audit` review over `git diff origin/main...HEAD`. Verify: `dotnet build` succeeds with 0 warnings/errors, test results (noting any local-only `KeycapTests` behavior) and head SHA are recorded in the PR body alongside `## Security review`.
+- [x] 3.1 Run `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build` at the head commit and perform the guidance-mode `security-audit` review over `git diff origin/main...HEAD`. Verify: `dotnet build` succeeds with 0 warnings/errors, test results and head SHA are recorded in the PR body alongside `## Security review`.
 
 ## Workflow follow-up
 

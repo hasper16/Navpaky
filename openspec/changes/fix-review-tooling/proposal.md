@@ -12,7 +12,7 @@ Two review-tooling issues surfaced on PR #73 (`build(app): publish Navpaky as a 
 - Update `.github/workflows/pr-agent.yml`: configure `config.fallback_models` with active Google AI Studio Gemini models (`["gemini/gemini-3.6-flash","gemini/gemini-3.5-flash-lite"]`) so transient capacity spikes on the primary `gemini/gemini-3.8-flash` model fall back within the same `GEMINI_API_KEY` provider without ever falling back to OpenAI.
 - Update `.github/workflows/sonar.yml`:
   - Install a pinned `dotnet-coverage` tool (`18.12.0`) alongside `dotnet-sonarscanner` in `$env:RUNNER_TEMP`.
-  - Add a minimal coverage filter configuration (`.github/sonar-coverage.xml` or inline in `RUNNER_TEMP`) that instruments `Navpaky` product assemblies (`.*Navpaky.*`, excluding `.*\.Tests\.dll$`) so instrumentation overhead stays low and timing-sensitive tests remain deterministic.
+  - Add a minimal coverage filter configuration (`.github/sonar-coverage.xml` or inline in `RUNNER_TEMP`) that instruments `Navpaky` product assemblies (`.*[\\/]Navpaky[^\\/]*\.dll$`, excluding `.*\.Tests\.dll$`) so third-party DLLs in the checkout directory and BCL assemblies are not instrumented, keeping overhead low and timing-sensitive tests deterministic.
   - Run `dotnet build Navpaky.slnx -c Release` (preserving `PathMap` so `PathMapTests` continues to pass), collect Visual Studio XML coverage via `dotnet-coverage collect` running `dotnet test Navpaky.slnx -c Release --no-build`, rewrite `/_/` `<source_file path="...">` prefixes in the generated XML to the checkout root so SonarQube Cloud resolves every source file, and pass `/d:sonar.cs.vscoveragexml.reportsPaths=...` to `dotnet-sonarscanner begin`.
 
 No product code or runtime behavior changes.

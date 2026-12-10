@@ -33,7 +33,7 @@ Install `dotnet-coverage` at a pinned version (`18.12.0`) into `$env:RUNNER_TEMP
 
 ### D3. Module filter for `dotnet-coverage`
 Write a minimal settings XML in `$env:RUNNER_TEMP/coverage/settings.xml` with:
-- `<Include><ModulePath>.*Navpaky.*</ModulePath></Include>` (matches `Navpaky.*.dll` and `NavpakySetup.dll` in `src/` and `tools/`)
+- `<Include><ModulePath>.*[\\/]Navpaky[^\\/]*\.dll$</ModulePath></Include>` (matches `Navpaky.*.dll` and `NavpakySetup.dll` in `src/` and `tools/` by filename only, so third-party DLLs inside a `Navpaky` checkout folder do not match)
 - `<Exclude><ModulePath>.*\.Tests\.dll$</ModulePath></Exclude>`
 Why: without module filtering, `dotnet-coverage` instruments BCL/framework assemblies too, which slowed `QueuedIncidentLogTests.IncidentsFromManyThreadsAreAllWrittenByDispose` past `QueuedIncidentLog`'s 2-second drain timeout (94/100 written in local testing). With `<ModulePaths>` filtering to `Navpaky` product assemblies only, `Navpaky.Core.Tests` ran in 44.2s (matching the 44.3s uninstrumented baseline) with 632/632 passing.
 
@@ -45,5 +45,5 @@ Why: without module filtering, `dotnet-coverage` instruments BCL/framework assem
 ## Risks / Trade-offs
 
 - **Google AI Studio total outage or quota exhaustion** → If all three Gemini models return 503/429 simultaneously, PR-Agent will still fail; `orchestration.md` already allows merging on the other gates when PR-Agent finishes with a failure.
-- **Timing-sensitive tests under `dotnet-coverage` on busy CI runners** → Module filtering (`.*Navpaky.*` excluding `.*\.Tests\.dll$`) eliminates BCL instrumentation overhead and keeps `Navpaky.Core.Tests` at baseline speed. If a future Windows runner spike breaks `QueuedIncidentLogTests`, `--blame-hang-timeout` or increasing `_drainWait` can be considered separately.
+- **Timing-sensitive tests under `dotnet-coverage` on busy CI runners** → Module filtering (`.*[\\/]Navpaky[^\\/]*\.dll$` excluding `.*\.Tests\.dll$`) eliminates BCL and third-party DLL instrumentation overhead and keeps `Navpaky.Core.Tests` at baseline speed. If a future Windows runner spike breaks `QueuedIncidentLogTests`, `--blame-hang-timeout` or increasing `_drainWait` can be considered separately.
 - **SonarQube Cloud check verification** → `sonar.yml` runs on `pull_request`, so the PR for `fix-review-tooling` itself will execute the updated `sonar.yml` workflow end-to-end and prove coverage appears on SonarQube Cloud. (Note: `pr-agent.yml` on `issue_comment` always runs from `main`, so live verification of `pr-agent.yml` happens post-merge.)
