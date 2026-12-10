@@ -225,12 +225,12 @@ namespace Navpaky.Setup.Tests {
 
     // Design D2 of publish-as-folder: the elevated step runs the folder wizard's setup where it is
     // and writes no executable to the temporary folder.
+    // Design D7 of publish-as-folder: the unpacked folder is the user's to change.
     [Fact]
-    public async Task TheFolderWizardsOwnSetupRunsInPlaceAndStays() {
+    public async Task TheFolderWizardRefusesTheElevatedStep() {
       string own = Path.Join(_root, "Downloads", "NavpakySetup", "payload", "Setup.exe");
       Directory.CreateDirectory(Path.GetDirectoryName(own)!);
       await File.WriteAllTextAsync(own, string.Empty, TestContext.Current.CancellationToken);
-      _launcher.Install = () => Installed("0.2.0");
       var setup = new MachineSetup(
           elevated: true,
           _ => new SetupFile(own, IsCopy: false),
@@ -240,10 +240,11 @@ namespace Navpaky.Setup.Tests {
           _machine,
           _temp) { IsRegistered = () => _isRegistered, CreateWorkFolder = PlainFolder };
 
-      Assert.Equal(0, await setup.RunAsync(_attempt, signIn: true));
-      Assert.Equal(own, Assert.Single(_launcher.Runs).Exe);
+      Assert.Equal(1, await setup.RunAsync(_attempt, signIn: true));
+      Assert.Empty(_launcher.Runs);
+      Assert.DoesNotContain("close", _steps);
+      Assert.Empty(_registered);
       Assert.True(File.Exists(own));
-      Assert.Empty(Directory.GetFiles(_temp, "*.exe", SearchOption.AllDirectories));
     }
 
     [Fact]

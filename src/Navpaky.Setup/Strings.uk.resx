@@ -193,6 +193,9 @@
   <data name="FolderModeMine" xml:space="preserve">
     <value>Navpaky уже встановлено для вашого облікового запису, тож його можна перевстановити лише для вас.</value>
   </data>
+  <data name="FolderModeOneFile" xml:space="preserve">
+    <value>Це завантаження встановлює Navpaky лише для вас. Щоб установити його для всіх користувачів цього ПК, скористайтеся NavpakySetup.exe.</value>
+  </data>
   <data name="FolderModeAll" xml:space="preserve">
     <value>Navpaky встановлено для всіх користувачів цього ПК, тож його можна перевстановити лише для всіх.</value>
   </data>

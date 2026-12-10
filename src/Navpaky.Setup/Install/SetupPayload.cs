@@ -11,6 +11,11 @@ namespace Navpaky.Setup.Install {
   internal static class SetupPayload {
     private const string _resource = "Navpaky.Setup.Payload.exe";
 
+    // Whether this is the one-file wizard; only it may run an elevated step (design D7).
+    public static bool Embeds() {
+      return typeof(SetupPayload).Assembly.GetManifestResourceInfo(_resource) is not null;
+    }
+
     // The space the setup requires, which the Folder page shows and checks; 0 when this build
     // has no readable setup.
     public static long RequiredBytes() {

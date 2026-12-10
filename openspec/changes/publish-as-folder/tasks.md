@@ -23,8 +23,8 @@
 
 ## 6. Folder wizard for the current user only (design D7)
 
-- [ ] 6.1 `MachineSetup` refuses an in-place setup (`SetupFile.IsCopy` false) with exit code 1 before closing Navpaky or starting the setup; failing test first in `MachineSetupTests`; verify `dotnet test tests/Navpaky.Setup.Tests` passes
-- [ ] 6.2 `WizardFolders.AllUsersOffered` from `SetupPayload.Embeds()`: when false, `ForAllUsers` can't be set, no all-users update is offered, a mode locked to all users can't leave the Folder page, and the mode note says all-users installs use `NavpakySetup.exe` (English and Ukrainian strings); failing tests first in `WizardViewModelTests`; verify `dotnet test tests/Navpaky.Setup.Tests` passes
+- [x] 6.1 `MachineSetup` refuses an in-place setup (`SetupFile.IsCopy` false) with exit code 1 before closing Navpaky or starting the setup; failing test first in `MachineSetupTests`; verify `dotnet test tests/Navpaky.Setup.Tests` passes
+- [x] 6.2 `WizardFolders.AllUsersOffered` from `SetupPayload.Embeds()`: when false, `ForAllUsers` can't be set, no all-users update is offered, a mode locked to all users can't leave the Folder page, and the mode note says all-users installs use `NavpakySetup.exe` (English and Ukrainian strings); failing tests first in `WizardViewModelTests`; verify `dotnet test tests/Navpaky.Setup.Tests` passes
 - [ ] 6.3 The README line and the release-notes line in `docs/release.md` say the zip installs for the current user and all-users installs use `NavpakySetup.exe`; `docs/manual-tests/publish-as-folder.md` replaces the all-users check from the zip with the refusal checks; verify by reading both documents
 
 ## 5. Verification

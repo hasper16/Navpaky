@@ -257,6 +257,46 @@ namespace Navpaky.Setup.Tests {
       Assert.Equal(_machineFolder, model.Folder.Folder);
     }
 
+    // Design D7 of publish-as-folder: the folder wizard installs only for the current user.
+    [Fact]
+    public async Task TheFolderWizardOffersOnlyJustForMe() {
+      WizardViewModel model = Wizard(allUsersOffered: false);
+      await ToPage(model, WizardPage.Folder);
+
+      model.ForAllUsers = true;
+
+      Assert.False(model.AllUsersOffered);
+      Assert.Equal(InstallMode.JustForMe, model.Mode);
+      Assert.Equal("FolderModeOneFile", model.ModeNote);
+      Assert.True(model.CanGoNext);
+    }
+
+    [Fact]
+    public async Task TheFolderWizardOffersNoUpdateOfTheAllUsersInstall() {
+      _folders.Install(_ownInstall);
+      _folders.Install(_machineFolder);
+      WizardViewModel model = Wizard(
+          existing: _ownInstall, updatesAllUsers: true, allUsersOffered: false);
+      await ToPage(model, WizardPage.Folder);
+
+      model.ForAllUsers = true;
+
+      Assert.Equal(InstallMode.JustForMe, model.Mode);
+      Assert.Equal("FolderModeOneFile", model.ModeNote);
+      Assert.Equal(_ownInstall, model.Folder.Folder);
+    }
+
+    [Fact]
+    public async Task TheFolderWizardCantGoOnWithAnAllUsersInstall() {
+      _folders.Install(_machineFolder);
+      WizardViewModel model = Wizard(
+          existing: _machineFolder, existingForAllUsers: true, allUsersOffered: false);
+      await ToPage(model, WizardPage.Folder);
+
+      Assert.False(model.CanGoNext);
+      Assert.Equal("FolderModeOneFile", model.ModeNote);
+    }
+
     // update-all-users-beside-own-install: the user's own install beside an older all-users one.
     [Fact]
     public async Task BesideAnOlderAllUsersInstallEitherCopyCanBeChosen() {
@@ -836,7 +876,8 @@ namespace Navpaky.Setup.Tests {
         Action<InstallChoices>? hook = null,
         bool existingForAllUsers = false,
         bool updatesAllUsers = false,
-        FakeShortcut? shortcut = null) {
+        FakeShortcut? shortcut = null,
+        bool allUsersOffered = true) {
       var folders = new WizardFolders(
           existing is null ? null : new ExistingInstall(existing, existingForAllUsers),
           _defaultFolder,
@@ -845,7 +886,8 @@ namespace Navpaky.Setup.Tests {
           _folders,
           _machineFolder,
           AllUsersRegistered: updatesAllUsers,
-          updatesAllUsers);
+          updatesAllUsers,
+          allUsersOffered);
       return new WizardViewModel(
           kept,
           folders,

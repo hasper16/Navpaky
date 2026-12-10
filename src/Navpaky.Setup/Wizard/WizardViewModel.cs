@@ -86,6 +86,7 @@ namespace Navpaky.Setup.Wizard {
       WizardPage.Licence => LicenceAccepted,
       WizardPage.WelcomeBack => !ConfirmingFresh,
       WizardPage.Folder => Folder.Verdict == FolderVerdict.Ok
+          && (AllUsersOffered || !ForAllUsers)
           && (Folder.Extras.Count == 0 || ExtrasConfirmed),
       WizardPage.Installing => false,
       _ => true,
@@ -136,7 +137,7 @@ namespace Navpaky.Setup.Wizard {
       set {
         _keepsData = value;
         _freshConfirmed = false;
-        if (!value && _forAllUsers && _folders.UpdatesAllUsers) {
+        if (!value && _forAllUsers && UpdatesAllUsers()) {
           _forAllUsers = false;
           UseFolder(_ownPick);
         }
@@ -162,7 +163,11 @@ namespace Navpaky.Setup.Wizard {
 
     public string? ModeNote {
       get {
-        if (_folders.UpdatesAllUsers) {
+        if (!AllUsersOffered) {
+          return "FolderModeOneFile";
+        }
+
+        if (UpdatesAllUsers()) {
           return UpdateOffered() ? "FolderModeBoth" : "FolderModeFresh";
         }
 
@@ -174,13 +179,16 @@ namespace Navpaky.Setup.Wizard {
       }
     }
 
+    // Design D7 of publish-as-folder: only the one-file wizard runs an elevated step.
+    public bool AllUsersOffered => _folders.AllUsersOffered;
+
     public bool ForAllUsers {
       get {
         return _forAllUsers;
       }
 
       set {
-        if (ModeLocked || value == _forAllUsers) {
+        if (ModeLocked || value == _forAllUsers || (value && !AllUsersOffered)) {
           return;
         }
 
@@ -195,7 +203,7 @@ namespace Navpaky.Setup.Wizard {
           return InstallMode.JustForMe;
         }
 
-        return _folders.UpdatesAllUsers ? InstallMode.AllUsersUpdate : InstallMode.AllUsers;
+        return UpdatesAllUsers() ? InstallMode.AllUsersUpdate : InstallMode.AllUsers;
       }
     }
 
@@ -459,7 +467,7 @@ namespace Navpaky.Setup.Wizard {
       // The all-users update goes into the all-users folder, not into the user's own install.
       return InstallTarget.Check(
           pick,
-          _forAllUsers && _folders.UpdatesAllUsers ? null : _folders.Existing?.Folder,
+          _forAllUsers && UpdatesAllUsers() ? null : _folders.Existing?.Folder,
           _folders.Data,
           _folders.NeededBytes,
           _folders.Probe,
@@ -479,8 +487,12 @@ namespace Navpaky.Setup.Wizard {
       _desktopShortcut = Previous()?.DesktopShortcut ?? false;
     }
 
+    private bool UpdatesAllUsers() {
+      return _folders.UpdatesAllUsers && AllUsersOffered;
+    }
+
     private bool UpdateOffered() {
-      return _folders.UpdatesAllUsers && !(Kept is not null && StartsFresh);
+      return UpdatesAllUsers() && !(Kept is not null && StartsFresh);
     }
 
     private Settings? Previous() {

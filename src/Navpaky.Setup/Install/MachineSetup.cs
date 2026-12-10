@@ -119,6 +119,11 @@ namespace Navpaky.Setup.Install {
 
         payload = _prepareSetup(work);
 
+        // Design D7 of publish-as-folder: a setup in place sits in a folder the user can change.
+        if (!payload.Value.IsCopy) {
+          return 1;
+        }
+
         // Decided before the setup changes anything. The wizard's sign-in choice comes from the
         // settings of whoever runs it, so an update must not apply it to every user.
         bool? signInForAll = IsRegistered() ? null : signIn;

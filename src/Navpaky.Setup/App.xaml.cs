@@ -67,7 +67,8 @@ namespace Navpaky.Setup {
           probe,
           root,
           machine.IsRegistered(root),
-          InstallLookup.CanUpdateAllUsers(existing, allUsersVersion, SetupVersion.Own));
+          InstallLookup.CanUpdateAllUsers(existing, allUsersVersion, SetupVersion.Own),
+          AllUsersOffered: SetupPayload.Embeds());
       var runner = new SetupRunner(SetupPayload.Prepare, new ProcessSetupLauncher());
       return new WizardViewModel(
           KeptItems.Find(data),
