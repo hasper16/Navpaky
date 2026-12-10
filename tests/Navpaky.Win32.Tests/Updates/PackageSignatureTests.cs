@@ -9,6 +9,10 @@ namespace Navpaky.Win32.Tests.Updates {
     private static readonly string _microsoftSigned = typeof(object).Assembly.Location;
     private static readonly string _unsigned = typeof(PackageSignatureTests).Assembly.Location;
 
+    // Signed by the xUnit.net publisher, which stands in for Navpaky when Microsoft is the third
+    // party (design D4 of publish-as-folder).
+    private static readonly string _ourSigned = typeof(Assert).Assembly.Location;
+
     private readonly string _folder = Directory.CreateTempSubdirectory("navpaky-tests").FullName;
 
     public void Dispose() {
@@ -23,7 +27,8 @@ namespace Navpaky.Win32.Tests.Updates {
           ("lib/app/Navpaky.Core.xml", _unsigned));
 
       Assert.Equal(
-          SignatureVerdict.Valid, PackageSignature.Verify(package, _mainExe, MicrosoftPin()));
+          SignatureVerdict.Valid,
+          PackageSignature.Verify(package, _mainExe, MicrosoftPin(), []));
     }
 
     [Fact]
@@ -31,7 +36,8 @@ namespace Navpaky.Win32.Tests.Updates {
       string package = Package(("lib/app/Navpaky.App.exe", _unsigned));
 
       Assert.Equal(
-          SignatureVerdict.NotSigned, PackageSignature.Verify(package, _mainExe, MicrosoftPin()));
+          SignatureVerdict.NotSigned,
+          PackageSignature.Verify(package, _mainExe, MicrosoftPin(), []));
     }
 
     [Fact]
@@ -40,7 +46,8 @@ namespace Navpaky.Win32.Tests.Updates {
           ("lib/app/Navpaky.App.exe", _microsoftSigned), ("lib/app/helper.dll", _unsigned));
 
       Assert.Equal(
-          SignatureVerdict.NotSigned, PackageSignature.Verify(package, _mainExe, MicrosoftPin()));
+          SignatureVerdict.NotSigned,
+          PackageSignature.Verify(package, _mainExe, MicrosoftPin(), []));
     }
 
     [Fact]
@@ -49,7 +56,8 @@ namespace Navpaky.Win32.Tests.Updates {
       var other = new PublisherPin("CN=Invented Publisher", [new string('1', 40)]);
 
       Assert.Equal(
-          SignatureVerdict.WrongPublisher, PackageSignature.Verify(package, _mainExe, other));
+          SignatureVerdict.WrongPublisher,
+          PackageSignature.Verify(package, _mainExe, other, []));
     }
 
     [Fact]
@@ -58,7 +66,8 @@ namespace Navpaky.Win32.Tests.Updates {
           ("lib/app/Navpaky.App.exe", _microsoftSigned), ("Squirrel.exe", _unsigned));
 
       Assert.Equal(
-          SignatureVerdict.NotSigned, PackageSignature.Verify(package, _mainExe, MicrosoftPin()));
+          SignatureVerdict.NotSigned,
+          PackageSignature.Verify(package, _mainExe, MicrosoftPin(), []));
     }
 
     [Fact]
@@ -66,7 +75,8 @@ namespace Navpaky.Win32.Tests.Updates {
       string package = Package(("lib/app/Other.exe", _microsoftSigned));
 
       Assert.Equal(
-          SignatureVerdict.NotSigned, PackageSignature.Verify(package, _mainExe, MicrosoftPin()));
+          SignatureVerdict.NotSigned,
+          PackageSignature.Verify(package, _mainExe, MicrosoftPin(), []));
     }
 
     [Fact]
@@ -75,13 +85,86 @@ namespace Navpaky.Win32.Tests.Updates {
       File.WriteAllBytes(package, [1, 2, 3]);
 
       Assert.Equal(
-          SignatureVerdict.NotSigned, PackageSignature.Verify(package, _mainExe, MicrosoftPin()));
+          SignatureVerdict.NotSigned,
+          PackageSignature.Verify(package, _mainExe, MicrosoftPin(), []));
+    }
+
+    [Fact]
+    public void ListedThirdPartyLibraryIsValid() {
+      string package = Package(
+          ("lib/app/Navpaky.App.exe", _ourSigned),
+          ("lib/app/Navpaky.Core.dll", _ourSigned),
+          ("lib/app/System.Private.CoreLib.dll", _microsoftSigned));
+
+      Assert.Equal(
+          SignatureVerdict.Valid,
+          PackageSignature.Verify(package, _mainExe, OurPin(), [MicrosoftPin()]));
+    }
+
+    [Fact]
+    public void UnsignedLibraryFailsDespiteTheList() {
+      string package = Package(
+          ("lib/app/Navpaky.App.exe", _ourSigned), ("lib/app/helper.dll", _unsigned));
+
+      Assert.Equal(
+          SignatureVerdict.NotSigned,
+          PackageSignature.Verify(package, _mainExe, OurPin(), [MicrosoftPin()]));
+    }
+
+    [Theory]
+    [InlineData("lib/app/Navpaky.Core.dll")]
+    [InlineData("lib/app/navpaky.ui.dll")]
+    [InlineData("lib/app/Navpaky.App.exe")]
+    public void NavpakyFileSignedByAListedThirdPartyFails(string entry) {
+      string package = Package(("lib/app/Navpaky.App.exe", _ourSigned), (entry, _microsoftSigned));
+
+      Assert.Equal(
+          SignatureVerdict.WrongPublisher,
+          PackageSignature.Verify(package, _mainExe, OurPin(), [MicrosoftPin()]));
+    }
+
+    [Fact]
+    public void LibraryFromAnUnlistedPublisherFails() {
+      string package = Package(
+          ("lib/app/Navpaky.App.exe", _ourSigned),
+          ("lib/app/System.Private.CoreLib.dll", _microsoftSigned));
+      var invented = new PublisherPin("CN=Invented Publisher", [new string('1', 40)]);
+
+      Assert.Equal(
+          SignatureVerdict.WrongPublisher,
+          PackageSignature.Verify(package, _mainExe, OurPin(), [invented]));
+    }
+
+    // The listed publisher's name and issuer alone don't pass a file Windows doesn't trust.
+    [Fact]
+    public void TamperedListedLibraryFails() {
+      string package = Package(
+          ("lib/app/Navpaky.App.exe", _ourSigned),
+          ("lib/app/System.Private.CoreLib.dll", Tampered(_microsoftSigned)));
+
+      Assert.Equal(
+          SignatureVerdict.Untrusted,
+          PackageSignature.Verify(package, _mainExe, OurPin(), [MicrosoftPin()]));
+    }
+
+    private static PublisherPin OurPin() {
+      SignatureFacts facts = Authenticode.Read(_ourSigned);
+      return new PublisherPin(facts.Subject, [facts.Issuer]);
     }
 
     // The runtime's own Microsoft signature stands in for the Navpaky publisher.
     private static PublisherPin MicrosoftPin() {
       SignatureFacts facts = Authenticode.Read(_microsoftSigned);
       return new PublisherPin(facts.Subject, [facts.Issuer]);
+    }
+
+    // A signed file with one byte of its code changed, so its signature no longer matches.
+    private string Tampered(string source) {
+      byte[] bytes = File.ReadAllBytes(source);
+      bytes[bytes.Length / 2] ^= 0xFF;
+      string copy = Path.Join(_folder, $"{Guid.NewGuid():N}.dll");
+      File.WriteAllBytes(copy, bytes);
+      return copy;
     }
 
     private string Package(params (string Entry, string Source)[] files) {
