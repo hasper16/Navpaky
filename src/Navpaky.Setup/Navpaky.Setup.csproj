@@ -29,15 +29,16 @@
   </PropertyGroup>
 
   <!-- Velopack's Setup.exe of the same release (design D8): release.yml passes the freshly packed
-       one as -p:EmbeddedSetupPath. Builds and tests run without it; a Release publish without it
-       would ship a wizard that cannot install, so it fails. -->
+       one as -p:EmbeddedSetupPath. Builds and tests run without it; a one-file Release publish
+       without it would ship a wizard that cannot install, so it fails. The folder wizard carries
+       the setup as payload\Setup.exe instead, which release.yml checks (publish-as-folder, D2). -->
   <ItemGroup Condition="'$(EmbeddedSetupPath)' != ''">
     <EmbeddedResource Include="$(EmbeddedSetupPath)" LogicalName="Navpaky.Setup.Payload.exe" />
   </ItemGroup>
 
   <Target Name="RequireEmbeddedSetup"
           BeforeTargets="PrepareForPublish"
-          Condition="'$(Configuration)' == 'Release'">
+          Condition="'$(Configuration)' == 'Release' And '$(PublishSingleFile)' == 'true'">
     <Error Condition="'$(EmbeddedSetupPath)' == '' Or !Exists('$(EmbeddedSetupPath)')"
            Text="A Release publish of the wizard needs -p:EmbeddedSetupPath=&lt;Velopack Setup.exe&gt;." />
   </Target>

@@ -727,7 +727,11 @@ namespace Navpaky.App {
         manager = new NavpakyUpdateManager(
             new SimpleFileSource(new DirectoryInfo(args[feed + 1])),
             package => PackageSignature.Verify(
-                package, NavpakyPublisher.MainExe, publisher, checkRevocation: false));
+                package,
+                NavpakyPublisher.MainExe,
+                publisher,
+                NavpakyPublisher.ThirdParty,
+                checkRevocation: false));
       }
 #endif
       IUpdateService service = MachineInstall.IsMachineRoot(Program.InstallRoot())

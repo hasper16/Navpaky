@@ -193,6 +193,9 @@
   <data name="FolderModeMine" xml:space="preserve">
     <value>Navpaky is already installed for your account, so it can only be reinstalled for you.</value>
   </data>
+  <data name="FolderModeOneFile" xml:space="preserve">
+    <value>This download installs Navpaky just for you. To install it for all users of this PC, use NavpakySetup.exe.</value>
+  </data>
   <data name="FolderModeAll" xml:space="preserve">
     <value>Navpaky is installed for all users of this PC, so it can only be reinstalled for all users.</value>
   </data>
