@@ -1,0 +1,32 @@
+# Tasks
+
+## 1. Update signature policy (design D4)
+
+- [ ] 1.1 `PackageSignature.Verify` takes third-party pins: the main exe and `Navpaky*` entries need the Navpaky pin, other `.exe`/`.dll` entries the Navpaky pin or a third-party pin; failing tests first in `tests/Navpaky.Win32.Tests/Updates/PackageSignatureTests.cs` for a Microsoft-signed runtime DLL (valid), a third-party-signed `Navpaky*` DLL (WrongPublisher), an unlisted publisher (WrongPublisher) and the missing main exe (NotSigned); verify `dotnet test tests/Navpaky.Win32.Tests` passes
+- [ ] 1.2 `NavpakyPublisher` lists Microsoft Corporation and the .NET Foundation with their issuing CA thumbprints, read from a local folder publish of `src/Navpaky.App` (`Get-AuthenticodeSignature`); the DEBUG by-hand path in `App.StartUpdates` passes the same list; verify a test asserts every signed third-party file of that publish matches a listed pin (fixture: the subject/issuer pairs recorded from the publish) and `dotnet test tests/Navpaky.App.Tests` passes
+
+## 2. App as a folder (design D1, D5)
+
+- [ ] 2.1 Drop `PublishSingleFile` and `IncludeNativeLibrariesForSelfExtract` from the publish in `release.yml` and the smoke start in `ci.yml`, remove the single-file block from `Navpaky.App.csproj`, update the `%TEMP%` comment in `Program.InstallRoot`; verify locally that the folder publish starts, `--check-fonts` exits 0, and no `%TEMP%\.net\Navpaky.App` folder is created by that start
+- [ ] 2.2 Add the tag-only release step that opens the full `.nupkg` and fails on an unsigned file or an unlisted signer (D5), and a test that reads `release.yml` and asserts it names every third-party subject in `NavpakyPublisher`; verify the test passes and the step's script, run locally against a test-signed package from the lab notes, fails on an unlisted signer and passes otherwise
+
+## 3. Folder wizard (design D2, D3)
+
+- [ ] 3.1 `SetupPayload` returns the setup's path: the embedded resource extracted into a given scratch folder, or, when the build has no embedded setup, `<wizard folder>\payload\Setup.exe` in place; `RequiredBytes` reads the same source; failing tests first in `tests/Navpaky.Setup.Tests` for both forms and for a planted `payload\Setup.exe` that the resource form ignores; verify `dotnet test tests/Navpaky.Setup.Tests` passes
+- [ ] 3.2 `SetupRunner` and `MachineSetup` create a `%TEMP%` scratch folder only for the resource form, and a missing `payload\Setup.exe` fails the attempt with nothing installed; tests with a fake payload and launcher for per-user and elevated runs; verify `dotnet test tests/Navpaky.Setup.Tests` passes
+- [ ] 3.3 `Navpaky.Setup.csproj`'s `RequireEmbeddedSetup` guard applies only to single-file publishes; `release.yml` publishes the folder wizard, copies the Velopack setup to `payload\Setup.exe`, checks it exists, signs unsigned binaries on a tag, extends the publisher check to the folder wizard and its setup, zips `NavpakySetup.zip` with top folder `NavpakySetup\`, keeps it in the dry-run artifact and uploads it on a tag; verify a `workflow_dispatch` dry run of `release.yml` on the branch produces `NavpakySetup.zip` with `NavpakySetup\NavpakySetup.exe` and `NavpakySetup\payload\Setup.exe`, and the unpacked wizard starts on the build machine without creating a `%TEMP%\.net\NavpakySetup` folder
+
+## 4. Docs
+
+- [ ] 4.1 Update `docs/release.md` (folder publishes, the zip, the signer check, release notes pointing managed PCs to the zip), the single-file publish note in `docs/manual-tests/deferred-by-hand.md`, the stack line in `openspec/config.yaml`, and V2 in `docs/roadmap.md`; verify every `dotnet publish` command in `docs/release.md` runs as written
+- [ ] 4.2 Write `docs/manual-tests/publish-as-folder.md`: VM checks for a per-user install from each wizard download, an all-users install from the zip, an update from a single-file lab build to a folder build, and an uninstall, each recording the modules loaded by Navpaky, the wizard and Velopack's setup (`Get-Process -Module`) and any `.exe`/`.dll` created under `%TEMP%` (a before/after listing); verify the document names the builds, commands and pass criteria for each check (the VM run itself is briefed separately)
+
+## 5. Verification
+
+- [ ] 5.1 Full Release build `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build` pass at the head commit; record the SHA in the PR body
+- [ ] 5.2 `security-audit` review in guidance mode of `git diff origin/main...HEAD` (auto-update and installer, CI), recorded in the PR body with the reviewed head; the elevated-folder exposure is listed as deferred to V3/V4
+
+## Workflow follow-up
+
+- The VM run of `docs/manual-tests/publish-as-folder.md` is briefed by the orchestrator.
+- Archive on `chore/archive-publish-as-folder` after merge.
