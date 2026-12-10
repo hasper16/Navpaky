@@ -89,7 +89,9 @@ jobs:
           '@ | Set-Content -Path $coverageSettings -Encoding utf8
           & $scanner begin /k:"$env:SONAR_PROJECT_KEY" /o:"$env:SONAR_ORGANIZATION" /d:sonar.token=$env:SONAR_TOKEN /d:sonar.cs.vscoveragexml.reportsPaths="$coverageReport"
           dotnet build Navpaky.slnx -c Release
-          & $coverage collect -s "$coverageSettings" -f xml -o "$coverageReport" "dotnet test Navpaky.slnx -c Release --no-build"
+          # DecisionSpeedTests asserts a wall-clock p99 < 5 ms budget, which fails under
+          # dynamic coverage instrumentation on CI VMs; ci.yml runs it uninstrumented.
+          & $coverage collect -s "$coverageSettings" -f xml -o "$coverageReport" "dotnet test Navpaky.slnx -c Release --no-build -- --filter-not-class Navpaky.Core.Tests.Detection.DecisionSpeedTests"
           # Directory.Build.props maps source paths to /_/ for clean crash traces, which
           # SonarScanner cannot match; rewrite /_/ back to the checkout root in the XML.
           $workspaceRoot = $PWD.Path.TrimEnd('\', '/') + '\'
