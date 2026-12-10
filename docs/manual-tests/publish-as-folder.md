@@ -36,11 +36,21 @@ As TU2: take `t0`, run `NavpakySetup.exe` (0.3.0, one file), install "Just for m
 
 **Pass:** the install succeeds; `m(Navpaky.App)` counts only the install folder and `%WINDIR%`; `x` is true for `NavpakySetup` only (the one-file wizard still extracts itself, design D2) and false for `Navpaky.App`; `t1 − t0` holds only the wizard's own extraction under `%TEMP%\.net\NavpakySetup`; its `navpaky-setup-*` copy of the setup was deleted after the install.
 
-## 3. All-users install from the zip
+## 3. The zip wizard refuses all-users installs (spec install-wizard: the folder wizard installs only for the current user; design D7)
 
-As TU2: extract `NavpakySetup.zip` (0.3.0), take `t0` for TU2 and TU1, run the wizard, choose "For all users", approve as TU1. During the elevated step take `m(NavpakySetup)` of the elevated process and `s` (both as TU1). After Done, start Navpaky as TU2 and take `m(Navpaky.App)`, then `t1` for both accounts and `x`.
+**3a. Folder page.** As TU2: extract `NavpakySetup.zip` (0.3.0) to `Downloads\NavpakySetup`, run its `NavpakySetup.exe`, go to the Folder page, try to choose "For all users", then go back and cancel.
 
-**Pass:** the install succeeds; `t1 − t0` is empty for both accounts; the elevated wizard and `s` count only the extracted folder and `%WINDIR%`; `m(Navpaky.App)` counts only `%ProgramFiles%\Navpaky\current` and `%WINDIR%`; `x` is false.
+**Pass:** "For all users" can't be chosen; the page says that all-users installs use `NavpakySetup.exe`; no UAC prompt appeared.
+
+**3b. All-users install already there.** As TU1, install `0.3.0` for all users with the one-file `NavpakySetup.exe`. As TU1 again, run the zip's `NavpakySetup.exe` and go to the Folder page.
+
+**Pass:** the mode is locked to all users, Next is disabled, the page says to use `NavpakySetup.exe`, and no UAC prompt appeared.
+
+**3c. Elevated step started directly.** On a fresh checkpoint, as TU1 in an elevated PowerShell, take `t0` and run the extracted wizard with the elevated argument:
+`$p = Start-Process "$env:USERPROFILE\Downloads\NavpakySetup\NavpakySetup.exe" -ArgumentList '--all-users-setup', ([guid]::NewGuid().ToString('N')), 'on' -PassThru -Wait; $p.ExitCode`
+Then check `Test-Path "$env:ProgramFiles\Navpaky"` and take `t1`.
+
+**Pass:** the exit code is `1`; no `Setup` process started (run probe `s` beforehand: it keeps waiting and is stopped by hand); `%ProgramFiles%\Navpaky` doesn't exist; Installed apps lists no Navpaky; `t1 − t0` is empty apart from an empty `navpaky-setup-*` folder, if any.
 
 ## 4. Updates: single-file to folder, and folder to folder
 
@@ -56,7 +66,7 @@ As TU2: extract `NavpakySetup.zip` (0.3.0), take `t0` for TU2 and TU1, run the w
 
 **Pass:** the update is applied (About shows `0.4.0`) with Microsoft-signed runtime files in the package (design D4); `m(Navpaky.App)` counts only the install folder and `%WINDIR%`.
 
-**4d. Through the wizard (all users).** As TU1, install single-file `0.2.0` for all users. Then as TU2, run the `0.4.0` folder wizard from the zip, choose "For all users" (an update of an older install), approve as TU1, start Navpaky.
+**4d. Through the one-file wizard (all users).** As TU1, install single-file `0.2.0` for all users. Then as TU2, run the one-file `NavpakySetup.exe` of `0.4.0`, choose "For all users" (an update of an older install), approve as TU1, start Navpaky.
 
 **Pass:** the all-users version is `0.4.0`, `current\` holds the folder layout, Installed apps lists it once, and `m(Navpaky.App)` counts only `%ProgramFiles%\Navpaky\current` and `%WINDIR%`.
 
