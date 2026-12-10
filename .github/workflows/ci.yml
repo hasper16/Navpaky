@@ -34,17 +34,15 @@ jobs:
       - name: Accuracy
         run: dotnet run --project tools/Navpaky.Accuracy -c Release --no-build -- data/accuracy tests/fixtures/keymaps --sample 500 --check
 
-      # The Release workflow's single-file publish must start: on .NET 11 WPF's mixed-mode
-      # assemblies crashed it at start only in that form (upgrade-to-dotnet-11, design D6).
-      # Keep the flags in step with release.yml.
+      # The Release workflow's folder publish must start (publish-as-folder, design D1). Keep the
+      # flags in step with release.yml.
       - name: Published app starts
         shell: pwsh
         run: |
           dotnet publish src/Navpaky.App -c Release -r win-x64 --self-contained `
-            -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
             -p:PublishReadyToRun=true -o smoke
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          # The brand fonts must load from the single-file build (fix-redesign-findings).
+          # The brand fonts must load from the published build (fix-redesign-findings).
           $fonts = Start-Process smoke/Navpaky.App.exe -ArgumentList '--check-fonts' -PassThru -Wait
           if ($fonts.ExitCode -ne 0) {
             throw "The brand fonts did not load in the published build (exit $($fonts.ExitCode))."

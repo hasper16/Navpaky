@@ -181,6 +181,7 @@ namespace Navpaky.Setup.Wizard {
       FolderPath.Text = folder.Folder;
       Browse.IsEnabled = !folder.Locked;
       FolderModes.IsEnabled = !_model.ModeLocked;
+      ModeAllUsers.IsEnabled = _model.AllUsersOffered;
       FolderModeLocked.Text = _model.ModeNote is { } note ? Text(note) : string.Empty;
       FolderModeLocked.Visibility = Shown(_model.ModeNote is not null);
       FolderHint.Visibility = Shown(!_model.ForAllUsers);

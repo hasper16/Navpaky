@@ -408,6 +408,30 @@ namespace Navpaky.Setup.Tests {
           hook.Runs.Select(run => (run.Exe, string.Join('|', run.Args))));
     }
 
+    // Design D2 of publish-as-folder.
+    [Fact]
+    public async Task TheFolderWizardsOwnSetupRunsInPlaceAndStays() {
+      string own = Path.Join(_root, "Downloads", "payload", "setup.cmd");
+      Directory.CreateDirectory(Path.GetDirectoryName(own)!);
+      await File.WriteAllTextAsync(
+          own, Stub(exitCode: 0, acknowledge: true), TestContext.Current.CancellationToken);
+      var runner = new SetupRunner(
+          _ => new SetupFile(own, IsCopy: false), new ProcessSetupLauncher());
+
+      Assert.Equal(SetupOutcome.Succeeded, await ForMe(runner));
+      Assert.True(File.Exists(own));
+    }
+
+    [Fact]
+    public async Task AFolderWizardWithoutItsSetupFailsAndInstallsNothing() {
+      var runner = new SetupRunner(
+          _ => throw new FileNotFoundException("The wizard's folder holds no setup."),
+          new ProcessSetupLauncher());
+
+      await Assert.ThrowsAsync<FileNotFoundException>(() => ForMe(runner));
+      Assert.False(Directory.Exists(_choices.InstallFolder));
+    }
+
     [Fact]
     public async Task TheTemporaryCopyOfSetupIsDeleted() {
       SetupRunner runner = Runner(Stub(exitCode: 0, acknowledge: true));
@@ -441,12 +465,12 @@ namespace Navpaky.Setup.Tests {
     }
 
     // Puts the stub where the embedded setup would go.
-    private Func<string, string> Extract(string stub) {
+    private Func<string, SetupFile> Extract(string stub) {
       return folder => {
         _extractedTo.Add(folder);
         string exe = Path.Join(folder, "setup.cmd");
         File.WriteAllText(exe, stub);
-        return exe;
+        return new SetupFile(exe, IsCopy: true);
       };
     }
 

@@ -51,12 +51,12 @@ Installer changes replace Velopack's one-click setup with Navpaky's own wizard (
 | I3a | `tidy-install-leftovers` | auto-update, install-wizard: I3's follow-ups. An orphan per-user Installed apps entry and saved copy are removed at start once their folder is provably gone; the wizard ignores a stale entry on the updater-only fallback folder and can install there; the all-users uninstall keeps the same account's per-user sign-in entry, shortcut and data; a manifest read error leaves a type-only trace. Merges before I4 and the first release | I3 |
 | I4 | `update-all-users-beside-own-install` | install-wizard, auto-update: with a per-user install beside an older all-users one, the wizard can also update the all-users copy ("For all users" as an update only: no choices applied, the user's own copy, data and sign-in left as they are, their Start-menu shortcut put back); Navpaky explains in a window why removal isn't offered yet and links to the releases page. Merges before the first release | I3a |
 
-Initiative after I2, **analysis pending** (owner, 2026-11-24): **Portable and use without admin rights**. The goal: a user can run Navpaky on a PC they don't administer, such as a corporate PC, without asking IT. It has no OpenSpec change yet; changes are proposed once the owner settles the open choice (portable data in the profile or next to the exe).
+Initiative after I2 (owner, 2026-11-24): **Portable and use without admin rights**. The goal: a user can run Navpaky on a PC they don't administer, such as a corporate PC, without asking IT. The owner chose V2 first (2026-12-10); V1 waits for the open choice (portable data in the profile or next to the exe), V3 for a certificate.
 
 | # | Item | Scope | Depends on |
 |---|---|---|---|
 | V1 | Portable zip | Run without installing (Velopack's portable package): data in the profile or next to the exe (open), no autostart or uninstall entry by default, update behaviour, "remove data from this PC" | I1 |
-| V2 | Folder build | Publish a self-contained folder instead of a single file, so nothing is extracted to `%TEMP%` at start | — |
+| V2 | `publish-as-folder` | app-lifecycle, install-wizard, auto-update: the app publishes as a self-contained folder, so nothing is extracted to `%TEMP%` at start; a second wizard download `NavpakySetup.zip` (the wizard as a folder, Velopack's setup beside it) runs nothing from `%TEMP%`; the update signature check accepts runtime and library files signed by a fixed list of third-party publishers | — |
 | V3 | Code signing | A real code-signing certificate for every executable, including the wizard | — |
 | V4 | Blocked by policy | A clear "blocked by your organization's policy, contact IT" message where Navpaky can detect it, and an IT page explaining how to allow Navpaky by publisher | V3 |
 

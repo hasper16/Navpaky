@@ -30,7 +30,7 @@ namespace Navpaky.Setup.Install {
     private const string _update = "update";
 
     private readonly bool _elevated;
-    private readonly Func<string, string> _extractSetup;
+    private readonly Func<string, SetupFile> _prepareSetup;
     private readonly ISetupLauncher _launcher;
     private readonly Action<string, string, bool?> _register;
     private readonly Func<bool> _closeOthers;
@@ -42,14 +42,14 @@ namespace Navpaky.Setup.Install {
     // says whether every Navpaky under that root exited.
     public MachineSetup(
         bool elevated,
-        Func<string, string> extractSetup,
+        Func<string, SetupFile> prepareSetup,
         ISetupLauncher launcher,
         Action<string, string, bool?> register,
         Func<bool> closeOthers,
         string machineRoot,
         string tempRoot) {
       _elevated = elevated;
-      _extractSetup = extractSetup;
+      _prepareSetup = prepareSetup;
       _launcher = launcher;
       _register = register;
       _closeOthers = closeOthers;
@@ -109,7 +109,7 @@ namespace Navpaky.Setup.Install {
         return 1;
       }
 
-      string? exe = null;
+      SetupFile? payload = null;
       try {
         // With the same account elevated, its unelevated programs can write to its temp folder
         // and could swap the setup before it starts.
@@ -117,14 +117,19 @@ namespace Navpaky.Setup.Install {
           return 1;
         }
 
-        exe = _extractSetup(work);
+        payload = _prepareSetup(work);
+
+        // Design D7 of publish-as-folder: a setup in place sits in a folder the user can change.
+        if (!payload.Value.IsCopy) {
+          return 1;
+        }
 
         // Decided before the setup changes anything. The wizard's sign-in choice comes from the
         // settings of whoever runs it, so an update must not apply it to every user.
         bool? signInForAll = IsRegistered() ? null : signIn;
 
         // Velopack's setup kills every Navpaky it finds before any hook runs, so they close, and
-        // save, first. Nothing has changed yet; the exe and the work folder are deleted below.
+        // save, first. Nothing has changed yet; the copy and the work folder are deleted below.
         if (WhyNotClosed() is { } exitCode) {
           return exitCode;
         }
@@ -137,7 +142,7 @@ namespace Navpaky.Setup.Install {
         }
 
         using ISetupProcess setup = _launcher.Start(
-            exe,
+            payload.Value.Path,
             ["--silent", "--log", LogOf(_tempRoot, attempt), "--installto", _machineRoot]);
         if (!await setup.WaitForExitAsync(Timeout).ConfigureAwait(false)) {
           return await Stop(setup).ConfigureAwait(false);
@@ -150,8 +155,11 @@ namespace Navpaky.Setup.Install {
         Trace.WriteLine($"All-users setup failed: {e.GetType().Name}");
         return 1;
       } finally {
-        if (exe is not null) {
-          TryDelete(() => File.Delete(exe));
+        if (payload is { } file) {
+          // The folder wizard's own setup stays: only a copy made for this attempt goes.
+          if (file.IsCopy) {
+            TryDelete(() => File.Delete(file.Path));
+          }
 
           // Fails when the setup left its log, which the failure message names.
           TryDelete(() => Directory.Delete(work));

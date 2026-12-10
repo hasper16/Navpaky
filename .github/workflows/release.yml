@@ -70,7 +70,6 @@ jobs:
           VERSION: ${{ steps.version.outputs.value }}
         run: >
           dotnet publish src/Navpaky.App -c Release -r win-x64 --self-contained
-          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
           -p:PublishReadyToRun=true -p:Version=$env:VERSION -o publish
 
       - name: Install vpk
@@ -100,6 +99,17 @@ jobs:
           & .tools/vpk @pack
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
+      # Navpaky refuses an update with an unsigned file or an unlisted signer, so a tag fails here
+      # instead (design D5 of publish-as-folder).
+      - name: Check the package's signers
+        if: github.event_name == 'push'
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          $package = "releases/navpaky-app-$env:VERSION-full.nupkg"
+          ./tools/signing/Assert-PackageSigners.ps1 -Package $package
+
       # The install wizard carries this release's Setup.exe (design D8 of add-install-wizard).
       - name: Publish the install wizard
         shell: pwsh
@@ -110,6 +120,29 @@ jobs:
           dotnet publish src/Navpaky.Setup -c Release -r win-x64 --self-contained `
             -p:PublishSingleFile=true -p:Version=$env:VERSION "-p:EmbeddedSetupPath=$setup" -o setup
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      # The same wizard as a folder with the setup beside it, so nothing runs from %TEMP% on PCs
+      # whose policy blocks it (design D2 of publish-as-folder).
+      - name: Publish the folder wizard
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          $wizard = 'setup-folder/NavpakySetup'
+          dotnet publish src/Navpaky.Setup -c Release -r win-x64 --self-contained `
+            -p:Version=$env:VERSION -o $wizard
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Remove-Item "$wizard/*.pdb"
+          New-Item -ItemType Directory "$wizard/payload" | Out-Null
+          Copy-Item releases/navpaky-app-win-Setup.exe "$wizard/payload/Setup.exe"
+          if (-not (Test-Path "$wizard/payload/Setup.exe")) {
+            throw 'The folder wizard has no setup.'
+          }
+          # A wizard that still embeds the setup would extract it to %TEMP% instead.
+          $setupBytes = (Get-Item "$wizard/payload/Setup.exe").Length
+          if ((Get-Item "$wizard/NavpakySetup.dll").Length -ge $setupBytes) {
+            throw 'The folder wizard embeds the setup.'
+          }
 
       # Signed with the packages' certificate, and published only when the wizard and the
       # Setup.exe inside it carry a valid signature from that one publisher.
@@ -124,12 +157,29 @@ jobs:
           if (-not $signtool) { throw 'signtool.exe not found.' }
           cmd /c "`"$($signtool.FullName)`" sign $env:SIGN_PARAMS setup\NavpakySetup.exe"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $wizard = Get-AuthenticodeSignature setup/NavpakySetup.exe
-          $inside = Get-AuthenticodeSignature releases/navpaky-app-win-Setup.exe
-          if ($wizard.Status -ne 'Valid' -or $inside.Status -ne 'Valid' -or
-              $wizard.SignerCertificate.Thumbprint -ne $inside.SignerCertificate.Thumbprint) {
-            throw "Wizard $($wizard.Status), setup $($inside.Status), or two publishers."
+          # The folder wizard: every binary without a trusted signature yet, as vpk does.
+          $unsigned = Get-ChildItem setup-folder -Recurse -File -Include *.exe, *.dll |
+            Where-Object { (Get-AuthenticodeSignature $_.FullName).Status -ne 'Valid' }
+          foreach ($file in $unsigned) {
+            cmd /c "`"$($signtool.FullName)`" sign $env:SIGN_PARAMS `"$($file.FullName)`""
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           }
+          $inside = Get-AuthenticodeSignature releases/navpaky-app-win-Setup.exe
+          $checked = @('setup/NavpakySetup.exe', 'setup-folder/NavpakySetup/NavpakySetup.exe',
+            'setup-folder/NavpakySetup/payload/Setup.exe')
+          foreach ($path in $checked) {
+            $wizard = Get-AuthenticodeSignature $path
+            if ($wizard.Status -ne 'Valid' -or $inside.Status -ne 'Valid' -or
+                $wizard.SignerCertificate.Thumbprint -ne $inside.SignerCertificate.Thumbprint) {
+              throw "$path $($wizard.Status), setup $($inside.Status), or two publishers."
+            }
+          }
+
+      - name: Zip the folder wizard
+        shell: pwsh
+        run: >
+          Compress-Archive -Path setup-folder/NavpakySetup
+          -DestinationPath setup/NavpakySetup.zip
 
       - name: Keep dry-run packages
         if: github.event_name != 'push'
@@ -139,6 +189,7 @@ jobs:
           path: |
             releases/
             setup/NavpakySetup.exe
+            setup/NavpakySetup.zip
 
       - name: Upload to GitHub Releases
         if: github.event_name == 'push' && github.ref_type == 'tag'
@@ -158,5 +209,6 @@ jobs:
           }
           & .tools/vpk @upload
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          gh release upload "v$env:VERSION" setup/NavpakySetup.exe --repo $env:REPOSITORY
+          gh release upload "v$env:VERSION" setup/NavpakySetup.exe setup/NavpakySetup.zip `
+            --repo $env:REPOSITORY
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

@@ -13,7 +13,10 @@ app. It is a Windows analog of the macOS app Rekey, written from scratch in C# /
 Download `NavpakySetup.exe` from the latest
 [release](https://github.com/hasper16/Navpaky/releases/latest) and run it. It installs Navpaky
 for your account only, without administrator rights; the first start of the wizard can take a few
-seconds. The [user guide](docs/user-guide.md#installing) explains its pages.
+seconds. The [user guide](docs/user-guide.md#installing) explains its pages. On a work PC that
+blocks programs in temporary folders, download `NavpakySetup.zip` instead, extract all, and run
+`NavpakySetup.exe` from the extracted folder; it installs just for you. All-users installs use
+`NavpakySetup.exe`.
 
 ## Prerequisites
 

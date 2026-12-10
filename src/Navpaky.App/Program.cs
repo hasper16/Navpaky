@@ -43,7 +43,6 @@ namespace Navpaky.App {
     }
 
     // Velopack runs Navpaky from <root>\current; the root holds the Navpaky.exe launcher.
-    // AppContext.BaseDirectory would be the %TEMP% folder native libraries are extracted to.
     internal static string InstallRoot() {
       return InstallRoot(Environment.ProcessPath!);
     }

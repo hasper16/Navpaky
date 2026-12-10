@@ -1,6 +1,6 @@
 # Releasing Navpaky
 
-Navpaky ships as a per-user Velopack installer on the GitHub Releases of `hasper16/Navpaky`. Installed copies check that feed, download a newer full package, and apply it only when every executable in it carries a valid Authenticode signature from the pinned Navpaky publisher (spec `auto-update`, design of `add-auto-update-and-installer`).
+Navpaky ships as a per-user Velopack installer on the GitHub Releases of `hasper16/Navpaky`. Installed copies check that feed, download a newer full package, and apply it only when every executable and library in it carries a valid Authenticode signature: Navpaky's own files from the pinned Navpaky publisher, the .NET runtime's files from it or a Microsoft signer listed in `NavpakyPublisher.ThirdParty` (spec `auto-update`, designs of `add-auto-update-and-installer` and `publish-as-folder`).
 
 ## One-time setup
 
@@ -14,6 +14,8 @@ Navpaky ships as a per-user Velopack installer on the GitHub Releases of `hasper
    $chain.ChainElements[1].Certificate.Thumbprint
    ```
    Put both into `NavpakyPublisher.Pin` in `src/Navpaky.App/Updates/NavpakyPublisher.cs` (an OpenSpec change, since it decides which updates users accept). List every CA thumbprint the provider may issue from; renewing with another CA needs a release that adds it first. Until the pin is set, Navpaky refuses every update.
+
+   The same file lists the third-party signers (`ThirdParty`) that `vpk` leaves on the .NET runtime's files; `tools/signing/Assert-PackageSigners.ps1` holds the same pairs, and a unit test keeps the two equal. When a new runtime is signed by another Microsoft CA, the tag release fails at "Check the package's signers" and names the files; add the new subject and CA thumbprint to both, in an OpenSpec change.
 3. **Release environment.** In the repository settings create the environment `release`, limit its deployment tags to `v*`, and optionally require a reviewer. Add the secret `VPK_SIGN_PARAMS`: the signtool arguments `vpk pack --signParams` passes, such as `/fd sha256 /tr http://timestamp.digicert.com /td sha256 /sha1 <thumbprint>` for a certificate on the runner, or the `/dlib` and `/dmdf` arguments of a cloud signing client. A provider that needs a client library or a sign-in step adds that step to `release.yml` before "Pack", reading its credentials from the same environment.
 
 Pull-request workflows never see the secret: `release.yml` has no `pull_request` trigger, and only tag runs enter the `release` environment.
@@ -26,14 +28,19 @@ Pull-request workflows never see the secret: `release.yml` has no `pull_request`
    git tag v0.2.0
    git push origin v0.2.0
    ```
-3. `release.yml` builds, tests, publishes a self-contained single-file `win-x64` build, signs and packs it with `vpk pack` (Start-menu shortcut only: the desktop shortcut is the user's choice), and uploads it with `vpk upload github --publish`. It then publishes the install wizard `NavpakySetup.exe` with that release's `navpaky-app-win-Setup.exe` inside (`-p:EmbeddedSetupPath`), signs it with the same `VPK_SIGN_PARAMS`, and uploads it with `gh release upload`. The run stops before publishing unless `Get-AuthenticodeSignature` reports both the wizard and the setup inside it `Valid`, signed by one certificate. The single-file build extracts its assemblies to `%TEMP%\.net\Navpaky.App\` at first start, because WPF's mixed-mode assemblies cannot load from inside the bundle (`Navpaky.App.csproj`, dotnet/wpf#11842). A version with a suffix (`v0.2.0-beta.1`) becomes a pre-release, which installed copies ignore.
-4. Check the release has `NavpakySetup.exe` (the download for users), `navpaky-app-win-Setup.exe` (kept for updates and as a fallback), `navpaky-app-<version>-full.nupkg` and `releases.win.json`.
+3. `release.yml` builds, tests, publishes a self-contained `win-x64` folder with ReadyToRun, signs and packs it with `vpk pack` (Start-menu shortcut only: the desktop shortcut is the user's choice; `vpk` signs only files without a trusted signature, so the runtime keeps Microsoft's), and checks the packed files with `tools/signing/Assert-PackageSigners.ps1`. The folder build runs from its install folder; the former single-file build extracted itself to `%TEMP%\.net\Navpaky.App\` at every first start, which application control often blocks (`publish-as-folder`).
+   It then publishes the install wizard twice:
+   - `NavpakySetup.exe`, one file with that release's `navpaky-app-win-Setup.exe` inside (`-p:EmbeddedSetupPath`). It still extracts itself to `%TEMP%` at start, because WPF's mixed-mode assemblies cannot load from inside a bundle (dotnet/wpf#11842).
+   - `NavpakySetup.zip`, the wizard as a folder `NavpakySetup\` with the setup as `payload\Setup.exe`, which runs nothing from `%TEMP%` and installs only for the current user (design D7 of publish-as-folder). The step fails when the setup is missing or still embedded.
+
+   It signs both wizards (in the folder, every binary without a trusted signature) with the same `VPK_SIGN_PARAMS`, uploads the packages with `vpk upload github --publish` and the wizards with `gh release upload`. The run stops before publishing unless `Get-AuthenticodeSignature` reports both wizards and the setup `Valid`, signed by one certificate, and unless every packed file passes the signer check. A version with a suffix (`v0.2.0-beta.1`) becomes a pre-release, which installed copies ignore.
+4. Check the release has `NavpakySetup.exe` (the download for users), `NavpakySetup.zip` (the same wizard for managed PCs), `navpaky-app-win-Setup.exe` (kept for updates and as a fallback), `navpaky-app-<version>-full.nupkg` and `releases.win.json`. Add this line to the release notes: "On a work PC that blocks programs in temporary folders, download `NavpakySetup.zip`, extract all, and run `NavpakySetup.exe` from the extracted folder; it installs just for you. All-users installs use `NavpakySetup.exe`."
 
 The run fails instead of publishing when `VPK_SIGN_PARAMS` is missing.
 
 ## Dry run
 
-From the Actions tab run **Release** with **Run workflow** and a version. It packs without signing, publishes nothing and keeps the packages and the unsigned `NavpakySetup.exe` as a run artifact; the wizard's signing step shows as skipped. Use it to check the pipeline, and to see that a run outside the `release` environment gets no signing secret (its log says "No signing parameters provided").
+From the Actions tab run **Release** with **Run workflow** and a version. It packs without signing, publishes nothing and keeps the packages, the unsigned `NavpakySetup.exe` and `NavpakySetup.zip` as a run artifact; the signer check and the wizards' signing step show as skipped. Use it to check the pipeline, and to see that a run outside the `release` environment gets no signing secret (its log says "No signing parameters provided").
 
 ## Local test build
 
@@ -50,7 +57,7 @@ For the by-hand checks in `docs/manual-tests/deferred-by-hand.md`. Install the p
    A test CA publishes no revocation list, so Debug builds skip the revocation check for a package from `--update-feed`; Release builds always check it.
 2. Publish and pack a Debug build into one feed folder (here `%USERPROFILE%\NavpakyFeed`: any folder your account can write works, but not the `C:\` root, which a standard user cannot write), signing with the test certificate. Delete the `publish` folder before each version, so the second pack holds no files of the first:
    ```powershell
-   dotnet publish src/Navpaky.App -c Debug -r win-x64 --self-contained -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:Version=0.1.0 -o publish
+   dotnet publish src/Navpaky.App -c Debug -r win-x64 --self-contained -p:Version=0.1.0 -o publish
    .tools\vpk pack --packId navpaky-app --packVersion 0.1.0 --packDir publish --mainExe Navpaky.App.exe --packTitle Navpaky --packAuthors 'Pavlo Yeremenko' --icon src\Navpaky.App\Navpaky.ico --runtime win-x64 --shortcuts StartMenuRoot --delta None --outputDir $env:USERPROFILE\NavpakyFeed --signParams "/fd sha256 /sha1 <leaf thumbprint>"
    ```
    Repeat with `0.2.0` for an update.
@@ -58,6 +65,12 @@ For the by-hand checks in `docs/manual-tests/deferred-by-hand.md`. Install the p
    ```powershell
    dotnet publish src/Navpaky.Setup -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -p:Version=0.1.0 "-p:EmbeddedSetupPath=$env:USERPROFILE\NavpakyFeed\navpaky-app-win-Setup.exe" -o setup
    signtool sign /fd sha256 /sha1 <leaf thumbprint> setup\NavpakySetup.exe
+   ```
+   For the folder wizard, publish without `PublishSingleFile` and `EmbeddedSetupPath`, then put the setup beside it:
+   ```powershell
+   dotnet publish src/Navpaky.Setup -c Release -r win-x64 --self-contained -p:Version=0.1.0 -o setup-folder\NavpakySetup
+   New-Item -ItemType Directory setup-folder\NavpakySetup\payload
+   Copy-Item $env:USERPROFILE\NavpakyFeed\navpaky-app-win-Setup.exe setup-folder\NavpakySetup\payload\Setup.exe
    ```
    Install with `setup\NavpakySetup.exe`. To install without the wizard, use `%USERPROFILE%\NavpakyFeed\navpaky-app-win-Setup.exe` from the 0.1.0 pack: packing 0.2.0 replaces it, so first copy it out, for example to `%USERPROFILE%\NavpakySetup-0.1.0.exe`. To check updates, quit Navpaky and start `%LOCALAPPDATA%\navpaky-app\current\Navpaky.App.exe --update-feed %USERPROFILE%\NavpakyFeed --update-pin "CN=Navpaky Test Publisher" <CA thumbprint>`.
 4. Afterwards uninstall Navpaky and remove both test certificates from `Cert:\CurrentUser\My` and the CA from `Cert:\CurrentUser\Root`.
