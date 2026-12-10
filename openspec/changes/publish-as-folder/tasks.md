@@ -7,8 +7,8 @@
 
 ## 2. App as a folder (design D1, D5)
 
-- [ ] 2.1 Drop `PublishSingleFile` and `IncludeNativeLibrariesForSelfExtract` from the publish in `release.yml` and the smoke start in `ci.yml`, remove the single-file block from `Navpaky.App.csproj`, update the `%TEMP%` comment in `Program.InstallRoot`; verify locally that the folder publish starts, `--check-fonts` exits 0, and no `%TEMP%\.net\Navpaky.App` folder is created by that start
-- [ ] 2.2 Add the tag-only release step that opens the full `.nupkg` and fails on an unsigned file or an unlisted signer (D5), and a test that reads `release.yml` and asserts it names every third-party subject in `NavpakyPublisher`; verify the test passes and the step's script, run locally against a test-signed package from the lab notes, fails on an unlisted signer and passes otherwise
+- [x] 2.1 Drop `PublishSingleFile` and `IncludeNativeLibrariesForSelfExtract` from the publish in `release.yml` and the smoke start in `ci.yml`, remove the single-file block from `Navpaky.App.csproj`, update the `%TEMP%` comment in `Program.InstallRoot`; verify locally that the folder publish starts, `--check-fonts` exits 0, and no `%TEMP%\.net\Navpaky.App` folder is created by that start
+- [x] 2.2 Add `tools/release/Assert-PackageSigners.ps1` and the tag-only `release.yml` step that runs it on the full `.nupkg` and fails on an unsigned file or an unlisted signer (D5), and a test that asserts the script lists exactly the subject/issuer pairs of `NavpakyPublisher.ThirdParty`; verify the test passes (and fails with a line removed) and the script, run locally on synthetic packages, passes a package signed by one publisher plus Microsoft runtime files and fails an unsigned DLL, a Microsoft-signed `Navpaky*` file and an unlisted signer
 
 ## 3. Folder wizard (design D2, D3)
 

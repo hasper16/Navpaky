@@ -70,7 +70,6 @@ jobs:
           VERSION: ${{ steps.version.outputs.value }}
         run: >
           dotnet publish src/Navpaky.App -c Release -r win-x64 --self-contained
-          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
           -p:PublishReadyToRun=true -p:Version=$env:VERSION -o publish
 
       - name: Install vpk
@@ -99,6 +98,16 @@ jobs:
           }
           & .tools/vpk @pack
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      # Navpaky refuses an update with an unsigned file or an unlisted signer, so a tag fails here
+      # instead (design D5 of publish-as-folder).
+      - name: Check the package's signers
+        if: github.event_name == 'push'
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          ./tools/release/Assert-PackageSigners.ps1 -Package "releases/navpaky-app-$env:VERSION-full.nupkg"
 
       # The install wizard carries this release's Setup.exe (design D8 of add-install-wizard).
       - name: Publish the install wizard

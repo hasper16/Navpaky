@@ -44,6 +44,29 @@ namespace Navpaky.App.Tests.Updates {
       Assert.All(NavpakyPublisher.ThirdParty, pin => Assert.NotEmpty(pin.IssuerThumbprints));
     }
 
+    // Design D5: the release check must accept what the app accepts, and nothing else.
+    [Fact]
+    public void ReleaseCheckListsEveryThirdPartyPin() {
+      string script = File.ReadAllText(
+          Path.Join(Repository(), "tools", "release", "Assert-PackageSigners.ps1"));
+      string[] listed = [
+          .. NavpakyPublisher.ThirdParty.SelectMany(
+              pin => pin.IssuerThumbprints.Select(issuer => $"'{pin.Subject}|{issuer}'")),
+      ];
+
+      Assert.All(listed, entry => Assert.Contains(entry, script, StringComparison.Ordinal));
+      Assert.Equal(listed.Length, script.Split("'CN=").Length - 1);
+    }
+
+    private static string Repository() {
+      DirectoryInfo? folder = new(AppContext.BaseDirectory);
+      while (folder is not null && !File.Exists(Path.Join(folder.FullName, "Navpaky.slnx"))) {
+        folder = folder.Parent;
+      }
+
+      return folder?.FullName ?? throw new InvalidOperationException("No Navpaky.slnx above.");
+    }
+
     private static PublisherPin OurPin() {
 #pragma warning disable SYSLIB0057 // The loader has no API for the signer of a signed file.
       using var signer = new X509Certificate2(X509Certificate.CreateFromSignedFile(_ourSigned));
