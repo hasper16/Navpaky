@@ -148,6 +148,30 @@ namespace Navpaky.Win32.Tests.Updates {
           PackageSignature.Verify(package, _mainExe, OurPin(), [MicrosoftPin()]));
     }
 
+    [Fact]
+    public void UnixEntryNamedWithABackslashIsStillJudgedAsOurs() {
+      string package = AsUnix(Package(
+          ("lib/app/Navpaky.App.exe", _ourSigned),
+          ("lib/app/sub\\Squirrel.exe", _microsoftSigned)));
+
+      Assert.Equal(
+          SignatureVerdict.WrongPublisher,
+          PackageSignature.Verify(package, _mainExe, OurPin(), [MicrosoftPin()]));
+    }
+
+    // Marks every entry as written on Unix, where only '/' separates folders in its name.
+    private static string AsUnix(string package) {
+      byte[] bytes = File.ReadAllBytes(package);
+      for (int i = 0; i + 5 < bytes.Length; i++) {
+        if (bytes[i] == 0x50 && bytes[i + 1] == 0x4B && bytes[i + 2] == 1 && bytes[i + 3] == 2) {
+          bytes[i + 5] = 3;
+        }
+      }
+
+      File.WriteAllBytes(package, bytes);
+      return package;
+    }
+
     private static PublisherPin OurPin() {
       SignatureFacts facts = Authenticode.Read(_ourSigned);
       return new PublisherPin(facts.Subject, [facts.Issuer]);

@@ -53,7 +53,7 @@ namespace Navpaky.Win32.Updates {
           code[i].ExtractToFile(copy);
           SignatureFacts facts = Authenticode.Read(copy, checkRevocation);
           SignatureVerdict verdict = SignaturePolicy.Judge(
-              facts, IsOurs(code[i].Name, mainExe) ? [pin] : [pin, .. thirdParty]);
+              facts, IsOurs(FileName(code[i]), mainExe) ? [pin] : [pin, .. thirdParty]);
           if (verdict != SignatureVerdict.Valid) {
             return verdict;
           }
@@ -73,6 +73,11 @@ namespace Navpaky.Win32.Updates {
       return name == mainExe
           || name.Equals(_updater, StringComparison.OrdinalIgnoreCase)
           || name.StartsWith(_ourPrefix, StringComparison.OrdinalIgnoreCase);
+    }
+
+    // An entry written on Unix keeps a backslash in its Name, so Windows would see another file.
+    private static string FileName(ZipArchiveEntry entry) {
+      return Path.GetFileName(entry.FullName.Replace('/', '\\'));
     }
 
     // Anywhere in the package: Velopack takes its updater from any entry named Squirrel.exe.

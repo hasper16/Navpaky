@@ -55,6 +55,14 @@ namespace Navpaky.Setup.Tests {
     }
 
     [Fact]
+    public void ALockedSetupLeavesTheRequiredSpaceUnknown() {
+      PlantInPlace();
+      using var held = new FileStream(_inPlace, FileMode.Open, FileAccess.Read, FileShare.None);
+
+      Assert.Equal(0, SetupPayload.RequiredBytes(embedded: null, _wizard));
+    }
+
+    [Fact]
     public void AFolderWizardWithoutItsSetupFails() {
       Assert.Throws<FileNotFoundException>(
           () => SetupPayload.Prepare(_work, embedded: null, _wizard));

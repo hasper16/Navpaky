@@ -18,9 +18,12 @@ namespace Navpaky.Setup.Install {
     }
 
     public static long RequiredBytes(Stream? embedded, string wizardFolder) {
-      string inPlace = InPlace(wizardFolder);
-      using Stream? setup = embedded ?? (File.Exists(inPlace) ? File.OpenRead(inPlace) : null);
-      return setup is null ? 0 : SetupPackage.RequiredBytes(setup);
+      try {
+        using Stream? setup = embedded ?? OpenInPlace(wizardFolder);
+        return setup is null ? 0 : SetupPackage.RequiredBytes(setup);
+      } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
+        return 0;
+      }
     }
 
     // The setup to run: the embedded one copied into the attempt's work folder, or the folder
@@ -47,6 +50,11 @@ namespace Navpaky.Setup.Install {
 
     private static string WizardFolder() {
       return Path.GetDirectoryName(Environment.ProcessPath) ?? AppContext.BaseDirectory;
+    }
+
+    private static FileStream? OpenInPlace(string wizardFolder) {
+      string inPlace = InPlace(wizardFolder);
+      return File.Exists(inPlace) ? File.OpenRead(inPlace) : null;
     }
 
     private static string InPlace(string wizardFolder) {
