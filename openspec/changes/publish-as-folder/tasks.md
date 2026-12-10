@@ -23,8 +23,8 @@
 
 ## 5. Verification
 
-- [ ] 5.1 Full Release build `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build` pass at the head commit; record the SHA in the PR body
-- [ ] 5.2 `security-audit` review in guidance mode of `git diff origin/main...HEAD` (auto-update and installer, CI), recorded in the PR body with the reviewed head; the elevated-folder exposure is listed as deferred to V3/V4
+- [x] 5.1 Full Release build `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build` pass at the head commit; record the SHA in the PR body
+- [x] 5.2 `security-audit` review in guidance mode of `git diff origin/main...HEAD` (auto-update and installer, CI), recorded in the PR body with the reviewed head; the elevated-folder exposure is listed as deferred to V3/V4
 
 ## Workflow follow-up
 
