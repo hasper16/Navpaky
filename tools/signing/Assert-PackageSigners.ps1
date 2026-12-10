@@ -1,6 +1,6 @@
 # Fails when an executable or library in a Velopack package is unsigned, or is signed by a
 # publisher the app would refuse (design D5 of publish-as-folder). The main executable's signer is
-# the release certificate; every Navpaky* file must carry it, and any other file must carry it or
+# the release certificate; Squirrel.exe and every Navpaky* file must carry it, and any other file must carry it or
 # one of the listed third parties. Keep the list in step with NavpakyPublisher.ThirdParty, which a
 # unit test checks.
 #
@@ -47,7 +47,7 @@ try {
 
   $refused = foreach ($file in Get-ChildItem $folder -Recurse -File -Include *.exe, *.dll) {
     $signer = Get-Signer $file.FullName
-    $isOurs = $file.Name -like 'Navpaky*'
+    $isOurs = $file.Name -like 'Navpaky*' -or $file.Name -eq 'Squirrel.exe'
     if (-not $signer -or ($signer -ne $ours -and ($isOurs -or $signer -notin $thirdParty))) {
       $file.FullName.Substring($folder.Length + 1)
     }

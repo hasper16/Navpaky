@@ -115,7 +115,8 @@ namespace Navpaky.Win32.Tests.Updates {
     [InlineData("lib/app/Navpaky.Core.dll")]
     [InlineData("lib/app/navpaky.ui.dll")]
     [InlineData("lib/app/Navpaky.App.exe")]
-    public void NavpakyFileSignedByAListedThirdPartyFails(string entry) {
+    [InlineData("lib/app/Squirrel.exe")]
+    public void OwnFileSignedByAListedThirdPartyFails(string entry) {
       string package = Package(("lib/app/Navpaky.App.exe", _ourSigned), (entry, _microsoftSigned));
 
       Assert.Equal(

@@ -2,7 +2,7 @@
 
 ## 1. Update signature policy (design D4)
 
-- [x] 1.1 `PackageSignature.Verify` takes third-party pins: the main exe and `Navpaky*` entries need the Navpaky pin, other `.exe`/`.dll` entries the Navpaky pin or a third-party pin; failing tests first in `tests/Navpaky.Win32.Tests/Updates/PackageSignatureTests.cs` for an unsigned DLL (NotSigned), a valid listed runtime DLL (Valid), a third-party-signed `Navpaky*` DLL (WrongPublisher), an unknown publisher (WrongPublisher), a tampered signed file (Untrusted) and the missing main exe (NotSigned); verify `dotnet test tests/Navpaky.Win32.Tests` passes
+- [x] 1.1 `PackageSignature.Verify` takes third-party pins: the main exe, `Squirrel.exe` and `Navpaky*` entries need the Navpaky pin, other `.exe`/`.dll` entries the Navpaky pin or a third-party pin; failing tests first in `tests/Navpaky.Win32.Tests/Updates/PackageSignatureTests.cs` for an unsigned DLL (NotSigned), a valid listed runtime DLL (Valid), a third-party-signed `Navpaky*` DLL (WrongPublisher), an unknown publisher (WrongPublisher), a tampered signed file (Untrusted) and the missing main exe (NotSigned); verify `dotnet test tests/Navpaky.Win32.Tests` passes
 - [x] 1.2 `NavpakyPublisher.ThirdParty` lists the Microsoft signer subjects with their issuing CA thumbprints, read from a local folder publish of `src/Navpaky.App` (`Get-AuthenticodeSignature`; ReadyToRun strips the NuGet libraries' own signatures, so only runtime files keep Microsoft's); the DEBUG by-hand path in `App.StartUpdates` passes the same list; verify `NavpakyPublisherTests` (the installed runtime's CoreLib, coreclr, clrjit and WPF pass beside a signed main exe; every pin names an issuer) passes
 
 ## 2. App as a folder (design D1, D5)
@@ -14,7 +14,7 @@
 
 - [x] 3.1 `SetupPayload` returns the setup's path: the embedded resource extracted into a given scratch folder, or, when the build has no embedded setup, `<wizard folder>\payload\Setup.exe` in place; `RequiredBytes` reads the same source; failing tests first in `tests/Navpaky.Setup.Tests` for both forms and for a planted `payload\Setup.exe` that the resource form ignores; verify `dotnet test tests/Navpaky.Setup.Tests` passes
 - [x] 3.2 `SetupRunner` and `MachineSetup` take the setup as a `SetupFile` and delete it only when it is a copy, so the folder wizard's own `payload\Setup.exe` runs in place and stays; a missing one throws `FileNotFoundException`, which ends the attempt as failed with nothing installed; tests with a fake payload and launcher for per-user and elevated runs; verify `dotnet test tests/Navpaky.Setup.Tests` passes
-- [ ] 3.3 `Navpaky.Setup.csproj`'s `RequireEmbeddedSetup` guard applies only to single-file publishes; `release.yml` publishes the folder wizard, copies the Velopack setup to `payload\Setup.exe`, checks it exists, signs unsigned binaries on a tag, extends the publisher check to the folder wizard and its setup, zips `NavpakySetup.zip` with top folder `NavpakySetup\`, keeps it in the dry-run artifact and uploads it on a tag; verify a `workflow_dispatch` dry run of `release.yml` on the branch produces `NavpakySetup.zip` with `NavpakySetup\NavpakySetup.exe` and `NavpakySetup\payload\Setup.exe`, and the unpacked wizard starts on the build machine without creating a `%TEMP%\.net\NavpakySetup` folder
+- [x] 3.3 `Navpaky.Setup.csproj`'s `RequireEmbeddedSetup` guard applies only to single-file publishes; `release.yml` publishes the folder wizard, copies the Velopack setup to `payload\Setup.exe`, checks it exists, signs unsigned binaries on a tag, extends the publisher check to the folder wizard and its setup, zips `NavpakySetup.zip` with top folder `NavpakySetup\`, keeps it in the dry-run artifact and uploads it on a tag; verify a `workflow_dispatch` dry run of `release.yml` on the branch produces `NavpakySetup.zip` with `NavpakySetup\NavpakySetup.exe` and `NavpakySetup\payload\Setup.exe`, and the unpacked wizard starts on the build machine without creating a `%TEMP%\.net\NavpakySetup` folder
 
 ## 4. Docs
 
@@ -29,6 +29,8 @@
 ## Workflow follow-up
 
 - Follow-up for V3: a package from a compromised feed may carry an older but validly signed Microsoft DLL that the third-party list accepts (security review of this change). V3 decides whether to pin runtime file versions or hashes once the real certificate exists.
+
+- Follow-up for V3/V4: an all-users install from `NavpakySetup.zip` runs the elevated wizard's DLLs and `payload\Setup.exe` from the folder the user extracted, which that user can write to; when another administrator approves the prompt, malware in the user's session can swap a file there (security review of this change). Options: offer only "Just for me" from the folder wizard, or copy the folder to an admin-only location before elevating.
 
 - The VM run of `docs/manual-tests/publish-as-folder.md` is briefed by the orchestrator.
 - Archive on `chore/archive-publish-as-folder` after merge.

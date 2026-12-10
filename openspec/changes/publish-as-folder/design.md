@@ -69,7 +69,7 @@ APIs and threads: no new Win32 API. `Authenticode.Read` (WinVerifyTrust through 
 *Decision (orchestrator, 2026-12-10):* the fixed publisher list, on these conditions:
 
 - A publisher is identified by its certificate chain, as the existing pin already is: the signer's subject together with the thumbprint of the CA that issued the signer's certificate. Subject text alone never matches.
-- The main exe and every `Navpaky*` file match the Navpaky pin only. An unsigned file anywhere refuses the package, and so does a listed third-party signature on a `Navpaky*` file.
+- The main exe, Velopack's updater `Squirrel.exe` (unsigned upstream, so `vpk` signs it with ours) and every `Navpaky*` file match the Navpaky pin only. An unsigned file anywhere refuses the package, and so does a listed third-party signature on a `Navpaky*` file.
 - A third-party file passes only when WinVerifyTrust trusts it (`TrustResult.Trusted`), so a tampered or revoked file fails like any other.
 - The release check of D5 stays required on tag builds.
 - Unit tests cover an unsigned DLL, a third-party-signed `Navpaky*` file, an unknown publisher, a valid listed runtime DLL and a tampered signed file.

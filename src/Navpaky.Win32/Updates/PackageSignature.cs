@@ -8,6 +8,7 @@ namespace Navpaky.Win32.Updates {
   public static class PackageSignature {
     private const string _appFolder = "lib/app/";
     private const string _ourPrefix = "Navpaky";
+    private const string _updater = "Squirrel.exe";
 
     /// <summary>
     /// Returns the verdict for a downloaded package.
@@ -66,9 +67,12 @@ namespace Navpaky.Win32.Updates {
       }
     }
 
-    // Design D4 of publish-as-folder: no third party may sign a file that claims to be ours.
+    // Design D4 of publish-as-folder: no third party may sign a file that claims to be ours, nor
+    // the updater Velopack runs from the package.
     private static bool IsOurs(string name, string mainExe) {
-      return name == mainExe || name.StartsWith(_ourPrefix, StringComparison.OrdinalIgnoreCase);
+      return name == mainExe
+          || name.Equals(_updater, StringComparison.OrdinalIgnoreCase)
+          || name.StartsWith(_ourPrefix, StringComparison.OrdinalIgnoreCase);
     }
 
     // Anywhere in the package: Velopack takes its updater from any entry named Squirrel.exe.
