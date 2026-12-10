@@ -35,6 +35,13 @@ namespace Navpaky.Setup.Tests {
       Assert.Equal(0, SetupPackage.RequiredBytes(setup));
     }
 
+    // A setup whose package needs the returned number of bytes, for other tests.
+    internal static byte[] SampleSetup(out long required) {
+      byte[] zip = Zip(out long compressed, out long extracted);
+      required = compressed + extracted + SetupPackage.Overhead;
+      return Setup(zip, trailer: 300);
+    }
+
     private static byte[] Setup(byte[] zip, int trailer) {
       var bytes = new byte[_zipAt + zip.Length + trailer];
       new Random(7).NextBytes(bytes.AsSpan(0, _zipAt));

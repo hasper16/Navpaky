@@ -223,6 +223,29 @@ namespace Navpaky.Setup.Tests {
       Assert.False(File.Exists(Path.Join(_work, "Setup.exe")));
     }
 
+    // Design D2 of publish-as-folder: the elevated step runs the folder wizard's setup where it is
+    // and writes no executable to the temporary folder.
+    [Fact]
+    public async Task TheFolderWizardsOwnSetupRunsInPlaceAndStays() {
+      string own = Path.Join(_root, "Downloads", "NavpakySetup", "payload", "Setup.exe");
+      Directory.CreateDirectory(Path.GetDirectoryName(own)!);
+      await File.WriteAllTextAsync(own, string.Empty, TestContext.Current.CancellationToken);
+      _launcher.Install = () => Installed("0.2.0");
+      var setup = new MachineSetup(
+          elevated: true,
+          _ => new SetupFile(own, IsCopy: false),
+          _launcher,
+          Register,
+          Close,
+          _machine,
+          _temp) { IsRegistered = () => _isRegistered, CreateWorkFolder = PlainFolder };
+
+      Assert.Equal(0, await setup.RunAsync(_attempt, signIn: true));
+      Assert.Equal(own, Assert.Single(_launcher.Runs).Exe);
+      Assert.True(File.Exists(own));
+      Assert.Empty(Directory.GetFiles(_temp, "*.exe", SearchOption.AllDirectories));
+    }
+
     [Fact]
     public async Task AnExtractionThatFailsFailsWithoutCrashing() {
       var setup = new MachineSetup(
@@ -359,7 +382,7 @@ namespace Navpaky.Setup.Tests {
             _steps.Add("extract");
             string exe = Path.Join(folder, "Setup.exe");
             File.WriteAllText(exe, string.Empty);
-            return exe;
+            return new SetupFile(exe, IsCopy: true);
           },
           _launcher,
           register,

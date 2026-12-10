@@ -17,12 +17,13 @@ namespace Navpaky.Setup.Install {
         ("Starting process install hook", SetupPhase.Applying),
         ("Installation completed", SetupPhase.Finishing)];
 
-    private readonly Func<string, string> _extractSetup;
+    private readonly Func<string, SetupFile> _prepareSetup;
     private readonly ISetupLauncher _launcher;
 
-    // extractSetup puts the embedded setup into the given empty folder and returns its path.
-    public SetupRunner(Func<string, string> extractSetup, ISetupLauncher launcher) {
-      _extractSetup = extractSetup;
+    // prepareSetup returns the setup to run, copying it into the given empty folder when it
+    // has to (SetupPayload.Prepare).
+    public SetupRunner(Func<string, SetupFile> prepareSetup, ISetupLauncher launcher) {
+      _prepareSetup = prepareSetup;
       _launcher = launcher;
     }
 
@@ -66,7 +67,7 @@ namespace Navpaky.Setup.Install {
 
       DirectoryInfo temp = Directory.CreateTempSubdirectory("navpaky-setup-");
       try {
-        string exe = _extractSetup(temp.FullName);
+        string exe = _prepareSetup(temp.FullName).Path;
         using ISetupProcess setup = _launcher.Start(
             exe, ["--silent", "--log", logPath, "--installto", choices.InstallFolder]);
         return await Finish(setup, choices, data, logPath, progress).ConfigureAwait(false);

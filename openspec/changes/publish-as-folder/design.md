@@ -40,7 +40,7 @@ The wizard chooses its form from what it was built with, never from the files ar
 - **An embedded resource is present:** extract it as today.
 - **No embedded resource:** use `<wizard folder>\payload\Setup.exe` in place.
 
-So a `Setup.exe` planted next to the one-file wizard, for example in Downloads, is never run. `SetupPayload` gets one entry point that returns the setup's path. The resource case still extracts into the scratch folder it's given. `SetupRunner` and `MachineSetup` create the `%TEMP%` scratch folder only when the payload needs it. `RequiredBytes` reads whichever stream applies. When the folder's `payload\Setup.exe` is missing, the attempt fails like any setup that can't start: the Installing page shows the failure, and nothing is installed.
+So a `Setup.exe` planted next to the one-file wizard, for example in Downloads, is never run. `SetupPayload` gets one entry point that returns the setup's path. The resource case still extracts into the scratch folder it's given. `SetupRunner` and `MachineSetup` delete the setup after the attempt only when it is a copy (`SetupFile.IsCopy`); their `%TEMP%` work folder stays, since the elevated step keeps its log there, but in the folder form it never holds an executable. `RequiredBytes` reads whichever stream applies. When the folder's `payload\Setup.exe` is missing, the attempt fails like any setup that can't start: the Installing page shows the failure, and nothing is installed.
 
 `Navpaky.Setup.csproj` keeps its single-file block for publish 1. Its `RequireEmbeddedSetup` guard applies only when `PublishSingleFile` is true. For publish 2, `release.yml` checks that `payload\Setup.exe` exists before zipping.
 

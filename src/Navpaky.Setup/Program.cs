@@ -20,7 +20,7 @@ namespace Navpaky.Setup {
     private static int RunMachineSetup(Guid attempt, bool? signIn) {
       var setup = new MachineSetup(
           Environment.IsPrivilegedProcess,
-          SetupPayload.ExtractTo,
+          SetupPayload.Prepare,
           new ProcessSetupLauncher(),
           (root, version, on) => MachineInstall.ForThisPc().Register(root, version, on),
           SessionCloser.For(MachineInstall.MachineRoot).Close,
