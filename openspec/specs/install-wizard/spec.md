@@ -310,7 +310,7 @@ For all users, the target SHALL be `%ProgramFiles%\Navpaky`. The wizard SHALL st
 - **THEN** Next is disabled and the page says the folder is not empty
 
 ### Requirement: An existing install keeps its mode
-When Navpaky is installed for the current user, "For all users" SHALL be unavailable and the page SHALL say that Navpaky is already installed for this account, unless "Update the all-users install beside your own" applies. When Navpaky is installed for all users and not for the current user, "For all users" SHALL be selected and "Just for me" unavailable, and the page SHALL say that Navpaky is installed for all users. This keeps the wizard from adding a second install for the account that runs it. Two installs on one account share that user's data and launch at sign-in but update separately. Only one Navpaky runs in a session. Another account can still end up with both installs (spec `auto-update`).
+In `NavpakySetup.exe`, when Navpaky is installed for the current user, "For all users" SHALL be unavailable and the page SHALL say that Navpaky is already installed for this account, unless "Update the all-users install beside your own" applies. When Navpaky is installed for all users and not for the current user, "For all users" SHALL be selected and "Just for me" unavailable, and the page SHALL say that Navpaky is installed for all users. (For `NavpakySetup.zip`, "The folder wizard installs only for the current user" applies instead.) This keeps the wizard from adding a second install for the account that runs it. Two installs on one account share that user's data and launch at sign-in but update separately. Only one Navpaky runs in a session. Another account can still end up with both installs (spec `auto-update`).
 
 #### Scenario: Per-user install exists
 - **WHEN** Navpaky is installed for the user in `%LOCALAPPDATA%\Programs\Navpaky`, "Update the all-users install beside your own" does not apply, and the user runs the wizard
@@ -412,7 +412,7 @@ The wizard SHALL count the current user's Installed apps entry as an install onl
 - **THEN** the wizard keeps that folder and mode, as before
 
 ### Requirement: Update the all-users install beside your own
-When Navpaky is installed for the current user, a usable all-users install is registered, its version can be read, and the wizard's version is newer, the Folder page SHALL keep "Just for me" selected and SHALL also allow "For all users". The page SHALL say that "Just for me" reinstalls the user's copy, and that "For all users" updates only the copy for all users, needs an administrator's approval, and leaves the user's copy, data and sign-in choice as they are.
+In `NavpakySetup.exe`, when Navpaky is installed for the current user, a usable all-users install is registered, its version can be read, and the wizard's version is newer, the Folder page SHALL keep "Just for me" selected and SHALL also allow "For all users". The page SHALL say that "Just for me" reinstalls the user's copy, and that "For all users" updates only the copy for all users, needs an administrator's approval, and leaves the user's copy, data and sign-in choice as they are. (For `NavpakySetup.zip`, "The folder wizard installs only for the current user" applies instead.)
 
 #### Scenario: Older all-users install
 - **WHEN** the user has a per-user install of 0.3.0, the all-users install has 0.2.0, and the user runs the 0.4.0 wizard
@@ -491,7 +491,7 @@ After a successful update in this mode, the Done page SHALL say that the copy fo
 The wizard from `NavpakySetup.zip` SHALL run Velopack's setup from its own folder. It SHALL NOT write an executable or library to `%TEMP%` and SHALL NOT load or run one from there. Its log files may still go to `%TEMP%`.
 
 #### Scenario: Install for the current user from the zip
-- **WHEN** a user unpacks `NavpakySetup.zip` to a folder and installs Navpaky just for themselves with its wizard
+- **WHEN** a user unpacks `NavpakySetup.zip` to a folder outside `%TEMP%` and installs Navpaky just for themselves with its wizard
 - **THEN** the wizard and Velopack's setup ran from that folder
 - **AND** no `.exe` or `.dll` was created under `%TEMP%` during the install
 

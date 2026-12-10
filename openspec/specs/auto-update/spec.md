@@ -50,7 +50,7 @@ Navpaky SHALL read update feeds only over HTTPS from the project's GitHub Releas
 - **THEN** the package is discarded and an Incident records the signature failure
 
 #### Scenario: Runtime library signed by its own publisher
-- **WHEN** a package's checksum matches, Navpaky's files carry the Navpaky signature, and a .NET runtime library in it carries Microsoft's valid signature
+- **WHEN** a package's checksum matches, Navpaky's files carry the Navpaky signature, a .NET runtime library in it carries Microsoft's valid signature, and every other executable and library in the package passes its signer check
 - **THEN** the package is applied
 
 #### Scenario: Navpaky file signed by a third party
