@@ -32,7 +32,9 @@ jobs:
     timeout-minutes: 30
     env:
       DOTNET_NOLOGO: true
+      DOTNET_COVERAGE_TELEMETRY_OPTOUT: 1
       SCANNER_VERSION: 12.1.0
+      COVERAGE_VERSION: 18.12.0
     steps:
       - uses: actions/checkout@v7
         with:
@@ -48,11 +50,13 @@ jobs:
         with:
           global-json-file: global.json
 
-      - name: Install SonarScanner for .NET
+      - name: Install SonarScanner and dotnet-coverage
         shell: pwsh
-        run: dotnet tool install dotnet-sonarscanner --version $env:SCANNER_VERSION --tool-path "$env:RUNNER_TEMP/sonar"
+        run: |
+          dotnet tool install dotnet-sonarscanner --version $env:SCANNER_VERSION --tool-path "$env:RUNNER_TEMP/sonar"
+          dotnet tool install dotnet-coverage --version $env:COVERAGE_VERSION --tool-path "$env:RUNNER_TEMP/coverage"
 
-      - name: Build and analyze
+      - name: Build, test with coverage, and analyze
         shell: pwsh
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -62,6 +66,39 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
           $scanner = "$env:RUNNER_TEMP/sonar/dotnet-sonarscanner"
-          & $scanner begin /k:"$env:SONAR_PROJECT_KEY" /o:"$env:SONAR_ORGANIZATION" /d:sonar.token=$env:SONAR_TOKEN
+          $coverageDir = Join-Path $env:RUNNER_TEMP 'coverage'
+          $coverage = Join-Path $coverageDir 'dotnet-coverage'
+          $coverageSettings = Join-Path $coverageDir 'settings.xml'
+          $coverageReport = Join-Path $coverageDir 'coverage.xml'
+          # Instrument only Navpaky product assemblies so BCL overhead does not trip
+          # timing-sensitive tests (e.g. QueuedIncidentLog's 2 s drain window).
+          @'
+          <?xml version="1.0" encoding="utf-8"?>
+          <Configuration>
+            <CodeCoverage>
+              <ModulePaths>
+                <Include>
+                  <ModulePath>.*Navpaky.*</ModulePath>
+                </Include>
+                <Exclude>
+                  <ModulePath>.*\.Tests\.dll$</ModulePath>
+                </Exclude>
+              </ModulePaths>
+            </CodeCoverage>
+          </Configuration>
+          '@ | Set-Content -Path $coverageSettings -Encoding utf8
+          & $scanner begin /k:"$env:SONAR_PROJECT_KEY" /o:"$env:SONAR_ORGANIZATION" /d:sonar.token=$env:SONAR_TOKEN /d:sonar.cs.vscoveragexml.reportsPaths="$coverageReport"
           dotnet build Navpaky.slnx -c Release
+          & $coverage collect -s "$coverageSettings" -f xml -o "$coverageReport" "dotnet test Navpaky.slnx -c Release --no-build"
+          # Directory.Build.props maps source paths to /_/ for clean crash traces, which
+          # SonarScanner cannot match; rewrite /_/ back to the checkout root in the XML.
+          $workspaceRoot = $PWD.Path.TrimEnd('\', '/') + '\'
+          [xml]$xml = Get-Content -Path $coverageReport -Raw
+          foreach ($sf in $xml.SelectNodes('//source_file[@path]')) {
+            $p = $sf.GetAttribute('path')
+            if ($p.StartsWith('/_/', [System.StringComparison]::Ordinal)) {
+              $sf.SetAttribute('path', $workspaceRoot + $p.Substring(3).Replace('/', '\'))
+            }
+          }
+          $xml.Save($coverageReport)
           & $scanner end /d:sonar.token=$env:SONAR_TOKEN
