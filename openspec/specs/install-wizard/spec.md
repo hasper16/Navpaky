@@ -206,12 +206,16 @@ The Done page SHALL say that Navpaky is installed and where to find it (tray and
 - **THEN** Navpaky is running and the wizard has closed
 
 ### Requirement: One signed download
-Each release SHALL offer `NavpakySetup.exe` as the single installer download, with Velopack's setup inside it. The wizard and the setup inside it SHALL carry a valid Authenticode signature from the Navpaky publisher. A release whose wizard is unsigned or signed by another publisher MUST NOT be published.
+Each release SHALL offer `NavpakySetup.exe` as the one-file installer download, with Velopack's setup inside it, and `NavpakySetup.zip`, which holds the same wizard as a folder with Velopack's setup as a file in it. Both wizards and the setup SHALL carry a valid Authenticode signature from the Navpaky publisher. A release whose wizard is unsigned or signed by another publisher MUST NOT be published.
 
 #### Scenario: Release assets
 - **WHEN** a version tag is released
-- **THEN** the GitHub release lists `NavpakySetup.exe` next to the update packages
-- **AND** `NavpakySetup.exe` and the setup it runs are signed by the Navpaky publisher
+- **THEN** the GitHub release lists `NavpakySetup.exe` and `NavpakySetup.zip` next to the update packages
+- **AND** `NavpakySetup.exe`, the wizard in `NavpakySetup.zip` and the setup each of them runs are signed by the Navpaky publisher
+
+#### Scenario: Same wizard in both downloads
+- **WHEN** a user unpacks `NavpakySetup.zip` and runs the `NavpakySetup.exe` in it
+- **THEN** the wizard shows the same pages and installs the same version as the one-file `NavpakySetup.exe` of that release, except that it installs only for the current user
 
 ### Requirement: Warn before a reinstall deletes extra files
 When the target folder already holds a Navpaky install, the Folder page SHALL list the files and folders at that folder's top level that are not part of the install, and say that the reinstall deletes them. Velopack's setup replaces the whole folder (observed in the 2026-11-24 live run). The list SHALL show at most 8 entries, then how many more there are (design decision).
@@ -306,7 +310,7 @@ For all users, the target SHALL be `%ProgramFiles%\Navpaky`. The wizard SHALL st
 - **THEN** Next is disabled and the page says the folder is not empty
 
 ### Requirement: An existing install keeps its mode
-When Navpaky is installed for the current user, "For all users" SHALL be unavailable and the page SHALL say that Navpaky is already installed for this account, unless "Update the all-users install beside your own" applies. When Navpaky is installed for all users and not for the current user, "For all users" SHALL be selected and "Just for me" unavailable, and the page SHALL say that Navpaky is installed for all users. This keeps the wizard from adding a second install for the account that runs it. Two installs on one account share that user's data and launch at sign-in but update separately. Only one Navpaky runs in a session. Another account can still end up with both installs (spec `auto-update`).
+In `NavpakySetup.exe`, when Navpaky is installed for the current user, "For all users" SHALL be unavailable and the page SHALL say that Navpaky is already installed for this account, unless "Update the all-users install beside your own" applies. When Navpaky is installed for all users and not for the current user, "For all users" SHALL be selected and "Just for me" unavailable, and the page SHALL say that Navpaky is installed for all users. (For `NavpakySetup.zip`, "The folder wizard installs only for the current user" applies instead.) This keeps the wizard from adding a second install for the account that runs it. Two installs on one account share that user's data and launch at sign-in but update separately. Only one Navpaky runs in a session. Another account can still end up with both installs (spec `auto-update`).
 
 #### Scenario: Per-user install exists
 - **WHEN** Navpaky is installed for the user in `%LOCALAPPDATA%\Programs\Navpaky`, "Update the all-users install beside your own" does not apply, and the user runs the wizard
@@ -408,7 +412,7 @@ The wizard SHALL count the current user's Installed apps entry as an install onl
 - **THEN** the wizard keeps that folder and mode, as before
 
 ### Requirement: Update the all-users install beside your own
-When Navpaky is installed for the current user, a usable all-users install is registered, its version can be read, and the wizard's version is newer, the Folder page SHALL keep "Just for me" selected and SHALL also allow "For all users". The page SHALL say that "Just for me" reinstalls the user's copy, and that "For all users" updates only the copy for all users, needs an administrator's approval, and leaves the user's copy, data and sign-in choice as they are.
+In `NavpakySetup.exe`, when Navpaky is installed for the current user, a usable all-users install is registered, its version can be read, and the wizard's version is newer, the Folder page SHALL keep "Just for me" selected and SHALL also allow "For all users". The page SHALL say that "Just for me" reinstalls the user's copy, and that "For all users" updates only the copy for all users, needs an administrator's approval, and leaves the user's copy, data and sign-in choice as they are. (For `NavpakySetup.zip`, "The folder wizard installs only for the current user" applies instead.)
 
 #### Scenario: Older all-users install
 - **WHEN** the user has a per-user install of 0.3.0, the all-users install has 0.2.0, and the user runs the 0.4.0 wizard
@@ -482,3 +486,33 @@ After a successful update in this mode, the Done page SHALL say that the copy fo
 #### Scenario: Finish and start
 - **WHEN** the user checks "Start Navpaky now" and presses Finish, and the per-user copy is already running
 - **THEN** the all-users copy starts, finds the running one and exits, and the per-user copy keeps running
+
+### Requirement: The folder wizard runs nothing from the temporary folder
+The wizard from `NavpakySetup.zip` SHALL run Velopack's setup from its own folder. It SHALL NOT write an executable or library to `%TEMP%` and SHALL NOT load or run one from there. Its log files may still go to `%TEMP%`.
+
+#### Scenario: Install for the current user from the zip
+- **WHEN** a user unpacks `NavpakySetup.zip` to a folder outside `%TEMP%` and installs Navpaky just for themselves with its wizard
+- **THEN** the wizard and Velopack's setup ran from that folder
+- **AND** no `.exe` or `.dll` was created under `%TEMP%` during the install
+
+#### Scenario: The setup is missing from the folder
+- **WHEN** the unpacked folder no longer holds Velopack's setup and the user starts the install
+- **THEN** the wizard reports that the install failed, and nothing was installed
+
+### Requirement: The folder wizard installs only for the current user
+The wizard from `NavpakySetup.zip` SHALL offer only an install for the current user and SHALL NOT start an elevated step; all-users installs and updates stay with `NavpakySetup.exe`. (Owner decision 2026-12-10: the unpacked folder is the user's to change.) The Folder page SHALL say that all-users installs use `NavpakySetup.exe`. Asked for the elevated step directly, the folder wizard SHALL refuse with the elevated step's failure code and run nothing.
+
+#### Scenario: All-users choice from the zip
+- **WHEN** a user reaches the Folder page of the wizard from `NavpakySetup.zip`
+- **THEN** "For all users" can't be chosen
+- **AND** the page says that all-users installs use `NavpakySetup.exe`
+
+#### Scenario: An all-users install already exists
+- **WHEN** the user's install is the all-users one, or the wizard could otherwise update an older all-users install, and the user runs the wizard from `NavpakySetup.zip`
+- **THEN** the wizard offers no all-users update and starts no elevated step
+- **AND** where only the all-users install could be updated, the Folder page can't go on and says to use `NavpakySetup.exe`
+
+#### Scenario: Elevated step asked of the folder wizard
+- **WHEN** the wizard from `NavpakySetup.zip` is started with administrator rights and the elevated all-users argument
+- **THEN** it exits with the elevated step's failure code
+- **AND** Velopack's setup did not run and nothing was installed
