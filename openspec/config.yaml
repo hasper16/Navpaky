@@ -15,7 +15,7 @@ context: |
   Stack: C# / .NET 11 (STS; .NET 12 LTS next, ADR 0005), WPF (MVVM, CommunityToolkit.Mvvm),
   Win32 via CsWin32 (P/Invoke), UI Automation for in-place replacement, H.NotifyIcon.Wpf for
   the tray, Velopack for updates, xUnit for tests. WPF does not support NativeAOT: publish
-  self-contained single-file + ReadyToRun.
+  self-contained as a folder + ReadyToRun (no single-file: it extracts to %TEMP%, publish-as-folder).
 
   Solution layout: Navpaky.Core (pure logic, no Win32, fully unit-testable),
   Navpaky.Win32 (keyboard hook, layouts, input injection, UIA), Navpaky.App (WPF, tray, windows).

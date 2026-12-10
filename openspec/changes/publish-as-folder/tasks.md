@@ -18,8 +18,8 @@
 
 ## 4. Docs
 
-- [ ] 4.1 Update `docs/release.md` (folder publishes, the zip, the signer check, a one-line release note on when to use the zip), add the same line to `README.md`, the single-file publish note in `docs/manual-tests/deferred-by-hand.md`, the stack line in `openspec/config.yaml`, and V2 in `docs/roadmap.md`; verify every `dotnet publish` command in `docs/release.md` runs as written
-- [ ] 4.2 Write `docs/manual-tests/publish-as-folder.md`: VM checks for a per-user install from each wizard download, an all-users install from the zip, an update from a single-file lab build to a folder build, and an uninstall, each recording the modules loaded by Navpaky, the wizard and Velopack's setup (`Get-Process -Module`) and any `.exe`/`.dll` created under `%TEMP%` (a before/after listing); verify the document names the builds, commands and pass criteria for each check (the VM run itself is briefed separately)
+- [x] 4.1 Update `docs/release.md` (folder publishes, the zip, the signer check, a one-line release note on when to use the zip), add the same line to `README.md`, the single-file publish note in `docs/manual-tests/deferred-by-hand.md`, the stack line in `openspec/config.yaml`, and V2 in `docs/roadmap.md`; verify every `dotnet publish` command in `docs/release.md` runs as written
+- [x] 4.2 Write `docs/manual-tests/publish-as-folder.md`: VM checks for a per-user install from each wizard download, an all-users install from the zip, an update from a single-file lab build to a folder build, and an uninstall, each recording the modules loaded by Navpaky, the wizard and Velopack's setup (`Get-Process -Module`) and any `.exe`/`.dll` created under `%TEMP%` (a before/after listing); verify the document names the builds, commands and pass criteria for each check (the VM run itself is briefed separately)
 
 ## 5. Verification
 
