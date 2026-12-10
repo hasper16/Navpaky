@@ -8,7 +8,7 @@ The orchestrator runs these in the Hyper-V lab VM used for the installer changes
 - **Folder `0.4.0`:** the same at `0.4.0`, for the update check.
 - **Single-file `0.2.0`:** `main` before this change (any commit before `c4b4a52`), packed and wrapped as the release did then.
 
-To check updates in the app, sign each package with the lab's test certificate and start Navpaky with `--update-feed <feed> --update-pin "<test subject>" <test CA thumbprint>` (Debug builds only; `docs/release.md`, Local test build). If the lab certificate has expired, skip check 4a and run 4b.
+To check updates in the app, sign each package with the lab's test certificate and start Navpaky with `--update-feed <feed> --update-pin "<test subject>" <test CA thumbprint>` (Debug builds only; `docs/release.md`, Local test build). If the lab certificate has expired, skip checks 4a and 4c.
 
 **Accounts:** `TU1` (administrator), `TU2` (standard user).
 
@@ -18,15 +18,17 @@ To check updates in the app, sign each package with the lab's test certificate a
   `Get-ChildItem $env:TEMP -Recurse -File -Include *.exe,*.dll -ErrorAction SilentlyContinue | Select FullName, LastWriteTime`
 - `m(<process>)`: the folders the process loaded modules from, counted per root: the install folder, the unpacked wizard folder, `%WINDIR%`, `%TEMP%`, other.
   `(Get-Process <name>).Modules | Group { Split-Path $_.FileName } | Select Count, Name`
+- `s`: the folders Velopack's setup loaded modules from, taken while it runs (start this before the install step; as the approver for an elevated step):
+  `while (-not ($p = Get-Process Setup -ErrorAction SilentlyContinue)) { Start-Sleep -Milliseconds 50 }; $p.Modules | Group { Split-Path $_.FileName } | Select Count, Name`
 - `x`: whether `%TEMP%\.net\Navpaky.App` or `%TEMP%\.net\NavpakySetup` exists.
 
 **Undo:** restore the VM checkpoint taken before each check.
 
 ## 1. Per-user install from the zip (spec install-wizard: the folder wizard runs nothing from `%TEMP%`; app-lifecycle: runs from its install folder)
 
-As TU2: download `NavpakySetup.zip` (0.3.0), "Extract all" to `Downloads\NavpakySetup`, take `t0`, run `NavpakySetup.exe` from the extracted folder, take `m(NavpakySetup)` on the Language page, install "Just for me" with defaults, finish with "Start Navpaky now", take `m(Navpaky.App)` after the splash, then `t1` and `x`.
+As TU2: download `NavpakySetup.zip` (0.3.0), "Extract all" to `Downloads\NavpakySetup`, take `t0`, run `NavpakySetup.exe` from the extracted folder, take `m(NavpakySetup)` on the Language page, install "Just for me" with defaults while `s` runs, finish with "Start Navpaky now", take `m(Navpaky.App)` after the splash, then `t1` and `x`.
 
-**Pass:** the install succeeds; `t1 − t0` is empty; `x` is false for both; `m(NavpakySetup)` counts only the wizard folder and `%WINDIR%`; `m(Navpaky.App)` only `%LOCALAPPDATA%\Programs\Navpaky\current` and `%WINDIR%`. `payload\Setup.exe` is still in the extracted folder.
+**Pass:** the install succeeds; `t1 − t0` is empty; `x` is false for both; `m(NavpakySetup)` counts only the wizard folder and `%WINDIR%`; `s` counts only the wizard's `payload` folder and `%WINDIR%`; `m(Navpaky.App)` only `%LOCALAPPDATA%\Programs\Navpaky\current` and `%WINDIR%`. `payload\Setup.exe` is still in the extracted folder.
 
 ## 2. Per-user install from the one-file wizard
 
@@ -36,17 +38,25 @@ As TU2: take `t0`, run `NavpakySetup.exe` (0.3.0, one file), install "Just for m
 
 ## 3. All-users install from the zip
 
-As TU2: extract `NavpakySetup.zip` (0.3.0), take `t0` for TU2 and TU1, run the wizard, choose "For all users", approve as TU1. During the elevated step take `m(NavpakySetup)` of the elevated process (as TU1). After Done, start Navpaky as TU2 and take `m(Navpaky.App)`, then `t1` for both accounts and `x`.
+As TU2: extract `NavpakySetup.zip` (0.3.0), take `t0` for TU2 and TU1, run the wizard, choose "For all users", approve as TU1. During the elevated step take `m(NavpakySetup)` of the elevated process and `s` (both as TU1). After Done, start Navpaky as TU2 and take `m(Navpaky.App)`, then `t1` for both accounts and `x`.
 
-**Pass:** the install succeeds; `t1 − t0` is empty for both accounts; the elevated wizard counts only the extracted folder and `%WINDIR%`; `m(Navpaky.App)` counts only `%ProgramFiles%\Navpaky\current` and `%WINDIR%`; `x` is false.
+**Pass:** the install succeeds; `t1 − t0` is empty for both accounts; the elevated wizard and `s` count only the extracted folder and `%WINDIR%`; `m(Navpaky.App)` counts only `%ProgramFiles%\Navpaky\current` and `%WINDIR%`; `x` is false.
 
-## 4. Update from a single-file build to a folder build
+## 4. Updates: single-file to folder, and folder to folder
 
-**4a. In the app (per-user).** As TU2, install the single-file `0.2.0` with its one-file wizard, start it once (it extracts to `%TEMP%\.net\Navpaky.App`), quit, then start `current\Navpaky.App.exe` with the test feed holding folder `0.3.0`. Choose "Check for updates", then "Restart to update". Take `t0` before the restart and `t1` and `m(Navpaky.App)` after it.
+**4a. In the app, single-file to folder (per-user): refused.** The update check in `0.2.0` predates the third-party list (design D4), so it must refuse a folder package. As TU2, install the single-file `0.2.0` with its one-file wizard, start `current\Navpaky.App.exe` with the test feed holding folder `0.3.0`, and choose "Check for updates".
 
-**Pass:** the update is applied (the version in About is `0.3.0`); `current\` holds the folder layout (`Navpaky.App.dll` next to `Navpaky.App.exe`); the Start-menu shortcut, the Run value, the Installed apps entry and the data hashes are unchanged; `m(Navpaky.App)` counts only the install folder and `%WINDIR%`; `t1 − t0` is empty. The update was accepted with Microsoft-signed runtime files in the package (design D4). The old `%TEMP%\.net\Navpaky.App` folder is still there (design D6).
+**Pass:** the update is refused, an Incident records the signature failure, and `0.2.0` keeps running. No release carries a single-file build, so no user install takes this path; 4b covers the move through the wizard.
 
-**4b. Through the wizard (all users).** As TU1, install single-file `0.2.0` for all users. Then as TU2, run the `0.4.0` folder wizard from the zip, choose "For all users" (an update of an older install), approve as TU1, start Navpaky.
+**4b. Through the wizard, single-file to folder (per-user).** Continue from 4a: quit Navpaky, run the `0.3.0` folder wizard from the zip, install "Just for me" (an update of the older install), start Navpaky, take `t0` before the install and `t1` and `m(Navpaky.App)` after it.
+
+**Pass:** the version in About is `0.3.0`; `current\` holds the folder layout (`Navpaky.App.dll` next to `Navpaky.App.exe`); the Start-menu shortcut, the Run value, the Installed apps entry and the data hashes are unchanged; `m(Navpaky.App)` counts only the install folder and `%WINDIR%`; `t1 − t0` is empty. The old `%TEMP%\.net\Navpaky.App` folder is still there (design D6).
+
+**4c. In the app, folder to folder (per-user).** Continue from 4b: start `current\Navpaky.App.exe` (`0.3.0`, a Debug build from this branch) with the test feed holding folder `0.4.0`. Choose "Check for updates", then "Restart to update". Take `m(Navpaky.App)` after the restart.
+
+**Pass:** the update is applied (About shows `0.4.0`) with Microsoft-signed runtime files in the package (design D4); `m(Navpaky.App)` counts only the install folder and `%WINDIR%`.
+
+**4d. Through the wizard (all users).** As TU1, install single-file `0.2.0` for all users. Then as TU2, run the `0.4.0` folder wizard from the zip, choose "For all users" (an update of an older install), approve as TU1, start Navpaky.
 
 **Pass:** the all-users version is `0.4.0`, `current\` holds the folder layout, Installed apps lists it once, and `m(Navpaky.App)` counts only `%ProgramFiles%\Navpaky\current` and `%WINDIR%`.
 

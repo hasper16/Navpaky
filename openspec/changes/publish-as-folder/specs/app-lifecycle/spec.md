@@ -6,7 +6,7 @@ Navpaky SHALL run its code only from the folder it was installed or published to
 #### Scenario: First start after install
 - **WHEN** Navpaky starts for the first time after an install for the current user
 - **THEN** every module the Navpaky process has loaded comes from the install folder or the Windows folder
-- **AND** no `.net\Navpaky.App` folder exists under `%TEMP%`
+- **AND** the start creates no `.net\Navpaky.App` folder under `%TEMP%`
 
 #### Scenario: Start after an update
 - **WHEN** Navpaky restarts after an in-app update
