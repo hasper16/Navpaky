@@ -45,7 +45,9 @@ So a `Setup.exe` planted next to the one-file wizard, for example in Downloads, 
 `Navpaky.Setup.csproj` keeps its single-file block for publish 1. Its `RequireEmbeddedSetup` guard applies only when `PublishSingleFile` is true. For publish 2, `release.yml` checks that `payload\Setup.exe` exists before zipping.
 
 *Alternatives:*
-- **Replace the one-file wizard with the zip.** One build fewer. But every user has to unpack first, and running the wizard from Explorer's zip view fails, because Explorer extracts only the exe (already noted in `deferred-by-hand.md`). Asked as question 1.
+- **Replace the one-file wizard with the zip.** One build fewer. But every user has to unpack first, and running the wizard from Explorer's zip view fails, because Explorer extracts only the exe (already noted in `deferred-by-hand.md`).
+
+*Decision (orchestrator, 2026-12-10):* keep both downloads. `NavpakySetup.exe` stays the default; `NavpakySetup.zip` is for managed PCs. The release notes and the README say in one line when to use the zip.
 - **Extract the embedded setup next to the chosen install folder instead of into `%TEMP%`.** The wizard itself would still run from `%TEMP%\.net`.
 
 ### D3. Signing the folder wizard
@@ -64,7 +66,16 @@ On a tag, `release.yml` signs every `.exe` and `.dll` in the wizard folder that 
 
 APIs and threads: no new Win32 API. `Authenticode.Read` (WinVerifyTrust through CsWin32) still runs on the update check's background task, as today.
 
-*Alternative (smaller, question 2):* re-sign every file with our certificate before `vpk pack`. That needs no app change and no list. But it replaces Microsoft's signatures on runtime files: Microsoft-named binaries under an unknown publisher are what EDR masquerade rules flag on managed PCs, and they lose the reputation Microsoft's signature carries. It also signs about 250 files per release.
+*Decision (orchestrator, 2026-12-10):* the fixed publisher list, on these conditions:
+
+- A publisher is identified by its certificate chain, as the existing pin already is: the signer's subject together with the thumbprint of the CA that issued the signer's certificate. Subject text alone never matches.
+- The main exe and every `Navpaky*` file match the Navpaky pin only. An unsigned file anywhere refuses the package, and so does a listed third-party signature on a `Navpaky*` file.
+- A third-party file passes only when WinVerifyTrust trusts it (`TrustResult.Trusted`), so a tampered or revoked file fails like any other.
+- The release check of D5 stays required on tag builds.
+- Unit tests cover an unsigned DLL, a third-party-signed `Navpaky*` file, an unknown publisher, a valid listed runtime DLL and a tampered signed file.
+- Residual risk: an older but validly signed Microsoft DLL in a package from a compromised feed. It is named in the security review and deferred to V3 as a follow-up in `tasks.md`.
+
+*Alternative (not chosen):* re-sign every file with our certificate before `vpk pack`. That needs no app change and no list. But it replaces Microsoft's signatures on runtime files: Microsoft-named binaries under an unknown publisher are what EDR masquerade rules flag on managed PCs, and they lose the reputation Microsoft's signature carries. It also signs about 250 files per release.
 
 ### D5. The release fails on an unlisted signer
 
@@ -88,4 +99,4 @@ No released installs exist. A lab install of a single-file build updates to a fo
 
 ## Open Questions
 
-None that change the specs or tasks. Questions 1 (D2) and 2 (D4) go to the orchestrator with the proposal; the artifacts follow the recommended answers.
+None. Both questions of the proposal were answered on 2026-12-10 (D2, D4).

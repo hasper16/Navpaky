@@ -2,7 +2,7 @@
 
 ## 1. Update signature policy (design D4)
 
-- [ ] 1.1 `PackageSignature.Verify` takes third-party pins: the main exe and `Navpaky*` entries need the Navpaky pin, other `.exe`/`.dll` entries the Navpaky pin or a third-party pin; failing tests first in `tests/Navpaky.Win32.Tests/Updates/PackageSignatureTests.cs` for a Microsoft-signed runtime DLL (valid), a third-party-signed `Navpaky*` DLL (WrongPublisher), an unlisted publisher (WrongPublisher) and the missing main exe (NotSigned); verify `dotnet test tests/Navpaky.Win32.Tests` passes
+- [ ] 1.1 `PackageSignature.Verify` takes third-party pins: the main exe and `Navpaky*` entries need the Navpaky pin, other `.exe`/`.dll` entries the Navpaky pin or a third-party pin; failing tests first in `tests/Navpaky.Win32.Tests/Updates/PackageSignatureTests.cs` for an unsigned DLL (NotSigned), a valid listed runtime DLL (Valid), a third-party-signed `Navpaky*` DLL (WrongPublisher), an unknown publisher (WrongPublisher), a tampered signed file (Untrusted) and the missing main exe (NotSigned); verify `dotnet test tests/Navpaky.Win32.Tests` passes
 - [ ] 1.2 `NavpakyPublisher` lists Microsoft Corporation and the .NET Foundation with their issuing CA thumbprints, read from a local folder publish of `src/Navpaky.App` (`Get-AuthenticodeSignature`); the DEBUG by-hand path in `App.StartUpdates` passes the same list; verify a test asserts every signed third-party file of that publish matches a listed pin (fixture: the subject/issuer pairs recorded from the publish) and `dotnet test tests/Navpaky.App.Tests` passes
 
 ## 2. App as a folder (design D1, D5)
@@ -18,7 +18,7 @@
 
 ## 4. Docs
 
-- [ ] 4.1 Update `docs/release.md` (folder publishes, the zip, the signer check, release notes pointing managed PCs to the zip), the single-file publish note in `docs/manual-tests/deferred-by-hand.md`, the stack line in `openspec/config.yaml`, and V2 in `docs/roadmap.md`; verify every `dotnet publish` command in `docs/release.md` runs as written
+- [ ] 4.1 Update `docs/release.md` (folder publishes, the zip, the signer check, a one-line release note on when to use the zip), add the same line to `README.md`, the single-file publish note in `docs/manual-tests/deferred-by-hand.md`, the stack line in `openspec/config.yaml`, and V2 in `docs/roadmap.md`; verify every `dotnet publish` command in `docs/release.md` runs as written
 - [ ] 4.2 Write `docs/manual-tests/publish-as-folder.md`: VM checks for a per-user install from each wizard download, an all-users install from the zip, an update from a single-file lab build to a folder build, and an uninstall, each recording the modules loaded by Navpaky, the wizard and Velopack's setup (`Get-Process -Module`) and any `.exe`/`.dll` created under `%TEMP%` (a before/after listing); verify the document names the builds, commands and pass criteria for each check (the VM run itself is briefed separately)
 
 ## 5. Verification
@@ -27,6 +27,8 @@
 - [ ] 5.2 `security-audit` review in guidance mode of `git diff origin/main...HEAD` (auto-update and installer, CI), recorded in the PR body with the reviewed head; the elevated-folder exposure is listed as deferred to V3/V4
 
 ## Workflow follow-up
+
+- Follow-up for V3: a package from a compromised feed may carry an older but validly signed Microsoft DLL that the third-party list accepts (security review of this change). V3 decides whether to pin runtime file versions or hashes once the real certificate exists.
 
 - The VM run of `docs/manual-tests/publish-as-folder.md` is briefed by the orchestrator.
 - Archive on `chore/archive-publish-as-folder` after merge.
