@@ -29,7 +29,7 @@
 
 ## 5. Verification
 
-- [x] 5.1 Full Release build `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build` pass at the head commit; record the SHA in the PR body. Result: build clean; the only test failures are five `KeycapTests` that fail the same way on `main` in this environment and pass in CI's `build` (evidence in the PR body)
+- [x] 5.1 Full Release build `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build` pass at the head commit, except tests that fail the same way on `main` in the same environment and pass in CI's required `build` job at that head; record the SHA and any such tests in the PR body. Result at bbb40f1: build clean; five `KeycapTests` fail locally as on `main` and pass in CI's `build` at bbb40f1
 - [x] 5.2 `security-audit` review in guidance mode of `git diff origin/main...HEAD` (auto-update and installer, CI), recorded in the PR body with the reviewed head, naming the head after group 6
 
 ## Workflow follow-up
