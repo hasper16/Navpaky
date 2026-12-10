@@ -48,7 +48,7 @@ namespace Navpaky.App.Tests.Updates {
     [Fact]
     public void ReleaseCheckListsEveryThirdPartyPin() {
       string script = File.ReadAllText(
-          Path.Join(Repository(), "tools", "release", "Assert-PackageSigners.ps1"));
+          Path.Join(Repository(), "tools", "signing", "Assert-PackageSigners.ps1"));
       string[] listed = [
           .. NavpakyPublisher.ThirdParty.SelectMany(
               pin => pin.IssuerThumbprints.Select(issuer => $"'{pin.Subject}|{issuer}'")),

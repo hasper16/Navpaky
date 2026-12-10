@@ -108,7 +108,7 @@ jobs:
           VERSION: ${{ steps.version.outputs.value }}
         run: |
           $package = "releases/navpaky-app-$env:VERSION-full.nupkg"
-          ./tools/release/Assert-PackageSigners.ps1 -Package $package
+          ./tools/signing/Assert-PackageSigners.ps1 -Package $package
 
       # The install wizard carries this release's Setup.exe (design D8 of add-install-wizard).
       - name: Publish the install wizard
