@@ -81,6 +81,13 @@ APIs and threads: no new Win32 API. `Authenticode.Read` (WinVerifyTrust through 
 
 After `vpk pack` on a tag, a `release.yml` step opens the new full `.nupkg` and reads each `.exe` and `.dll` under `lib/app/` with `Get-AuthenticodeSignature`. It fails when a file is not `Valid`, or when its signer subject is neither the signer of the packed `Navpaky.App.exe` (the release certificate) nor one of the listed subjects; a `Navpaky*` file must have the release certificate's signer. A unit test reads `release.yml` and asserts that it names every third-party subject in `NavpakyPublisher`, so the two lists can't drift (the same pattern as `MachineInstallTests.TheDisplayValuesMatchThePackage`). Dry runs aren't signed, so they skip the step.
 
+### D7. The folder wizard installs only for the current user
+
+Owner decision of 2026-12-10, from the security review of this change. For an all-users install from the zip, the elevated wizard would load its DLLs and run `payload\Setup.exe` from the folder the standard user unpacked. When a different administrator approves the prompt, code in the user's session could swap one of those files first, and the prompt would still show the signed `NavpakySetup.exe`. The one-file wizard's elevated step runs from the approving administrator's own `%TEMP%`, so it stays the all-users download.
+
+- `WizardFolders` gets `AllUsersOffered`, true only when the wizard embeds the setup (`SetupPayload.Embeds`), the same build fact that picks the setup's form (D2). When it is false, "For all users" is disabled, the all-users update beside the user's own install isn't offered, and a mode locked to all users (the user's install is the all-users one) leaves the Folder page unable to go on. The Folder page's mode note then says that all-users installs use `NavpakySetup.exe`.
+- `MachineSetup` refuses a setup that isn't a copy (`SetupFile.IsCopy` false, the folder form) before it closes anything or starts the setup, returning 1 like any elevated step that can't install. It is the backstop for a direct `--all-users-setup` start; the DLLs of such a start still load from the folder, so the wizard never asks for that elevation.
+
 ### D6. Old extraction folders are left alone
 
 No release exists, so only lab machines have `%TEMP%\.net\Navpaky.App\…` folders. Code that deletes inside `%TEMP%` by name would cost a task and a test, and would never run for a real user. A lab machine's folder can be deleted by hand. Windows Storage Sense also removes unused temporary files.
@@ -88,7 +95,7 @@ No release exists, so only lab machines have `%TEMP%\.net\Navpaky.App\…` folde
 ## Risks / Trade-offs
 
 - **The zip is run from Explorer's zip view.** The wizard can't start (missing files). → The release notes say to extract all first. `NavpakySetup.exe` stays the default download.
-- **The folder wizard runs elevated from a folder the user can write.** A same-user process could swap a DLL or `payload\Setup.exe` before the UAC approval. The one-file wizard today loads its elevated code from the same user's `%TEMP%\.net` extraction, which is just as writable. So this is not new exposure, and it stays with the deferred download-folder finding of add-install-wizard. A runtime signature check of `payload\Setup.exe` needs the real pin (V3). → Record it in the security review as deferred to V3/V4.
+- **The folder wizard would run elevated from a folder the user can write.** → D7: it installs only for the current user, and its elevated entry refuses. Managed PCs that need an all-users install use `NavpakySetup.exe`, whose `%TEMP%` use is then the administrator's.
 - **Third-party publisher pins widen the update gate.** Someone who controls the feed could ship an old Microsoft-signed runtime DLL next to our signed exe. The feed is HTTPS on our GitHub Releases, with checksums from that feed. Navpaky files must still be ours. → Accepted. The list is fixed in the app and in the release check.
 - **More files in the package.** The package size is about the same, since the zip compresses each file. Velopack replaces `current\` as a whole either way.
 - **A new dependency signed by someone else breaks the tag release.** → That's intended (D5): it's caught before users see it.

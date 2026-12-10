@@ -21,16 +21,20 @@
 - [x] 4.1 Update `docs/release.md` (folder publishes, the zip, the signer check, a one-line release note on when to use the zip), add the same line to `README.md`, the single-file publish note in `docs/manual-tests/deferred-by-hand.md`, the stack line in `openspec/config.yaml`, and V2 in `docs/roadmap.md`; verify every `dotnet publish` command in `docs/release.md` runs as written
 - [x] 4.2 Write `docs/manual-tests/publish-as-folder.md`: VM checks for a per-user install from each wizard download, an all-users install from the zip, an update from a single-file lab build to a folder build, and an uninstall, each recording the modules loaded by Navpaky, the wizard and Velopack's setup (`Get-Process -Module`) and any `.exe`/`.dll` created under `%TEMP%` (a before/after listing); verify the document names the builds, commands and pass criteria for each check (the VM run itself is briefed separately)
 
+## 6. Folder wizard for the current user only (design D7)
+
+- [ ] 6.1 `MachineSetup` refuses an in-place setup (`SetupFile.IsCopy` false) with exit code 1 before closing Navpaky or starting the setup; failing test first in `MachineSetupTests`; verify `dotnet test tests/Navpaky.Setup.Tests` passes
+- [ ] 6.2 `WizardFolders.AllUsersOffered` from `SetupPayload.Embeds()`: when false, `ForAllUsers` can't be set, no all-users update is offered, a mode locked to all users can't leave the Folder page, and the mode note says all-users installs use `NavpakySetup.exe` (English and Ukrainian strings); failing tests first in `WizardViewModelTests`; verify `dotnet test tests/Navpaky.Setup.Tests` passes
+- [ ] 6.3 The README line and the release-notes line in `docs/release.md` say the zip installs for the current user and all-users installs use `NavpakySetup.exe`; `docs/manual-tests/publish-as-folder.md` replaces the all-users check from the zip with the refusal checks; verify by reading both documents
+
 ## 5. Verification
 
-- [x] 5.1 Full Release build `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build` pass at the head commit; record the SHA in the PR body. Result: build clean; the only test failures are five `KeycapTests` that fail the same way on `main` in this environment and pass in CI's `build` (evidence in the PR body)
-- [x] 5.2 `security-audit` review in guidance mode of `git diff origin/main...HEAD` (auto-update and installer, CI), recorded in the PR body with the reviewed head; the elevated-folder exposure is listed as deferred to V3/V4
+- [ ] 5.1 Full Release build `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build` pass at the head commit; record the SHA in the PR body. Result: build clean; the only test failures are five `KeycapTests` that fail the same way on `main` in this environment and pass in CI's `build` (evidence in the PR body)
+- [ ] 5.2 `security-audit` review in guidance mode of `git diff origin/main...HEAD` (auto-update and installer, CI), recorded in the PR body with the reviewed head, naming the head after group 6
 
 ## Workflow follow-up
 
 - Follow-up for V3: a package from a compromised feed may carry an older but validly signed Microsoft DLL that the third-party list accepts (security review of this change). V3 decides whether to pin runtime file versions or hashes once the real certificate exists.
-
-- Follow-up for V3/V4: an all-users install from `NavpakySetup.zip` runs the elevated wizard's DLLs and `payload\Setup.exe` from the folder the user extracted, which that user can write to; when another administrator approves the prompt, malware in the user's session can swap a file there (security review of this change). Options: offer only "Just for me" from the folder wizard, or copy the folder to an admin-only location before elevating.
 
 - The VM run of `docs/manual-tests/publish-as-folder.md` is briefed by the orchestrator.
 - Archive on `chore/archive-publish-as-folder` after merge.
