@@ -132,11 +132,15 @@ A single check script SHALL report, per tool, pass or fail with a reason, and SH
 - **THEN** the script reports that tool as failed with a reason and exits with a non-zero code
 
 ### Requirement: Fallback PR reviewer
-The repository SHALL provide PR-Agent as a fallback reviewer for when CodeRabbit replies that it is rate limited. It SHALL run only when an owner, member or collaborator who is not a bot comments `/review`, `/improve` or `/ask` on a pull request, SHALL run a release image pinned by digest, SHALL run with read access to contents and write access only to pull requests and issues, SHALL NOT check out PR code, and SHALL take its model key from the repository secret `GEMINI_API_KEY`.
+The repository SHALL provide PR-Agent as a fallback reviewer for when CodeRabbit replies that it is rate limited. It SHALL run only when an owner, member or collaborator who is not a bot comments `/review`, `/improve` or `/ask` on a pull request, SHALL run a release image pinned by digest, SHALL run with read access to contents and write access only to pull requests and issues, SHALL NOT check out PR code, SHALL take its model key from the repository secret `GEMINI_API_KEY`, and SHALL configure Gemini-only fallback models under the same provider key so transient capacity errors on the primary model do not immediately fail the review.
 
 #### Scenario: Trusted comment triggers a review
 - **WHEN** a collaborator comments `/review` on a pull request
 - **THEN** the PR-Agent job runs and posts its review on that pull request
+
+#### Scenario: Primary model temporarily unavailable
+- **WHEN** the primary Gemini model returns a transient 503 unavailability error on `/review`
+- **THEN** PR-Agent falls back to the configured secondary Gemini model(s) using `GEMINI_API_KEY` without falling back to an OpenAI model
 
 #### Scenario: Stranger's comment is ignored
 - **WHEN** a user without owner, member or collaborator association, or a bot, comments `/review` on a pull request
@@ -173,11 +177,11 @@ Before opening a PR or marking it ready, the implementer SHALL run the full Rele
 - **THEN** the implementer fixes the code before opening the PR or marking it ready
 
 ### Requirement: SonarQube Cloud analysis in CI
-The repository SHALL run SonarQube Cloud CI-based analysis with a version-pinned SonarScanner for .NET on pull requests and on pushes to `main`, with read-only contents permission and the token from the repository secret `SONAR_TOKEN`. When the secret is not available, the analysis SHALL be skipped without failing the workflow. The analysis SHALL NOT be a required check until the owner makes it one.
+The repository SHALL run SonarQube Cloud CI-based analysis with a version-pinned SonarScanner for .NET on pull requests and on pushes to `main`, with read-only contents permission and the token from the repository secret `SONAR_TOKEN`. During the analysis window, it SHALL run the solution test suite with code coverage collection, normalize deterministic source paths back to the repository checkout root, and supply the resulting Visual Studio XML coverage report to SonarScanner so SonarQube Cloud measures coverage on new code. When the secret is not available, the analysis SHALL be skipped without failing the workflow. The analysis SHALL NOT be a required check until the owner makes it one.
 
 #### Scenario: Token present
 - **WHEN** a PR from a branch of this repository is opened and `SONAR_TOKEN` is set
-- **THEN** the workflow builds the solution between the scanner's begin and end steps and sends the analysis to SonarQube Cloud
+- **THEN** the workflow builds the solution and runs its tests with coverage between the scanner's begin and end steps, normalizes `/_/` source paths to the checkout directory, and sends both analysis and coverage to SonarQube Cloud
 
 #### Scenario: Token missing
 - **WHEN** a fork PR is opened, or `SONAR_TOKEN` is not set
