@@ -1,3 +1,4 @@
+using System.IO;
 using Microsoft.Win32;
 
 namespace Navpaky.Win32 {
@@ -60,14 +61,27 @@ namespace Navpaky.Win32 {
     /// otherwise, <see langword="false" />.
     /// </returns>
     public bool IsOn() {
-      using RegistryKey? run = _hive.OpenSubKey(RunKey);
-      if (run?.GetValue(_name) is not string) {
-        return false;
+      lock (_writes) {
+        using RegistryKey? run = _hive.OpenSubKey(RunKey);
+        return run?.GetValue(_name) is string && IsApprovedEnabled();
       }
+    }
 
-      using RegistryKey? approved = _hive.OpenSubKey(ApprovedKey);
-      return approved?.GetValue(_name) is not byte[] { Length: > 0 } state
-          || (state[0] & _disabledBit) == 0;
+    /// <summary>
+    /// Returns whether Navpaky starts at sign-in from a program inside the given folder.
+    /// </summary>
+    /// <param name="root">The folder that must contain the startup target.</param>
+    /// <returns>
+    /// <see langword="true" /> if the Run entry points inside <paramref name="root" /> and Task
+    /// Manager has not disabled it; otherwise, <see langword="false" />.
+    /// </returns>
+    public bool IsOnUnder(string root) {
+      lock (_writes) {
+        using RegistryKey? run = _hive.OpenSubKey(RunKey);
+        return run?.GetValue(_name) is string value
+            && TargetsFolder(value, root)
+            && IsApprovedEnabled();
+      }
     }
 
     /// <summary>
@@ -112,6 +126,64 @@ namespace Navpaky.Win32 {
           run.SetValue(_name, $"\"{toExe}\"", RegistryValueKind.String);
         }
       }
+    }
+
+    /// <summary>
+    /// Removes the startup entry only when it points inside the given folder, leaving any other
+    /// Navpaky installation's startup entry intact.
+    /// </summary>
+    /// <param name="root">The folder whose startup entry should be removed.</param>
+    public void RemoveIfUnder(string root) {
+      lock (_writes) {
+        using RegistryKey? run = _hive.OpenSubKey(RunKey, writable: true);
+        if (run?.GetValue(_name) is not string value || !TargetsFolder(value, root)) {
+          return;
+        }
+
+        run.DeleteValue(_name, throwOnMissingValue: false);
+        using RegistryKey? approved = _hive.OpenSubKey(ApprovedKey, writable: true);
+        approved?.DeleteValue(_name, throwOnMissingValue: false);
+      }
+    }
+
+    private static bool TargetsFolder(string command, string root) {
+      if (string.IsNullOrWhiteSpace(root)) {
+        return false;
+      }
+
+      string? exe = ExtractPath(command);
+      if (string.IsNullOrWhiteSpace(exe) || !Path.IsPathFullyQualified(exe)) {
+        return false;
+      }
+
+      try {
+        string parent = Path.TrimEndingDirectorySeparator(Path.GetFullPath(root));
+        if (!Path.EndsInDirectorySeparator(parent)) {
+          parent += Path.DirectorySeparatorChar;
+        }
+
+        string target = Path.GetFullPath(exe);
+        return target.StartsWith(parent, StringComparison.OrdinalIgnoreCase);
+      } catch (Exception e) when (e is ArgumentException or IOException or NotSupportedException) {
+        return false;
+      }
+    }
+
+    private static string? ExtractPath(string command) {
+      string trimmed = command.Trim();
+      if (trimmed.StartsWith('"')) {
+        int end = trimmed.IndexOf('"', 1);
+        return end > 1 ? trimmed[1..end] : null;
+      }
+
+      int exeEnd = trimmed.IndexOf(".exe ", StringComparison.OrdinalIgnoreCase);
+      return exeEnd >= 0 ? trimmed[..(exeEnd + 4)] : trimmed;
+    }
+
+    private bool IsApprovedEnabled() {
+      using RegistryKey? approved = _hive.OpenSubKey(ApprovedKey);
+      return approved?.GetValue(_name) is not byte[] { Length: > 0 } state
+          || (state[0] & _disabledBit) == 0;
     }
 
     private void SetUnlocked(bool on, string exePath) {

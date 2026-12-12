@@ -60,28 +60,27 @@ namespace Navpaky.App {
     // How long a restarted Navpaky waits for the frozen one to exit before it starts anyway.
     private static readonly TimeSpan _oldProcessExitWait = TimeSpan.FromSeconds(10);
 
-    private static readonly DataFolders _data = DataFolders.ForCurrentUser(
-        VelopackLocator.IsCurrentSet ? VelopackLocator.Current : null);
-
-    private static readonly string _localFolder = _data.Local;
-
-    private static readonly string _analysisFolder = Path.Join(_localFolder, "analysis");
-
-    private static readonly WordListsStore _wordsStore = new(_data.Settings);
-
     // Read before Navpaky sets its own interface language: .NET starts it from the Windows
     // display language (GetUserDefaultUILanguage), which the "system" choice follows.
     private static readonly CultureInfo _windowsLanguage = CultureInfo.CurrentUICulture;
 
-    private readonly SettingsStore _settingsStore = new(_data.Settings);
-    private readonly RestartStateStore _restartStore = new(_localFolder);
-    private readonly StatsStore _statsStore = new(_localFolder);
-    private readonly WordListsSaver _wordsSaver =
-        new(_wordsStore, TimeProvider.System, ReportWordsNotSaved);
-
     private readonly SignInLaunch _signIn = new();
     private readonly SignInChoice _signInChoice = SignInChoice.ForThisInstall();
     private readonly InstallEntryStartup _installs = ThisPc.InstallEntryStartup();
+
+    private DataFolders _data = null!;
+    private string _localFolder = null!;
+    private string _analysisFolder = null!;
+    private WordListsStore _wordsStore = null!;
+    private SettingsStore _settingsStore = null!;
+    private RestartStateStore _restartStore = null!;
+    private StatsStore _statsStore = null!;
+    private WordListsSaver? _wordsSaver;
+    private bool _isPortable;
+    private PortableDataChoice? _portableChoice;
+    private bool _portableCanUpdate = true;
+    private bool _confirmingRemoval;
+    private bool _removingData;
 
     // The start-at-sign-in choice last written to or read from Windows; UI thread only.
     private bool _launchAtSignIn;
@@ -157,16 +156,63 @@ namespace Navpaky.App {
         return;
       }
 
-      _installs.Start();
-      _incidents = new QueuedIncidentLog(new IncidentLog(_localFolder), ReportIncidentNotSaved);
       ApplicationThemeManager.ApplySystemTheme();
       BrandTheme.Follow();
       BrandFonts.Apply();
       _themeFollower = new ThemeFollower(Dispatcher, RefreshTray);
       IconText.HideFromScreenReaders();
+      EventManager.RegisterClassHandler(
+          typeof(Window),
+          FrameworkElement.LoadedEvent,
+          new RoutedEventHandler((window, _) => Localizer.BindLanguage((Window)window)));
+      UseUiLanguage(UiLanguage.System);
+
+      string installRoot = Program.InstallRoot();
+      _isPortable = (VelopackLocator.IsCurrentSet && VelopackLocator.Current.IsPortable)
+          || PortableMode.IsPortableRoot(installRoot);
+      bool showReadOnlyNotice = false;
+      bool showChoiceSaveFailed = false;
+      if (_isPortable) {
+        bool writable = PortableMode.IsWritable(installRoot);
+        PortableStartupResult startup = PortableStartup.Resolve(
+            installRoot,
+            writable,
+            AskPortableLocation,
+            () => showReadOnlyNotice = true,
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            () => showChoiceSaveFailed = true);
+        if (startup.Folders is not { } folders) {
+          if (showChoiceSaveFailed) {
+            _ = ShowChoiceSaveFailedAndShutdownAsync();
+          } else {
+            Shutdown();
+          }
+
+          return;
+        }
+
+        _data = folders;
+        _portableChoice = startup.Choice;
+        _portableCanUpdate = startup.CanUpdate;
+      } else {
+        _data = DataFolders.ForCurrentUser(
+            VelopackLocator.IsCurrentSet ? VelopackLocator.Current : null);
+      }
+
+      _localFolder = _data.Local;
+      _analysisFolder = Path.Join(_localFolder, "analysis");
+      _wordsStore = new WordListsStore(_data.Settings);
+      _settingsStore = new SettingsStore(_data.Settings);
+      _restartStore = new RestartStateStore(_localFolder);
+      _statsStore = new StatsStore(_localFolder);
+      _wordsSaver = new WordListsSaver(_wordsStore, TimeProvider.System, ReportWordsNotSaved);
+
+      _installs.Start();
+      _incidents = new QueuedIncidentLog(new IncidentLog(_localFolder), ReportIncidentNotSaved);
 
       // Windows holds the truth about starting at sign-in: Task Manager can change it.
-      _launchAtSignIn = _signIn.IsOn();
+      _launchAtSignIn = _isPortable ? _signIn.IsOnUnder(installRoot) : _signIn.IsOn();
       Settings loaded = _settingsStore.Load().ForNewSession() with {
         LaunchAtSignIn = _launchAtSignIn,
       };
@@ -174,10 +220,6 @@ namespace Navpaky.App {
       _hub = new SettingsHub(
           loaded, _settingsStore.Save, TimeProvider.System, ReportSettingsNotSaved);
       UseUiLanguage(loaded.UiLanguage);
-      EventManager.RegisterClassHandler(
-          typeof(Window),
-          FrameworkElement.LoadedEvent,
-          new RoutedEventHandler((window, _) => Localizer.BindLanguage((Window)window)));
       _indicator = new CursorIndicator();
 #if DEBUG
       _indicator.Placed += WriteUiState;
@@ -217,7 +259,7 @@ namespace Navpaky.App {
           ApplicationThemeManager.GetAppTheme() == ApplicationTheme.Dark);
 
       // After the subscription, so the first start's launch at sign-in reaches Windows.
-      _hub.Update(WelcomeViewModel.FirstStartDefaults);
+      _hub.Update(settings => WelcomeViewModel.FirstStartDefaults(settings, _isPortable));
       _signInChoice.TryRecord(_launchAtSignIn);
       StartTrayFollowers();
       StartUpdates();
@@ -225,6 +267,10 @@ namespace Navpaky.App {
       StartLocationChecks();
       if (WelcomeViewModel.OpensAtStart(_hub.Current)) {
         OpenWelcome();
+      }
+
+      if (showReadOnlyNotice) {
+        _ = ShowQuietly(Strings.PortableReadOnlyNotice, Strings.PortableReadOnlyTitle);
       }
 
       StartTakeover(machine, takesOver: replaced is not null);
@@ -254,10 +300,13 @@ namespace Navpaky.App {
 
     protected override void OnSessionEnding(SessionEndingCancelEventArgs e) {
       base.OnSessionEnding(e);
+      if (_removingData || _hub is null) {
+        return;
+      }
 
       // Windows may end the process soon after sign-out starts, so write settings now.
       FlushSettings();
-      _wordsSaver.Flush();
+      _wordsSaver?.Flush();
       SaveStatistics();
     }
 
@@ -266,17 +315,22 @@ namespace Navpaky.App {
       _duplicateOffer?.Dispose();
       _takeover?.Dispose();
       try {
-        FlushSettings();
-        TraceWordCounts();
+        if (!_removingData) {
+          FlushSettings();
+          TraceWordCounts();
+        }
       } finally {
         _freezeGuard?.Dispose();
         _worker?.Dispose();
         _statsTimer?.Stop();
-        SaveStatistics();
+        if (!_removingData) {
+          SaveStatistics();
 
-        // After the worker, so its last change is saved too.
-        _wordsSaver.Flush();
-        _wordsSaver.Dispose();
+          // After the worker, so its last change is saved too.
+          _wordsSaver?.Flush();
+        }
+
+        _wordsSaver?.Dispose();
         _sounds?.Dispose();
         _themeFollower?.Dispose();
 
@@ -287,7 +341,10 @@ namespace Navpaky.App {
         _executableWatch?.Dispose();
         _closeForUpdate?.Dispose();
         _foregroundApps?.Dispose();
-        _telemetry?.Flush();
+        if (!_removingData) {
+          _telemetry?.Flush();
+        }
+
         _telemetry?.Dispose();
         _trayView?.Dispose();
         _welcome?.Dispose();
@@ -402,13 +459,19 @@ namespace Navpaky.App {
     }
 
     // The type only: a message that can't be shown must not stop Navpaky.
-    private static async Task ShowQuietly(string text) {
+    private static async Task ShowQuietly(string text, string? title = null) {
       try {
         await QuietMessage.ShowAsync(
-            QuietMessage.Create(Product.Name, text, null, Strings.MovedClose));
+            QuietMessage.Create(title ?? Product.Name, text, null, Strings.MovedClose));
       } catch (Exception e) {
         Trace.WriteLine($"Navpaky could not show a message: {e.GetType().Name}");
       }
+    }
+
+    private static PortableDataChoice? AskPortableLocation() {
+      var window = new PortableLocationWindow();
+      window.ShowDialog();
+      return window.Choice;
     }
 
     // Shown again when the page can't be opened, so the window stays until an answer counts.
@@ -490,28 +553,51 @@ namespace Navpaky.App {
       // A file Navpaky could not read stays as it is: this session learns but does not save.
       if (words is null) {
         Trace.WriteLine("Navpaky could not read its word lists and will not save them.");
-      } else {
+      } else if (_wordsSaver is not null) {
         _worker.WordListsChanged += _wordsSaver.Changed;
       }
 
-      _worker.WordListsChanged += lists => Dispatcher.BeginInvoke(() => _words.Show(lists));
-      _worker.SelfPauseChanged += until => Dispatcher.BeginInvoke(() => ShowSelfPause(until));
-      _chords = new ChordRecorder(on => _worker.RecordChords = on);
-      _worker.ChordPressed += (modifiers, key) =>
-          Dispatcher.BeginInvoke(() => _chords.Offer(modifiers, key));
+      _worker.WordListsChanged += lists => Dispatcher.BeginInvoke(() => {
+        if (!_removingData) {
+          _words.Show(lists);
+        }
+      });
+      _worker.SelfPauseChanged += until => Dispatcher.BeginInvoke(() => {
+        if (!_removingData) {
+          ShowSelfPause(until);
+        }
+      });
+      _chords = new ChordRecorder(on => {
+        if (_worker is not null) {
+          _worker.RecordChords = on;
+        }
+      });
+      _worker.ChordPressed += (modifiers, key) => Dispatcher.BeginInvoke(() => {
+        if (!_removingData) {
+          _chords.Offer(modifiers, key);
+        }
+      });
       _worker.Observed += RememberWordCounts;
       _worker.Observed += FollowLayout;
       _worker.Observed += KeepSoundAwake;
 
       // Where typing went is read when the Switch happens, before focus can move on.
       _worker.WindowLayoutShown += layout => Dispatcher.BeginInvoke(() => {
-        _tray!.LanguageCode = layout.LanguageCode;
+        if (_removingData || _tray is null) {
+          return;
+        }
+
+        _tray.LanguageCode = layout.LanguageCode;
         RefreshTray();
         _quickPanelModel?.Refresh();
       });
       _worker.Switched += feedback => {
         bool inTryIt = _welcomeWindow?.IsTryItIn(ForegroundApps.CurrentWindow()) == true;
-        Dispatcher.BeginInvoke(() => RespondToSwitch(feedback, inTryIt));
+        Dispatcher.BeginInvoke(() => {
+          if (!_removingData) {
+            RespondToSwitch(feedback, inTryIt);
+          }
+        });
       };
       try {
         _worker.Start();
@@ -577,7 +663,11 @@ namespace Navpaky.App {
 
       _lastSoundWake = now;
       Dispatcher.BeginInvoke(() => {
-        if (_hub!.Current.PlaySwitchSound) {
+        if (_removingData || _hub is null) {
+          return;
+        }
+
+        if (_hub.Current.PlaySwitchSound) {
           _sounds?.KeepAwake();
         }
       });
@@ -637,7 +727,7 @@ namespace Navpaky.App {
 
       Dispatcher.Invoke(() => _trayView?.Dispose(), TimeSpan.FromSeconds(1));
       FlushSettings();
-      _wordsSaver.Flush();
+      _wordsSaver?.Flush();
       Dispatcher.Invoke(SaveStatistics, TimeSpan.FromSeconds(1));
 
       // The freeze-restart Incident is still queued.
@@ -734,14 +824,30 @@ namespace Navpaky.App {
                 checkRevocation: false));
       }
 #endif
-      IUpdateService service = MachineInstall.IsMachineRoot(Program.InstallRoot())
-          ? new AllUsersUpdates(manager)
-          : new VelopackUpdates(
-              manager, () => Shutdown(), RecordIncident, TimeProvider.System);
+      IUpdateService service;
+      if (MachineInstall.IsMachineRoot(Program.InstallRoot())) {
+        service = new AllUsersUpdates(manager);
+      } else if (_isPortable && !_portableCanUpdate) {
+        service = new UnavailableUpdates();
+      } else {
+        service = new VelopackUpdates(
+            manager, () => Shutdown(), RecordIncident, TimeProvider.System);
+      }
+
       _updates = new UpdateScheduler(
-          service, TimeProvider.System, action => Dispatcher.BeginInvoke(action));
+          service,
+          TimeProvider.System,
+          action => Dispatcher.BeginInvoke(() => {
+            if (!_removingData) {
+              action();
+            }
+          }));
       _updates.StatusChanged += () => {
-        _tray!.Updates = _updates.Status;
+        if (_removingData || _tray is null || _updates is null) {
+          return;
+        }
+
+        _tray.Updates = _updates.Status;
         RefreshTray();
       };
       _updates.Start(_hub!.Current.AutoCheckForUpdates);
@@ -761,7 +867,8 @@ namespace Navpaky.App {
 #endif
       LocationFolders folders =
           FoldersOf(VelopackLocator.IsCurrentSet ? VelopackLocator.Current : null);
-      if (AppLocation.Classify(executable, folders, debugBuild) == LocationKind.Temporary) {
+      if (!_isPortable
+          && AppLocation.Classify(executable, folders, debugBuild) == LocationKind.Temporary) {
         _ = AskToInstall(
             executable, Strings.LocationTitle, Strings.LocationWarning, Strings.LocationNotNow);
       }
@@ -857,7 +964,11 @@ namespace Navpaky.App {
     // Runs on the worker thread after each input event; only Layout changes reach the UI.
     private void FollowLayout(InputEvent inputEvent) {
       if (inputEvent is LayoutsInstalledChanged installed) {
-        Dispatcher.BeginInvoke(() => _welcome?.UseLayouts(installed.Layouts));
+        Dispatcher.BeginInvoke(() => {
+          if (!_removingData) {
+            _welcome?.UseLayouts(installed.Layouts);
+          }
+        });
       }
 
       // While Navpaky's own window, such as the quick panel, or the taskbar is in front, the tray
@@ -866,14 +977,22 @@ namespace Navpaky.App {
           && ForegroundApps.AppOf(ForegroundApps.CurrentWindow()) is not null) {
         string code = changed.Layout.LanguageCode;
         Dispatcher.BeginInvoke(() => {
-          _tray!.LanguageCode = code;
+          if (_removingData || _tray is null) {
+            return;
+          }
+
+          _tray.LanguageCode = code;
           RefreshTray();
         });
       }
     }
 
     private void RespondToSwitch(SwitchFeedback feedback, bool inTryIt) {
-      SwitchResponse response = SwitchResponse.For(feedback, _hub!.Current);
+      if (_removingData || _hub is null) {
+        return;
+      }
+
+      SwitchResponse response = SwitchResponse.For(feedback, _hub.Current);
       if (response.Indicator) {
         _indicator!.Show(
             feedback.Target.LanguageCode,
@@ -897,6 +1016,10 @@ namespace Navpaky.App {
     }
 
     private void OnSettingsChanged(Settings settings) {
+      if (_removingData) {
+        return;
+      }
+
       UseUiLanguage(settings.UiLanguage);
       _worker?.UseSettings(settings);
       _freezeGuard?.UseSettings(settings);
@@ -908,13 +1031,13 @@ namespace Navpaky.App {
 
       // Only the user's own change of this switch writes to Windows, so an unrelated change
       // never undoes a disable made in Task Manager meanwhile.
-      if (settings.LaunchAtSignIn != _launchAtSignIn && Environment.ProcessPath is { } path) {
+      if (settings.LaunchAtSignIn != _launchAtSignIn && StartupProgramPath() is { } path) {
         _launchAtSignIn = settings.LaunchAtSignIn;
         _signIn.Set(settings.LaunchAtSignIn, path);
         _signInChoice.TryRecord(settings.LaunchAtSignIn);
       }
 
-      if (settings.DesktopShortcut != _desktopShortcut) {
+      if (!_isPortable && settings.DesktopShortcut != _desktopShortcut) {
         _desktopShortcut = settings.DesktopShortcut;
         ApplyDesktopShortcut(settings.DesktopShortcut == true);
       }
@@ -943,16 +1066,23 @@ namespace Navpaky.App {
 
     // One welcome window at a time: asking again brings it to the front.
     private void OpenWelcome() {
+      if (_removingData || _hub is null) {
+        return;
+      }
+
       if (_welcomeWindow is null) {
         ReadLaunchAtSignIn();
-        var welcome = new WelcomeViewModel(_hub!, _worker?.InstalledLayouts ?? []);
-        var hotkey = new HotkeyViewModel(_hub!, CheckHotkey);
+        var welcome = new WelcomeViewModel(_hub, _worker?.InstalledLayouts ?? [], _isPortable);
+        var hotkey = new HotkeyViewModel(_hub, CheckHotkey);
         _welcome = welcome;
         _welcomeWindow = new WelcomeWindow(
             welcome, hotkey, _chords, OpenLanguageSettings);
         _welcomeWindow.Closed += (_, _) => {
-          welcome.Close();
-          _telemetry?.OnWelcomeClosed(welcome.Progress);
+          if (!_removingData) {
+            welcome.Close();
+            _telemetry?.OnWelcomeClosed(welcome.Progress);
+          }
+
           welcome.Dispose();
           hotkey.Dispose();
           _welcome = null;
@@ -966,8 +1096,19 @@ namespace Navpaky.App {
 
     // The user may have turned Navpaky off under Startup apps in Task Manager meanwhile.
     private void ReadLaunchAtSignIn() {
-      _launchAtSignIn = _signIn.IsOn();
+      _launchAtSignIn = _isPortable ? _signIn.IsOnUnder(Program.InstallRoot()) : _signIn.IsOn();
       _hub!.Update(settings => settings with { LaunchAtSignIn = _launchAtSignIn });
+    }
+
+    private string? StartupProgramPath() {
+      if (_isPortable) {
+        string launcher = Path.Join(Program.InstallRoot(), "Navpaky.exe");
+        if (File.Exists(launcher)) {
+          return launcher;
+        }
+      }
+
+      return Environment.ProcessPath;
     }
 
     private void OpenSettings() {
@@ -980,6 +1121,10 @@ namespace Navpaky.App {
 
     // One settings window at a time: asking again brings it to the front.
     private void ShowSettings(Type page) {
+      if (_removingData || _hub is null) {
+        return;
+      }
+
       if (_settingsWindow is null) {
         ReadLaunchAtSignIn();
         _settingsWindow = CreateSettingsWindow();
@@ -999,7 +1144,11 @@ namespace Navpaky.App {
     }
 
     private SettingsWindow CreateSettingsWindow() {
-      var settings = new SettingsViewModel(_hub!);
+      PortableSettingsOptions? portable = _isPortable
+          ? new PortableSettingsOptions(
+              _portableCanUpdate, _portableChoice, ConfirmAndRemovePortableData)
+          : null;
+      var settings = new SettingsViewModel(_hub!, portable);
       var hotkey = new HotkeyViewModel(_hub!, CheckHotkey);
       var apps = new ExcludedAppsViewModel(_hub!, AppNames.OfKey);
       SettingsSection[] sections = [
@@ -1033,9 +1182,13 @@ namespace Navpaky.App {
 
     // One statistics window at a time: asking again brings it to the front.
     private void OpenQuickPanel() {
+      if (_removingData || _hub is null || _tray is null) {
+        return;
+      }
+
       var model = new QuickPanelViewModel(
-          _hub!,
-          _tray!,
+          _hub,
+          _tray,
           () => _worker?.Statistics ?? StatsDocument.Empty,
           () => DateOnly.FromDateTime(DateTime.Now));
       var actions = new QuickPanelActions(
@@ -1057,6 +1210,10 @@ namespace Navpaky.App {
     }
 
     private void OpenStatistics() {
+      if (_removingData) {
+        return;
+      }
+
       if (_statisticsWindow is null) {
         var model = new StatisticsViewModel(
             () => _worker?.Statistics ?? StatsDocument.Empty,
@@ -1070,6 +1227,10 @@ namespace Navpaky.App {
     }
 
     private void OpenExport() {
+      if (_removingData || _hub is null) {
+        return;
+      }
+
       if (_exportWindow is null) {
         DiagnosticsFacts facts = GatherDiagnostics();
         var model = new ExportViewModel(
@@ -1133,6 +1294,102 @@ namespace Navpaky.App {
 
     private void FlushSettings() {
       _hub?.Flush();
+    }
+
+    private async void ConfirmAndRemovePortableData() {
+      if (_confirmingRemoval || _removingData) {
+        return;
+      }
+
+      _confirmingRemoval = true;
+      try {
+        var dialog = new Wpf.Ui.Controls.MessageBox {
+          Title = Strings.PortableRemoveData,
+          Content = Strings.PortableRemoveDataConfirm,
+          PrimaryButtonText = Strings.PortableRemoveDataConfirmButton,
+          CloseButtonText = Strings.WindowClose,
+          Owner = _settingsWindow,
+        };
+        if (await dialog.ShowDialogAsync() != Wpf.Ui.Controls.MessageBoxResult.Primary) {
+          return;
+        }
+
+        _removingData = true;
+        if (_hub is not null) {
+          _hub.Changed -= OnSettingsChanged;
+        }
+
+        bool incidentsStopped = StopWritersForRemoval();
+        _settingsWindow?.Close();
+        _welcomeWindow?.Close();
+        _statisticsWindow?.Close();
+        _exportWindow?.Close();
+        PortableRemovalResult removal = PortableDataRemoval.Execute(
+            _data,
+            Program.InstallRoot(),
+            _signIn.RemoveIfUnder,
+            skipLocalFolder: !incidentsStopped);
+        if (removal.RemainingFolders.Count > 0 || removal.StartupEntryFailed) {
+          var parts = new List<string>();
+          if (removal.RemainingFolders.Count > 0) {
+            parts.Add(UiText.Format(
+                Strings.PortableRemoveDataNotDeleted,
+                string.Join(Environment.NewLine, removal.RemainingFolders)));
+          }
+
+          if (removal.StartupEntryFailed) {
+            parts.Add(Strings.PortableRemoveDataStartupFailed);
+          }
+
+          var warning = new Wpf.Ui.Controls.MessageBox {
+            Title = Strings.PortableRemoveData,
+            Content = string.Join(Environment.NewLine + Environment.NewLine, parts),
+            CloseButtonText = Strings.MovedClose,
+          };
+          await warning.ShowDialogAsync();
+        }
+      } catch (Exception e) when (
+          e is IOException or UnauthorizedAccessException or Win32Exception
+              or InvalidOperationException or System.Runtime.InteropServices.COMException) {
+        Trace.WriteLine($"Navpaky could not remove its portable data: {e.GetType().Name}");
+      } finally {
+        _confirmingRemoval = false;
+        if (_removingData) {
+          Shutdown();
+        }
+      }
+    }
+
+    private async Task ShowChoiceSaveFailedAndShutdownAsync() {
+      try {
+        await ShowQuietly(Strings.PortableChoiceSaveFailed, Strings.PortableDataTitle);
+      } finally {
+        Shutdown();
+      }
+    }
+
+    private bool StopWritersForRemoval() {
+      _trayTimer?.Stop();
+      _statsTimer?.Stop();
+      _updates?.Dispose();
+      _updates = null;
+      _executableWatch?.Dispose();
+      _executableWatch = null;
+      _closeForUpdate?.Dispose();
+      _closeForUpdate = null;
+      _freezeGuard?.Dispose();
+      _freezeGuard = null;
+      _worker?.Dispose();
+      _worker = null;
+      _wordsSaver?.Dispose();
+      _wordsSaver = null;
+      bool incidentsStopped = _incidents is null || _incidents.TryStop(TimeSpan.FromSeconds(2));
+      _incidents = null;
+      _telemetry?.Dispose();
+      _telemetry = null;
+      _hub?.Dispose();
+      _hub = null;
+      return incidentsStopped;
     }
   }
 }

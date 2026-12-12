@@ -42,11 +42,24 @@ namespace Navpaky.Core.Diagnostics {
     }
 
     /// <summary>
+    /// Stops taking Incidents and waits up to <paramref name="timeout" /> for queued ones to be
+    /// written.
+    /// </summary>
+    /// <param name="timeout">The maximum time to wait for pending writes to finish.</param>
+    /// <returns>
+    /// <see langword="true" /> if the background writer finished within the timeout; otherwise,
+    /// <see langword="false" />.
+    /// </returns>
+    public bool TryStop(TimeSpan timeout) {
+      _queue.Writer.TryComplete();
+      return _writer.Wait(timeout);
+    }
+
+    /// <summary>
     /// Stops taking Incidents and waits up to 2 seconds for the queued ones to be written.
     /// </summary>
     public void Dispose() {
-      _queue.Writer.TryComplete();
-      _writer.Wait(_drainWait);
+      _ = TryStop(_drainWait);
     }
 
     private async Task WriteAsync() {
