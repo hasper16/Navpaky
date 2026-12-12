@@ -305,16 +305,10 @@ namespace Navpaky.App.Tests.Updates {
     public void ChoiceSaveFailureOnWritableRootDoesNotSwitchToProfile() {
       string choicePath = Path.Join(_portableRoot, PortableStorage.ChoiceFileName);
       File.WriteAllText(choicePath, "invalid");
-      FileSecurity security = new FileInfo(choicePath).GetAccessControl();
-      var deny = new FileSystemAccessRule(
-          WindowsIdentity.GetCurrent().User!,
-          FileSystemRights.WriteData | FileSystemRights.Delete,
-          AccessControlType.Deny);
-      security.AddAccessRule(deny);
-      new FileInfo(choicePath).SetAccessControl(security);
       int saveFailed = 0;
-      try {
-        PortableStartupResult result = PortableStartup.Resolve(
+      PortableStartupResult result;
+      using (File.Open(choicePath, FileMode.Open, FileAccess.Read, FileShare.Read)) {
+        result = PortableStartup.Resolve(
             _portableRoot,
             isWritable: true,
             () => PortableDataChoice.Beside,
@@ -322,14 +316,11 @@ namespace Navpaky.App.Tests.Updates {
             _appData,
             _localAppData,
             () => saveFailed++);
-
-        Assert.Equal(1, saveFailed);
-        Assert.Null(result.Folders);
-        Assert.Null(result.Choice);
-      } finally {
-        security.RemoveAccessRule(deny);
-        new FileInfo(choicePath).SetAccessControl(security);
       }
+
+      Assert.Equal(1, saveFailed);
+      Assert.Null(result.Folders);
+      Assert.Null(result.Choice);
     }
   }
 }
