@@ -1,0 +1,53 @@
+using System.Diagnostics;
+using System.IO;
+
+namespace Navpaky.App.Updates {
+  // Resolves DataFolders and update capability for a portable launch (design D1, D2).
+  internal static class PortableStartup {
+    public static PortableStartupResult Resolve(
+        string portableRoot,
+        bool isWritable,
+        Func<PortableDataChoice?> askUser,
+        Action informReadOnly,
+        string appData,
+        string localAppData) {
+      PortableDataChoice? choice = PortableStorage.ReadChoice(portableRoot);
+      if (choice is { } remembered) {
+        DataFolders folders = PortableStorage.ResolveDataFolders(
+            remembered, portableRoot, appData, localAppData);
+        return new PortableStartupResult(folders, remembered, isWritable);
+      }
+
+      if (!isWritable) {
+        return FallbackToProfile(informReadOnly, appData, localAppData);
+      }
+
+      PortableDataChoice? picked = askUser();
+      if (picked is not { } chosen) {
+        return new PortableStartupResult(Folders: null, Choice: null, CanUpdate: isWritable);
+      }
+
+      try {
+        PortableStorage.WriteChoice(portableRoot, chosen);
+      } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
+        Trace.WriteLine($"Navpaky could not save its portable data choice: {e.GetType().Name}");
+        return FallbackToProfile(informReadOnly, appData, localAppData);
+      }
+
+      DataFolders resolved = PortableStorage.ResolveDataFolders(
+          chosen, portableRoot, appData, localAppData);
+      return new PortableStartupResult(resolved, chosen, CanUpdate: true);
+    }
+
+    private static PortableStartupResult FallbackToProfile(
+        Action informReadOnly, string appData, string localAppData) {
+      DataFolders profile = DataFolders.Resolve(appData, localAppData, locator: null);
+      if (PortableStorage.ShouldShowReadOnlyNotice(profile.Local)) {
+        informReadOnly();
+        PortableStorage.MarkReadOnlyNoticeShown(profile.Local);
+      }
+
+      return new PortableStartupResult(profile, PortableDataChoice.Profile, CanUpdate: false);
+    }
+  }
+}

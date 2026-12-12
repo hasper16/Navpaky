@@ -211,6 +211,19 @@ namespace Navpaky.App.Tests.Updates {
       Assert.Equal(UpdateStatus.Unavailable, scheduler.Status);
     }
 
+    [Fact]
+    public async Task ReadOnlyPortableUpdatesStayUnavailable() {
+      var unavailable = new UnavailableUpdates();
+      using var scheduler = new UpdateScheduler(unavailable, _clock, action => action());
+      scheduler.Start(automatic: true);
+
+      scheduler.CheckNow();
+      scheduler.RestartToUpdate();
+
+      Assert.Equal(UpdateStatus.Unavailable, scheduler.Status);
+      Assert.Equal(UpdateStatus.Unavailable, await unavailable.CheckAndDownloadAsync());
+    }
+
     private UpdateScheduler Started(bool automatic) {
       var scheduler = new UpdateScheduler(_updates, _clock, action => action());
       scheduler.Start(automatic);

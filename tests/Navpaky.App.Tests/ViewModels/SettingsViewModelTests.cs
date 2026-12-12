@@ -1,3 +1,4 @@
+using Navpaky.App.Updates;
 using Navpaky.App.ViewModels;
 using Navpaky.Core;
 using Navpaky.Core.Detection;
@@ -58,6 +59,33 @@ namespace Navpaky.App.Tests.ViewModels {
       _model.AutoCheckForUpdates = false;
 
       Assert.False(_hub.Current.AutoCheckForUpdates);
+    }
+
+    [Fact]
+    public void ReadOnlyPortableModeDisablesUpdateConfigurationAndShowsHint() {
+      using var portable = new SettingsViewModel(
+          _hub,
+          new PortableSettingsOptions(
+              CanConfigureUpdates: false, PortableDataChoice.Profile, () => { }));
+
+      Assert.True(portable.IsPortable);
+      Assert.False(portable.CanConfigureUpdates);
+      Assert.NotNull(portable.UpdatesDisabledHint);
+      Assert.False(string.IsNullOrWhiteSpace(portable.PortableRemoveHint));
+    }
+
+    [Fact]
+    public void RemovePortableDataInvokesAction() {
+      int removed = 0;
+      using var portable = new SettingsViewModel(
+          _hub,
+          new PortableSettingsOptions(
+              CanConfigureUpdates: true, PortableDataChoice.Beside, () => removed++));
+
+      portable.RemovePortableData();
+
+      Assert.Equal(1, removed);
+      Assert.Equal(Strings.PortableRemoveDataHintBeside, portable.PortableRemoveHint);
     }
 
     [Fact]

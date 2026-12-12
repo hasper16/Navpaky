@@ -742,4 +742,56 @@
   <data name="DuplicateGetNew" xml:space="preserve">
     <value>Get the new version</value>
   </data>
+  <data name="PortableLocationTitle" xml:space="preserve">
+    <value>Where should Navpaky keep your data?</value>
+  </data>
+  <data name="PortableLocationIntro" xml:space="preserve">
+    <value>You are running Navpaky in portable mode. Choose where to store your settings, word lists and statistics:</value>
+  </data>
+  <data name="PortableLocationProfile" xml:space="preserve">
+    <value>In my profile</value>
+  </data>
+  <data name="PortableLocationProfileHint" xml:space="preserve">
+    <value>Stores data in this PC's user profile, just like an installed Navpaky.</value>
+  </data>
+  <data name="PortableLocationBeside" xml:space="preserve">
+    <value>Next to Navpaky</value>
+  </data>
+  <data name="PortableLocationBesideHint" xml:space="preserve">
+    <value>Stores data in a folder next to Navpaky, so your settings travel with it.</value>
+  </data>
+  <data name="PortableLocationContinue" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="PortableReadOnlyTitle" xml:space="preserve">
+    <value>Portable folder is read-only</value>
+  </data>
+  <data name="PortableReadOnlyNotice" xml:space="preserve">
+    <value>Navpaky cannot write to its portable folder, so your settings and data are stored in your Windows user profile. Updates are disabled while running from a read-only folder.</value>
+  </data>
+  <data name="PortableUpdatesDisabledHint" xml:space="preserve">
+    <value>Updates are unavailable because the portable folder cannot be written to.</value>
+  </data>
+  <data name="PortableDataTitle" xml:space="preserve">
+    <value>Portable data</value>
+  </data>
+  <data name="PortableRemoveData" xml:space="preserve">
+    <value>Remove data from this PC</value>
+  </data>
+  <data name="PortableRemoveDataHintProfile" xml:space="preserve">
+    <value>Deletes your settings, word lists, statistics, logs and this copy's startup entry from this PC, then exits. The portable folder stays.</value>
+  </data>
+  <data name="PortableRemoveDataHintBeside" xml:space="preserve">
+    <value>Deletes the data folder next to Navpaky and this copy's startup entry, then exits. The portable folder and Navpaky itself stay.</value>
+  </data>
+  <data name="PortableRemoveDataConfirm" xml:space="preserve">
+    <value>Delete your Navpaky settings, word lists, excluded apps, statistics, logs and this copy's startup entry? The portable folder itself stays, and Navpaky will close.</value>
+  </data>
+  <data name="PortableRemoveDataConfirmButton" xml:space="preserve">
+    <value>Remove data</value>
+  </data>
+  <data name="PortableRemoveDataNotDeleted" xml:space="preserve">
+    <value>Some Navpaky data could not be deleted because another program is using it. Delete it yourself:
+{0}</value>
+  </data>
 </root>

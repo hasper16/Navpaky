@@ -967,6 +967,160 @@ namespace Navpaky.App {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Portable data.
+        /// </summary>
+        public static string PortableDataTitle {
+            get {
+                return ResourceManager.GetString("PortableDataTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Next to Navpaky.
+        /// </summary>
+        public static string PortableLocationBeside {
+            get {
+                return ResourceManager.GetString("PortableLocationBeside", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stores data in a folder next to Navpaky, so your settings travel with it..
+        /// </summary>
+        public static string PortableLocationBesideHint {
+            get {
+                return ResourceManager.GetString("PortableLocationBesideHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Continue.
+        /// </summary>
+        public static string PortableLocationContinue {
+            get {
+                return ResourceManager.GetString("PortableLocationContinue", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You are running Navpaky in portable mode. Choose where to store your settings, word lists and statistics:.
+        /// </summary>
+        public static string PortableLocationIntro {
+            get {
+                return ResourceManager.GetString("PortableLocationIntro", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to In my profile.
+        /// </summary>
+        public static string PortableLocationProfile {
+            get {
+                return ResourceManager.GetString("PortableLocationProfile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Stores data in this PC&apos;s user profile, just like an installed Navpaky..
+        /// </summary>
+        public static string PortableLocationProfileHint {
+            get {
+                return ResourceManager.GetString("PortableLocationProfileHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Where should Navpaky keep your data?.
+        /// </summary>
+        public static string PortableLocationTitle {
+            get {
+                return ResourceManager.GetString("PortableLocationTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Navpaky cannot write to its portable folder, so your settings and data are stored in your Windows user profile. Updates are disabled while running from a read-only folder..
+        /// </summary>
+        public static string PortableReadOnlyNotice {
+            get {
+                return ResourceManager.GetString("PortableReadOnlyNotice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Portable folder is read-only.
+        /// </summary>
+        public static string PortableReadOnlyTitle {
+            get {
+                return ResourceManager.GetString("PortableReadOnlyTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove data from this PC.
+        /// </summary>
+        public static string PortableRemoveData {
+            get {
+                return ResourceManager.GetString("PortableRemoveData", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Delete your Navpaky settings, word lists, excluded apps, statistics, logs and this copy&apos;s startup entry? The portable folder itself stays, and Navpaky will close..
+        /// </summary>
+        public static string PortableRemoveDataConfirm {
+            get {
+                return ResourceManager.GetString("PortableRemoveDataConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove data.
+        /// </summary>
+        public static string PortableRemoveDataConfirmButton {
+            get {
+                return ResourceManager.GetString("PortableRemoveDataConfirmButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Deletes the data folder next to Navpaky and this copy&apos;s startup entry, then exits. The portable folder and Navpaky itself stay..
+        /// </summary>
+        public static string PortableRemoveDataHintBeside {
+            get {
+                return ResourceManager.GetString("PortableRemoveDataHintBeside", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Deletes your settings, word lists, statistics, logs and this copy&apos;s startup entry from this PC, then exits. The portable folder stays..
+        /// </summary>
+        public static string PortableRemoveDataHintProfile {
+            get {
+                return ResourceManager.GetString("PortableRemoveDataHintProfile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Some Navpaky data could not be deleted because another program is using it. Delete it yourself:
+        ///{0}.
+        /// </summary>
+        public static string PortableRemoveDataNotDeleted {
+            get {
+                return ResourceManager.GetString("PortableRemoveDataNotDeleted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Updates are unavailable because the portable folder cannot be written to..
+        /// </summary>
+        public static string PortableUpdatesDisabledHint {
+            get {
+                return ResourceManager.GetString("PortableUpdatesDisabledHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Play.
         /// </summary>
         public static string PreviewSound {

@@ -86,6 +86,23 @@ namespace Navpaky.App.Tests.Onboarding {
     }
 
     [Fact]
+    public void PortableFirstStartKeepsLaunchAtSignInOff() {
+      var initial = new Settings(LaunchAtSignIn: false);
+
+      Settings first = WelcomeViewModel.FirstStartDefaults(initial, isPortable: true);
+
+      Assert.False(first.LaunchAtSignIn);
+    }
+
+    [Fact]
+    public void PortableWelcomeAsksLanguageButNotAutostartOrShortcut() {
+      using var model = new WelcomeViewModel(_hub, [], isPortable: true);
+
+      Assert.True(model.AsksInstallQuestions);
+      Assert.False(model.AsksAutostartAndShortcut);
+    }
+
+    [Fact]
     public void TheWizardsSignInChoiceStandsOnTheFirstStart() {
       var fromWizard = new Settings(LaunchAtSignIn: false, InstallQuestionsAnswered: true);
 

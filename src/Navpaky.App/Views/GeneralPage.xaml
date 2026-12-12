@@ -7,6 +7,9 @@
              xmlns:l="clr-namespace:Navpaky.App.Localization"
              xmlns:v="clr-namespace:Navpaky.App.Views">
   <!-- Cards of rows, as in the approved prototype (fix-redesign-findings). -->
+  <UserControl.Resources>
+    <BooleanToVisibilityConverter x:Key="Shown" />
+  </UserControl.Resources>
   <StackPanel>
     <Border Style="{StaticResource SettingsCard}">
       <StackPanel>
@@ -14,8 +17,10 @@
           <ui:ToggleSwitch IsChecked="{Binding LaunchAtSignIn}"
                            AutomationProperties.Name="{u:Loc LaunchAtSignIn}" />
         </u:SettingRow>
-        <u:SettingRow Label="{u:Loc AutoCheckForUpdates}">
+        <u:SettingRow Label="{u:Loc AutoCheckForUpdates}"
+                      Hint="{Binding UpdatesDisabledHint}">
           <ui:ToggleSwitch IsChecked="{Binding AutoCheckForUpdates}"
+                           IsEnabled="{Binding CanConfigureUpdates}"
                            AutomationProperties.Name="{u:Loc AutoCheckForUpdates}" />
         </u:SettingRow>
         <u:SettingRow Label="{u:Loc UiLanguageChoice}">
@@ -61,6 +66,17 @@
                              IsChecked="{Binding PlaySwitchSound}"
                              AutomationProperties.Name="{u:Loc PlaySwitchSound}" />
           </StackPanel>
+        </u:SettingRow>
+      </StackPanel>
+    </Border>
+    <Border Style="{StaticResource SettingsCard}"
+            Visibility="{Binding IsPortable, Converter={StaticResource Shown}}">
+      <StackPanel>
+        <u:SettingRow Label="{u:Loc PortableDataTitle}"
+                      Hint="{Binding PortableRemoveHint}">
+          <ui:Button x:Name="RemoveDataButton"
+                     Content="{u:Loc PortableRemoveData}"
+                     AutomationProperties.Name="{u:Loc PortableRemoveData}" />
         </u:SettingRow>
       </StackPanel>
     </Border>

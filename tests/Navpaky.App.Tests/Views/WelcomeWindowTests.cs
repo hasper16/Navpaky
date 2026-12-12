@@ -103,6 +103,25 @@ namespace Navpaky.App.Tests.Views {
     }
 
     [Fact]
+    public void PortableWelcomeOffersLanguageButOmitsAutostartAndShortcut() {
+      bool languageShown = false;
+      List<string> switches = [];
+      Sta.Run(() => {
+        Sta.EnsureApplication();
+        Open(
+            (window, _) => {
+              languageShown = VisibleInTree((DependencyObject)window.FindName("LanguageChoice"));
+              switches.AddRange(Switches(window));
+            },
+            new Settings(InstallQuestionsAnswered: false),
+            isPortable: true);
+      });
+
+      Assert.True(languageShown);
+      Assert.Equal([Text("WelcomeTelemetry")], switches);
+    }
+
+    [Fact]
     public void AfterTheWizardTheLanguageIsNotAskedAgain() {
       Visibility language = Visibility.Visible;
       Sta.Run(() => {
@@ -160,9 +179,10 @@ namespace Navpaky.App.Tests.Views {
       Open(check, new Settings(InstallQuestionsAnswered: true));
     }
 
-    private static void Open(Action<WelcomeWindow, SettingsHub> check, Settings settings) {
+    private static void Open(
+        Action<WelcomeWindow, SettingsHub> check, Settings settings, bool isPortable = false) {
       using var hub = new SettingsHub(settings, _ => { }, new ManualClock());
-      using var model = new WelcomeViewModel(hub, []);
+      using var model = new WelcomeViewModel(hub, [], isPortable);
       using var hotkey = new HotkeyViewModel(hub, _ => HotkeyConflict.None);
       var window = new WelcomeWindow(model, hotkey, chords: null, () => { });
       Sta.Flush();

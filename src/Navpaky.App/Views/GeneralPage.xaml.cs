@@ -35,6 +35,7 @@ namespace Navpaky.App.Views {
       };
 
       Preview.Click += (_, _) => preview(model.SwitchSound);
+      RemoveDataButton.Click += (_, _) => model.RemovePortableData();
       AddIndicatorStyles(model, dark);
     }
 

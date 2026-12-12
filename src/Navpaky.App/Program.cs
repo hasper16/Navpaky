@@ -25,15 +25,19 @@ namespace Navpaky.App {
         return BrandFonts.Check() ? 0 : 1;
       }
 
-      bool machine = MachineInstall.IsMachineRoot(InstallRoot());
+      string root = InstallRoot();
+      bool machine = MachineInstall.IsMachineRoot(root);
       if (AllUsersUninstall.Applies(args, machine)) {
         return StartAllUsersUninstall();
       }
 
       // All users: updates go through the wizard. A package left on the PC is never applied at
       // start or sign-in, where it would ask every user for an administrator's approval.
+      // Read-only portable folders cannot be updated in place.
+      bool autoApply = !machine
+          && (!PortableMode.IsPortableRoot(root) || PortableMode.IsWritable(root));
       VelopackApp.Build()
-          .SetAutoApplyOnStartup(!machine)
+          .SetAutoApplyOnStartup(autoApply)
           .OnAfterInstallFastCallback(_ => ApplyInstall(machine))
           .OnBeforeUninstallFastCallback(_ => Uninstall(machine))
           .Run();

@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using Navpaky.App.Updates;
 using Navpaky.Core;
 using Navpaky.Core.Detection;
 
@@ -7,9 +8,11 @@ namespace Navpaky.App.ViewModels {
   // change replaces it, so the window holds no copy that could go stale.
   internal sealed class SettingsViewModel : ObservableObject, IDisposable {
     private readonly SettingsHub _hub;
+    private readonly PortableSettingsOptions? _portable;
 
-    public SettingsViewModel(SettingsHub hub) {
+    public SettingsViewModel(SettingsHub hub, PortableSettingsOptions? portable = null) {
       _hub = hub;
+      _portable = portable;
       _hub.Changed += OnHubChanged;
     }
 
@@ -86,9 +89,27 @@ namespace Navpaky.App.ViewModels {
     }
 
     public bool AutoCheckForUpdates {
-      get => _hub.Current.AutoCheckForUpdates;
-      set => _hub.Update(settings => settings with { AutoCheckForUpdates = value });
+      get {
+        return _hub.Current.AutoCheckForUpdates;
+      }
+
+      set {
+        if (CanConfigureUpdates) {
+          _hub.Update(settings => settings with { AutoCheckForUpdates = value });
+        }
+      }
     }
+
+    public bool IsPortable => _portable is not null;
+
+    public bool CanConfigureUpdates => _portable?.CanConfigureUpdates ?? true;
+
+    public string? UpdatesDisabledHint =>
+        CanConfigureUpdates ? null : Strings.PortableUpdatesDisabledHint;
+
+    public string PortableRemoveHint => _portable?.DataChoice == PortableDataChoice.Beside
+        ? Strings.PortableRemoveDataHintBeside
+        : Strings.PortableRemoveDataHintProfile;
 
     public bool KeyboardWatchdogEnabled {
       get => _hub.Current.KeyboardWatchdogEnabled;
@@ -118,6 +139,10 @@ namespace Navpaky.App.ViewModels {
     public bool UsageDigestEnabled {
       get => _hub.Current.DiagnosticsConsent.UsageDigest;
       set => UpdateConsent(consent => consent with { UsageDigest = value });
+    }
+
+    public void RemovePortableData() {
+      _portable?.RemoveData();
     }
 
     // The hub outlives the settings window, so the window's models let go of it on close.
