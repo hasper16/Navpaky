@@ -16,7 +16,8 @@ for your account only, without administrator rights; the first start of the wiza
 seconds. The [user guide](docs/user-guide.md#installing) explains its pages. On a work PC that
 blocks programs in temporary folders, download `NavpakySetup.zip` instead, extract all, and run
 `NavpakySetup.exe` from the extracted folder; it installs just for you. All-users installs use
-`NavpakySetup.exe`.
+`NavpakySetup.exe`. To run Navpaky without installing, download `Navpaky-Portable.zip`, extract
+all, and run `Navpaky.exe`.
 
 ## Prerequisites
 
