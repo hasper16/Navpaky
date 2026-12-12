@@ -74,5 +74,27 @@ namespace Navpaky.App.Tests.Views {
 
       Assert.Equal(PortableDataChoice.Beside, choice);
     }
+
+    [Fact]
+    public void SelectedChoiceIsNullBeforePickAndClickingContinueStaysOpen() {
+      PortableDataChoice? selected = PortableDataChoice.Profile;
+      PortableDataChoice? choice = PortableDataChoice.Profile;
+
+      Sta.Run(() => {
+        Sta.EnsureApplication();
+        var window = new PortableLocationWindow();
+        try {
+          var proceed = (Button)window.FindName("ContinueButton");
+          proceed.RaiseEvent(new RoutedEventArgs(ButtonBase.ClickEvent));
+          selected = window.SelectedChoice;
+          choice = window.Choice;
+        } finally {
+          window.Close();
+        }
+      });
+
+      Assert.Null(selected);
+      Assert.Null(choice);
+    }
   }
 }

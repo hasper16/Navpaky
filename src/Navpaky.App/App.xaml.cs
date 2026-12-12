@@ -75,7 +75,7 @@ namespace Navpaky.App {
     private SettingsStore _settingsStore = null!;
     private RestartStateStore _restartStore = null!;
     private StatsStore _statsStore = null!;
-    private WordListsSaver _wordsSaver = null!;
+    private WordListsSaver? _wordsSaver;
     private bool _isPortable;
     private PortableDataChoice? _portableChoice;
     private bool _portableCanUpdate = true;
@@ -546,7 +546,7 @@ namespace Navpaky.App {
       // A file Navpaky could not read stays as it is: this session learns but does not save.
       if (words is null) {
         Trace.WriteLine("Navpaky could not read its word lists and will not save them.");
-      } else {
+      } else if (_wordsSaver is not null) {
         _worker.WordListsChanged += _wordsSaver.Changed;
       }
 
@@ -693,7 +693,7 @@ namespace Navpaky.App {
 
       Dispatcher.Invoke(() => _trayView?.Dispose(), TimeSpan.FromSeconds(1));
       FlushSettings();
-      _wordsSaver.Flush();
+      _wordsSaver?.Flush();
       Dispatcher.Invoke(SaveStatistics, TimeSpan.FromSeconds(1));
 
       // The freeze-restart Incident is still queued.
@@ -1260,7 +1260,9 @@ namespace Navpaky.App {
           };
           await warning.ShowDialogAsync();
         }
-      } catch (Exception e) {
+      } catch (Exception e) when (
+          e is IOException or UnauthorizedAccessException or Win32Exception
+              or InvalidOperationException or System.Runtime.InteropServices.COMException) {
         Trace.WriteLine($"Navpaky could not remove its portable data: {e.GetType().Name}");
       } finally {
         _confirmingRemoval = false;
@@ -1284,7 +1286,7 @@ namespace Navpaky.App {
       _worker?.Dispose();
       _worker = null;
       _wordsSaver?.Dispose();
-      _wordsSaver = null!;
+      _wordsSaver = null;
       _incidents?.Dispose();
       _incidents = null;
       _telemetry?.Dispose();

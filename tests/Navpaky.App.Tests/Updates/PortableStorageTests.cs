@@ -228,5 +228,42 @@ namespace Navpaky.App.Tests.Updates {
       Assert.Equal(PortableDataChoice.Beside, PortableStorage.ReadChoice(_portableRoot));
       Assert.False(File.Exists(Path.Join(_portableRoot, PortableStorage.ChoiceFileName + ".tmp")));
     }
+
+    [Fact]
+    public async Task UnavailableUpdatesReportsUnavailableAndDoesNotThrow() {
+      var updates = new UnavailableUpdates();
+      Assert.False(updates.IsAvailable);
+      Assert.Equal(UpdateStatus.Unavailable, await updates.CheckAndDownloadAsync());
+      updates.RestartToUpdate();
+    }
+
+    [Fact]
+    public void StartupFallsBackToProfileWhenChoiceFileCannotBeWritten() {
+      DirectoryInfo dir = new(_portableRoot);
+      DirectorySecurity security = dir.GetAccessControl();
+      var deny = new FileSystemAccessRule(
+          WindowsIdentity.GetCurrent().User!,
+          FileSystemRights.WriteData | FileSystemRights.CreateFiles,
+          AccessControlType.Deny);
+      security.AddAccessRule(deny);
+      dir.SetAccessControl(security);
+      int informed = 0;
+      try {
+        PortableStartupResult result = PortableStartup.Resolve(
+            _portableRoot,
+            isWritable: true,
+            () => PortableDataChoice.Beside,
+            () => informed++,
+            _appData,
+            _localAppData);
+
+        Assert.Equal(1, informed);
+        Assert.False(result.CanUpdate);
+        Assert.Equal(PortableDataChoice.Profile, result.Choice);
+      } finally {
+        security.RemoveAccessRule(deny);
+        dir.SetAccessControl(security);
+      }
+    }
   }
 }
