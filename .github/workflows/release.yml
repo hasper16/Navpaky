@@ -110,6 +110,28 @@ jobs:
           $package = "releases/navpaky-app-$env:VERSION-full.nupkg"
           ./tools/signing/Assert-PackageSigners.ps1 -Package $package
 
+      # Velopack builds navpaky-app-win-Portable.zip from the V2 folder layout; rename it to match
+      # NavpakySetup.exe / NavpakySetup.zip and drop the Portable entry from assets.win.json so vpk
+      # upload github does not upload a duplicate under the old name.
+      - name: Prepare the portable zip
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Force setup | Out-Null
+          Move-Item releases/navpaky-app-win-Portable.zip setup/Navpaky-Portable.zip
+          if (-not (Test-Path setup/Navpaky-Portable.zip -PathType Leaf)) {
+            throw 'setup/Navpaky-Portable.zip was not produced.'
+          }
+          $assetsPath = 'releases/assets.win.json'
+          $assets = Get-Content $assetsPath -Raw | ConvertFrom-Json
+          $kept = @($assets | Where-Object { $_.Type -ne 'Portable' })
+          ConvertTo-Json -InputObject @($kept) -AsArray -Depth 5 | Set-Content $assetsPath -Encoding utf8
+
+      - name: Check the portable zip's signers
+        if: github.event_name == 'push' && github.ref_type == 'tag'
+        shell: pwsh
+        run: ./tools/signing/Assert-PackageSigners.ps1 -Package setup/Navpaky-Portable.zip -PortableZip
+
       # The install wizard carries this release's Setup.exe (design D8 of add-install-wizard).
       - name: Publish the install wizard
         shell: pwsh
@@ -190,6 +212,7 @@ jobs:
             releases/
             setup/NavpakySetup.exe
             setup/NavpakySetup.zip
+            setup/Navpaky-Portable.zip
 
       - name: Upload to GitHub Releases
         if: github.event_name == 'push' && github.ref_type == 'tag'
@@ -209,6 +232,6 @@ jobs:
           }
           & .tools/vpk @upload
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          gh release upload "v$env:VERSION" setup/NavpakySetup.exe setup/NavpakySetup.zip `
+          gh release upload "v$env:VERSION" setup/NavpakySetup.exe setup/NavpakySetup.zip setup/Navpaky-Portable.zip `
             --repo $env:REPOSITORY
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
