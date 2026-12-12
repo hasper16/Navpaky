@@ -171,6 +171,7 @@ namespace Navpaky.App {
       _isPortable = (VelopackLocator.IsCurrentSet && VelopackLocator.Current.IsPortable)
           || PortableMode.IsPortableRoot(installRoot);
       bool showReadOnlyNotice = false;
+      bool showChoiceSaveFailed = false;
       if (_isPortable) {
         bool writable = PortableMode.IsWritable(installRoot);
         PortableStartupResult startup = PortableStartup.Resolve(
@@ -179,9 +180,15 @@ namespace Navpaky.App {
             AskPortableLocation,
             () => showReadOnlyNotice = true,
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            () => showChoiceSaveFailed = true);
         if (startup.Folders is not { } folders) {
-          Shutdown();
+          if (showChoiceSaveFailed) {
+            _ = ShowChoiceSaveFailedAndShutdownAsync();
+          } else {
+            Shutdown();
+          }
+
           return;
         }
 
@@ -550,24 +557,47 @@ namespace Navpaky.App {
         _worker.WordListsChanged += _wordsSaver.Changed;
       }
 
-      _worker.WordListsChanged += lists => Dispatcher.BeginInvoke(() => _words.Show(lists));
-      _worker.SelfPauseChanged += until => Dispatcher.BeginInvoke(() => ShowSelfPause(until));
-      _chords = new ChordRecorder(on => _worker.RecordChords = on);
-      _worker.ChordPressed += (modifiers, key) =>
-          Dispatcher.BeginInvoke(() => _chords.Offer(modifiers, key));
+      _worker.WordListsChanged += lists => Dispatcher.BeginInvoke(() => {
+        if (!_removingData) {
+          _words.Show(lists);
+        }
+      });
+      _worker.SelfPauseChanged += until => Dispatcher.BeginInvoke(() => {
+        if (!_removingData) {
+          ShowSelfPause(until);
+        }
+      });
+      _chords = new ChordRecorder(on => {
+        if (_worker is not null) {
+          _worker.RecordChords = on;
+        }
+      });
+      _worker.ChordPressed += (modifiers, key) => Dispatcher.BeginInvoke(() => {
+        if (!_removingData) {
+          _chords.Offer(modifiers, key);
+        }
+      });
       _worker.Observed += RememberWordCounts;
       _worker.Observed += FollowLayout;
       _worker.Observed += KeepSoundAwake;
 
       // Where typing went is read when the Switch happens, before focus can move on.
       _worker.WindowLayoutShown += layout => Dispatcher.BeginInvoke(() => {
-        _tray!.LanguageCode = layout.LanguageCode;
+        if (_removingData || _tray is null) {
+          return;
+        }
+
+        _tray.LanguageCode = layout.LanguageCode;
         RefreshTray();
         _quickPanelModel?.Refresh();
       });
       _worker.Switched += feedback => {
         bool inTryIt = _welcomeWindow?.IsTryItIn(ForegroundApps.CurrentWindow()) == true;
-        Dispatcher.BeginInvoke(() => RespondToSwitch(feedback, inTryIt));
+        Dispatcher.BeginInvoke(() => {
+          if (!_removingData) {
+            RespondToSwitch(feedback, inTryIt);
+          }
+        });
       };
       try {
         _worker.Start();
@@ -633,7 +663,11 @@ namespace Navpaky.App {
 
       _lastSoundWake = now;
       Dispatcher.BeginInvoke(() => {
-        if (_hub!.Current.PlaySwitchSound) {
+        if (_removingData || _hub is null) {
+          return;
+        }
+
+        if (_hub.Current.PlaySwitchSound) {
           _sounds?.KeepAwake();
         }
       });
@@ -801,9 +835,19 @@ namespace Navpaky.App {
       }
 
       _updates = new UpdateScheduler(
-          service, TimeProvider.System, action => Dispatcher.BeginInvoke(action));
+          service,
+          TimeProvider.System,
+          action => Dispatcher.BeginInvoke(() => {
+            if (!_removingData) {
+              action();
+            }
+          }));
       _updates.StatusChanged += () => {
-        _tray!.Updates = _updates.Status;
+        if (_removingData || _tray is null || _updates is null) {
+          return;
+        }
+
+        _tray.Updates = _updates.Status;
         RefreshTray();
       };
       _updates.Start(_hub!.Current.AutoCheckForUpdates);
@@ -920,7 +964,11 @@ namespace Navpaky.App {
     // Runs on the worker thread after each input event; only Layout changes reach the UI.
     private void FollowLayout(InputEvent inputEvent) {
       if (inputEvent is LayoutsInstalledChanged installed) {
-        Dispatcher.BeginInvoke(() => _welcome?.UseLayouts(installed.Layouts));
+        Dispatcher.BeginInvoke(() => {
+          if (!_removingData) {
+            _welcome?.UseLayouts(installed.Layouts);
+          }
+        });
       }
 
       // While Navpaky's own window, such as the quick panel, or the taskbar is in front, the tray
@@ -929,14 +977,22 @@ namespace Navpaky.App {
           && ForegroundApps.AppOf(ForegroundApps.CurrentWindow()) is not null) {
         string code = changed.Layout.LanguageCode;
         Dispatcher.BeginInvoke(() => {
-          _tray!.LanguageCode = code;
+          if (_removingData || _tray is null) {
+            return;
+          }
+
+          _tray.LanguageCode = code;
           RefreshTray();
         });
       }
     }
 
     private void RespondToSwitch(SwitchFeedback feedback, bool inTryIt) {
-      SwitchResponse response = SwitchResponse.For(feedback, _hub!.Current);
+      if (_removingData || _hub is null) {
+        return;
+      }
+
+      SwitchResponse response = SwitchResponse.For(feedback, _hub.Current);
       if (response.Indicator) {
         _indicator!.Show(
             feedback.Target.LanguageCode,
@@ -1010,10 +1066,14 @@ namespace Navpaky.App {
 
     // One welcome window at a time: asking again brings it to the front.
     private void OpenWelcome() {
+      if (_removingData || _hub is null) {
+        return;
+      }
+
       if (_welcomeWindow is null) {
         ReadLaunchAtSignIn();
-        var welcome = new WelcomeViewModel(_hub!, _worker?.InstalledLayouts ?? [], _isPortable);
-        var hotkey = new HotkeyViewModel(_hub!, CheckHotkey);
+        var welcome = new WelcomeViewModel(_hub, _worker?.InstalledLayouts ?? [], _isPortable);
+        var hotkey = new HotkeyViewModel(_hub, CheckHotkey);
         _welcome = welcome;
         _welcomeWindow = new WelcomeWindow(
             welcome, hotkey, _chords, OpenLanguageSettings);
@@ -1061,6 +1121,10 @@ namespace Navpaky.App {
 
     // One settings window at a time: asking again brings it to the front.
     private void ShowSettings(Type page) {
+      if (_removingData || _hub is null) {
+        return;
+      }
+
       if (_settingsWindow is null) {
         ReadLaunchAtSignIn();
         _settingsWindow = CreateSettingsWindow();
@@ -1118,9 +1182,13 @@ namespace Navpaky.App {
 
     // One statistics window at a time: asking again brings it to the front.
     private void OpenQuickPanel() {
+      if (_removingData || _hub is null || _tray is null) {
+        return;
+      }
+
       var model = new QuickPanelViewModel(
-          _hub!,
-          _tray!,
+          _hub,
+          _tray,
           () => _worker?.Statistics ?? StatsDocument.Empty,
           () => DateOnly.FromDateTime(DateTime.Now));
       var actions = new QuickPanelActions(
@@ -1142,6 +1210,10 @@ namespace Navpaky.App {
     }
 
     private void OpenStatistics() {
+      if (_removingData) {
+        return;
+      }
+
       if (_statisticsWindow is null) {
         var model = new StatisticsViewModel(
             () => _worker?.Statistics ?? StatsDocument.Empty,
@@ -1155,6 +1227,10 @@ namespace Navpaky.App {
     }
 
     private void OpenExport() {
+      if (_removingData || _hub is null) {
+        return;
+      }
+
       if (_exportWindow is null) {
         DiagnosticsFacts facts = GatherDiagnostics();
         var model = new ExportViewModel(
@@ -1243,19 +1319,31 @@ namespace Navpaky.App {
           _hub.Changed -= OnSettingsChanged;
         }
 
-        StopWritersForRemoval();
+        bool incidentsStopped = StopWritersForRemoval();
         _settingsWindow?.Close();
         _welcomeWindow?.Close();
         _statisticsWindow?.Close();
         _exportWindow?.Close();
-        IReadOnlyList<string> remaining = PortableDataRemoval.Execute(
-            _data, Program.InstallRoot(), _signIn.RemoveIfUnder);
-        if (remaining.Count > 0) {
-          string text = UiText.Format(
-              Strings.PortableRemoveDataNotDeleted, string.Join(Environment.NewLine, remaining));
+        PortableRemovalResult removal = PortableDataRemoval.Execute(
+            _data,
+            Program.InstallRoot(),
+            _signIn.RemoveIfUnder,
+            skipLocalFolder: !incidentsStopped);
+        if (removal.RemainingFolders.Count > 0 || removal.StartupEntryFailed) {
+          var parts = new List<string>();
+          if (removal.RemainingFolders.Count > 0) {
+            parts.Add(UiText.Format(
+                Strings.PortableRemoveDataNotDeleted,
+                string.Join(Environment.NewLine, removal.RemainingFolders)));
+          }
+
+          if (removal.StartupEntryFailed) {
+            parts.Add(Strings.PortableRemoveDataStartupFailed);
+          }
+
           var warning = new Wpf.Ui.Controls.MessageBox {
             Title = Strings.PortableRemoveData,
-            Content = text,
+            Content = string.Join(Environment.NewLine + Environment.NewLine, parts),
             CloseButtonText = Strings.MovedClose,
           };
           await warning.ShowDialogAsync();
@@ -1272,7 +1360,15 @@ namespace Navpaky.App {
       }
     }
 
-    private void StopWritersForRemoval() {
+    private async Task ShowChoiceSaveFailedAndShutdownAsync() {
+      try {
+        await ShowQuietly(Strings.PortableChoiceSaveFailed, Strings.PortableDataTitle);
+      } finally {
+        Shutdown();
+      }
+    }
+
+    private bool StopWritersForRemoval() {
       _trayTimer?.Stop();
       _statsTimer?.Stop();
       _updates?.Dispose();
@@ -1287,12 +1383,13 @@ namespace Navpaky.App {
       _worker = null;
       _wordsSaver?.Dispose();
       _wordsSaver = null;
-      _incidents?.Dispose();
+      bool incidentsStopped = _incidents is null || _incidents.TryStop(TimeSpan.FromSeconds(2));
       _incidents = null;
       _telemetry?.Dispose();
       _telemetry = null;
       _hub?.Dispose();
       _hub = null;
+      return incidentsStopped;
     }
   }
 }

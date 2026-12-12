@@ -9,16 +9,19 @@ namespace Navpaky.App.Updates {
     private const int _defaultRetryAttempts = 10;
     private static readonly TimeSpan _defaultRetryDelay = TimeSpan.FromMilliseconds(200);
 
-    public static IReadOnlyList<string> Execute(
+    public static PortableRemovalResult Execute(
         DataFolders data,
         string portableRoot,
         Action<string> removeStartupUnder,
         int retryAttempts = _defaultRetryAttempts,
-        TimeSpan? retryDelay = null) {
+        TimeSpan? retryDelay = null,
+        bool skipLocalFolder = false) {
+      bool startupEntryFailed = false;
       try {
         removeStartupUnder(portableRoot);
       } catch (Exception e) when (
           e is IOException or UnauthorizedAccessException or SecurityException) {
+        startupEntryFailed = true;
         Trace.WriteLine($"Navpaky could not clear its startup entry: {e.GetType().Name}");
       }
 
@@ -27,8 +30,23 @@ namespace Navpaky.App.Updates {
         Path.TrimEndingDirectorySeparator(Path.GetFullPath(data.Settings)),
         Path.TrimEndingDirectorySeparator(Path.GetFullPath(data.Local)),
       };
+      string? skippedLocal = skipLocalFolder
+          ? Path.TrimEndingDirectorySeparator(Path.GetFullPath(data.Local))
+          : null;
+      var remaining = new List<string>();
+      foreach (string folder in targets) {
+        if (skippedLocal is not null
+            && folder.Equals(skippedLocal, StringComparison.OrdinalIgnoreCase)) {
+          remaining.Add(folder);
+          continue;
+        }
 
-      return [.. targets.Where(folder => !TryDeleteDirectory(folder, retryAttempts, delay))];
+        if (!TryDeleteDirectory(folder, retryAttempts, delay)) {
+          remaining.Add(folder);
+        }
+      }
+
+      return new PortableRemovalResult(remaining, startupEntryFailed);
     }
 
     private static bool TryDeleteDirectory(string folder, int attempts, TimeSpan delay) {

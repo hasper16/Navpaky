@@ -10,11 +10,17 @@ namespace Navpaky.App.Updates {
         Func<PortableDataChoice?> askUser,
         Action informReadOnly,
         string appData,
-        string localAppData) {
+        string localAppData,
+        Action? informChoiceSaveFailed = null) {
       PortableDataChoice? choice = PortableStorage.ReadChoice(portableRoot);
       if (choice is { } remembered) {
         DataFolders folders = PortableStorage.ResolveDataFolders(
             remembered, portableRoot, appData, localAppData);
+        if (remembered == PortableDataChoice.Beside
+            && !PortableMode.CanWriteOrCreateDirectory(folders.Settings)) {
+          return FallbackToProfile(informReadOnly, appData, localAppData);
+        }
+
         return new PortableStartupResult(folders, remembered, isWritable);
       }
 
@@ -31,7 +37,12 @@ namespace Navpaky.App.Updates {
         PortableStorage.WriteChoice(portableRoot, chosen);
       } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
         Trace.WriteLine($"Navpaky could not save its portable data choice: {e.GetType().Name}");
-        return FallbackToProfile(informReadOnly, appData, localAppData);
+        if (!PortableMode.IsWritable(portableRoot)) {
+          return FallbackToProfile(informReadOnly, appData, localAppData);
+        }
+
+        informChoiceSaveFailed?.Invoke();
+        return new PortableStartupResult(Folders: null, Choice: null, CanUpdate: isWritable);
       }
 
       DataFolders resolved = PortableStorage.ResolveDataFolders(

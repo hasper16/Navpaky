@@ -125,7 +125,7 @@ jobs:
           $assetsPath = 'releases/assets.win.json'
           $assets = Get-Content $assetsPath -Raw | ConvertFrom-Json
           $kept = @($assets | Where-Object { $_.Type -ne 'Portable' })
-          ConvertTo-Json -InputObject @($kept) -AsArray -Depth 5 | Set-Content $assetsPath -Encoding utf8
+          ConvertTo-Json -InputObject @($kept) -Depth 5 | Set-Content $assetsPath -Encoding utf8
 
       - name: Check the portable zip's signers
         if: github.event_name == 'push' && github.ref_type == 'tag'

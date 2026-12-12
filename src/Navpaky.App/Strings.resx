@@ -794,4 +794,10 @@
     <value>Some Navpaky data could not be deleted because another program is using it. Delete it yourself:
 {0}</value>
   </data>
+  <data name="PortableRemoveDataStartupFailed" xml:space="preserve">
+    <value>Navpaky could not remove its Windows sign-in startup entry. You can turn it off in Task Manager → Startup apps.</value>
+  </data>
+  <data name="PortableChoiceSaveFailed" xml:space="preserve">
+    <value>Navpaky could not save your data location choice. Close any program locking the portable folder and try again.</value>
+  </data>
 </root>

@@ -34,7 +34,7 @@ namespace Navpaky.App.Updates {
 
     public static void WriteChoice(string portableRoot, PortableDataChoice choice) {
       string path = Path.Join(portableRoot, ChoiceFileName);
-      string temp = path + ".tmp";
+      string temp = $"{path}.{Guid.NewGuid():N}.tmp";
       string value = choice == PortableDataChoice.Beside ? _besideValue : _profileValue;
       try {
         using (var stream = File.Create(temp)) {

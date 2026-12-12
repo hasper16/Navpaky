@@ -29,6 +29,16 @@ namespace Navpaky.App.Updates {
       return !Directory.Exists(packages) || CanWriteDirectory(packages);
     }
 
+    public static bool CanWriteOrCreateDirectory(string directory) {
+      if (Directory.Exists(directory)) {
+        return CanWriteDirectory(directory);
+      }
+
+      string? parent = Path.GetDirectoryName(
+          Path.TrimEndingDirectorySeparator(Path.GetFullPath(directory)));
+      return parent is not null && CanWriteDirectory(parent);
+    }
+
     private static bool CanWriteDirectory(string directory) {
       if (!Directory.Exists(directory)) {
         return false;

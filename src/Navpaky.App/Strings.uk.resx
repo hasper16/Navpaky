@@ -794,4 +794,10 @@
     <value>Деякі дані Navpaky не вдалося видалити, бо їх використовує інша програма. Видаліть вручну:
 {0}</value>
   </data>
+  <data name="PortableRemoveDataStartupFailed" xml:space="preserve">
+    <value>Navpaky не вдалося видалити запис автозапуску Windows. Ви можете вимкнути його в Диспетчері завдань → Автозавантаження.</value>
+  </data>
+  <data name="PortableChoiceSaveFailed" xml:space="preserve">
+    <value>Navpaky не вдалося зберегти вибір розташування даних. Закрийте програми, що блокують портативну теку, та спробуйте ще раз.</value>
+  </data>
 </root>

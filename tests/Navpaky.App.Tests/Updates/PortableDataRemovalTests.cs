@@ -35,10 +35,11 @@ namespace Navpaky.App.Tests.Updates {
       File.WriteAllText(Path.Join(local, "stats.json"), "{}");
       _signIn.Set(true, exe);
 
-      IReadOnlyList<string> remaining = PortableDataRemoval.Execute(
+      PortableRemovalResult result = PortableDataRemoval.Execute(
           new DataFolders(settings, local), portable, _signIn.RemoveIfUnder);
 
-      Assert.Empty(remaining);
+      Assert.Empty(result.RemainingFolders);
+      Assert.False(result.StartupEntryFailed);
       Assert.False(Directory.Exists(settings));
       Assert.False(Directory.Exists(local));
       Assert.False(_signIn.IsOn());
@@ -57,10 +58,11 @@ namespace Navpaky.App.Tests.Updates {
       string installedExe = @"C:\Users\someone\AppData\Local\Programs\Navpaky\Navpaky.exe";
       _signIn.Set(true, installedExe);
 
-      IReadOnlyList<string> remaining = PortableDataRemoval.Execute(
+      PortableRemovalResult result = PortableDataRemoval.Execute(
           DataFolders.PortableBeside(portable), portable, _signIn.RemoveIfUnder);
 
-      Assert.Empty(remaining);
+      Assert.Empty(result.RemainingFolders);
+      Assert.False(result.StartupEntryFailed);
       Assert.False(Directory.Exists(data));
       Assert.True(File.Exists(exe));
       Assert.True(_signIn.IsOn());
@@ -73,9 +75,9 @@ namespace Navpaky.App.Tests.Updates {
       string locked = Path.Join(data, "settings.json");
       File.WriteAllText(locked, "{}");
 
-      IReadOnlyList<string> remaining;
+      PortableRemovalResult result;
       using (File.Open(locked, FileMode.Open, FileAccess.Read, FileShare.None)) {
-        remaining = PortableDataRemoval.Execute(
+        result = PortableDataRemoval.Execute(
             DataFolders.PortableBeside(portable),
             portable,
             _ => { },
@@ -83,24 +85,44 @@ namespace Navpaky.App.Tests.Updates {
             retryDelay: TimeSpan.Zero);
       }
 
-      Assert.Equal([data], remaining);
+      Assert.Equal([data], result.RemainingFolders);
+      Assert.False(result.StartupEntryFailed);
       Assert.True(Directory.Exists(data));
     }
 
     [Fact]
-    public void StartupRemovalFailureStillDeletesDataFolders() {
+    public void StartupRemovalFailureReportsFlagAndStillDeletesDataFolders() {
       string portable = Directory.CreateDirectory(Path.Join(_root, "Portable")).FullName;
       string data = Directory.CreateDirectory(Path.Join(portable, "data")).FullName;
       File.WriteAllText(Path.Join(data, "settings.json"), "{}");
 
-      IReadOnlyList<string> remaining = PortableDataRemoval.Execute(
+      PortableRemovalResult result = PortableDataRemoval.Execute(
           new DataFolders(
               data + Path.DirectorySeparatorChar, data + Path.DirectorySeparatorChar),
           portable,
           _ => throw new UnauthorizedAccessException());
 
-      Assert.Empty(remaining);
+      Assert.Empty(result.RemainingFolders);
+      Assert.True(result.StartupEntryFailed);
       Assert.False(Directory.Exists(data));
+    }
+
+    [Fact]
+    public void SkipLocalFolderKeepsAndReportsLocalFolder() {
+      string portable = Directory.CreateDirectory(Path.Join(_root, "Portable")).FullName;
+      string settings = Directory.CreateDirectory(Path.Join(_root, "Roaming", "Navpaky")).FullName;
+      string local = Directory.CreateDirectory(Path.Join(_root, "Local", "Navpaky")).FullName;
+      File.WriteAllText(Path.Join(local, "incidents.jsonl"), "{}");
+
+      PortableRemovalResult result = PortableDataRemoval.Execute(
+          new DataFolders(settings, local),
+          portable,
+          _ => { },
+          skipLocalFolder: true);
+
+      Assert.Equal([local], result.RemainingFolders);
+      Assert.False(Directory.Exists(settings));
+      Assert.True(Directory.Exists(local));
     }
   }
 }

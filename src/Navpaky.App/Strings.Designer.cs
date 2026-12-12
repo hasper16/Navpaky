@@ -967,6 +967,15 @@ namespace Navpaky.App {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Navpaky could not save your data location choice. Close any program locking the portable folder and try again..
+        /// </summary>
+        public static string PortableChoiceSaveFailed {
+            get {
+                return ResourceManager.GetString("PortableChoiceSaveFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Portable data.
         /// </summary>
         public static string PortableDataTitle {
@@ -1108,6 +1117,15 @@ namespace Navpaky.App {
         public static string PortableRemoveDataNotDeleted {
             get {
                 return ResourceManager.GetString("PortableRemoveDataNotDeleted", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Navpaky could not remove its Windows sign-in startup entry. You can turn it off in Task Manager → Startup apps..
+        /// </summary>
+        public static string PortableRemoveDataStartupFailed {
+            get {
+                return ResourceManager.GetString("PortableRemoveDataStartupFailed", resourceCulture);
             }
         }
         

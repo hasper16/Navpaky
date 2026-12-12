@@ -558,7 +558,7 @@ Written against the `add-portable-zip` branch. Automated unit tests cover portab
 - [ ] **First-start prompt look and theme.** Delete `portable-data-location.txt`, start portable Navpaky in light mode, then switch Windows to dark mode.
   Expected: `PortableLocationWindow` follows the theme and brand fonts/accent, keeps "Continue" disabled until one option is selected, reads clearly in English and Ukrainian, and exposes all controls to Narrator.
   Observed:
-- [ ] **Read-only portable folder / write-protected media.** Place unpacked `Navpaky-Portable.zip` in a read-only folder (e.g. NTFS read-only or write-protected USB stick) with no `portable-data-location.txt`, and start `Navpaky.exe` twice.
+- [ ] **Read-only portable folder / write-protected media.** Place unpacked `Navpaky-Portable.zip` in a location where file creation is blocked for the test user (e.g. explicit write-denying NTFS permissions on the folder or write-protected media; verify file creation fails before starting) with no `portable-data-location.txt`, and start `Navpaky.exe` twice.
   Expected: no location prompt appears; first start shows the one-time read-only notice and stores data in `%APPDATA%\Navpaky` and `%LOCALAPPDATA%\Navpaky`; second start shows no notice; tray "Check for updates" is disabled; Settings → General disables "Check for updates automatically" and explains why.
   Observed:
 - [ ] **Portable autostart across sign-out and sign-in.** Turn on "Start Navpaky when I sign in to Windows" in portable Settings, sign out and back in, then turn it off in Task Manager → Startup apps and open Settings.

@@ -265,5 +265,71 @@ namespace Navpaky.App.Tests.Updates {
         dir.SetAccessControl(security);
       }
     }
+
+    [Fact]
+    public void RememberedBesideWithUnwritableDataFolderFallsBackToProfileAndKeepsMarker() {
+      PortableStorage.WriteChoice(_portableRoot, PortableDataChoice.Beside);
+      DirectoryInfo dir = new(_portableRoot);
+      DirectorySecurity security = dir.GetAccessControl();
+      var deny = new FileSystemAccessRule(
+          WindowsIdentity.GetCurrent().User!,
+          FileSystemRights.WriteData | FileSystemRights.CreateFiles,
+          AccessControlType.Deny);
+      security.AddAccessRule(deny);
+      dir.SetAccessControl(security);
+      int informed = 0;
+      try {
+        PortableStartupResult result = PortableStartup.Resolve(
+            _portableRoot,
+            isWritable: false,
+            () => throw new InvalidOperationException(),
+            () => informed++,
+            _appData,
+            _localAppData);
+
+        Assert.Equal(1, informed);
+        Assert.False(result.CanUpdate);
+        Assert.Equal(PortableDataChoice.Profile, result.Choice);
+        Assert.Equal(
+            new DataFolders(Path.Join(_appData, "Navpaky"), Path.Join(_localAppData, "Navpaky")),
+            result.Folders);
+      } finally {
+        security.RemoveAccessRule(deny);
+        dir.SetAccessControl(security);
+      }
+
+      Assert.Equal(PortableDataChoice.Beside, PortableStorage.ReadChoice(_portableRoot));
+    }
+
+    [Fact]
+    public void ChoiceSaveFailureOnWritableRootDoesNotSwitchToProfile() {
+      string choicePath = Path.Join(_portableRoot, PortableStorage.ChoiceFileName);
+      File.WriteAllText(choicePath, "invalid");
+      FileSecurity security = new FileInfo(choicePath).GetAccessControl();
+      var deny = new FileSystemAccessRule(
+          WindowsIdentity.GetCurrent().User!,
+          FileSystemRights.WriteData | FileSystemRights.Delete,
+          AccessControlType.Deny);
+      security.AddAccessRule(deny);
+      new FileInfo(choicePath).SetAccessControl(security);
+      int saveFailed = 0;
+      try {
+        PortableStartupResult result = PortableStartup.Resolve(
+            _portableRoot,
+            isWritable: true,
+            () => PortableDataChoice.Beside,
+            () => throw new InvalidOperationException(),
+            _appData,
+            _localAppData,
+            () => saveFailed++);
+
+        Assert.Equal(1, saveFailed);
+        Assert.Null(result.Folders);
+        Assert.Null(result.Choice);
+      } finally {
+        security.RemoveAccessRule(deny);
+        new FileInfo(choicePath).SetAccessControl(security);
+      }
+    }
   }
 }
