@@ -35,6 +35,7 @@ The remembered choice is stored in `<root>\portable-data-location.txt` (`profile
 
 - **Writable `<root>`:** `App.OnStartup` initializes `DataFolders`, stores, and `SettingsHub` only after `SingleInstanceGuard` succeeds and `PortableLocationWindow` returns the user's choice. Closing the dialog without choosing exits cleanly via `Shutdown()` without creating data folders or a marker.
 - **Read-only `<root>`:** skips the prompt, uses `(%APPDATA%\Navpaky, %LOCALAPPDATA%\Navpaky)`, and shows a one-time notice (`QuietMessage`), tracked by `%LOCALAPPDATA%\Navpaky\portable-readonly-notice.txt` (containing no paths or typed text).
+- **Unwritable `<root>\data` in a writable `<root>`:** a fresh or remembered "Next to Navpaky" choice falls back to the profile with the same one-time notice, before any store opens; a fresh choice is not saved, and updates stay enabled because they depend on `<root>`, not on `data`.
 
 *Alternative:* store `"Next to Navpaky"` settings in `<root>\data\roaming` and `<root>\data\local`. Two nested folders add complexity for users inspecting `<root>\data` with no roaming benefit on portable media.
 

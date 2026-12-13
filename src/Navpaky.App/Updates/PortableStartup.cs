@@ -18,14 +18,14 @@ namespace Navpaky.App.Updates {
             remembered, portableRoot, appData, localAppData);
         if (remembered == PortableDataChoice.Beside
             && !PortableMode.CanWriteOrCreateDirectory(folders.Settings)) {
-          return FallbackToProfile(informReadOnly, appData, localAppData);
+          return FallbackToProfile(informReadOnly, appData, localAppData, isWritable);
         }
 
         return new PortableStartupResult(folders, remembered, isWritable);
       }
 
       if (!isWritable) {
-        return FallbackToProfile(informReadOnly, appData, localAppData);
+        return FallbackToProfile(informReadOnly, appData, localAppData, canUpdate: false);
       }
 
       PortableDataChoice? picked = askUser();
@@ -33,32 +33,39 @@ namespace Navpaky.App.Updates {
         return new PortableStartupResult(Folders: null, Choice: null, CanUpdate: isWritable);
       }
 
+      DataFolders resolved = PortableStorage.ResolveDataFolders(
+          chosen, portableRoot, appData, localAppData);
+      if (chosen == PortableDataChoice.Beside
+          && !PortableMode.CanWriteOrCreateDirectory(resolved.Settings)) {
+        return FallbackToProfile(
+            informReadOnly, appData, localAppData, PortableMode.IsWritable(portableRoot));
+      }
+
       try {
         PortableStorage.WriteChoice(portableRoot, chosen);
       } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
         Trace.WriteLine($"Navpaky could not save its portable data choice: {e.GetType().Name}");
         if (!PortableMode.IsWritable(portableRoot)) {
-          return FallbackToProfile(informReadOnly, appData, localAppData);
+          return FallbackToProfile(informReadOnly, appData, localAppData, canUpdate: false);
         }
 
         informChoiceSaveFailed?.Invoke();
         return new PortableStartupResult(Folders: null, Choice: null, CanUpdate: isWritable);
       }
 
-      DataFolders resolved = PortableStorage.ResolveDataFolders(
-          chosen, portableRoot, appData, localAppData);
       return new PortableStartupResult(resolved, chosen, CanUpdate: true);
     }
 
+    // Updates need the root, not the data folder, so an unwritable data folder alone keeps them.
     private static PortableStartupResult FallbackToProfile(
-        Action informReadOnly, string appData, string localAppData) {
+        Action informReadOnly, string appData, string localAppData, bool canUpdate) {
       DataFolders profile = DataFolders.Resolve(appData, localAppData, locator: null);
       if (PortableStorage.ShouldShowReadOnlyNotice(profile.Local)) {
         informReadOnly();
         PortableStorage.MarkReadOnlyNoticeShown(profile.Local);
       }
 
-      return new PortableStartupResult(profile, PortableDataChoice.Profile, CanUpdate: false);
+      return new PortableStartupResult(profile, PortableDataChoice.Profile, canUpdate);
     }
   }
 }

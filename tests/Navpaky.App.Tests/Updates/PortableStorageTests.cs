@@ -322,5 +322,73 @@ namespace Navpaky.App.Tests.Updates {
       Assert.Null(result.Folders);
       Assert.Null(result.Choice);
     }
+
+    [Fact]
+    public void RememberedBesideWithOnlyDataUnwritableKeepsUpdates() {
+      PortableStorage.WriteChoice(_portableRoot, PortableDataChoice.Beside);
+      int informed = 0;
+      PortableStartupResult result;
+      using (DenyWrites(Path.Join(_portableRoot, "data"))) {
+        result = PortableStartup.Resolve(
+            _portableRoot,
+            isWritable: true,
+            () => throw new InvalidOperationException(),
+            () => informed++,
+            _appData,
+            _localAppData);
+      }
+
+      Assert.Equal(1, informed);
+      Assert.True(result.CanUpdate);
+      Assert.Equal(PortableDataChoice.Profile, result.Choice);
+    }
+
+    [Fact]
+    public void FreshBesideChoiceWithUnwritableDataUsesProfileWithoutMarker() {
+      int informed = 0;
+      PortableStartupResult result;
+      using (DenyWrites(Path.Join(_portableRoot, "data"))) {
+        result = PortableStartup.Resolve(
+            _portableRoot,
+            isWritable: true,
+            () => PortableDataChoice.Beside,
+            () => informed++,
+            _appData,
+            _localAppData);
+      }
+
+      Assert.Equal(1, informed);
+      Assert.True(result.CanUpdate);
+      Assert.Equal(PortableDataChoice.Profile, result.Choice);
+      Assert.Equal(
+          new DataFolders(Path.Join(_appData, "Navpaky"), Path.Join(_localAppData, "Navpaky")),
+          result.Folders);
+      Assert.Null(PortableStorage.ReadChoice(_portableRoot));
+    }
+
+    private static DeniedWrites DenyWrites(string directory) {
+      return new DeniedWrites(Directory.CreateDirectory(directory));
+    }
+
+    private sealed class DeniedWrites : IDisposable {
+      private readonly DirectoryInfo _directory;
+      private readonly DirectorySecurity _security;
+      private readonly FileSystemAccessRule _deny = new(
+          WindowsIdentity.GetCurrent().User!,
+          FileSystemRights.WriteData | FileSystemRights.CreateFiles,
+          AccessControlType.Deny);
+
+      public DeniedWrites(DirectoryInfo directory) {
+        _directory = directory;
+        _security = directory.GetAccessControl();
+        _security.AddAccessRule(_deny);
+        directory.SetAccessControl(_security);
+      }
+
+      public void Dispose() {
+        _security.RemoveAccessRule(_deny);
+        _directory.SetAccessControl(_security);
+      }
+    }
   }
 }

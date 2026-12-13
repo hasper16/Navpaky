@@ -16,6 +16,7 @@
 
 - [x] 3.1 Add `PortableDataRemoval` (removing this copy's startup entry via `SignInLaunch.RemoveIfUnder(root)`, deleting distinct `Settings` and `Local` folders with brief sharing-lock retries, and returning any undeleted folders); failing unit tests first in `tests/Navpaky.App.Tests/Updates/PortableDataRemovalTests.cs` covering profile storage, beside-app storage (`Settings == Local`), another install's startup entry preserved, and a locked file; verify `dotnet test tests/Navpaky.App.Tests` passes
 - [x] 3.2 Add the **"Remove data from this PC"** card to `GeneralPage.xaml` (visible only in portable mode, English and Ukrainian strings, ScreenReader-accessible), confirmation dialog, and safe exit path in `App.xaml.cs` (`_removingData` stops timers/worker/writers before deletion and skips `OnExit`/`OnSessionEnding` saves); failing tests first in `tests/Navpaky.App.Tests/Views/SettingsAutomationTests.cs` and `Localization/XamlTextTests.cs`; verify `dotnet test tests/Navpaky.App.Tests` passes
+- [x] 3.4 Review fix (CodeRabbit on PR #77): a fresh "Next to Navpaky" choice with an unwritable `data` folder falls back to the profile before the marker or any store is written, and a data-folder-only fallback keeps updates; failing tests first in `tests/Navpaky.App.Tests/Updates/PortableStorageTests.cs`; verify those tests pass
 
 ## 4. Release workflow and documentation (design D6)
 

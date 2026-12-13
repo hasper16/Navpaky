@@ -33,6 +33,11 @@ When a portable build starts for the first time from a portable folder that is n
 - **WHEN** the user starts that read-only portable copy again
 - **THEN** Navpaky uses the user profile without repeating the notice
 
+#### Scenario: Unwritable data folder in a writable portable folder
+- **WHEN** "Next to Navpaky" is chosen or remembered but the portable folder's `data` folder cannot be written while the portable folder itself can
+- **THEN** Navpaky stores data in the user profile for this run and informs the user once, before opening any data file
+- **AND** a fresh choice is not remembered, and updates stay enabled because the portable folder is writable
+
 ### Requirement: Portable runs from its folder
 A portable build SHALL run from its unpacked folder without extracting executables or libraries to `%TEMP%` and SHALL create no Installed apps entry. Coexistence with an installed Navpaky SHALL follow the existing single-instance rule (owner decision).
 
