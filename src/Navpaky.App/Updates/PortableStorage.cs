@@ -8,6 +8,7 @@ namespace Navpaky.App.Updates {
     public const string ChoiceFileName = "portable-data-location.txt";
     public const string DataFolderName = "data";
     public const string ReadOnlyNoticeFileName = "portable-readonly-notice.txt";
+    public const string DataNoticeFileName = "portable-data-notice.txt";
 
     private const string _profileValue = "profile";
     private const string _besideValue = "beside";
@@ -61,17 +62,23 @@ namespace Navpaky.App.Updates {
           : DataFolders.Resolve(appData, localAppData, locator: null);
     }
 
-    public static bool ShouldShowReadOnlyNotice(string localDataFolder) {
-      return !File.Exists(Path.Join(localDataFolder, ReadOnlyNoticeFileName));
+    // Each fallback cause has its own marker, so the read-only root notice does not hide the
+    // data-folder one.
+    public static bool ShouldShowReadOnlyNotice(string localDataFolder, bool dataFolderOnly) {
+      return !File.Exists(Path.Join(localDataFolder, NoticeFileName(dataFolderOnly)));
     }
 
-    public static void MarkReadOnlyNoticeShown(string localDataFolder) {
+    public static void MarkReadOnlyNoticeShown(string localDataFolder, bool dataFolderOnly) {
       try {
         Directory.CreateDirectory(localDataFolder);
-        File.WriteAllText(Path.Join(localDataFolder, ReadOnlyNoticeFileName), string.Empty);
+        File.WriteAllText(Path.Join(localDataFolder, NoticeFileName(dataFolderOnly)), string.Empty);
       } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
         // Non-fatal: failing to write the marker at worst shows the notice again later.
       }
+    }
+
+    private static string NoticeFileName(bool dataFolderOnly) {
+      return dataFolderOnly ? DataNoticeFileName : ReadOnlyNoticeFileName;
     }
   }
 }

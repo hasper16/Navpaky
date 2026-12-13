@@ -30,6 +30,10 @@ namespace Navpaky.App.Updates {
     }
 
     public static bool CanWriteOrCreateDirectory(string directory) {
+      if (File.Exists(directory)) {
+        return false;
+      }
+
       if (Directory.Exists(directory)) {
         return CanWriteDirectory(directory);
       }

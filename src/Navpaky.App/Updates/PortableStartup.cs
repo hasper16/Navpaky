@@ -60,9 +60,9 @@ namespace Navpaky.App.Updates {
     private static PortableStartupResult FallbackToProfile(
         Action informReadOnly, string appData, string localAppData, bool canUpdate) {
       DataFolders profile = DataFolders.Resolve(appData, localAppData, locator: null);
-      if (PortableStorage.ShouldShowReadOnlyNotice(profile.Local)) {
+      if (PortableStorage.ShouldShowReadOnlyNotice(profile.Local, dataFolderOnly: canUpdate)) {
         informReadOnly();
-        PortableStorage.MarkReadOnlyNoticeShown(profile.Local);
+        PortableStorage.MarkReadOnlyNoticeShown(profile.Local, dataFolderOnly: canUpdate);
       }
 
       return new PortableStartupResult(profile, PortableDataChoice.Profile, canUpdate);

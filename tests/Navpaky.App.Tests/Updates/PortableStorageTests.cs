@@ -366,6 +366,45 @@ namespace Navpaky.App.Tests.Updates {
       Assert.Null(PortableStorage.ReadChoice(_portableRoot));
     }
 
+    [Fact]
+    public void FreshBesideChoiceWithAFileAtTheDataPathUsesProfileWithoutMarker() {
+      File.WriteAllText(Path.Join(_portableRoot, "data"), string.Empty);
+      int informed = 0;
+
+      PortableStartupResult result = PortableStartup.Resolve(
+          _portableRoot,
+          isWritable: true,
+          () => PortableDataChoice.Beside,
+          () => informed++,
+          _appData,
+          _localAppData);
+
+      Assert.Equal(1, informed);
+      Assert.Equal(PortableDataChoice.Profile, result.Choice);
+      Assert.Null(PortableStorage.ReadChoice(_portableRoot));
+    }
+
+    [Fact]
+    public void DataFolderNoticeIsShownOnceEvenAfterTheReadOnlyRootNotice() {
+      string local = Directory.CreateDirectory(Path.Join(_localAppData, "Navpaky")).FullName;
+      File.WriteAllText(Path.Join(local, PortableStorage.ReadOnlyNoticeFileName), string.Empty);
+      PortableStorage.WriteChoice(_portableRoot, PortableDataChoice.Beside);
+      int informed = 0;
+      using (DenyWrites(Path.Join(_portableRoot, "data"))) {
+        for (int start = 0; start < 2; start++) {
+          _ = PortableStartup.Resolve(
+              _portableRoot,
+              isWritable: true,
+              () => throw new InvalidOperationException(),
+              () => informed++,
+              _appData,
+              _localAppData);
+        }
+      }
+
+      Assert.Equal(1, informed);
+    }
+
     private static DeniedWrites DenyWrites(string directory) {
       return new DeniedWrites(Directory.CreateDirectory(directory));
     }

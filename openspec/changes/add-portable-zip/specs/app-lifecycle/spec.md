@@ -34,8 +34,9 @@ When a portable build starts for the first time from a portable folder that is n
 - **THEN** Navpaky uses the user profile without repeating the notice
 
 #### Scenario: Unwritable data folder in a writable portable folder
-- **WHEN** "Next to Navpaky" is chosen or remembered but the portable folder's `data` folder cannot be written while the portable folder itself can
-- **THEN** Navpaky stores data in the user profile for this run and informs the user once, before opening any data file, that the data folder cannot be written, without saying updates are disabled
+- **WHEN** "Next to Navpaky" is chosen or remembered but the portable folder's `data` folder cannot be written (or a file takes its place) while the portable folder itself can
+- **THEN** Navpaky decides before opening any data file to store data in the user profile for this run
+- **AND** once the tray starts, it informs the user once that the data folder cannot be written, without saying updates are disabled, even if the read-only folder notice was shown before
 - **AND** a fresh choice is not remembered, and updates stay enabled because the portable folder is writable
 
 ### Requirement: Portable runs from its folder
