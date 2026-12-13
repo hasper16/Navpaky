@@ -34,6 +34,20 @@ namespace Navpaky.Core.Tests.Telemetry {
       Assert.Equal("{ \"a\": 1 }", Assert.Single(log.Read()));
     }
 
+    // Spec tray-and-settings "Remove data from this PC": a late request recreates nothing.
+    [Fact]
+    public void AppendAfterCloseDoesNotRecreateTheDeletedFolder() {
+      string folder = Path.Join(_folder, "Local");
+      var log = new SentLog(folder);
+      log.Append("{}");
+
+      log.Close();
+      Directory.Delete(folder, recursive: true);
+      log.Append("{\"late\":1}");
+
+      Assert.False(Directory.Exists(folder));
+    }
+
     public void Dispose() {
       Directory.Delete(_folder, recursive: true);
     }

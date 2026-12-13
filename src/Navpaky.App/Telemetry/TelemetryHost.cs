@@ -110,6 +110,8 @@ namespace Navpaky.App.Telemetry {
     }
 
     public void Dispose() {
+      // First, so a send or crash report that completes later keeps nothing on this PC.
+      Sent.Close();
       _uiWatch.Dispose();
       _digests.Dispose();
       _usage.Cancel();

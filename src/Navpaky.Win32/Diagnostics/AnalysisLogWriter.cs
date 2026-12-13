@@ -55,12 +55,29 @@ namespace Navpaky.Win32.Diagnostics {
       return done.Task.Wait(timeout);
     }
 
+    /// <summary>Stops taking work and waits for the work already asked for.</summary>
+    /// <param name="timeout">How long to wait at most.</param>
+    /// <returns>
+    /// <see langword="true" /> if no write can run any more; <see langword="false" /> if one is
+    /// still running and may yet create files.
+    /// </returns>
+    public bool TryStop(TimeSpan timeout) {
+      if (!_thread.IsAlive) {
+        return true;
+      }
+
+      _work.CompleteAdding();
+      if (!_thread.Join(timeout)) {
+        return false;
+      }
+
+      _work.Dispose();
+      return true;
+    }
+
     /// <inheritdoc />
     public void Dispose() {
-      _work.CompleteAdding();
-      if (_thread.Join(_stopWait)) {
-        _work.Dispose();
-      }
+      _ = TryStop(_stopWait);
     }
 
     private void Post(Action work) {

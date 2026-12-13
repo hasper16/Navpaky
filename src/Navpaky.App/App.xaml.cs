@@ -1319,7 +1319,7 @@ namespace Navpaky.App {
           _hub.Changed -= OnSettingsChanged;
         }
 
-        bool incidentsStopped = StopWritersForRemoval();
+        bool writersStopped = StopWritersForRemoval();
         _settingsWindow?.Close();
         _welcomeWindow?.Close();
         _statisticsWindow?.Close();
@@ -1328,7 +1328,7 @@ namespace Navpaky.App {
             _data,
             Program.InstallRoot(),
             _signIn.RemoveIfUnder,
-            skipLocalFolder: !incidentsStopped);
+            skipLocalFolder: !writersStopped);
         if (removal.RemainingFolders.Count > 0 || removal.StartupEntryFailed) {
           var parts = new List<string>();
           if (removal.RemainingFolders.Count > 0) {
@@ -1379,7 +1379,7 @@ namespace Navpaky.App {
       _closeForUpdate = null;
       _freezeGuard?.Dispose();
       _freezeGuard = null;
-      _worker?.Dispose();
+      bool workerStopped = _worker is null || _worker.TryStop();
       _worker = null;
       _wordsSaver?.Dispose();
       _wordsSaver = null;
@@ -1389,7 +1389,7 @@ namespace Navpaky.App {
       _telemetry = null;
       _hub?.Dispose();
       _hub = null;
-      return incidentsStopped;
+      return workerStopped && incidentsStopped;
     }
   }
 }
