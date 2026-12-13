@@ -769,6 +769,12 @@
   <data name="PortableReadOnlyNotice" xml:space="preserve">
     <value>Navpaky не може записувати до своєї портативної теки, тому ваші налаштування та дані зберігаються у вашому профілі Windows. Оновлення вимкнено, доки програма запущена з теки лише для читання.</value>
   </data>
+  <data name="PortableDataReadOnlyTitle" xml:space="preserve">
+    <value>Тека даних доступна лише для читання</value>
+  </data>
+  <data name="PortableDataReadOnlyNotice" xml:space="preserve">
+    <value>Navpaky не може записувати до теки даних поруч із собою, тому ваші налаштування та дані зберігаються у вашому профілі Windows.</value>
+  </data>
   <data name="PortableUpdatesDisabledHint" xml:space="preserve">
     <value>Оновлення недоступні, оскільки до портативної теки неможливо записувати.</value>
   </data>

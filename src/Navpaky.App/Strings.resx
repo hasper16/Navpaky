@@ -769,6 +769,12 @@
   <data name="PortableReadOnlyNotice" xml:space="preserve">
     <value>Navpaky cannot write to its portable folder, so your settings and data are stored in your Windows user profile. Updates are disabled while running from a read-only folder.</value>
   </data>
+  <data name="PortableDataReadOnlyTitle" xml:space="preserve">
+    <value>Data folder is read-only</value>
+  </data>
+  <data name="PortableDataReadOnlyNotice" xml:space="preserve">
+    <value>Navpaky cannot write to the data folder next to it, so your settings and data are stored in your Windows user profile.</value>
+  </data>
   <data name="PortableUpdatesDisabledHint" xml:space="preserve">
     <value>Updates are unavailable because the portable folder cannot be written to.</value>
   </data>

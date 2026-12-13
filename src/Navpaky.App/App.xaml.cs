@@ -270,7 +270,8 @@ namespace Navpaky.App {
       }
 
       if (showReadOnlyNotice) {
-        _ = ShowQuietly(Strings.PortableReadOnlyNotice, Strings.PortableReadOnlyTitle);
+        (string title, string text) = PortableNotice.For(_portableCanUpdate);
+        _ = ShowQuietly(text, title);
       }
 
       StartTakeover(machine, takesOver: replaced is not null);

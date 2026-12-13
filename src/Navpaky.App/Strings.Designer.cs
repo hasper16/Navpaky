@@ -976,6 +976,24 @@ namespace Navpaky.App {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Navpaky cannot write to the data folder next to it, so your settings and data are stored in your Windows user profile..
+        /// </summary>
+        public static string PortableDataReadOnlyNotice {
+            get {
+                return ResourceManager.GetString("PortableDataReadOnlyNotice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Data folder is read-only.
+        /// </summary>
+        public static string PortableDataReadOnlyTitle {
+            get {
+                return ResourceManager.GetString("PortableDataReadOnlyTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Portable data.
         /// </summary>
         public static string PortableDataTitle {
