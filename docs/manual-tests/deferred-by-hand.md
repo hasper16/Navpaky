@@ -550,3 +550,23 @@ The VM checks 5.3 and 5.4 ran in the lab VM; see `docs/manual-tests/update-all-u
 - [ ] **The wait ends after 7 days (5.4 step 3, design D8).** After "Not now" in the window "Navpaky is installed twice" (older all-users copy), move the clock 8 days ahead and start your copy, then move the clock back.
   Expected: the window appears again after about 30 seconds.
   Observed:
+
+## add-portable-zip
+
+Written against the `add-portable-zip` branch. Automated unit tests cover portable root detection, writability probing, marker persistence, read-only profile fallback, `SignInLaunch` root filtering, Welcome defaults, Settings view-model read-only/removal states, `PortableDataRemoval`, and `Assert-PackageSigners.ps1 -PortableZip`; VM checks live in `docs/manual-tests/add-portable-zip.md`. These steps need a person, physical media, or visual inspection.
+
+- [ ] **First-start prompt look and theme.** Delete `portable-data-location.txt`, start portable Navpaky in light mode, then switch Windows to dark mode.
+  Expected: `PortableLocationWindow` follows the theme and brand fonts/accent, keeps "Continue" disabled until one option is selected, reads clearly in English and Ukrainian, and exposes all controls to Narrator.
+  Observed:
+- [ ] **Read-only portable folder / write-protected media.** Place unpacked `Navpaky-Portable.zip` in a location where file creation is blocked for the test user (e.g. explicit write-denying NTFS permissions on the folder or write-protected media; verify file creation fails before starting) with no `portable-data-location.txt`, and start `Navpaky.exe` twice.
+  Expected: no location prompt appears; first start shows the one-time read-only notice and stores data in `%APPDATA%\Navpaky` and `%LOCALAPPDATA%\Navpaky`; second start shows no notice; tray "Check for updates" is disabled; Settings → General disables "Check for updates automatically" and explains why.
+  Observed:
+- [ ] **Portable autostart across sign-out and sign-in.** Turn on "Start Navpaky when I sign in to Windows" in portable Settings, sign out and back in, then turn it off in Task Manager → Startup apps and open Settings.
+  Expected: portable Navpaky starts after sign-in, and Settings reflects Task Manager's disabled state.
+  Observed:
+- [ ] **Portable USB across two PCs.** Extract `Navpaky-Portable.zip` onto a USB drive, start on PC 1, choose "Next to Navpaky", add an invented Protected Word, quit, and run from the USB drive on PC 2.
+  Expected: PC 2 does not ask where to keep data and has the Protected Word immediately.
+  Observed:
+- [ ] **Locked data file during "Remove data from this PC".** Hold `settings.json` open in another process (`[IO.File]::Open($path, 'Open', 'Read', 'None')`), trigger Settings → General → "Remove data from this PC", and confirm.
+  Expected: Navpaky warns which folder could not be deleted before exiting, and keeps the portable folder intact.
+  Observed:

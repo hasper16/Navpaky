@@ -17,6 +17,7 @@ namespace Navpaky.App.ViewModels {
     private readonly Lock _pendingLock = new();
     private readonly Lock _fileLock = new();
     private Settings? _unsaved;
+    private bool _disposed;
 
     // Written only on the UI thread.
     private Settings _current;
@@ -59,6 +60,10 @@ namespace Navpaky.App.ViewModels {
     }
 
     public void Dispose() {
+      lock (_fileLock) {
+        _disposed = true;
+      }
+
       _timer.Dispose();
     }
 
@@ -74,6 +79,10 @@ namespace Navpaky.App.ViewModels {
 
     private void Save() {
       lock (_fileLock) {
+        if (_disposed) {
+          return;
+        }
+
         Settings? settings;
         lock (_pendingLock) {
           settings = _unsaved;

@@ -207,13 +207,13 @@
                                  AutomationProperties.Name="{u:Loc WelcomeTelemetry}" />
               </u:SettingRow>
               <u:SettingRow Label="{u:Loc LaunchAtSignIn}"
-                            Visibility="{Binding AsksInstallQuestions, Converter={StaticResource Shown}}">
+                            Visibility="{Binding AsksAutostartAndShortcut, Converter={StaticResource Shown}}">
                 <ui:ToggleSwitch IsChecked="{Binding LaunchAtSignIn}"
                                  AutomationProperties.Name="{u:Loc LaunchAtSignIn}" />
               </u:SettingRow>
               <u:SettingRow Label="{u:Loc WelcomeShortcut}"
                             Hint="{u:Loc WelcomeShortcutHint}"
-                            Visibility="{Binding AsksInstallQuestions, Converter={StaticResource Shown}}">
+                            Visibility="{Binding AsksAutostartAndShortcut, Converter={StaticResource Shown}}">
                 <ui:ToggleSwitch IsChecked="{Binding DesktopShortcut}"
                                  AutomationProperties.Name="{u:Loc WelcomeShortcut}" />
               </u:SettingRow>

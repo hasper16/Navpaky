@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Threading;
 using Navpaky.App.Localization;
 using Navpaky.App.Telemetry;
+using Navpaky.App.Updates;
 using Navpaky.App.ViewModels;
 using Navpaky.App.Views;
 using Navpaky.Core;
@@ -50,7 +51,12 @@ namespace Navpaky.App.Tests.Views {
           Localizer.Instance.Use(CultureInfo.GetCultureInfo("uk"));
           Strings.Culture = CultureInfo.GetCultureInfo("uk");
           using var hub = new SettingsHub(new Settings(), _ => { }, new ManualClock());
-          using var settings = new SettingsViewModel(hub);
+          using var settings = new SettingsViewModel(
+              hub,
+              new PortableSettingsOptions(
+                  CanConfigureUpdates: false,
+                  Navpaky.App.Updates.PortableDataChoice.Profile,
+                  () => { }));
           using var hotkey = new HotkeyViewModel(hub, _ => HotkeyConflict.None);
           using var apps = new ExcludedAppsViewModel(hub, key => key);
           var words = new WordsViewModel(_ => { }, () => TimeSpan.Zero);

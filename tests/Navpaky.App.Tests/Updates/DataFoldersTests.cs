@@ -45,6 +45,16 @@ namespace Navpaky.App.Tests.Updates {
       Assert.Equal(@$"{_localAppData}\Navpaky", data.Local);
     }
 
+    [Fact]
+    public void PortableBesideLivesInsidePortableRoot() {
+      string root = @"E:\Tools\Navpaky";
+
+      DataFolders data = DataFolders.PortableBeside(root);
+
+      Assert.Equal(@"E:\Tools\Navpaky\data", data.Settings);
+      Assert.Equal(@"E:\Tools\Navpaky\data", data.Local);
+    }
+
     private static TestVelopackLocator Installed(string root) {
       return new TestVelopackLocator(
           "navpaky-app", "1.0.0", Path.Join(root, "packages"), Path.Join(root, "current"),

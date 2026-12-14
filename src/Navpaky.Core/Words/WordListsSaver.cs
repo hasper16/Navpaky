@@ -19,6 +19,7 @@ namespace Navpaky.Core.Words {
 
     // Written only by the thread that calls Changed.
     private WordListsDocument? _latest;
+    private bool _disposed;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="WordListsSaver" /> class.
@@ -56,12 +57,16 @@ namespace Navpaky.Core.Words {
 
     /// <inheritdoc />
     public void Dispose() {
+      lock (_fileLock) {
+        _disposed = true;
+      }
+
       _timer.Dispose();
     }
 
     private void Save() {
       lock (_fileLock) {
-        if (Volatile.Read(ref _latest) is not { } lists) {
+        if (_disposed || Volatile.Read(ref _latest) is not { } lists) {
           return;
         }
 

@@ -12,13 +12,16 @@ namespace Navpaky.App.Onboarding {
     public const int LastStep = 2;
 
     private readonly SettingsHub _hub;
+    private readonly bool _isPortable;
     private string[] _languages;
     private bool _tryItWorked;
     private bool _closedWithDone;
     private int _step;
 
-    public WelcomeViewModel(SettingsHub hub, IReadOnlyList<LayoutId> layouts) {
+    public WelcomeViewModel(
+        SettingsHub hub, IReadOnlyList<LayoutId> layouts, bool isPortable = false) {
       _hub = hub;
+      _isPortable = isPortable;
       _hub.Changed += OnHubChanged;
       _languages = LanguagesOf(layouts);
     }
@@ -37,8 +40,12 @@ namespace Navpaky.App.Onboarding {
     }
 
     // Spec onboarding (add-install-wizard): installed without the wizard, the welcome window asks
-    // the interface language, launch at sign-in and the desktop shortcut itself.
+    // the interface language, launch at sign-in and the desktop shortcut itself. Portable runs
+    // ask only the interface language here and leave autostart off by default.
     public bool AsksInstallQuestions => !_hub.Current.InstallQuestionsAnswered;
+
+    public bool AsksAutostartAndShortcut =>
+        !_hub.Current.InstallQuestionsAnswered && !_isPortable;
 
     public UiLanguage Language {
       get => _hub.Current.UiLanguage;
@@ -108,9 +115,10 @@ namespace Navpaky.App.Onboarding {
     }
 
     // Launch at sign-in is on unless the user turns it off in the welcome window. When the
-    // install wizard already asked, its answer stands (add-install-wizard).
-    public static Settings FirstStartDefaults(Settings settings) {
-      return OpensAtStart(settings) && !settings.InstallQuestionsAnswered
+    // install wizard already asked, its answer stands (add-install-wizard); portable runs never
+    // turn autostart on by default (owner decision D-c).
+    public static Settings FirstStartDefaults(Settings settings, bool isPortable = false) {
+      return OpensAtStart(settings) && !settings.InstallQuestionsAnswered && !isPortable
           ? settings with { LaunchAtSignIn = true }
           : settings;
     }
@@ -167,6 +175,7 @@ namespace Navpaky.App.Onboarding {
     private void OnHubChanged(Settings settings) {
       OnPropertyChanged(nameof(TelemetryAgreed));
       OnPropertyChanged(nameof(AsksInstallQuestions));
+      OnPropertyChanged(nameof(AsksAutostartAndShortcut));
       OnPropertyChanged(nameof(Language));
       OnPropertyChanged(nameof(UsesSystemLanguage));
       OnPropertyChanged(nameof(UsesEnglish));

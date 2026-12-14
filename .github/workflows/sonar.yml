@@ -87,7 +87,9 @@ jobs:
             </CodeCoverage>
           </Configuration>
           '@ | Set-Content -Path $coverageSettings -Encoding utf8
-          & $scanner begin /k:"$env:SONAR_PROJECT_KEY" /o:"$env:SONAR_ORGANIZATION" /d:sonar.token=$env:SONAR_TOKEN /d:sonar.cs.vscoveragexml.reportsPaths="$coverageReport"
+          # Coverage skips the composition root, WPF callbacks and PowerShell: CI has no coverage for them.
+          $coverageExclusions = '**/Navpaky.App/App.xaml.cs,**/Navpaky.App/Program.cs,**/*.ps1'
+          & $scanner begin /k:"$env:SONAR_PROJECT_KEY" /o:"$env:SONAR_ORGANIZATION" /d:sonar.token=$env:SONAR_TOKEN /d:sonar.cs.vscoveragexml.reportsPaths="$coverageReport" /d:sonar.coverage.exclusions="$coverageExclusions"
           dotnet build Navpaky.slnx -c Release
           # DecisionSpeedTests asserts a wall-clock p99 < 5 ms budget, which fails under
           # dynamic coverage instrumentation on CI VMs; ci.yml runs it uninstrumented.

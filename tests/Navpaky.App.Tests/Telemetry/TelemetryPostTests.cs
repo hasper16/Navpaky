@@ -1,7 +1,9 @@
+using System.IO;
 using System.Net;
 using System.Net.Http;
 using System.Security.Authentication;
 using Navpaky.App.Telemetry;
+using Navpaky.Core.Telemetry;
 using Xunit;
 
 namespace Navpaky.App.Tests.Telemetry {
@@ -65,6 +67,33 @@ namespace Navpaky.App.Tests.Telemetry {
 
       Assert.False(sent);
       Assert.Empty(_recorded);
+    }
+
+    // Spec tray-and-settings "Remove data from this PC": a send that completes after removal
+    // started must not recreate the deleted sent log.
+    [Fact]
+    public async Task SendCompletingAfterRemovalStartsDoesNotRecreateTheSentLog() {
+      DirectoryInfo root = Directory.CreateTempSubdirectory("navpaky-sent-");
+      try {
+        string folder = Path.Join(root.FullName, "Local");
+        var log = new SentLog(folder);
+        using var answered = new ManualResetEventSlim();
+        var handler = new FakeHandler(_ => {
+          answered.Wait();
+          return new HttpResponseMessage(HttpStatusCode.OK);
+        });
+        using var post = new TelemetryPost(handler, log.Append);
+
+        Task<bool> sending = Task.Run(
+            () => post.SendAsync(_endpoint, "{}", CancellationToken.None));
+        log.Close();
+        answered.Set();
+
+        Assert.True(await sending);
+        Assert.False(Directory.Exists(folder));
+      } finally {
+        root.Delete(recursive: true);
+      }
     }
 
     [Fact]

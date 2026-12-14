@@ -5,9 +5,11 @@
 # unit test checks.
 #
 # Usage: pwsh tools/signing/Assert-PackageSigners.ps1 -Package releases/navpaky-app-1.0.0-full.nupkg
+#        pwsh tools/signing/Assert-PackageSigners.ps1 -Package setup/Navpaky-Portable.zip -PortableZip
 param(
   [Parameter(Mandatory)] [string] $Package,
-  [string] $MainExe = 'Navpaky.App.exe'
+  [string] $MainExe = 'Navpaky.App.exe',
+  [switch] $PortableZip
 )
 
 $ErrorActionPreference = 'Stop'
@@ -29,25 +31,45 @@ function Get-Signer([string] $path) {
   }
 
   $chain = [Security.Cryptography.X509Certificates.X509Chain]::new()
-  $chain.ChainPolicy.RevocationMode = 'NoCheck'
-  [void] $chain.Build($signature.SignerCertificate)
-  $issuer = if ($chain.ChainElements.Count -gt 1) { $chain.ChainElements[1].Certificate.Thumbprint } else { '' }
-  return "$($signature.SignerCertificate.Subject)|$issuer"
+  try {
+    $chain.ChainPolicy.RevocationMode = 'NoCheck'
+    [void] $chain.Build($signature.SignerCertificate)
+    $issuer = if ($chain.ChainElements.Count -gt 1) {
+      $chain.ChainElements[1].Certificate.Thumbprint
+    } else {
+      $signature.SignerCertificate.Thumbprint
+    }
+    return "$($signature.SignerCertificate.Subject)|$issuer"
+  } finally {
+    $chain.Dispose()
+  }
 }
 
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $folder = Join-Path ([IO.Path]::GetTempPath()) "navpaky-signers-$([guid]::NewGuid().ToString('N'))"
-[IO.Compression.ZipFile]::ExtractToDirectory((Resolve-Path -LiteralPath $Package).Path, $folder)
 try {
-  $main = Join-Path $folder "lib/app/$MainExe"
-  $ours = if (Test-Path -LiteralPath $main) { Get-Signer $main } else { $null }
+  [IO.Compression.ZipFile]::ExtractToDirectory((Resolve-Path -LiteralPath $Package).Path, $folder)
+  if ($PortableZip) {
+    foreach ($required in @('.portable', 'Navpaky.exe', 'Update.exe', "current/$MainExe")) {
+      if (-not (Test-Path -LiteralPath (Join-Path $folder $required) -PathType Leaf)) {
+        throw "Portable zip is missing $required."
+      }
+    }
+
+    $main = Join-Path $folder "current/$MainExe"
+  } else {
+    $main = Join-Path $folder "lib/app/$MainExe"
+  }
+
+  $ours = if (Test-Path -LiteralPath $main -PathType Leaf) { Get-Signer $main } else { $null }
   if (-not $ours) {
     throw "$MainExe is missing or has no valid signature."
   }
 
   $refused = foreach ($file in Get-ChildItem $folder -Recurse -File -Include *.exe, *.dll) {
     $signer = Get-Signer $file.FullName
-    $isOurs = $file.Name -like 'Navpaky*' -or $file.Name -eq 'Squirrel.exe'
+    $isOurs = $file.Name -like 'Navpaky*' -or $file.Name -eq 'Squirrel.exe' -or
+      ($PortableZip -and $file.Name -eq 'Update.exe')
     if (-not $signer -or ($signer -ne $ours -and ($isOurs -or $signer -notin $thirdParty))) {
       $file.FullName.Substring($folder.Length + 1)
     }
@@ -59,5 +81,7 @@ try {
 
   Write-Output "Every executable and library is signed by the release certificate or a listed publisher."
 } finally {
-  Remove-Item -LiteralPath $folder -Recurse -Force
+  if (Test-Path -LiteralPath $folder) {
+    Remove-Item -LiteralPath $folder -Recurse -Force
+  }
 }
