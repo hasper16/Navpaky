@@ -72,6 +72,20 @@ namespace Navpaky.Win32.Tests.Diagnostics {
       Assert.True(writer.TryStop(_wait));
     }
 
+    // A worker thread that is slow to end may still hand over work after removal stopped the
+    // writer; that work is dropped without an error and creates no file.
+    [Fact]
+    public void WorkAfterTryStopIsDroppedWithoutCreatingFiles() {
+      using var writer = new AnalysisLogWriter(new AnalysisLog(_folder, new ManualTime()));
+      Assert.True(writer.TryStop(_wait));
+
+      writer.UseEnabled(true);
+      writer.Write(_entry);
+      writer.RetryDeletes();
+
+      Assert.False(Directory.Exists(_folder));
+    }
+
     // Holds the writer thread inside a write until the test lets it go.
     private sealed class GatedTime(ManualResetEventSlim released) : TimeProvider {
       public override DateTimeOffset GetUtcNow() {

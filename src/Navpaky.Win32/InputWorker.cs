@@ -465,8 +465,8 @@ namespace Navpaky.Win32 {
     /// Stops the worker and its word-analysis log writer, waiting a bounded time for each.
     /// </summary>
     /// <returns>
-    /// <see langword="true" /> if neither can write any more; <see langword="false" /> if one of
-    /// them is still running.
+    /// <see langword="true" /> if no file can be written any more: the analysis-log writer has
+    /// stopped, even if the worker thread is still ending; otherwise, <see langword="false" />.
     /// </returns>
     public bool TryStop() {
       // Bounded, so quitting Navpaky always works: the thread is a background thread and ends with
@@ -478,13 +478,15 @@ namespace Navpaky.Win32 {
       }
 
       _hook.Dispose();
-      if (!stopped) {
-        return false;
+
+      // The worker thread writes no file itself, so only its writer decides whether files may
+      // still appear; once stopped, the writer drops what a slow-ending thread still hands it.
+      bool analysisStopped = _analysisLog?.TryStop(_stopWait) ?? true;
+      if (stopped) {
+        _signal.Dispose();
+        _started.Dispose();
       }
 
-      bool analysisStopped = _analysisLog?.TryStop(_stopWait) ?? true;
-      _signal.Dispose();
-      _started.Dispose();
       return analysisStopped;
     }
 
