@@ -29,7 +29,7 @@ Shipped libraries and their upstream signatures (NuGet cache, 2026-12-14):
 ## Goals / Non-Goals
 
 **Goals:**
-- Every executable built from Navpaky's source carries the Navpaky publisher's signature in every download: update package, portable zip, `NavpakySetup.exe`, `NavpakySetup.zip` and `navpaky-app-win-Setup.exe`. Velopack's executables carry it too, if SignPath allows it (Q1).
+- Every executable built from Navpaky's source carries the Navpaky publisher's signature in every download: update package, portable zip, `NavpakySetup.exe`, `NavpakySetup.zip` and `navpaky-app-win-Setup.exe`. Velopack's `Setup.exe` carries it too, if SignPath allows it (Q1). Velopack's updater and launcher stay unsigned but are covered by hash (D2).
 - The update check accepts exactly what the release ships and nothing signed by another SignPath Foundation project.
 - As few signing requests per release as the build order allows.
 - The repository meets SignPath Foundation's rules for policy, privacy and roles.
@@ -65,18 +65,23 @@ The .NET runtime keeps Microsoft's signatures, as now. Upstream libraries ship a
 
 `Directory.Build.props` sets `<Product>Navpaky</Product>` for every project. Every publish already passes the tag's version, so all files in a request share one product name and version, as SignPath's metadata restrictions require. Each artifact configuration enforces `product-name` = `Navpaky` and `product-version` = the request's `version` parameter.
 
-Velopack's `Update.exe`, portable launcher `Navpaky.exe` and `Setup.exe` are Velopack's code, not Navpaky's. Under the terms as written, they may not be signed with the Foundation certificate. Leaving them unsigned would undo much of V3: SmartScreen would warn on the portable launcher and on the folder wizard's setup, and IT could not allow the launcher or the updater by publisher. This design therefore plans to sign them, and the owner asks SignPath in the application whether that is allowed (Q1). If SignPath refuses, the change is revised with `/opsx:update` before apply. In that case these files stay unsigned, `Squirrel.exe` goes on the release file list, and the specs drop their signature from "Portable release asset" and "One signed download".
+Velopack's executables are Velopack's code, not Navpaky's, and `vpk pack` 1.2.161 changes two of them while it packs:
+- **Updater** (`Update.exe`, packed as `Squirrel.exe`): `vpk` sets its icon from `--icon`. Its version information still names the product `Velopack` and Velopack's own version.
+- **Launcher stub** (the portable zip's and the install root's `Navpaky.exe`): `vpk` copies the main executable's resources into it.
+
+`vpk` packs both into the update package and `Setup.exe` in the same run. A signature made before `vpk pack` would break when the resources are rewritten. A signature made afterwards would not reach the copies already inside the package and the setup. Only `vpk`'s own signing hook (`--signTemplate`) runs at the right moment, and it runs inside the process, where the GitHub connector's artifact-based origin check cannot reach (D1). The updater's `Velopack` product name would also fail SignPath's product-name restriction. So **the updater and the launcher ship unsigned**, and the release file list covers them by hash (D4). The cost: SmartScreen may warn when a user starts the portable launcher from a downloaded zip, and IT cannot allow these two files by publisher (Q6).
+
+`Setup.exe` is different: it is the outermost file `vpk` writes, so it can be signed after `vpk pack` (request 2). That is allowed only if SignPath accepts signing Velopack's setup code with Navpaky's package inside (Q1), and only if its version information passes the product-name restriction (task 3.1 checks this). If either fails, the change is revised with `/opsx:update` before the workflow task: `Setup.exe` stays unsigned, request 2 goes away, and "One signed download" drops the setup's signature.
 
 ### D3. Three signing requests per release, in build order
 
 Nesting fixes the order: `Setup.exe` contains the update package, and the one-file wizard contains `Setup.exe`. Each signature must exist before its file is wrapped.
 
-1. **Request "binaries"**, after both `dotnet publish` runs and before `vpk pack`. One zip with three folders:
+1. **Request "binaries"**, after both `dotnet publish` runs, the file list (D4) and before the final `vpk pack`. One zip with two folders:
    - `app/`: the app folder's `Navpaky*` files and `Navpaky.Manifest.dll`;
-   - `wizard/`: the folder wizard's `Navpaky*` files;
-   - `velopack/`: `Update.exe` and the launcher stub from the `vpk` tool's vendor folder.
+   - `wizard/`: the folder wizard's `Navpaky*` files.
 
-   `vpk` signs nothing without `--signParams`, and it copies already-signed vendor files unchanged (task 3.1 verifies this; if `vpk` rewrites a file, that file moves to request 2).
+   `vpk` signs nothing without `--signParams`, so the signed files go into the package as they are.
 2. **Request "setup"**, after `vpk pack`: `navpaky-app-win-Setup.exe`. The signed copy replaces the one in `releases/` and becomes the folder wizard's `payload\Setup.exe`.
 3. **Request "wizard"**, after the one-file publish that embeds the signed setup: `NavpakySetup.exe`.
 
@@ -86,7 +91,11 @@ Three requests means three approvals per release, a few minutes apart. Fewer is 
 
 ### D4. Release file list in a signed `Navpaky.Manifest.dll`
 
-After `dotnet publish`, `tools/signing/New-ReleaseFileList.ps1` hashes every `.exe` and `.dll` in the app folder that is neither `Navpaky*` nor validly signed by a `ThirdParty` publisher. It also hashes `Update.exe` when Q1 is answered no. The script writes `release-files.json`: `{ "files": [ { "path": "<relative path>", "sha256": "<hex>" } ] }`.
+The list is built in two passes, because Velopack's rewritten updater and launcher exist only after a pack:
+1. After `dotnet publish`, a first `vpk pack` with the same arguments writes into a scratch folder, with an empty `Navpaky.Manifest.dll`.
+2. `tools/signing/New-ReleaseFileList.ps1` hashes every `.exe` and `.dll` in the app folder that is neither `Navpaky*` nor validly signed by a `ThirdParty` publisher. It adds `Squirrel.exe` from the scratch package, and the portable zip's root `Update.exe` and `Navpaky.exe`.
+
+The final `vpk pack` (after request 1) must reproduce those two Velopack files byte for byte. `Assert-PackageSigners.ps1` checks every listed hash against the final package and portable zip, so any drift fails the release instead of the users' updates (task 3.1 checks the determinism first). The script writes `release-files.json`: `{ "files": [ { "path": "<relative path>", "sha256": "<hex>" } ] }`.
 
 A new resource-only class library, `src/Navpaky.Manifest`, embeds that file as a manifest resource. It is built after the publish with `-p:ReleaseFileList=<path>` and copied into the app folder, so it travels in the update package and the portable zip and is signed in request 1. No other project references it. A build without `ReleaseFileList` embeds an empty list, so the solution still builds.
 
@@ -110,7 +119,7 @@ Alternatives considered:
 
 The product name is what separates Navpaky from every other project signed with the same certificate. SignPath enforces it per project through D2's restrictions, so another project cannot get a file named `Navpaky` signed. A second project actually named Navpaky would be for SignPath to refuse when it registers that project.
 
-The certificate's exact subject and issuer are read from the first signed build, a pre-release tag that installed copies ignore (task 6.2). They are then committed in an ordinary PR before the first real release. SignPath Foundation renews its certificate periodically. A renewal under another CA needs a release that adds that CA first, as `docs/release.md` already says.
+The certificate's exact subject and issuer are read from the first signed build, a pre-release tag that installed copies ignore (task 6.2). They are then committed in an ordinary PR before the first real release. Until then, the Navpaky pair in `Assert-PackageSigners.ps1` is unset, and the gate keeps today's rule: the main executable's own signer is the reference that every `Navpaky*` file must match. Once the pair is set, the gate requires it, and the main executable must match it too. SignPath Foundation renews its certificate periodically. A renewal under another CA needs a release that adds that CA first, as `docs/release.md` already says.
 
 The Debug `--update-pin` path keeps working for local test certificates. Test builds carry the product `Navpaky` too, through `Directory.Build.props`.
 
@@ -154,7 +163,8 @@ New `docs/code-signing-policy.md`, headed "Code signing policy", with:
 - **[Approval latency]** Three approvals per release. A forgotten approval holds the release job, and it times out after one hour per request. → The run summary lists the request links. Re-running the job is safe, because nothing is uploaded before the last check.
 - **[Shared publisher]** Any SignPath Foundation project has the same subject and issuer. → The product-name check (D5), which SignPath enforces per project. IT rules in V4 need the same narrowing (Q6).
 - **[Terms are a draft]** SignPath's terms are marked draft and may change, for example to require signed libraries inside signed packages. → Q1 is asked in writing at application time. The policy doc records the terms' date.
-- **[Velopack's files refused]** If SignPath refuses Q1, the portable launcher and the folder wizard's setup stay unsigned, and SmartScreen warns on them. → The fallback in D2, with a spec revision before apply.
+- **[Unsigned Velopack updater and launcher]** SmartScreen may warn on the portable launcher, and IT cannot allow either file by publisher. → They are covered by hash for updates (D4); V4 describes a hash or path rule for them (Q6). If SignPath refuses Q1, `Setup.exe` joins them (D2 fallback).
+- **[Non-deterministic pack]** If `vpk` writes the updater or launcher differently in the two passes, the listed hashes no longer match. → The release gate compares them and fails before publishing; task 3.1 checks determinism first.
 - **[ReadyToRun determinism]** The file list is hashed after the publish that ships, never from a second publish, so non-deterministic output cannot cause a mismatch.
 - **[Certificate renewal]** A renewal can change the issuing CA, or even the subject text. → The pin lists every CA SignPath announces. A release that adds the new CA ships before the old one expires; `docs/release.md` covers this.
 - **[Revocation]** SignPath may revoke the Foundation certificate for a project's violation. Revocation makes existing signatures `Revoked`, so the update check refuses them, as it should.
@@ -170,9 +180,9 @@ No release exists yet, so no user install has to move. Rollback: revert the work
 
 ## Open Questions
 
-For the owner. Q1 and Q5 must be settled before apply. Q1's "no" answer revises the specs (D2).
+For the owner. Q1 and Q5 must be settled before the workflow task (4.1). Q1's "no" answer revises the specs (D2).
 
-- **Q1.** May Velopack's `Update.exe`, portable launcher `Navpaky.exe` and `Setup.exe` be signed with the Foundation certificate? `vpk` copies them into every Navpaky release, but Velopack's maintainers build them, not this project. Ask SignPath in the application. If the answer is no, D2's fallback applies.
+- **Q1.** May Velopack's `Setup.exe`, with Navpaky's update package inside it, be signed with the Foundation certificate? Velopack's maintainers build the setup code, not this project. Ask SignPath in the application. If the answer is no, D2's fallback applies. The updater and launcher are not asked about: `vpk` rewrites them while it packs, so no outside request could sign them (D2).
 - **Q2.** Who approves signing requests besides the owner? Is three approvals per release (D3) acceptable?
 - **Q3.** The automatic update check is on by default and contacts GitHub without being asked. Is the privacy-policy link plus the Settings switch enough, or should the wizard also offer "Check for updates automatically"?
 - **Q4.** Does the SignPath Foundation project come with a test-signing policy without manual approval that dry runs could use?

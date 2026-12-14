@@ -10,7 +10,7 @@ The Navpaky publisher is a signature that meets all three conditions:
 
 The pin names SignPath Foundation's code-signing certificate (owner decision, 2026-12-14). The product-name condition tells Navpaky's files apart from other projects signed with the same certificate (design D5).
 
-Navpaky's own executable, the updater `Squirrel.exe` and every file whose name starts with `Navpaky` SHALL carry the Navpaky publisher's signature. Any other file SHALL meet one of these conditions:
+Navpaky's own executable and every file whose name starts with `Navpaky` SHALL carry the Navpaky publisher's signature. Any other file, Velopack's updater `Squirrel.exe` included, SHALL meet one of these conditions:
 - it carries the Navpaky publisher's signature;
 - it carries the valid signature of a third-party publisher on a list fixed in the app: the publishers of the .NET runtime and of the libraries Navpaky ships;
 - its SHA-256 hash is on the release file list that `Navpaky.Manifest.dll` in the same package carries.
@@ -30,7 +30,7 @@ Otherwise the update MUST be discarded and an Incident recorded. An all-users in
 - **THEN** the package is applied
 
 #### Scenario: Navpaky file signed by a third party
-- **WHEN** a package's checksum matches and `Squirrel.exe` or a file whose name starts with `Navpaky` carries a valid signature from a listed third-party publisher instead of the Navpaky publisher
+- **WHEN** a package's checksum matches and a file whose name starts with `Navpaky` carries a valid signature from a listed third-party publisher instead of the Navpaky publisher
 - **THEN** the package is discarded and an Incident records the signature failure
 
 #### Scenario: Library signed by an unlisted publisher
@@ -45,12 +45,16 @@ Otherwise the update MUST be discarded and an Incident recorded. An all-users in
 - **WHEN** a package's checksum matches, `Navpaky.Manifest.dll` carries the Navpaky signature, and an unsigned upstream library's SHA-256 hash is on its release file list
 - **THEN** that library passes its signer check
 
+#### Scenario: Velopack's updater on the list
+- **WHEN** a package's checksum matches, `Squirrel.exe` is unsigned and its path and SHA-256 hash are on the release file list of a `Navpaky.Manifest.dll` that carries the Navpaky signature
+- **THEN** `Squirrel.exe` passes its signer check
+
 #### Scenario: Unsigned library not on the list
 - **WHEN** a package's checksum matches and an unsigned library's hash is missing from the release file list, or `Navpaky.Manifest.dll` is missing or does not carry the Navpaky signature
 - **THEN** the package is discarded and an Incident records the signature failure
 
 ### Requirement: Releases carry only listed signers
-A tag release SHALL fail before it publishes anything when an executable or library in its update package or portable zip fails the update check's signer rules. This includes a file that is unsigned and missing from the release file list, and a file signed by a publisher that is neither the Navpaky publisher nor on the app's third-party list. A dependency that is signed by a new publisher, or that is not covered, therefore fails the release, not the users' updates.
+A tag release SHALL fail before it publishes anything when an executable or library in its update package or portable zip fails the update check's signer rules. This includes a `Navpaky*` file without the Navpaky publisher's signature, and any other file that carries no Navpaky or listed third-party signature and whose path and hash are not on the release file list. A dependency that is signed by a new publisher and not on the list therefore fails the release, not the users' updates.
 
 #### Scenario: New dependency with its own publisher
 - **WHEN** a version tag is pushed and the package holds a library signed by a publisher missing from the list and not on the release file list
@@ -61,7 +65,7 @@ A tag release SHALL fail before it publishes anything when an executable or libr
 - **THEN** the release workflow fails and no release is created
 
 ### Requirement: Portable release asset
-Each release SHALL include `Navpaky-Portable.zip`, Velopack's portable package built from the self-contained folder layout. On a tag release, its launcher `Navpaky.exe`, its updater `Update.exe` and its `Navpaky*` binaries SHALL carry valid signatures from the Navpaky publisher. Every other executable and library in it SHALL pass the same signer rules as the update package.
+Each release SHALL include `Navpaky-Portable.zip`, Velopack's portable package built from the self-contained folder layout. On a tag release, its `Navpaky*` binaries in `current` SHALL carry valid signatures from the Navpaky publisher. Velopack's launcher `Navpaky.exe` and updater `Update.exe` at its root SHALL be on the release file list of the zip's `current\Navpaky.Manifest.dll` (design D2: `vpk` rewrites both while packing). Every other executable and library in it SHALL pass the same signer rules as the update package.
 
 #### Scenario: Release includes portable zip
 - **WHEN** a version tag is released
@@ -69,7 +73,7 @@ Each release SHALL include `Navpaky-Portable.zip`, Velopack's portable package b
 - **AND** `Navpaky-Portable.zip` contains `.portable`, `Navpaky.exe`, `Update.exe`, and the `current` folder, all passing the release signer check
 
 #### Scenario: Unsigned or unlisted file in portable zip
-- **WHEN** a tag build produces a `Navpaky-Portable.zip` whose `Navpaky.exe`, `Update.exe`, or `current` binary fails the signer rules
+- **WHEN** a tag build produces a `Navpaky-Portable.zip` whose `Navpaky.exe` or `Update.exe` is missing from the release file list, or whose `current` binary fails the signer rules
 - **THEN** the release workflow fails before publishing
 
 ## ADDED Requirements
@@ -87,5 +91,5 @@ Navpaky's files SHALL be signed only by the release workflow of the project's re
 
 #### Scenario: Only Navpaky's code is signed
 - **WHEN** a release is signed
-- **THEN** its signing requests hold only files built from the project's source, plus any files SignPath has allowed in writing
+- **THEN** its signing requests hold only files built from the project's source, plus Velopack's setup if SignPath has allowed it in writing
 - **AND** upstream libraries and the .NET runtime ship with the signatures their publishers gave them, or unsigned
