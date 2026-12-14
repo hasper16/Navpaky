@@ -212,11 +212,11 @@ When running as a portable build from a folder that is not writable, Settings �
 - **AND** a hint explains that updates are disabled because the portable folder is not writable
 
 ### Requirement: Remove data from this PC
-In a portable run, Settings → General SHALL include a "Remove data from this PC" action. Upon confirmation, Navpaky SHALL stop saving files, remove this copy's autostart entry if present, delete this copy's data in the chosen location while keeping the portable folder itself, and exit without re-creating any deleted files.
+In a portable run, Settings → General SHALL include a "Remove data from this PC" action. Upon confirmation, Navpaky SHALL stop saving files, remove this copy's autostart entry if present, delete the data in this copy's chosen location (with profile storage, folders an installed Navpaky of this user shares) while keeping the portable folder itself, and exit without re-creating any deleted files.
 
 #### Scenario: Confirmed removal with profile storage
 - **WHEN** a portable run stores data in the user profile, has its own autostart entry, and the user confirms "Remove data from this PC"
-- **THEN** `%APPDATA%\Navpaky`, `%LOCALAPPDATA%\Navpaky`, and this copy's startup entry are deleted
+- **THEN** `%APPDATA%\Navpaky`, `%LOCALAPPDATA%\Navpaky` (including any data an installed Navpaky of this user keeps there), and this copy's startup entry are deleted
 - **AND** the portable folder stays intact and Navpaky exits without re-creating those folders
 
 #### Scenario: Confirmed removal with portable folder storage

@@ -90,7 +90,7 @@ The user SHALL be able to reopen the welcome window from the tray menu and the q
 - **THEN** the welcome window opens at step 1 with current settings
 
 ### Requirement: Warn about temporary locations
-When Navpaky runs from a temporary folder, a ZIP preview, or the Downloads folder rather than its installed location, it SHALL warn that it will stop working when that copy is removed and SHALL offer to install it properly.
+When Navpaky runs from a temporary folder, a ZIP preview, or the Downloads folder rather than its installed location, and it is not an unpacked portable copy (requirement "Unpacked portable folder is not temporary"), it SHALL warn that it will stop working when that copy is removed and SHALL offer to install it properly.
 
 #### Scenario: Run from a ZIP preview
 - **WHEN** the user starts Navpaky directly from inside a ZIP file opened in Explorer
