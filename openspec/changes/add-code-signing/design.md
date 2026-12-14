@@ -29,7 +29,7 @@ Shipped libraries and their upstream signatures (NuGet cache, 2026-12-14):
 ## Goals / Non-Goals
 
 **Goals:**
-- Every executable built from Navpaky's source carries the Navpaky publisher's signature in every download: update package, portable zip, `NavpakySetup.exe`, `NavpakySetup.zip` and `navpaky-app-win-Setup.exe`. Velopack's `Setup.exe` carries it too, if SignPath allows it (Q1). Velopack's updater and launcher stay unsigned but are covered by hash (D2).
+- Every executable built from Navpaky's source carries the Navpaky publisher's signature in every download: update package, portable zip, `NavpakySetup.exe`, `NavpakySetup.zip` and `navpaky-app-win-Setup.exe`. So do the three Velopack executables that `vpk` builds into Navpaky (updater, launcher stub, setup), if SignPath consents (Q1).
 - The update check accepts exactly what the release ships and nothing signed by another SignPath Foundation project.
 - As few signing requests per release as the build order allows.
 - The repository meets SignPath Foundation's rules for policy, privacy and roles.
@@ -46,7 +46,7 @@ Shipped libraries and their upstream signatures (NuGet cache, 2026-12-14):
 
 `release.yml` keeps its trigger and its `release` environment. These change:
 - **Removed:** the `VPK_SIGN_PARAMS` secret, the `--signParams` argument and the `signtool` step.
-- **Signing:** each signing request is two steps. `actions/upload-artifact@v7` uploads the unsigned files, then `signpath/github-action-submit-signing-request@v3` sends the request with `wait-for-completion: true` and `output-artifact-directory`. The workflow copies the signed files back in place.
+- **Signing:** each signing request is two workflow steps. `actions/upload-artifact@v7` uploads the unsigned files, then `signpath/github-action-submit-signing-request@v3` sends the request with `wait-for-completion: true` and `output-artifact-directory`. The workflow copies the signed files back in place. Requests 1 and 2 are made while `vpk pack` waits for them (D3).
 - **Secrets and variables:** the only secret is `SIGNPATH_API_TOKEN`, the token of a SignPath submitter user, in the `release` environment. The organization id, project slug and signing-policy slug are environment variables, not secrets.
 - **Wait time:** `wait-for-completion-timeout-in-seconds: 3600` per request (design decision: one hour for an approver to act). A request that is denied or times out fails the job, and nothing is published. The owner re-runs the job after approving.
 - **Permissions:** `actions: read` and `contents: read` for the connector. The release job keeps `contents: write` for the upload.
@@ -54,50 +54,63 @@ Shipped libraries and their upstream signatures (NuGet cache, 2026-12-14):
 - **Dry runs** (`workflow_dispatch`) never enter the environment and send no request. They keep unsigned outputs as today. If SignPath Foundation offers a test-signing policy without approval, dry runs may use it later (Q4). That needs no spec change, because a dry run publishes nothing.
 
 Alternatives considered:
-- `vpk pack --signTemplate` calling SignPath's PowerShell module. This makes one request per `vpk` signing batch, and those requests come from inside a process rather than from a verified GitHub artifact. The GitHub connector's origin check needs the artifact, so this was rejected.
+- `vpk pack --signTemplate` calling SignPath's PowerShell module (`Submit-SigningRequest -WaitForCompletion`) or REST API directly. Rejected. Open Source Code Signing requires a trusted build system ([docs.signpath.io/projects](https://docs.signpath.io/projects), "Trusted build systems"). For GitHub, that is the connector, which takes origin data from GitHub rather than from the build script, and only signs files stored as a workflow artifact ([docs.signpath.io/trusted-build-systems/github](https://docs.signpath.io/trusted-build-systems/github), "Checks performed by SignPath"). The PowerShell module's `-Origin` data is supplied by the script, so it cannot pass that check. A script inside `vpk` could only reach the connector through undocumented paths: exposing the runner's artifact token to a script step, or running the action's code outside the runner. D3 keeps the official action and connector instead.
 - Azure Artifact Signing or an OV certificate: rejected by the owner (cost).
 
-### D2. Sign only Navpaky's own binaries
+### D2. Sign only Navpaky's code, plus Velopack's files that `vpk` builds into Navpaky
 
-The requests contain only files built from this repository. In both wizard builds and the app folder, these are `Navpaky*.exe` and `Navpaky*.dll`, plus the new `Navpaky.Manifest.dll` (D4). Each SignPath artifact configuration lists them by `pe-file-set` include patterns, so a new upstream DLL never slips into a request.
+The requests contain files built from this repository: `Navpaky*.exe` and `Navpaky*.dll` in both wizard builds and the app folder, plus the new `Navpaky.Manifest.dll` (D4). They also contain three Velopack files that `vpk pack` rewrites into Navpaky-specific files:
+
+| File | What `vpk` 1.2.161 does to it | Version information after `vpk` |
+|---|---|---|
+| Updater `Update.exe`, packed as `Squirrel.exe` | sets the icon from `--icon` (`WindowsPackCommandRunner.cs` 77–84) | product `Velopack`, Velopack's version (`src/bins/build.rs` 17–23) |
+| Launcher stub, the portable zip's and install root's `Navpaky.exe` | copies the main executable's resources into Velopack's stub (`WindowsPackCommandRunner.cs` 86–93, 296–306) | Navpaky's: product `Navpaky`, release version |
+| `Setup.exe` | rewrites its version information from the package, sets the icon and appends the package (`WindowsPackCommandRunner.cs` 213–226, `ResourceEdit.SetVersionInfo`) | product = `--packTitle` `Navpaky`, release version |
+
+Under SignPath Foundation's "own binaries only" rule they are upstream code, so signing them needs SignPath's written consent (Q1). The updater also fails the product-name restriction as `vpk` leaves it (Q1b). Each artifact configuration lists its files by `pe-file-set` include patterns (`Navpaky*`, `Squirrel.exe`, `*_ExecutionStub.exe`, `*-Setup.exe`), so a new upstream DLL never slips into a request.
 
 The .NET runtime keeps Microsoft's signatures, as now. Upstream libraries ship as published: unsigned, because ReadyToRun strips a signature and some never had one. The update check covers them by hash (D4).
 
-`Directory.Build.props` sets `<Product>Navpaky</Product>` for every project. Every publish already passes the tag's version, so all files in a request share one product name and version, as SignPath's metadata restrictions require. Each artifact configuration enforces `product-name` = `Navpaky` and `product-version` = the request's `version` parameter.
+`Directory.Build.props` sets `<Product>Navpaky</Product>` for every project. Every publish already passes the tag's version, so all of Navpaky's files share one product name and version, as SignPath's metadata restrictions require. Each artifact configuration enforces `product-name` = `Navpaky` and `product-version` = the request's `version` parameter. For `Squirrel.exe` it enforces what Q1b settles.
 
-Velopack's executables are Velopack's code, not Navpaky's, and `vpk pack` 1.2.161 changes two of them while it packs:
-- **Updater** (`Update.exe`, packed as `Squirrel.exe`): `vpk` sets its icon from `--icon`. Its version information still names the product `Velopack` and Velopack's own version.
-- **Launcher stub** (the portable zip's and the install root's `Navpaky.exe`): `vpk` copies the main executable's resources into it.
+**Fallback, if SignPath refuses Q1** (revised with `/opsx:update` before task 4.1): the three Velopack files ship unsigned. A scratch `vpk pack` produces the updater and launcher so that their hashes go on the release file list. The specs drop their signatures from "Only authentic updates are applied", "Portable release asset" and "One signed download". The cost is large for V1, V3 and V4: AppLocker and WDAC policies that allow by publisher block unsigned executables, hash rules change with every release, and SmartScreen may warn on the portable launcher.
 
-`vpk` packs both into the update package and `Setup.exe` in the same run. A signature made before `vpk pack` would break when the resources are rewritten. A signature made afterwards would not reach the copies already inside the package and the setup. Only `vpk`'s own signing hook (`--signTemplate`) runs at the right moment, and it runs inside the process, where the GitHub connector's artifact-based origin check cannot reach (D1). The updater's `Velopack` product name would also fail SignPath's product-name restriction. So **the updater and the launcher ship unsigned**, and the release file list covers them by hash (D4). The cost: SmartScreen may warn when a user starts the portable launcher from a downloaded zip, and IT cannot allow these two files by publisher (Q6).
+### D3. Three signing requests per release; `vpk` waits for the first two
 
-`Setup.exe` is different: it is the outermost file `vpk` writes, so it can be signed after `vpk pack` (request 2). That is allowed only if SignPath accepts signing Velopack's setup code with Navpaky's package inside (Q1), and only if its version information passes the product-name restriction (task 3.1 checks this). If either fails, the change is revised with `/opsx:update` before the workflow task: `Setup.exe` stays unsigned, request 2 goes away, and "One signed download" drops the setup's signature.
+Nesting fixes the order, and `vpk pack` does the nesting itself. In one run it:
+1. rewrites the updater and creates the launcher stub;
+2. calls its signing hook once for every unsigned PE file in the pack folder;
+3. builds the update package and portable zip;
+4. writes `Setup.exe` around the package and calls the hook again for `Setup.exe` (`PackageBuilder.cs` 113–161; `WindowsPackCommandRunner.cs` 21–31, 207–256).
 
-### D3. Three signing requests per release, in build order
+The hook skips files Windows already trusts (`CodeSign.ShouldSign`), so the runtime's Microsoft files never reach it. With `--signTemplate "<script> {{file...}}"` and `--signParallel 1000`, each call passes every file in one batch (`CodeSign.Sign` 84–110). A pack therefore makes exactly two hook calls. `--signExclude` names every file that is neither `Navpaky*`, `Squirrel.exe` nor the stub, so upstream libraries never reach the hook.
 
-Nesting fixes the order: `Setup.exe` contains the update package, and the one-file wizard contains `Setup.exe`. Each signature must exist before its file is wrapped.
+The hook cannot send a verified request itself (D1), so the workflow relays it:
+- The step "Pack" starts `vpk pack` in the background and writes its exit code to a file when it ends.
+- `tools/signing/Request-Signing.ps1`, the template script, copies the files it is given to `sign-queue/<n>/in/` and writes `sign-queue/<n>/ready`. It then waits for `sign-queue/<n>/done`, copies the signed files back over the originals, and exits 0. It exits non-zero if `done` does not appear within 70 minutes, or if the files come back unsigned.
+- For each of requests 1 and 2, the workflow waits for `ready` (or for `vpk` to fail), then uploads `sign-queue/<n>/in/` with `actions/upload-artifact`, runs the SignPath action into `sign-queue/<n>/out/`, and writes `done`.
+- A last step waits for `vpk` and fails the job on a non-zero exit code.
 
-1. **Request "binaries"**, after both `dotnet publish` runs, the file list (D4) and before the final `vpk pack`. One zip with two folders:
-   - `app/`: the app folder's `Navpaky*` files and `Navpaky.Manifest.dll`;
-   - `wizard/`: the folder wizard's `Navpaky*` files.
+A `vpk` that makes a third hook call, or fewer than two, fails the run: the template script refuses `n > 2`, and the relay steps time out. This catches a `vpk` upgrade that changes the batching.
 
-   `vpk` signs nothing without `--signParams`, so the signed files go into the package as they are.
-2. **Request "setup"**, after `vpk pack`: `navpaky-app-win-Setup.exe`. The signed copy replaces the one in `releases/` and becomes the folder wizard's `payload\Setup.exe`.
-3. **Request "wizard"**, after the one-file publish that embeds the signed setup: `NavpakySetup.exe`.
+The three requests:
+1. **"pack"**, the first hook call: the app folder's `Navpaky*` files and `Navpaky.Manifest.dll`, `Squirrel.exe` and the launcher stub.
+2. **"setup"**, the second hook call: `navpaky-app-win-Setup.exe`. The signed file stays in `releases/` and becomes the folder wizard's `payload\Setup.exe`.
+3. **"wizard"**, after `vpk pack` and the one-file publish that embeds the signed setup: `NavpakySetup.exe` plus the folder wizard's `Navpaky*` files, in one zip.
 
-Three requests means three approvals per release, a few minutes apart. Fewer is not possible without dropping a signature the specs require: no SignPath container type can deep-sign a .NET single-file bundle or Velopack's setup. The approver gets one email per request. The run summary lists the three requests in order, with each request's web URL from the action's output.
+Three requests means three approvals per release, a few minutes apart. Fewer is not possible: the package must be signed inside before `Setup.exe` wraps it, and `Setup.exe` must be signed before the one-file wizard embeds it. No SignPath container type can deep-sign a .NET single-file bundle or Velopack's setup. The run summary lists each request's web URL from the action's output.
 
-`Assert-PackageSigners.ps1` runs after request 1 on the update package and the portable zip. After request 3, a check covers both wizards and the setup. A failure stops the run before anything is uploaded.
+`Assert-PackageSigners.ps1` runs after `vpk` ends, on the update package and the portable zip. After request 3, a check covers both wizards and the setup. A failure stops the run before anything is uploaded.
+
+Alternatives considered:
+- Sign Navpaky's files before `vpk pack`, then `Setup.exe` after it, without the hook. Rejected: no outside request can sign the updater and stub. `vpk` rewrites them and packs them in the same run, so a signature made before is broken, and one made after does not reach their copies inside the package and setup.
+- The e5b87f3 design: ship the updater and stub unsigned, covered by hash. Kept only as the Q1 fallback (D2).
 
 ### D4. Release file list in a signed `Navpaky.Manifest.dll`
 
-The list is built in two passes, because Velopack's rewritten updater and launcher exist only after a pack:
-1. After `dotnet publish`, a first `vpk pack` with the same arguments writes into a scratch folder, with an empty `Navpaky.Manifest.dll`.
-2. `tools/signing/New-ReleaseFileList.ps1` hashes every `.exe` and `.dll` in the app folder that is neither `Navpaky*` nor validly signed by a `ThirdParty` publisher. It adds `Squirrel.exe` from the scratch package, and the portable zip's root `Update.exe` and `Navpaky.exe`.
+After `dotnet publish`, `tools/signing/New-ReleaseFileList.ps1` hashes every `.exe` and `.dll` in the app folder that is neither `Navpaky*` nor validly signed by a `ThirdParty` publisher. These are the upstream libraries. The script writes `release-files.json`: `{ "files": [ { "path": "<relative path>", "sha256": "<hex>" } ] }`.
 
-The final `vpk pack` (after request 1) must reproduce those two Velopack files byte for byte. `Assert-PackageSigners.ps1` checks every listed hash against the final package and portable zip, so any drift fails the release instead of the users' updates (task 3.1 checks the determinism first). The script writes `release-files.json`: `{ "files": [ { "path": "<relative path>", "sha256": "<hex>" } ] }`.
-
-A new resource-only class library, `src/Navpaky.Manifest`, embeds that file as a manifest resource. It is built after the publish with `-p:ReleaseFileList=<path>` and copied into the app folder, so it travels in the update package and the portable zip and is signed in request 1. No other project references it. A build without `ReleaseFileList` embeds an empty list, so the solution still builds.
+A new resource-only class library, `src/Navpaky.Manifest`, embeds that file as a manifest resource. It is built after the publish with `-p:ReleaseFileList=<path>` and copied into the app folder before `vpk pack`, so it travels in the update package and the portable zip and is signed in request 1. No other project references it. A build without `ReleaseFileList` embeds an empty list, so the solution still builds.
 
 The update check (`PackageSignature.Verify`, on the update worker thread that already runs it) reads `Navpaky.Manifest.dll` from the package. It requires the Navpaky pin on that file first, then reads the resource with `System.Reflection.Metadata` (`PEReader`, `GetManifestResource`). That reads metadata only and loads no code. A file that has no allowed signature passes when its relative path and SHA-256 hash match an entry. A missing, unsigned or unreadable manifest gives `NotSigned` for every file that depended on it.
 
@@ -163,8 +176,8 @@ New `docs/code-signing-policy.md`, headed "Code signing policy", with:
 - **[Approval latency]** Three approvals per release. A forgotten approval holds the release job, and it times out after one hour per request. → The run summary lists the request links. Re-running the job is safe, because nothing is uploaded before the last check.
 - **[Shared publisher]** Any SignPath Foundation project has the same subject and issuer. → The product-name check (D5), which SignPath enforces per project. IT rules in V4 need the same narrowing (Q6).
 - **[Terms are a draft]** SignPath's terms are marked draft and may change, for example to require signed libraries inside signed packages. → Q1 is asked in writing at application time. The policy doc records the terms' date.
-- **[Unsigned Velopack updater and launcher]** SmartScreen may warn on the portable launcher, and IT cannot allow either file by publisher. → They are covered by hash for updates (D4); V4 describes a hash or path rule for them (Q6). If SignPath refuses Q1, `Setup.exe` joins them (D2 fallback).
-- **[Non-deterministic pack]** If `vpk` writes the updater or launcher differently in the two passes, the listed hashes no longer match. → The release gate compares them and fails before publishing; task 3.1 checks determinism first.
+- **[Relay between `vpk` and the workflow]** `vpk` waits in the background while workflow steps make requests 1 and 2. A hung relay could hold the job. → Every wait has a timeout (70 minutes in the script, a matching one in each relay step), and the job's `timeout-minutes` bounds the whole run. The script refuses a third call, so a `vpk` upgrade that changes batching fails loudly.
+- **[Velopack files refused]** If SignPath refuses Q1, the D2 fallback leaves Velopack's three executables unsigned, and publisher-based AppLocker and WDAC rules block them. → Ask early, in the application; V4 must then describe hash or path rules for them (Q6).
 - **[ReadyToRun determinism]** The file list is hashed after the publish that ships, never from a second publish, so non-deterministic output cannot cause a mismatch.
 - **[Certificate renewal]** A renewal can change the issuing CA, or even the subject text. → The pin lists every CA SignPath announces. A release that adds the new CA ships before the old one expires; `docs/release.md` covers this.
 - **[Revocation]** SignPath may revoke the Foundation certificate for a project's violation. Revocation makes existing signatures `Revoked`, so the update check refuses them, as it should.
@@ -180,9 +193,10 @@ No release exists yet, so no user install has to move. Rollback: revert the work
 
 ## Open Questions
 
-For the owner. Q1 and Q5 must be settled before the workflow task (4.1). Q1's "no" answer revises the specs (D2).
+For the owner. Q1 and Q5 must be settled before the workflow task (4.1). Q1's "no" answer revises the specs (D2 fallback).
 
-- **Q1.** May Velopack's `Setup.exe`, with Navpaky's update package inside it, be signed with the Foundation certificate? Velopack's maintainers build the setup code, not this project. Ask SignPath in the application. If the answer is no, D2's fallback applies. The updater and launcher are not asked about: `vpk` rewrites them while it packs, so no outside request could sign them (D2).
+- **Q1.** May the three Velopack executables that `vpk` builds into each Navpaky release be signed with the Foundation certificate? They are the updater (`Squirrel.exe`/`Update.exe`), the launcher stub (`Navpaky.exe`, carrying Navpaky's resources) and `Setup.exe` (carrying Navpaky's version information and package). Velopack's maintainers write their code, not this project. Ask SignPath in writing in the application. A "no" applies the D2 fallback.
+- **Q1b.** If Q1 is "yes": the updater's version information says product `Velopack` and Velopack's version, while SignPath's restriction expects the project name. May its artifact-configuration entry accept that? Or must the template script rewrite the updater's version information to `Navpaky` and the release version before the request (Win32 `UpdateResource`, as `vpk` itself does for the icon)?
 - **Q2.** Who approves signing requests besides the owner? Is three approvals per release (D3) acceptable?
 - **Q3.** The automatic update check is on by default and contacts GitHub without being asked. Is the privacy-policy link plus the Settings switch enough, or should the wizard also offer "Check for updates automatically"?
 - **Q4.** Does the SignPath Foundation project come with a test-signing policy without manual approval that dry runs could use?
