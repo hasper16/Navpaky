@@ -6,7 +6,7 @@ Navpaky SHALL read update feeds only over HTTPS from the project's GitHub Releas
 The Navpaky publisher is a signature that meets all three conditions:
 - Windows trusts it;
 - its certificate subject and issuing CA match the pin fixed in the app;
-- the file's version information names the product `Navpaky`.
+- the file's version information names the product `Navpaky`. The one exception is Velopack's updater, `Squirrel.exe` in a package and `Update.exe` in the portable zip: it names the product `Velopack`, exactly as Velopack ships it, and only under one of those two file names.
 
 The pin names SignPath Foundation's code-signing certificate (owner decision, 2026-12-14). The product-name condition tells Navpaky's files apart from other projects signed with the same certificate (design D5).
 
@@ -39,6 +39,10 @@ Otherwise the update MUST be discarded and an Incident recorded. An all-users in
 
 #### Scenario: Another project signed by the same certificate
 - **WHEN** a package's checksum matches and its main executable carries a valid SignPath Foundation signature whose version information names a product other than `Navpaky`
+- **THEN** the package is discarded and an Incident records the signature failure
+
+#### Scenario: Velopack product name on another file
+- **WHEN** a package's checksum matches and a file other than `Squirrel.exe` carries a valid SignPath Foundation signature whose version information names the product `Velopack`
 - **THEN** the package is discarded and an Incident records the signature failure
 
 #### Scenario: Unsigned upstream library on the release file list
