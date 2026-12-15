@@ -147,7 +147,7 @@ The no-transfer sentence is not true for Navpaky. The automatic update check is 
 Each SignPath condition and how Navpaky meets it:
 - **Describe the data in a privacy policy:** `docs/privacy.md`, which already covers crash reports, Usage Digest, setup signal and email sign-up, plus the new update-check section.
 - **Show the policy at install:** a link on the wizard's Licence page (new install-wizard requirement). Installs without the wizard get the link in the welcome window (new onboarding requirement).
-- **Let the user turn it off:** telemetry is off until the user turns it on, and each part can be turned off later in Settings. Automatic update checks can be turned off in Settings. Whether the wizard should offer that switch as well is Q3.
+- **Let the user turn it off:** telemetry is off until the user turns it on, and each part can be turned off later in Settings. Automatic update checks can be turned off in Settings. The wizard also offers it, on by default (Q3, answered). Installs without the wizard (portable zip, plain setup) get the same switch on the welcome window's last step, like the wizard's other choices (onboarding "Main choices up front").
 
 The link opens the policy on the project's GitHub page (`https://github.com/hasper16/Navpaky/blob/main/docs/privacy.md`) with `Process.Start` and `UseShellExecute = true`, on the UI thread. This is the same way the app already opens links.
 
@@ -157,7 +157,7 @@ New `docs/code-signing-policy.md`, headed "Code signing policy", with:
 - **Attribution:** "Free code signing provided by SignPath.io, certificate by SignPath Foundation", linking https://about.signpath.io and https://signpath.org.
 - **Team roles:**
   - committers and reviewers: the repository owner, linking the repository's collaborators;
-  - approvers: the people the owner names (Q2).
+  - approvers: the owner only (Q2).
   - The section also says how changes reach `main`: pull requests only, with required checks and review (Q5).
 - **What is signed:** only files built from this repository (D2). Upstream libraries are listed by name and shipped as their publishers released them. The release file list makes them verifiable (D4).
 - **Privacy:** a link to `docs/privacy.md`, and the third-party services whose policies apply (GitHub for releases and update checks, Sentry for crash reports).
@@ -193,14 +193,14 @@ No release exists yet, so no user install has to move. Rollback: revert the work
 
 ## Open Questions
 
-For the owner. Q1 and Q5 must be settled before the workflow task (4.1). Q1's "no" answer revises the specs (D2 fallback).
+For the owner. Q2, Q3 and Q6 are answered; Q1, Q1b and Q4 wait for SignPath's reply; Q5 waits for the owner. Q1 and Q5 must be settled before the workflow task (4.1). Q1's "no" answer revises the specs (D2 fallback).
 
 - **Q1.** May the three Velopack executables that `vpk` builds into each Navpaky release be signed with the Foundation certificate? They are the updater (`Squirrel.exe`/`Update.exe`), the launcher stub (`Navpaky.exe`, carrying Navpaky's resources) and `Setup.exe` (carrying Navpaky's version information and package). Velopack's maintainers write their code, not this project. Ask SignPath in writing in the application. A "no" applies the D2 fallback.
 - **Q1b.** How should the updater (product `Velopack` in its version information) meet SignPath's metadata restriction? Ask SignPath with Q1.
   - **Option A (first choice):** `pack.xml` gives `Squirrel.exe` its own entry, restricted to product `Velopack` and that exact file name, while every other file keeps `Navpaky`. The update check accepts `Velopack` only on that file name (D5). If SignPath accepts per-file restrictions inside one artifact configuration, there are still three requests. If it requires a separate artifact configuration, the hook splits its first call into two requests (`pack` and `updater`), so four approvals per release.
   - **Option B (only with SignPath's written yes):** the hook rewrites the updater's version information to product `Navpaky` and the release version before the request, with Win32 `UpdateResource`, keeping Velopack's company and copyright strings. Then no exception is needed anywhere. Without that written yes, B is not built.
-- **Q2.** Who approves signing requests besides the owner? Is three approvals per release (D3) acceptable?
-- **Q3.** The automatic update check is on by default and contacts GitHub without being asked. Is the privacy-policy link plus the Settings switch enough, or should the wizard also offer "Check for updates automatically"?
+- **Q2 (answered 2026-12-15).** Only the owner approves signing requests. Three approvals per release are acceptable, or four if SignPath needs a separate updater configuration (Q1b, option A).
+- **Q3 (answered 2026-12-15).** The install wizard's Options page gets "Check for updates automatically", on by default, in addition to the privacy link and the Settings switch. Specified in install-wizard "Install options" and "Choices reach the app", and in auto-update "Automatic update checks".
 - **Q4.** Does the SignPath Foundation project come with a test-signing policy without manual approval that dry runs could use?
-- **Q5.** AI coding agents write most changes, and the orchestrator session merges PRs under the owner's account after automated reviews. How should the code signing policy describe this, given SignPath's roles (committers, reviewers, approvers)? Should merges need the owner's own review from now on?
-- **Q6 (V4, not decided here).** The publisher shown to IT is SignPath Foundation, shared with every project in the programme. An AppLocker publisher rule can narrow it to the product name `NAVPAKY` (and file name). A WDAC signer rule trusts every Foundation-signed program unless it is combined with file attributes. V4's IT page must describe a narrowed rule, and the owner may want to weigh this against V4's goals.
+- **Q5.** AI coding agents write most changes, and the orchestrator session merges PRs under the owner's account after automated reviews. How should the code signing policy describe this, given SignPath's roles (committers, reviewers, approvers)? Should merges need the owner's own review from now on? Still open (2026-12-15): the owner rejected the first proposal (an honest note on AI authorship, orchestrator merges, the owner approving each signing request, no owner review per PR); the owner's own answer is pending.
+- **Q6 (deferred to V4, owner 2026-12-15).** The publisher shown to IT is SignPath Foundation, shared with every project in the programme. An AppLocker publisher rule can narrow it to the product name `NAVPAKY` (and file name). A WDAC signer rule trusts every Foundation-signed program unless it is combined with file attributes. V4's IT page must describe a narrowed rule, and the owner may want to weigh this against V4's goals.

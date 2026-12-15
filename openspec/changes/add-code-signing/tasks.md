@@ -4,13 +4,13 @@ Tasks marked **(owner)** need the owner's own accounts, MFA or judgement. Agents
 
 ## 1. SignPath setup (owner)
 
-- [ ] 1.1 **(owner)** Answer Q1, Q1b, Q2 and Q5 in `design.md` before task 4.1. Ask SignPath Q1 and Q1b in writing in the application. If Q1 is "no", run `/opsx:update add-code-signing` (D2 fallback) before task 4.1. Verify: the answers are recorded in `design.md`'s Open Questions.
+- [ ] 1.1 **(owner)** Answer Q1, Q1b and Q5 in `design.md` before task 4.1 (Q2, Q3 and Q6 were answered on 2026-12-15). Ask SignPath Q1 and Q1b in writing in the application. If Q1 is "no", run `/opsx:update add-code-signing` (D2 fallback) before task 4.1. Verify: the answers are recorded in `design.md`'s Open Questions.
 - [ ] 1.2 **(owner)** Turn on MFA for GitHub and apply to SignPath Foundation at signpath.org for `hasper16/Navpaky`. Verify: SignPath's acceptance message.
 - [ ] 1.3 **(owner)** Set up the SignPath project. Verify: the project page lists the GitHub trusted build system, the three artifact configurations and the release policy with its approvers.
   - Turn on MFA for every SignPath team member.
   - Create the project and link the GitHub trusted build system.
   - Upload the three artifact configurations from `.signpath/artifact-configurations/` (task 3.2).
-  - Create the release signing policy with manual approval, and name the approvers (Q2).
+  - Create the release signing policy with manual approval, with the owner as the only approver (Q2).
   - Create a submitter user with an API token.
 - [ ] 1.4 **(owner)** In the `release` environment:
   - add the secret `SIGNPATH_API_TOKEN`;
@@ -60,6 +60,8 @@ Tasks marked **(owner)** need the owner's own accounts, MFA or judgement. Agents
 
 - [ ] 5.1 Wizard Licence page: add a "Privacy policy" link under the licence text that opens the policy URL through the existing link opener. Add the string in en/uk/ru. Write a test first in `tests/Navpaky.Setup.Tests`: the command opens the fixed URL, and Next depends only on the check box. Verify: the tests pass; the visual check goes to `deferred-by-hand.md`.
 - [ ] 5.2 Welcome window: add a "Privacy policy" link shown on every step from step 1, and next to the telemetry switch on the last step, with strings in en/uk/ru. Write tests first: the link is present on step 1, and the command opens the URL and leaves both consents and the current step unchanged. Verify: `dotnet test` passes; the visual check goes to `deferred-by-hand.md`.
+- [ ] 5.4 Wizard Options page: add "Check for updates automatically", on by default, preset from kept data after "Use previous settings", with a hint and strings in en/uk/ru. The install hook applies it with the other choices, before Done (Q3). Write tests first in `tests/Navpaky.Setup.Tests` (default on, kept value preset, choice carried in the hand-off) and in the app's choice-reading tests (an off choice turns `AutoCheckForUpdates` off before the first start). Verify: `dotnet test` passes; the visual check goes to `deferred-by-hand.md`.
+- [ ] 5.5 Welcome window, installs without the wizard: step 3 offers "Check for updates automatically", on by default, beside launch at sign-in and the shortcut; it is hidden after a wizard install. Write tests first: shown without the wizard, hidden with it, and turning it off sets `AutoCheckForUpdates` off. Verify: `dotnet test` passes.
 - [ ] 5.3 `docs/privacy.md`: add an "Update checks" section (endpoint, frequency, request contents, the Settings switch) and the third-party policies (GitHub, Sentry). Verify: every network request made in `src/` (grep `HttpClient`, `Sentry`, `UpdateManager`) is described in the document.
 
 ## 6. Docs and the first signed build

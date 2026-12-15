@@ -1,5 +1,22 @@
 ## MODIFIED Requirements
 
+### Requirement: Automatic update checks
+When automatic checks are on, Navpaky SHALL check for updates at start and every 24 hours (design decision). Automatic checks are on by default. The install wizard SHALL let the user choose them (owner decision, 2026-12-15; see install-wizard "Install options"), and Settings SHALL let the user change them at any time. The tray menu item "Check for updates" SHALL check immediately and report the result, whatever the setting. An install for one user SHALL download a newer version. An all-users install SHALL only check (see "Updates of an all-users install").
+
+#### Scenario: No update
+- **WHEN** the user selects "Check for updates" and Navpaky is current
+- **THEN** Navpaky says it is up to date
+
+#### Scenario: Update available
+- **WHEN** a newer version exists and Navpaky is installed for one user
+- **THEN** Navpaky downloads it in the background and offers "Restart to update"
+
+#### Scenario: Automatic checks off
+- **WHEN** automatic update checks are off, whether turned off in the wizard or in Settings
+- **THEN** Navpaky makes no update request at start or every 24 hours
+- **AND** "Check for updates" in the tray menu still checks when the user selects it
+
+
 ### Requirement: Only authentic updates are applied
 Navpaky SHALL read update feeds only over HTTPS from the project's GitHub Releases, fixed in the app. An install that updates in the app SHALL download packages only from there in the same way. It SHALL apply a package only if the package's checksum matches the feed and every executable and library in the package passes the signer rules below.
 

@@ -16,6 +16,48 @@ Each release SHALL offer `NavpakySetup.exe` as the one-file installer download, 
 - **WHEN** a version tag is released
 - **THEN** the setup inside `NavpakySetup.exe` is the same signed file as the setup in `NavpakySetup.zip` and in the release's `navpaky-app-win-Setup.exe`
 
+### Requirement: Install options
+The Options page SHALL offer:
+- "Start Navpaky when I sign in to Windows", on by default;
+- "Create a desktop shortcut", off by default (owner decision). The hint says Navpaky is always in the Start menu and the tray;
+- "Check for updates automatically", on by default (owner decision, 2026-12-15). The hint says Navpaky then asks the project's GitHub page for new versions, and that the privacy policy says what that request contains.
+
+After "Use previous settings", all three SHALL be preset from the kept data and show what they were before.
+
+#### Scenario: Defaults
+- **WHEN** a new user reaches the Options page
+- **THEN** launch at sign-in is on, the desktop shortcut is off and automatic update checks are on
+
+#### Scenario: Shortcut chosen
+- **WHEN** the user turns the desktop shortcut on and finishes the install
+- **THEN** the user's desktop has a Navpaky shortcut that starts Navpaky
+
+#### Scenario: Sign-in applied without starting
+- **WHEN** the user keeps launch at sign-in on and unchecks "Start Navpaky now" on the Done page
+- **THEN** Navpaky starts at the user's next sign-in
+
+#### Scenario: Update checks turned off in the wizard
+- **WHEN** the user turns "Check for updates automatically" off and finishes the install
+- **THEN** Navpaky makes no automatic update check, and Settings shows automatic update checks as off
+
+#### Scenario: Previous update-check choice kept
+- **WHEN** the user had turned automatic update checks off, reinstalls and chooses "Use previous settings"
+- **THEN** "Check for updates automatically" on the Options page is off
+
+### Requirement: Choices reach the app
+The wizard's choices SHALL take effect even when Navpaky is not started after the install:
+- the interface language;
+- launch at sign-in;
+- the desktop shortcut;
+- automatic update checks;
+- keep or start fresh.
+
+They SHALL be applied when the install completes, before the wizard reports Done. The choices contain no typed text.
+
+#### Scenario: Not started after install
+- **WHEN** the user unchecks "Start Navpaky now" and finishes
+- **THEN** the chosen interface language, launch at sign-in, desktop shortcut and automatic update checks are already in effect
+
 ## ADDED Requirements
 
 ### Requirement: Privacy policy on the Licence page

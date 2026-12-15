@@ -16,16 +16,15 @@ Navpaky has no real code-signing certificate yet. `NavpakyPublisher.Pin` is `Pub
 - **Only Navpaky's own code gets Navpaky's signature.** SignPath Foundation's terms allow a project to sign only binaries built from its own source. Upstream libraries (H.NotifyIcon, Sentry, Velopack, WPF-UI) are not signed upstream, and the .NET runtime is signed by Microsoft; both kinds ship as they are. A **release file list** carries the SHA-256 hash of every shipped file that has no allowed signature. The list is built into the signed `Navpaky.Manifest.dll`, so it is covered by Navpaky's signature.
 - **The publisher pin becomes SignPath Foundation plus the product name.** Every SignPath Foundation project shares one certificate. The update check therefore also requires the file's product name to be `Navpaky`, which SignPath enforces for this project's signing requests (design D5).
 - **The update check accepts listed hashes.** An executable or library that carries no allowed signature passes only if its hash is on the release file list in the package's `Navpaky.Manifest.dll`, which must itself carry the Navpaky signature. Everything else is refused as before (**BREAKING** for packages signed with the old test pin, which no release ever used).
-- **Privacy, as SignPath's policy requires.** The wizard's Licence page and the welcome window link the privacy policy. `docs/privacy.md` adds the update check and what it sends.
+- **Privacy, as SignPath's policy requires.** The wizard's Licence page and the welcome window link the privacy policy. `docs/privacy.md` adds the update check and what it sends. The wizard's Options page gets "Check for updates automatically", on by default; installs without the wizard get it on the welcome window (owner decision, 2026-12-15).
 - **Code signing policy.** A new `docs/code-signing-policy.md` names team roles and approvers, links the privacy policy, and carries SignPath's attribution line. `README.md`, the release notes and `docs/release.md` link to it.
 - **Lab and dry runs stay unsigned.** The expired lab test certificates are not renewed. The Debug `--update-pin` path for local test certificates stays.
 - **Owner tasks:**
   - apply to SignPath Foundation;
   - turn on MFA;
   - create the SignPath project, its artifact configurations and its signing policy;
-  - choose approvers;
   - add the API token to the `release` environment;
-  - approve each release's signing requests.
+  - approve each release's signing requests (the owner is the only approver, 2026-12-15).
 
 ## Capabilities
 
@@ -36,14 +35,18 @@ None.
 ### Modified Capabilities
 
 - `auto-update`:
+  - "Automatic update checks": the wizard and the welcome window set them; turning them off stops every automatic request.
   - "Only authentic updates are applied": the Navpaky publisher is the pinned SignPath Foundation certificate with product name `Navpaky`; a file that carries no allowed signature passes only when its hash is on the signed release file list.
   - "Releases carry only listed signers": an unsigned file must be on that list.
   - "Portable release asset": the portable zip follows the same rules.
   - New: releases are signed only by the release workflow, after an approver's approval.
 - `install-wizard`:
   - "One signed download": the wizards and the setup carry the Navpaky publisher's signature as now defined.
+  - "Install options" and "Choices reach the app": a new "Check for updates automatically" option.
   - New: the Licence page links the privacy policy.
-- `onboarding`: new: the welcome window links the privacy policy next to the telemetry switch.
+- `onboarding`:
+  - new: the welcome window links the privacy policy from its first step;
+  - "Main choices up front": installs without the wizard get the update-check switch.
 
 ## Impact
 
