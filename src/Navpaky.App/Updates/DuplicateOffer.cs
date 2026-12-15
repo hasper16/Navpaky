@@ -77,6 +77,7 @@ namespace Navpaky.App.Updates {
         // it, so it never counts as an answer.
         _post(() => Answer(pair, agreed));
       } catch (Exception e) {
+        // Best effort: a failed offer must never stop Navpaky; the install stays as it is.
         Trace.WriteLine($"Navpaky could not offer to remove an install: {e.GetType().Name}");
       }
     }

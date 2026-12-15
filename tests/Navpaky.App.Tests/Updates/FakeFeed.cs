@@ -6,7 +6,8 @@ using Velopack.Logging;
 using Velopack.Sources;
 
 namespace Navpaky.App.Tests.Updates {
-  // A release feed and an installed Navpaky in a temporary folder, for UpdateManager tests.
+  // A release feed and an installed Navpaky in a temporary folder, for UpdateManager tests. Like
+  // the release sources, a download also fetches the package's .sig file when the feed has one.
   internal sealed class FakeFeed : IUpdateSource, IDisposable {
     private readonly string _root = Path.Join(
         Path.GetTempPath(), "navpaky-tests", Guid.NewGuid().ToString("N"));
@@ -30,6 +31,8 @@ namespace Navpaky.App.Tests.Updates {
     public bool Unreadable { get; set; }
 
     public string PackagesDir => Path.Join(_root, "packages");
+
+    public string Root => _root;
 
     // Lists a full package; `served` is what the download delivers, the real file when null.
     public void Publish(string version, string? package = null, string? served = null) {
@@ -65,7 +68,12 @@ namespace Navpaky.App.Tests.Updates {
         IVelopackLogger logger, VelopackAsset releaseEntry, string localFile,
         Action<int> progress, CancellationToken cancelToken = default) {
       Downloads++;
-      File.Copy(_files[releaseEntry.FileName], localFile, overwrite: true);
+      string served = _files[releaseEntry.FileName];
+      File.Copy(served, localFile, overwrite: true);
+      if (File.Exists(served + ".sig")) {
+        File.Copy(served + ".sig", localFile + ".sig", overwrite: true);
+      }
+
       return Task.CompletedTask;
     }
 

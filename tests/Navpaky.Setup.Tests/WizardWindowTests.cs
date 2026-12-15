@@ -55,6 +55,36 @@ namespace Navpaky.Setup.Tests {
       _logs.ForEach(File.Delete);
     }
 
+    // Task 2.1 of fix-v1-followups: the view-model tests change the language from the test
+    // thread, and a window these tests closed listens until its dispatcher runs Unloaded.
+    [Fact]
+    public void ALanguageChangeFromAnotherThreadReachesTheWindowOnItsOwnThread() {
+      WizardWindow? window = null;
+      string? before = null;
+      string? after = null;
+      Sta.Run(() => {
+        window = Open(kept: null).Window;
+
+        // The wizard starts in the Windows language.
+        Localizer.Instance.Use(CultureInfo.GetCultureInfo("en"));
+        before = window.StepText.Text;
+      });
+      try {
+        Exception? failure = Record.Exception(
+            () => Localizer.Instance.Use(CultureInfo.GetCultureInfo("uk")));
+        Sta.Run(() => {
+          Sta.Flush();
+          after = window!.StepText.Text;
+        });
+
+        Assert.Null(failure);
+        Assert.Equal("Крок 1 з 6", after);
+        Assert.NotEqual(before, after);
+      } finally {
+        Sta.Run(() => window!.Close());
+      }
+    }
+
     [Fact]
     public void EachPageShowsItsOwnButtons() {
       Sta.Run(() => {

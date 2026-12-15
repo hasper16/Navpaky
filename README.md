@@ -16,7 +16,14 @@ for your account only, without administrator rights; the first start of the wiza
 seconds. The [user guide](docs/user-guide.md#installing) explains its pages. On a work PC that
 blocks programs in temporary folders, download `NavpakySetup.zip` instead, extract all, and run
 `NavpakySetup.exe` from the extracted folder; it installs just for you. All-users installs use
-`NavpakySetup.exe`.
+`NavpakySetup.exe`. To run Navpaky without installing, download `Navpaky-Portable.zip`, extract
+all, and run `Navpaky.exe`.
+
+Navpaky is not code-signed yet, so Windows SmartScreen may say "Windows protected your PC" when
+you start the installer or the portable Navpaky. Choose **More info**, then **Run anyway**. To
+check a download first, run `Get-FileHash .\NavpakySetup.exe` in PowerShell and compare the hash
+with the one in the release notes. Updates inside Navpaky need no such step: it applies only
+updates signed with its own release key.
 
 ## Prerequisites
 

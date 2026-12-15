@@ -550,3 +550,53 @@ The VM checks 5.3 and 5.4 ran in the lab VM; see `docs/manual-tests/update-all-u
 - [ ] **The wait ends after 7 days (5.4 step 3, design D8).** After "Not now" in the window "Navpaky is installed twice" (older all-users copy), move the clock 8 days ahead and start your copy, then move the clock back.
   Expected: the window appears again after about 30 seconds.
   Observed:
+
+## add-portable-zip
+
+Written against the `add-portable-zip` branch. Automated unit tests cover portable root detection, writability probing, marker persistence, read-only profile fallback, `SignInLaunch` root filtering, Welcome defaults, Settings view-model read-only/removal states, `PortableDataRemoval`, and `Assert-PackageSigners.ps1 -PortableZip`; VM checks live in `docs/manual-tests/add-portable-zip.md`. These steps need a person, physical media, or visual inspection.
+
+- [ ] **First-start prompt look and theme.** Delete `portable-data-location.txt`, start portable Navpaky in light mode, then switch Windows to dark mode.
+  Expected: `PortableLocationWindow` follows the theme and brand fonts/accent, keeps "Continue" disabled until one option is selected, reads clearly in English and Ukrainian, and exposes all controls to Narrator.
+  Observed:
+- [ ] **Read-only portable folder / write-protected media.** Place unpacked `Navpaky-Portable.zip` in a location where file creation is blocked for the test user (e.g. explicit write-denying NTFS permissions on the folder or write-protected media; verify file creation fails before starting) with no `portable-data-location.txt`, and start `Navpaky.exe` twice.
+  Expected: no location prompt appears; first start shows the one-time read-only notice and stores data in `%APPDATA%\Navpaky` and `%LOCALAPPDATA%\Navpaky`; second start shows no notice; tray "Check for updates" is disabled; Settings → General disables "Check for updates automatically" and explains why.
+  Observed:
+- [ ] **Portable autostart across sign-out and sign-in.** Turn on "Start Navpaky when I sign in to Windows" in portable Settings, sign out and back in, then turn it off in Task Manager → Startup apps and open Settings.
+  Expected: portable Navpaky starts after sign-in, and Settings reflects Task Manager's disabled state.
+  Observed:
+- [ ] **Portable USB across two PCs.** Extract `Navpaky-Portable.zip` onto a USB drive, start on PC 1, choose "Next to Navpaky", add an invented Protected Word, quit, and run from the USB drive on PC 2.
+  Expected: PC 2 does not ask where to keep data and has the Protected Word immediately.
+  Observed:
+- [ ] **Locked data file during "Remove data from this PC".** Hold `settings.json` open in another process (`[IO.File]::Open($path, 'Open', 'Read', 'None')`), trigger Settings → General → "Remove data from this PC", and confirm.
+  Expected: Navpaky warns which folder could not be deleted before exiting, and keeps the portable folder intact.
+  Observed:
+
+## fix-v1-followups
+
+Written against the `fix-v1-followups` branch. Unit tests show the removal messages at many text lengths in English and Ukrainian and check that the text gets its full height at the test machine's display scale, and that the confirmation text follows the data location. These steps check the look at other scales.
+
+- [ ] **"Remove data from this PC" confirmation at every scale.** For each display scale of 100%, 125% and 150% (Settings → System → Display → Scale; sign out and in if Windows asks), in English and in Ukrainian, open portable Settings → General → "Remove data from this PC" once with data "In my profile" and once with data "Next to Navpaky", then cancel.
+  Expected: every line of the text is fully visible and the buttons fit their labels. With "In my profile", the text says that Navpaky installed on this PC loses its data too; with "Next to Navpaky", it does not mention an installed copy.
+  Observed:
+- [ ] **"Could not delete" message at every scale.** At 100%, 125% and 150%, repeat the locked-file step of `add-portable-zip` above.
+  Expected: the message naming the folder that could not be deleted shows every line in full.
+  Observed:
+
+## release-without-code-signing
+
+Written against the `release-without-code-signing` branch. Unit tests cover the release signature (round trip, other key, other version, changed package, missing or garbled `.sig`, no built-in key, non-P-256 keys), the update manager through a fake feed with and without a pinned publisher, the GitHub and local-feed sources fetching the `.sig` file, and the signing tool. A dry run of `release.yml` covers signing with a throwaway key and the release notes. These steps need a person, a clean PC or a real tag.
+
+From this change on, every local-feed update check (including the ones in `add-portable-zip.md` and `publish-as-folder.md`) also needs the newer package signed with a test release key and Navpaky started with `--update-key <test update-key.pub>` (`docs/release.md`, Local test build); `--update-pin` alone no longer applies an update.
+
+- [ ] **SmartScreen on a clean PC.** On a Windows PC that has never run Navpaky, download `NavpakySetup.exe` and `Navpaky-Portable.zip` from the first pre-release with a browser, and start each.
+  Expected: SmartScreen's "Windows protected your PC" appears, "More info" shows "Run anyway", and that starts the wizard or Navpaky. `Get-FileHash` of each download matches the hash in the release notes, and the notes' wording matches what SmartScreen showed.
+  Observed:
+- [ ] **Update from a signed local feed.** Follow `docs/release.md`, Local test build: install 0.1.0 (Debug), sign 0.2.0 with the test key, start with `--update-feed` and `--update-key`, choose "Check for updates", then "Restart to update".
+  Expected: Navpaky restarts as 0.2.0 with settings and word lists kept; the packages folder holds no `.sig` file afterwards.
+  Observed:
+- [ ] **Refused update with another key.** Repeat the previous step, but start Navpaky with `--update-key` pointing to another test key's `update-key.pub`.
+  Expected: Navpaky reports that it could not update, keeps running 0.1.0, and Diagnostics shows an update-signature Incident (`BadReleaseSignature`) with no path or key text.
+  Observed:
+- [ ] **First pre-release tag (task 7.1).** After the owner set `NAVPAKY_UPDATE_KEY` and `update-key.pub` is committed, push a pre-release tag such as `v0.5.0-rc.1`.
+  Expected: "Sign the update package" passes, the release stays a draft until "Upload to GitHub Releases" publishes it, and it lists the `.sig` file and a hash for every download; installed copies ignore the pre-release.
+  Observed:

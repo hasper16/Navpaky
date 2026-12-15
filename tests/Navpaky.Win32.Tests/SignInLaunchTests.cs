@@ -183,6 +183,49 @@ namespace Navpaky.Win32.Tests {
       Assert.Equal(approved, key.GetValue("Navpaky"));
     }
 
+    [Theory]
+    [InlineData(@"E:\Portable\Navpaky\Navpaky.exe")]
+    [InlineData(@"E:\Portable\Navpaky\current\Navpaky.App.exe")]
+    public void IsOnUnderMatchesEntriesInsideTheGivenRoot(string target) {
+      _launch.Set(true, target);
+
+      Assert.True(_launch.IsOnUnder(@"E:\Portable\Navpaky"));
+      Assert.False(_launch.IsOnUnder(@"E:\Portable\Navpaky2"));
+    }
+
+    [Fact]
+    public void IsOnUnderRespectsTaskManagerDisableAndOtherRoots() {
+      _launch.Set(true, @"E:\Portable\Navpaky\Navpaky.exe");
+      WriteApproved([0x03, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+      Assert.False(_launch.IsOnUnder(@"E:\Portable\Navpaky"));
+
+      _launch.Set(true, @"C:\Users\someone\AppData\Local\Programs\Navpaky\Navpaky.exe");
+      Assert.False(_launch.IsOnUnder(@"E:\Portable\Navpaky"));
+    }
+
+    [Fact]
+    public void RemoveIfUnderRemovesOnlyEntriesInsideTheGivenRoot() {
+      _launch.Set(true, @"C:\Users\someone\AppData\Local\Programs\Navpaky\Navpaky.exe");
+
+      _launch.RemoveIfUnder(@"E:\Portable\Navpaky");
+
+      Assert.True(_launch.IsOn());
+
+      _launch.Set(true, @"E:\Portable\Navpaky\Navpaky.exe");
+      _launch.RemoveIfUnder(@"E:\Portable\Navpaky");
+
+      Assert.False(_launch.IsOn());
+    }
+
+    [Fact]
+    public void IsOnUnderIgnoresRelativeCommandsAndAcceptsUnquotedArguments() {
+      WriteRun("Navpaky.exe");
+      Assert.False(_launch.IsOnUnder(Environment.CurrentDirectory));
+
+      WriteRun(@"E:\Portable\Navpaky\Navpaky.exe --minimized");
+      Assert.True(_launch.IsOnUnder(@"E:\Portable\Navpaky"));
+    }
+
     private void WriteRun(string value) {
       using RegistryKey run = Registry.CurrentUser.CreateSubKey(_launch.RunKey);
       run.SetValue("Navpaky", value);

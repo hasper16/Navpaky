@@ -8,6 +8,7 @@ namespace Navpaky.Core.Telemetry {
     private const int _kept = 10;
 
     private readonly Lock _lock = new();
+    private bool _closed;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="SentLog" /> class.
@@ -23,7 +24,7 @@ namespace Navpaky.Core.Telemetry {
     public string FilePath { get; }
 
     /// <summary>
-    /// Adds a sent request and drops the oldest beyond the last 10.
+    /// Adds a sent request and drops the oldest beyond the last 10; does nothing once closed.
     /// </summary>
     /// <param name="json">The request body as sent.</param>
     /// <exception cref="IOException">The log cannot be written.</exception>
@@ -32,6 +33,10 @@ namespace Navpaky.Core.Telemetry {
       string line = string.Join(
           ' ', json.Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries));
       lock (_lock) {
+        if (_closed) {
+          return;
+        }
+
         string[] lines = [.. ReadFile().TakeLast(_kept - 1), line];
         JsonFile.WriteAtomically(FilePath, stream => {
           using var writer = new StreamWriter(stream, leaveOpen: true);
@@ -51,6 +56,16 @@ namespace Navpaky.Core.Telemetry {
       // An open read would make the replace in Append fail and lose that entry.
       lock (_lock) {
         return ReadFile();
+      }
+    }
+
+    /// <summary>
+    /// Stops keeping requests: once this returns, <see cref="Append" /> writes nothing, so a
+    /// request that completes later cannot recreate a deleted log.
+    /// </summary>
+    public void Close() {
+      lock (_lock) {
+        _closed = true;
       }
     }
 

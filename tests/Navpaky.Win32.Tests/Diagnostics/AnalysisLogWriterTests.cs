@@ -55,5 +55,43 @@ namespace Navpaky.Win32.Tests.Diagnostics {
       Assert.True(writer.Drain(_wait));
       Assert.Empty(AnalysisLog.ReadAll(_folder));
     }
+
+    // Spec tray-and-settings "Remove data from this PC": removal deletes Local only once no
+    // analysis write can still run and recreate it.
+    [Fact]
+    public void TryStopReportsAWriteThatIsStillRunning() {
+      using var released = new ManualResetEventSlim();
+      using var writer = new AnalysisLogWriter(
+          new AnalysisLog(_folder, new GatedTime(released)));
+      writer.UseEnabled(true);
+      writer.Write(_entry);
+
+      Assert.False(writer.TryStop(TimeSpan.FromMilliseconds(200)));
+
+      released.Set();
+      Assert.True(writer.TryStop(_wait));
+    }
+
+    // A worker thread that is slow to end may still hand over work after removal stopped the
+    // writer; that work is dropped without an error and creates no file.
+    [Fact]
+    public void WorkAfterTryStopIsDroppedWithoutCreatingFiles() {
+      using var writer = new AnalysisLogWriter(new AnalysisLog(_folder, new ManualTime()));
+      Assert.True(writer.TryStop(_wait));
+
+      writer.UseEnabled(true);
+      writer.Write(_entry);
+      writer.RetryDeletes();
+
+      Assert.False(Directory.Exists(_folder));
+    }
+
+    // Holds the writer thread inside a write until the test lets it go.
+    private sealed class GatedTime(ManualResetEventSlim released) : TimeProvider {
+      public override DateTimeOffset GetUtcNow() {
+        released.Wait();
+        return base.GetUtcNow();
+      }
+    }
   }
 }

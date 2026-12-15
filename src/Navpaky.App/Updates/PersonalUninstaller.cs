@@ -59,6 +59,7 @@ namespace Navpaky.App.Updates {
       try {
         step();
       } catch (Exception e) {
+        // Each step is best effort: one failed step must not skip the others.
         Trace.WriteLine($"Navpaky could not finish a step of its uninstall: {e.GetType().Name}");
       }
     }

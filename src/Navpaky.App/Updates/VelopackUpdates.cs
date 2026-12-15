@@ -41,6 +41,7 @@ namespace Navpaky.App.Updates {
       } catch (UpdateSignatureException e) {
         Record(IncidentType.UpdateSignatureFailed, [e.Verdict]);
       } catch (Exception e) {
+        // Any other failure only skips this update; it must never stop Navpaky.
         // The type only: messages may name paths inside the user profile.
         Trace.WriteLine($"Navpaky could not update: {e.GetType().Name}");
       }

@@ -461,8 +461,14 @@ namespace Navpaky.Win32 {
     }
 #endif
 
-    /// <inheritdoc />
-    public void Dispose() {
+    /// <summary>
+    /// Stops the worker and its word-analysis log writer, waiting a bounded time for each.
+    /// </summary>
+    /// <returns>
+    /// <see langword="true" /> if no file can be written any more: the analysis-log writer has
+    /// stopped, even if the worker thread is still ending; otherwise, <see langword="false" />.
+    /// </returns>
+    public bool TryStop() {
       // Bounded, so quitting Navpaky always works: the thread is a background thread and ends with
       // the process if it is stuck.
       bool stopped = true;
@@ -472,11 +478,21 @@ namespace Navpaky.Win32 {
       }
 
       _hook.Dispose();
+
+      // The worker thread writes no file itself, so only its writer decides whether files may
+      // still appear; once stopped, the writer drops what a slow-ending thread still hands it.
+      bool analysisStopped = _analysisLog?.TryStop(_stopWait) ?? true;
       if (stopped) {
-        _analysisLog?.Dispose();
         _signal.Dispose();
         _started.Dispose();
       }
+
+      return analysisStopped;
+    }
+
+    /// <inheritdoc />
+    public void Dispose() {
+      _ = TryStop();
     }
 
     private static WPARAM FlagsOf(Settings settings) {

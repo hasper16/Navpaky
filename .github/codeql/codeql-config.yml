@@ -1,0 +1,12 @@
+name: Navpaky CodeQL config
+
+queries:
+  - uses: security-and-quality
+
+query-filters:
+  # P/Invoke through CsWin32 is the chosen design (ADR 0001, NativeMethods.txt); these two
+  # maintainability notes have no security severity and would flag every Win32 call.
+  - exclude:
+      id: cs/unmanaged-code
+  - exclude:
+      id: cs/call-to-unmanaged-code

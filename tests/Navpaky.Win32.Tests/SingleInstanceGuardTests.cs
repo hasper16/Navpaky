@@ -17,7 +17,7 @@ namespace Navpaky.Win32.Tests {
 
     [Fact]
     public void ReleasedNameCanBeAcquiredAgain() {
-      SingleInstanceGuard? first = SingleInstanceGuard.TryAcquire(_name);
+      using var first = SingleInstanceGuard.TryAcquire(_name);
       Assert.NotNull(first);
       first.Dispose();
 

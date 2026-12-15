@@ -14,6 +14,13 @@ namespace Navpaky.App.Updates {
           locator);
     }
 
+    // Portable "Next to Navpaky": both roaming and local state travel together inside the
+    // portable root, outside current\, so Velopack updates keep them intact.
+    public static DataFolders PortableBeside(string portableRoot) {
+      string folder = Path.GetFullPath(Path.Join(portableRoot, PortableStorage.DataFolderName));
+      return new DataFolders(folder, folder);
+    }
+
     // Velopack deletes its whole install root on uninstall, so data inside it could not be kept
     // when the user declines deletion; a packaging mistake must not reach a user's data. The
     // pack id is navpaky-app for this reason: Windows paths ignore case, so an id of navpaky

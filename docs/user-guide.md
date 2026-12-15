@@ -2,7 +2,11 @@
 
 ## Installing
 
-Run `NavpakySetup.exe` from the latest release. It installs Navpaky for your account only and asks for no administrator rights. The wizard asks everything before it copies anything:
+Run `NavpakySetup.exe` from the latest release. It installs Navpaky for your account only and asks for no administrator rights.
+
+Navpaky is not code-signed yet, so Windows SmartScreen may say "Windows protected your PC" when you start the installer or the portable Navpaky. Choose **More info**, then **Run anyway**. To check the download first, run `Get-FileHash .\NavpakySetup.exe` in PowerShell (with the name of the file you downloaded) and compare the hash with the one listed in the release notes. Updates inside Navpaky need no such step: Navpaky applies only updates signed with its own release key.
+
+The wizard asks everything before it copies anything:
 
 1. **Language:** Same as Windows, English or Українська. The wizard switches at once, and Navpaky uses the same language.
 2. **Licence:** accept it to continue.

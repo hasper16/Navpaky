@@ -21,7 +21,7 @@ namespace Navpaky.App {
 
     // Publishes a whole check file in one step, so the tool never reads half of it. While the
     // tool holds the file open the move fails; the next change writes it again.
-    private static void WriteCheckFile(string name, string text) {
+    private void WriteCheckFile(string name, string text) {
       string path = Path.Join(_localFolder, name);
       string draft = path + ".tmp";
       try {
