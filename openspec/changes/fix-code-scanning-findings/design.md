@@ -36,7 +36,7 @@ as fixed. `failure-only` still uploads debugging data when the job fails, which 
 
 Alternatives: `paths-ignore` (ignored for manual C# builds); not building generated code
 (impossible: the app needs it); `advanced-security/filter-sarif` (a third-party action for a
-ten-line filter); dismissing 590 alerts by hand (they reopen on each new generated file).
+ten-line filter); dismissing 595 alerts by hand (they reopen on each new generated file).
 
 ### D2. Exclude the two interop queries in a config file
 

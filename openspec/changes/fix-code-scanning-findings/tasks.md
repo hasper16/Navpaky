@@ -24,13 +24,13 @@
 
 - [x] 3.1 Put a one-line why-comment on every deliberate `catch (Exception)` in `App.xaml.cs`,
   `Updates/**` and `MachineSetup.cs` that lacks one; verify Release build passes.
-- [ ] 3.2 Dismiss the 17 `cs/catch-of-all-exceptions` alerts as `won't fix` and the findings of
+- [x] 3.2 Dismiss the 17 `cs/catch-of-all-exceptions` alerts as `won't fix` and the findings of
   design D4 as `false positive` or `won't fix`, each with its reason, via the REST API; verify
   every dismissal is listed in the PR body with alert number, file, line and reason.
 
 ## 4. Verification
 
-- [ ] 4.1 Run `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release
+- [x] 4.1 Run `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release
   --no-build` at the head commit; verify both pass and record the SHA in the PR body.
 - [ ] 4.2 List open alerts for the PR's merge ref; verify none remains except the ones fixed on
   `main` only by a run there, and record the counts in the PR body.
