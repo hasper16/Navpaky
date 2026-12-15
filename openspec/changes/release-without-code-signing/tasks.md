@@ -2,10 +2,10 @@
 
 ## 1. Release signature format and verifier (Navpaky.Win32)
 
-- [ ] 1.1 Add `SignatureVerdict` values `NoReleaseSignature`, `BadReleaseSignature`, `NoReleaseKey` and verify the Incident detail tests still pass (`dotnet test tests/Navpaky.Win32.Tests`)
-- [ ] 1.2 Test first, then add `ReleaseSignature.Message(packageId, version, sha256)` building the D2 text; verify a test pins the exact bytes for an invented package id, version and hash
-- [ ] 1.3 Test first, then add `ReleaseSignature.Verify(package, sigFile, packageId, version, publicKeys)`: valid signature, any of several lines, wrong key, wrong version (relabelled), changed package byte, missing or empty or non-Base64 `.sig`, non-P-256 key, no keys; verify each returns the expected verdict in `ReleaseSignatureTests`, using keys generated in the test
-- [ ] 1.4 Test first, then add `ReleaseSignature.Sign(package, packageId, version, privateKey)` returning one signature line; verify a sign → verify round trip passes and the signature is 64 bytes in P1363 form
+- [x] 1.1 Add `SignatureVerdict` values `NoReleaseSignature`, `BadReleaseSignature`, `NoReleaseKey` and verify the Incident detail tests still pass (`dotnet test tests/Navpaky.Win32.Tests`)
+- [x] 1.2 Test first, then add `ReleaseSignature.Message(packageId, version, sha256)` building the D2 text; verify a test pins the exact bytes for an invented package id, version and hash
+- [x] 1.3 Test first, then add `ReleaseSignature.Verify(package, sigFile, packageId, version, publicKeys)`: valid signature, any of several lines, wrong key, wrong version (relabelled), changed package byte, missing or empty or non-Base64 `.sig`, non-P-256 key, no keys; verify each returns the expected verdict in `ReleaseSignatureTests`, using keys generated in the test
+- [x] 1.4 Test first, then add `ReleaseSignature.Sign(package, packageId, version, privateKey)` returning one signature line; verify a sign → verify round trip passes and the signature is 64 bytes in P1363 form
 
 ## 2. Update manager uses the release signature (Navpaky.App)
 
