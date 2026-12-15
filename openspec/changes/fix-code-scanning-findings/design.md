@@ -55,6 +55,20 @@ must keep running, or must refuse to remove anything), the catch stays, gets a o
 why-comment, and its alert is dismissed via the REST API with reason `won't fix` and that comment.
 The PR body lists each dismissal (alert number, file, line, reason).
 
+### D4. Dismiss a finding the rule cannot model as `false positive`
+
+Some findings describe a pattern the rewrite cannot apply to, and the code is right as it is:
+`using` for app-lifetime fields disposed in `OnExit`, for a local whose ownership is handed over
+on success (hook handles, the child process), for a list of processes, or for an object created
+inside a lambda; an upcast that calls `Window.Close` past `MessageBox`'s own `Close`; a response
+returned from a test `HttpMessageHandler` (the caller owns it); `GetLastPInvokeError`, which only
+reads a thread-local value. These are dismissed as `false positive` with that reason. The
+obsolete `X509Certificate.CreateFromSignedFile` has no successor for the signer of a signed file
+(`X509CertificateLoader` reads certificate files only), so its two calls stay behind their
+`SYSLIB0057` suppression and are dismissed as `won't fix`. The `foreach` in `SwitchSoundPlayer`
+reads each clip once inside its filter; a `Where` would read it twice or need a tuple, so it is
+dismissed as `won't fix`.
+
 ## Risks / Trade-offs
 
 - [A hand-written file placed under an `obj/` folder would be hidden] → no project keeps source
