@@ -10,7 +10,7 @@ in generated code" and "Workflow configuration options", fetched 2026-12-15). Th
 (XAML `*.g.cs`, regex source generator, CsWin32, xUnit entry points) all sit under the projects'
 `obj/` folders and must be compiled, so they cannot be left out of the build.
 
-Alert counts on 2026-12-15 (open, `refs/heads/main`, 720 in all): 590 classified `generated`;
+Alert counts on 2026-12-15 (open, `refs/heads/main`, 720 in all): 595 classified `generated`;
 75 `cs/call-to-unmanaged-code` in hand-written code; 50 other hand-written findings, listed in
 `tasks.md` groups 2–4.
 
@@ -28,7 +28,8 @@ dismissal with a written reason; keep every security query running on hand-writt
 ### D1. Drop generated-code results from the SARIF before upload
 
 `analyze` runs with `upload: failure-only` and `output: sarif-results`. A PowerShell step removes
-every result whose first location's `artifactLocation.uri` matches `(^|/)obj/`, then
+every result whose first location's `artifactLocation.uri` matches `^(src|tests|tools)/[^/]+/obj/`
+(a project's build output only), then
 `github/codeql-action/upload-sarif@v4` uploads the filtered files with the same category
 (`/language:<lang>`), so the analysis keeps matching the existing alerts and the dropped ones close
 as fixed. `failure-only` still uploads debugging data when the job fails, which `never` would not.
@@ -71,8 +72,9 @@ dismissed as `won't fix`.
 
 ## Risks / Trade-offs
 
-- [A hand-written file placed under an `obj/` folder would be hidden] → no project keeps source
-  there; `.gitignore` ignores `obj/`, so such a file cannot be committed.
+- [A hand-written file placed under an `obj/` folder would be hidden] → the filter matches only a
+  project's own `obj/` folder, which `.gitignore` excludes; a force-added file there shows in the
+  PR diff.
 - [Filtered SARIF changes the upload path] → the first run on the PR shows the generated alerts as
   fixed in the PR's code-scanning check; the dropped count is printed in the job log.
 - [Alerts stay open until CodeQL runs on `main`] → after merge the push run closes them; the

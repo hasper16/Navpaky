@@ -46,8 +46,8 @@ jobs:
         if: matrix.build-mode == 'manual'
         run: dotnet build -c Release
 
-      # paths-ignore does not apply to C# built in manual mode, so generated files (obj/) are
-      # dropped from the SARIF before upload.
+      # paths-ignore does not apply to C# built in manual mode, so generated files (each
+      # project's obj/) are dropped from the SARIF before upload.
       - uses: github/codeql-action/analyze@v4
         with:
           category: /language:${{ matrix.language }}
@@ -57,13 +57,14 @@ jobs:
       - name: Drop results in generated code
         shell: pwsh
         run: |
+          $generated = '^(src|tests|tools)/[^/]+/obj/'
           foreach ($file in Get-ChildItem sarif-results -Filter *.sarif) {
             $sarif = Get-Content $file -Raw | ConvertFrom-Json -AsHashtable -Depth 100
             foreach ($run in $sarif.runs) {
               if (-not $run.results) { continue }
               $all = @($run.results)
               $kept = @($all | Where-Object {
-                $_.locations[0].physicalLocation.artifactLocation.uri -notmatch '(^|/)obj/'
+                $_.locations[0].physicalLocation.artifactLocation.uri -notmatch $generated
               })
               $run.results = $kept
               "$($file.Name): kept $($kept.Count), dropped $($all.Count - $kept.Count)"

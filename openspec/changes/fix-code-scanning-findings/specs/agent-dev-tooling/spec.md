@@ -4,7 +4,8 @@
 
 ### Requirement: CodeQL reports only hand-written code
 The CodeQL workflow SHALL upload no result whose location is a generated file, that is, a file
-under an `obj/` folder. Results in hand-written files SHALL be uploaded unchanged.
+in a project's `obj/` build-output folder under `src`, `tests` or `tools`. Results in
+hand-written files SHALL be uploaded unchanged.
 
 #### Scenario: Result in generated code
 - **WHEN** CodeQL finds an issue in a file under `src/Navpaky.Core/obj/`

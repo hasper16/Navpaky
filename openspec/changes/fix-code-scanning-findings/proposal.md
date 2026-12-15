@@ -3,7 +3,7 @@
 ## Why
 
 The owner requires zero open code-scanning alerts on `main` before the first public release. On
-2026-12-15 CodeQL reports 720 open alerts on `main`: 590 come from generated code (`obj/**`:
+2026-12-15 CodeQL reports 720 open alerts on `main`: 595 come from generated code (`obj/**`:
 XAML `*.g.cs`, `RegexGenerator.g.cs`, CsWin32 output, xUnit entry points), 75 flag P/Invoke calls
 that are the chosen design (ADR 0001, CsWin32), and 50 are real code-quality findings in
 hand-written code. None carries a security severity. The noise hides any future real finding.
