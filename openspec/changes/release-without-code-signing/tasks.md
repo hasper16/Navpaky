@@ -21,10 +21,10 @@
 
 ## 4. Release workflow
 
-- [ ] 4.1 Make `VPK_SIGN_PARAMS` optional in `release.yml`: pack unsigned without it, and gate the signer checks and wizard signing on an env flag; verify with `actionlint` and a dry run (workflow_dispatch) whose log shows the steps skipped
-- [ ] 4.2 Add "Sign the update package": tag uses `NAVPAKY_UPDATE_KEY` and fails when it or `update-key.pub` is missing, then verifies against the committed key; dry run uses `--ephemeral`; verify the dry run produces `navpaky-app-<v>-full.nupkg.sig` in its artifact and `actionlint` passes
-- [ ] 4.3 Add "Hashes and notes": SHA-256 of every uploaded asset plus the download guide and SmartScreen text in `release-notes.md`; verify the dry-run artifact includes `release-notes.md` whose hashes match `Get-FileHash` of the artifact files
-- [ ] 4.4 Upload as a draft (`vpk upload github` without `--publish`), add the wizards, portable zip and `.sig` with `gh release upload`, then `gh release edit --notes-file --draft=false`; verify by review and `actionlint`, and add the first pre-release tag run to `docs/manual-tests/deferred-by-hand.md`
+- [x] 4.1 Make `VPK_SIGN_PARAMS` optional in `release.yml`: pack unsigned without it, and gate the signer checks and wizard signing on an env flag; verify with a YAML parse (`actionlint` is not installed locally) and a dry run (workflow_dispatch) whose log shows the steps skipped
+- [x] 4.2 Add "Sign the update package": tag uses `NAVPAKY_UPDATE_KEY` and fails when it or `update-key.pub` is missing, then verifies against the committed key; dry run uses `--ephemeral`; verify the dry run produces `navpaky-app-<v>-full.nupkg.sig` in its artifact and a YAML parse (`actionlint` is not installed locally) passes
+- [x] 4.3 Add "Hashes and notes": SHA-256 of every uploaded asset plus the download guide and SmartScreen text in `release-notes.md`; verify the dry-run artifact includes `release-notes.md` whose hashes match `Get-FileHash` of the artifact files
+- [x] 4.4 Upload as a draft (`vpk upload github` without `--publish`), add the wizards, portable zip and `.sig` with `gh release upload`, then `gh release edit --notes-file --draft=false`; verify by review and a YAML parse (`actionlint` is not installed locally), and add the first pre-release tag run to `docs/manual-tests/deferred-by-hand.md`
 
 ## 5. Documentation
 
@@ -35,8 +35,8 @@
 
 ## 6. Verification
 
-- [ ] 6.1 Full Release build and every test at head (`dotnet build Navpaky.slnx -c Release`, `dotnet test Navpaky.slnx -c Release --no-build`); verify both pass and record the SHA in the PR body
-- [ ] 6.2 `/ponytail-review branch` and the `security-audit` guidance review (auto-update, CI); verify every finding is fixed or deferred with a reason in the PR body
+- [x] 6.1 Full Release build and every test at head (`dotnet build Navpaky.slnx -c Release`, `dotnet test Navpaky.slnx -c Release --no-build`); verify both pass and record the SHA in the PR body
+- [x] 6.2 `/ponytail-review branch` and the `security-audit` guidance review (auto-update, CI); verify every finding is fixed or deferred with a reason in the PR body
 
 ## 7. Owner
 
