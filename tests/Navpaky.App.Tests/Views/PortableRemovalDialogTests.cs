@@ -15,9 +15,8 @@ namespace Navpaky.App.Tests.Views {
 
     // No remembered location cannot reach the action; the warning is the safe side.
     [Fact]
-    public void WithoutAKnownLocationTheConfirmationWarnsAboutAnInstalledCopy() {
-      Assert.Equal(Strings.PortableRemoveDataConfirmProfile, ConfirmText(null));
-    }
+    public void WithoutAKnownLocationTheConfirmationWarnsAboutAnInstalledCopy() =>
+        Assert.Equal(Strings.PortableRemoveDataConfirmProfile, ConfirmText(null));
 
     [Fact]
     public void WithStorageNextToNavpakyTheConfirmationLeavesInstalledCopiesOut() {

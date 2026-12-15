@@ -1304,7 +1304,7 @@ namespace Navpaky.App {
 
       _confirmingRemoval = true;
       try {
-        var dialog = PortableRemovalDialog.Confirm(_portableChoice, _settingsWindow);
+        FittingMessageBox dialog = PortableRemovalDialog.Confirm(_portableChoice, _settingsWindow);
         if (await dialog.ShowDialogAsync() != Wpf.Ui.Controls.MessageBoxResult.Primary) {
           return;
         }
@@ -1336,7 +1336,7 @@ namespace Navpaky.App {
             parts.Add(Strings.PortableRemoveDataStartupFailed);
           }
 
-          var warning = PortableRemovalDialog.Report(
+          FittingMessageBox warning = PortableRemovalDialog.Report(
               string.Join(Environment.NewLine + Environment.NewLine, parts));
           await warning.ShowDialogAsync();
         }
