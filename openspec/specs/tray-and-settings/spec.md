@@ -235,3 +235,15 @@ In a portable run, Settings → General SHALL include a "Remove data from this P
 #### Scenario: Locked file during removal
 - **WHEN** the user confirms "Remove data from this PC" while a file in the data folder is locked by another process
 - **THEN** Navpaky informs the user which folder could not be deleted before exiting
+
+#### Scenario: Confirmation with profile storage warns about an installed copy
+- **WHEN** a portable run stores data in the user profile and the user clicks "Remove data from this PC"
+- **THEN** the confirmation says, in the interface language, that a Navpaky installed on this PC keeps its data in the same place and loses it too
+
+#### Scenario: Confirmation with portable folder storage
+- **WHEN** a portable run stores data next to Navpaky and the user clicks "Remove data from this PC"
+- **THEN** the confirmation does not mention an installed copy, since its data is not touched
+
+#### Scenario: Confirmation text is never cut off
+- **WHEN** the confirmation, or the message about folders that could not be deleted, is shown in English or Ukrainian at any display scale
+- **THEN** every line of its text is fully visible
