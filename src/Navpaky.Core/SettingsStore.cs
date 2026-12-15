@@ -12,7 +12,7 @@ namespace Navpaky.Core {
     /// The folder that holds the settings file; it is created when missing.
     /// </param>
     public SettingsStore(string folder) {
-      FilePath = Path.Combine(folder, "settings.json");
+      FilePath = Path.Join(folder, "settings.json");
     }
 
     /// <summary>

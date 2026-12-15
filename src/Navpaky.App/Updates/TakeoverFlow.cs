@@ -63,6 +63,7 @@ namespace Navpaky.App.Updates {
       try {
         result = _hasHooks() ? await _remove(_stopping.Token) : RemovalResult.Changed;
       } catch (Exception e) {
+        // Any failure leaves the outcome open; it is shown as unconfirmed, never as a crash.
         Trace.WriteLine($"Navpaky could not finish the removal: {e.GetType().Name}");
         result = RemovalResult.Unconfirmed;
       }

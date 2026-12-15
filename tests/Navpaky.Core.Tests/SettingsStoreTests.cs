@@ -74,7 +74,7 @@ namespace Navpaky.Core.Tests {
           LoadFrom("{ \"autoCorrectionEnabled\": false, \"futureField\": [1, 2] }");
 
       Assert.False(settings.AutoCorrectionEnabled);
-      Assert.False(File.Exists(Path.Combine(_folder, "settings.json.bak")));
+      Assert.False(File.Exists(Path.Join(_folder, "settings.json.bak")));
     }
 
     [Fact]
@@ -82,7 +82,7 @@ namespace Navpaky.Core.Tests {
       Settings settings = LoadFrom("{ \"version\": 1 }");
 
       Assert.True(settings.AutoCorrectionEnabled);
-      Assert.False(File.Exists(Path.Combine(_folder, "settings.json.bak")));
+      Assert.False(File.Exists(Path.Join(_folder, "settings.json.bak")));
     }
 
     [Fact]
