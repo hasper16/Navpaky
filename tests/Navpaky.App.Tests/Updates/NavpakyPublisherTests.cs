@@ -1,7 +1,9 @@
 using System.IO;
 using System.IO.Compression;
 using System.Runtime.InteropServices;
+using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using System.Text;
 using Navpaky.App.Updates;
 using Navpaky.Win32.Updates;
 using Xunit;
@@ -56,6 +58,27 @@ namespace Navpaky.App.Tests.Updates {
 
       Assert.All(listed, entry => Assert.Contains(entry, script, StringComparison.Ordinal));
       Assert.Equal(listed.Length, script.Split("'CN=").Length - 1);
+    }
+
+    [Fact]
+    public void BuildWithoutTheKeyFileHasNoReleaseKey() {
+      Assert.Empty(NavpakyPublisher.ReadKeys(null));
+    }
+
+    [Fact]
+    public void KeyFileGivesItsReleaseKey() {
+      using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+      using var stream = new MemoryStream(Encoding.ASCII.GetBytes(
+          key.ExportSubjectPublicKeyInfoPem()));
+
+      Assert.Single(NavpakyPublisher.ReadKeys(stream));
+    }
+
+    [Fact]
+    public void UnreadableKeyFileGivesNoReleaseKey() {
+      using var stream = new MemoryStream(Encoding.ASCII.GetBytes("not a key"));
+
+      Assert.Empty(NavpakyPublisher.ReadKeys(stream));
     }
 
     private static string Repository() {

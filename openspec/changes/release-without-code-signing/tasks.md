@@ -9,10 +9,10 @@
 
 ## 2. Update manager uses the release signature (Navpaky.App)
 
-- [ ] 2.1 Add `src/Navpaky.App/Updates/update-key.pub` as an optional embedded resource and `NavpakyPublisher.ReleaseKeys` reading it; verify a test that the resource, when present, imports as a P-256 public key, and that an absent resource yields no keys
-- [ ] 2.2 Test first, then make `NavpakyUpdateManager.VerifyPackageChecksumAsync` check the release signature after the checksum and run the Authenticode check only when the pin is not `None`; verify tests with a fake source: valid `.sig` + `Pin.None` applies, missing or invalid `.sig` with `Pin.None` is refused with `UpdateSignatureFailed`, a valid `.sig` for version X is refused when the asset claims version Y, no built-in key is refused with `NoReleaseKey`, a set pin still requires Authenticode, and both files are deleted on failure
-- [ ] 2.3 Test first, then add `NavpakyGithubSource` and `NavpakyFileSource` that also fetch `<FileName>.sig` beside the package; verify the file source test copies the `.sig` and a missing `.sig` leads to `NoReleaseSignature`, and `NavpakyUpdateManager.FromReleases` uses `NavpakyGithubSource`
-- [ ] 2.4 Add the Debug-only `--update-key <file>` argument in `App.xaml.cs` beside `--update-feed`; verify a Debug build compiles and a Release build ignores it (`dotnet build -c Debug` and `-c Release`)
+- [x] 2.1 Add `src/Navpaky.App/Updates/update-key.pub` as an optional embedded resource and `NavpakyPublisher.ReleaseKeys` reading it; verify a test that the resource, when present, imports as a P-256 public key, and that an absent resource yields no keys
+- [x] 2.2 Test first, then make `NavpakyUpdateManager.VerifyPackageChecksumAsync` check the release signature after the checksum and run the Authenticode check only when the pin is not `None`; verify tests with a fake source: valid `.sig` + `Pin.None` applies, missing or invalid `.sig` with `Pin.None` is refused with `UpdateSignatureFailed`, a valid `.sig` for version X is refused when the asset claims version Y, no built-in key is refused with `NoReleaseKey`, a set pin still requires Authenticode, and both files are deleted on failure
+- [x] 2.3 Test first, then add `NavpakyGithubSource` and `NavpakyFileSource` that also fetch `<FileName>.sig` beside the package; verify the file source test copies the `.sig` and a missing `.sig` leads to `NoReleaseSignature`, and `NavpakyUpdateManager.FromReleases` uses `NavpakyGithubSource`
+- [x] 2.4 Add the Debug-only `--update-key <file>` argument in `App.xaml.cs` beside `--update-feed`; verify a Debug build compiles and a Release build ignores it (`dotnet build -c Debug` and `-c Release`)
 
 ## 3. Release tool
 

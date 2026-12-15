@@ -1,14 +1,19 @@
+using System.IO;
+using System.Reflection;
 using Navpaky.Win32.Updates;
+using Velopack;
 
 namespace Navpaky.App.Updates {
-  // The publisher whose signed code Navpaky applies as an update (design D2 of
+  // Who Navpaky accepts updates from: the release key, always, and the Authenticode publisher
+  // once one is pinned (design D4 of release-without-code-signing; D2 of
   // add-auto-update-and-installer).
   internal static class NavpakyPublisher {
     public const string MainExe = "Navpaky.App.exe";
+    public const string PackageId = "navpaky-app";
 
-    // No code-signing certificate is chosen yet (design, open question), so the pin matches no
-    // one and every update is refused. Set the certificate's subject and its issuing CA
-    // thumbprints here once the certificate exists; docs/release.md says how to read them.
+    // No code-signing certificate exists (release-without-code-signing), so no publisher is
+    // pinned and the release signature alone decides. Set the certificate's subject and its
+    // issuing CA thumbprints here once it exists; docs/release.md says how to read them.
     public static readonly PublisherPin Pin = PublisherPin.None;
 
     // Design D4 of publish-as-folder: the .NET runtime files in a folder package keep
@@ -21,6 +26,10 @@ namespace Navpaky.App.Updates {
         new(_microsoftWindows, [_windowsProductionPca2026]),
     ];
 
+    // Design D5: Updates/update-key.pub, embedded when committed. Without it no update verifies.
+    public static readonly IReadOnlyList<ReleaseKey> ReleaseKeys = ReadKeys(
+        Assembly.GetExecutingAssembly().GetManifestResourceStream("Navpaky.UpdateKey.pub"));
+
     private const string _location = "O=Microsoft Corporation, L=Redmond, S=Washington, C=US";
     private const string _dotNet = "CN=.NET, " + _location;
     private const string _dotNetDac = "CN=.NET DAC, " + _location;
@@ -31,8 +40,39 @@ namespace Navpaky.App.Updates {
     private const string _windowsCodeSigningPca2024 = "D30F05F637E605239C0070D1EA9860D434AC2A94";
     private const string _windowsProductionPca2026 = "5729E4C3DD4DB546929CA8760097E5FA49896AB5";
 
-    public static SignatureVerdict Verify(string package) {
-      return PackageSignature.Verify(package, MainExe, Pin, ThirdParty);
+    public static SignatureVerdict Verify(string package, SemanticVersion version) {
+      return Verify(package, version, ReleaseKeys, Pin);
+    }
+
+    // The release signature is never skipped; it is what makes an empty pin safe.
+    public static SignatureVerdict Verify(
+        string package,
+        SemanticVersion version,
+        IReadOnlyList<ReleaseKey> keys,
+        PublisherPin pin,
+        bool checkRevocation = true) {
+      SignatureVerdict verdict = ReleaseSignature.Verify(
+          package, SignatureFile(package), PackageId, version.ToString(), keys);
+      if (verdict != SignatureVerdict.Valid || pin == PublisherPin.None) {
+        return verdict;
+      }
+
+      return PackageSignature.Verify(package, MainExe, pin, ThirdParty, checkRevocation);
+    }
+
+    // Where the update sources put the signature they fetch with a package.
+    public static string SignatureFile(string package) {
+      return package + ".sig";
+    }
+
+    public static IReadOnlyList<ReleaseKey> ReadKeys(Stream? resource) {
+      if (resource is null) {
+        return [];
+      }
+
+      using var reader = new StreamReader(resource);
+      ReleaseKey? key = ReleaseKey.FromPem(reader.ReadToEnd());
+      return key is null ? [] : [key];
     }
   }
 }

@@ -29,7 +29,6 @@ using Navpaky.Win32.Hotkeys;
 using Velopack.Locators;
 #if DEBUG
 using Navpaky.Win32.Updates;
-using Velopack.Sources;
 #endif
 using Wpf.Ui.Appearance;
 using SymbolRegular = Wpf.Ui.Controls.SymbolRegular;
@@ -49,6 +48,7 @@ namespace Navpaky.App {
     private const string _checkSettings = "--check-settings";
     private const string _updateFeed = "--update-feed";
     private const string _updatePin = "--update-pin";
+    private const string _updateKey = "--update-key";
 #endif
 
     // The tray says how many minutes of a Pause remain and notices its end.
@@ -805,24 +805,24 @@ namespace Navpaky.App {
     private void StartUpdates() {
       NavpakyUpdateManager manager = NavpakyUpdateManager.FromReleases();
 #if DEBUG
-      // For the by-hand update checks: a local feed folder instead of GitHub Releases, and a
-      // test publisher (subject, then issuing CA thumbprint) instead of the Navpaky one; a test CA
-      // publishes no revocation list.
+      // For the by-hand update checks: a local feed folder instead of GitHub Releases, a test
+      // release key (a .pub file) instead of the built-in one, and optionally a test publisher
+      // (subject, then issuing CA thumbprint); a test CA publishes no revocation list.
       string[] args = Environment.GetCommandLineArgs();
       int feed = Array.IndexOf(args, _updateFeed);
       int pin = Array.IndexOf(args, _updatePin);
+      int key = Array.IndexOf(args, _updateKey);
       if (feed >= 0 && feed + 1 < args.Length) {
         var publisher = pin >= 0 && pin + 2 < args.Length
             ? new PublisherPin(args[pin + 1], [args[pin + 2]])
             : PublisherPin.None;
+        IReadOnlyList<ReleaseKey> keys = key >= 0 && key + 1 < args.Length
+            ? NavpakyPublisher.ReadKeys(File.OpenRead(args[key + 1]))
+            : NavpakyPublisher.ReleaseKeys;
         manager = new NavpakyUpdateManager(
-            new SimpleFileSource(new DirectoryInfo(args[feed + 1])),
-            package => PackageSignature.Verify(
-                package,
-                NavpakyPublisher.MainExe,
-                publisher,
-                NavpakyPublisher.ThirdParty,
-                checkRevocation: false));
+            new NavpakyFileSource(new DirectoryInfo(args[feed + 1])),
+            (package, version) => NavpakyPublisher.Verify(
+                package, version, keys, publisher, checkRevocation: false));
       }
 #endif
       IUpdateService service;

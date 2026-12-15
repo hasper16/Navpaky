@@ -41,7 +41,7 @@ namespace Navpaky.App.Tests.Updates {
     private AllUsersUpdates Updates() {
       return new AllUsersUpdates(new NavpakyUpdateManager(
           _feed,
-          _ => throw new InvalidOperationException("No package may be checked."),
+          (_, _) => throw new InvalidOperationException("No package may be checked."),
           _feed.Locator));
     }
   }
