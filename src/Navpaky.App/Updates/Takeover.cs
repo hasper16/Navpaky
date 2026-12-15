@@ -39,6 +39,7 @@ namespace Navpaky.App.Updates {
       try {
         _start(StartInfo());
       } catch (Exception e) {
+        // Any failure to start the other one keeps this one running, so the user keeps Navpaky.
         Trace.WriteLine($"Navpaky could not start the all-users one: {e.GetType().Name}");
         _show(RemovalResult.NotStarted);
         return;

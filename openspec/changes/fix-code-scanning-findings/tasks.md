@@ -22,7 +22,7 @@
 
 ## 3. Reasoned dismissals
 
-- [ ] 3.1 Put a one-line why-comment on every deliberate `catch (Exception)` in `App.xaml.cs`,
+- [x] 3.1 Put a one-line why-comment on every deliberate `catch (Exception)` in `App.xaml.cs`,
   `Updates/**` and `MachineSetup.cs` that lacks one; verify Release build passes.
 - [ ] 3.2 Dismiss the 17 `cs/catch-of-all-exceptions` alerts as `won't fix` and the findings of
   design D4 as `false positive` or `won't fix`, each with its reason, via the REST API; verify

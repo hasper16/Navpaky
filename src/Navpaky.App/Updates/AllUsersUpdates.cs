@@ -18,6 +18,7 @@ namespace Navpaky.App.Updates {
         UpdateInfo? update = await _manager.CheckForUpdatesAsync();
         return update is null ? UpdateStatus.UpToDate : UpdateStatus.NewVersion;
       } catch (Exception e) {
+        // Any failure only skips this check; an update check must never stop Navpaky.
         // The type only: messages may name paths inside the user profile.
         Trace.WriteLine($"Navpaky could not check for updates: {e.GetType().Name}");
         return UpdateStatus.Failed;

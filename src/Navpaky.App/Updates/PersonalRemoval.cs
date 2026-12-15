@@ -59,6 +59,7 @@ namespace Navpaky.App.Updates {
         stopping.ThrowIfCancellationRequested();
         updater = _start(UninstallOf(root));
       } catch (Exception e) {
+        // Any failure before the uninstall starts leaves the personal install as it is.
         Trace.WriteLine($"Navpaky could not start an uninstall: {e.GetType().Name}");
         return Unchanged(root);
       }
@@ -120,6 +121,7 @@ namespace Navpaky.App.Updates {
             ? RemovalResult.NotRemoved
             : RemovalResult.Unconfirmed;
       } catch (Exception e) {
+        // Any failure means no one can tell, so the result stays unconfirmed.
         Trace.WriteLine($"Navpaky could not check an install: {e.GetType().Name}");
         return RemovalResult.Unconfirmed;
       }
