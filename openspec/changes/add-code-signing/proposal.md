@@ -24,7 +24,7 @@ Navpaky has no real code-signing certificate yet. `NavpakyPublisher.Pin` is `Pub
   - turn on MFA;
   - create the SignPath project, its artifact configurations and its signing policy;
   - add the API token to the `release` environment;
-  - approve each release's signing requests (the owner is the only approver, 2026-12-15).
+  - before each release tag, review the full diff since the previous release, then approve that release's signing requests. The owner is the only reviewer and approver; AI agents write the code and the orchestrator merges PRs after the automated gates (2026-12-15).
 
 ## Capabilities
 

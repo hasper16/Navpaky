@@ -156,9 +156,9 @@ The link opens the policy on the project's GitHub page (`https://github.com/hasp
 New `docs/code-signing-policy.md`, headed "Code signing policy", with:
 - **Attribution:** "Free code signing provided by SignPath.io, certificate by SignPath Foundation", linking https://about.signpath.io and https://signpath.org.
 - **Team roles:**
-  - committers and reviewers: the repository owner, linking the repository's collaborators;
-  - approvers: the owner only (Q2).
-  - The section also says how changes reach `main`: pull requests only, with required checks and review (Q5).
+  - authors: AI coding agents write the code, which the policy states plainly. The orchestrator session merges pull requests into `main` under the owner's account, after the automated gates: CI, CodeQL, CodeRabbit or PR-Agent, and a security review where the change needs one (Q5);
+  - reviewer: the owner. Human review happens once per release: before pushing a release tag, the owner reviews the full diff since the previous release (`git diff <previous tag>..main`; for the first release, everything on `main`);
+  - approver: the owner only (Q2). The owner approves the release's signing requests only after that review.
 - **What is signed:** only files built from this repository (D2). Upstream libraries are listed by name and shipped as their publishers released them. The release file list makes them verifiable (D4).
 - **Privacy:** a link to `docs/privacy.md`, and the third-party services whose policies apply (GitHub for releases and update checks, Sentry for crash reports).
 - **Reporting:** where to report a suspicious signed file (the repository's security contact and support@signpath.io).
@@ -193,7 +193,7 @@ No release exists yet, so no user install has to move. Rollback: revert the work
 
 ## Open Questions
 
-For the owner. Q2, Q3 and Q6 are answered; Q1, Q1b and Q4 wait for SignPath's reply; Q5 waits for the owner. Q1 and Q5 must be settled before the workflow task (4.1). Q1's "no" answer revises the specs (D2 fallback).
+For the owner. Q2, Q3 and Q6 are answered; Q5 is answered too; Q1, Q1b and Q4 wait for SignPath's reply. Q1 must be settled before the workflow task (4.1). Q1's "no" answer revises the specs (D2 fallback).
 
 - **Q1.** May the three Velopack executables that `vpk` builds into each Navpaky release be signed with the Foundation certificate? They are the updater (`Squirrel.exe`/`Update.exe`), the launcher stub (`Navpaky.exe`, carrying Navpaky's resources) and `Setup.exe` (carrying Navpaky's version information and package). Velopack's maintainers write their code, not this project. Ask SignPath in writing in the application. A "no" applies the D2 fallback.
 - **Q1b.** How should the updater (product `Velopack` in its version information) meet SignPath's metadata restriction? Ask SignPath with Q1.
@@ -202,5 +202,5 @@ For the owner. Q2, Q3 and Q6 are answered; Q1, Q1b and Q4 wait for SignPath's re
 - **Q2 (answered 2026-12-15).** Only the owner approves signing requests. Three approvals per release are acceptable, or four if SignPath needs a separate updater configuration (Q1b, option A).
 - **Q3 (answered 2026-12-15).** The install wizard's Options page gets "Check for updates automatically", on by default, in addition to the privacy link and the Settings switch. Specified in install-wizard "Install options" and "Choices reach the app", and in auto-update "Automatic update checks".
 - **Q4.** Does the SignPath Foundation project come with a test-signing policy without manual approval that dry runs could use?
-- **Q5.** AI coding agents write most changes, and the orchestrator session merges PRs under the owner's account after automated reviews. How should the code signing policy describe this, given SignPath's roles (committers, reviewers, approvers)? Should merges need the owner's own review from now on? Still open (2026-12-15): the owner rejected the first proposal (an honest note on AI authorship, orchestrator merges, the owner approving each signing request, no owner review per PR); the owner's own answer is pending.
+- **Q5 (answered 2026-12-15).** The code signing policy says plainly that AI agents write the code and that the orchestrator merges PRs after the automated gates (CI, CodeQL, CodeRabbit or PR-Agent, and a security review where needed). The owner is the reviewer and sole approver. Human review happens once per release: before pushing a release tag, the owner reviews the full diff since the previous release (`tag..main`), and only then approves the SignPath signing requests (D7; `docs/release.md` checklist, task 6.1).
 - **Q6 (deferred to V4, owner 2026-12-15).** The publisher shown to IT is SignPath Foundation, shared with every project in the programme. An AppLocker publisher rule can narrow it to the product name `NAVPAKY` (and file name). A WDAC signer rule trusts every Foundation-signed program unless it is combined with file attributes. V4's IT page must describe a narrowed rule, and the owner may want to weigh this against V4's goals.
