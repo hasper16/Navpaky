@@ -32,7 +32,7 @@
 
 - [x] 4.1 Run `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release
   --no-build` at the head commit; verify both pass and record the SHA in the PR body.
-- [ ] 4.2 List open alerts for the PR's merge ref; verify none remains except the ones fixed on
+- [x] 4.2 List open alerts for the PR's merge ref; verify none remains except the ones fixed on
   `main` only by a run there, and record the counts in the PR body.
 
 ## Workflow follow-up
