@@ -89,7 +89,7 @@ namespace Navpaky.App.Tests.Updates {
 
     [Fact]
     public void AnExitStopsARemovalThatHasNotStartedAndShowsNothing() {
-      TakeoverFlow flow = Flow(machine: true);
+      using TakeoverFlow flow = Flow(machine: true);
       flow.Started(takesOver: true);
 
       flow.Dispose();

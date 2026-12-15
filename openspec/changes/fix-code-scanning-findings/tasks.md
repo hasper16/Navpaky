@@ -13,9 +13,9 @@
 
 ## 2. Code fixes
 
-- [ ] 2.1 Use `Path.Join` in `SettingsStore.cs` and `SettingsStoreTests.cs` (`cs/path-combine`);
+- [x] 2.1 Use `Path.Join` in `SettingsStore.cs` and `SettingsStoreTests.cs` (`cs/path-combine`);
   verify the Core tests pass.
-- [ ] 2.2 Declare the guard in `SingleInstanceGuardTests.ReleasedNameCanBeAcquiredAgain` and the
+- [x] 2.2 Declare the guard in `SingleInstanceGuardTests.ReleasedNameCanBeAcquiredAgain` and the
   flow in `TakeoverFlowTests.AnExitStopsARemovalThatHasNotStartedAndShowsNothing` with `using`
   (`cs/dispose-not-called-on-throw`; both `Dispose` calls are idempotent); verify the Win32 and
   App tests pass.
