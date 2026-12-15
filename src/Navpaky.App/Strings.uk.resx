@@ -793,6 +793,9 @@
   <data name="PortableRemoveDataConfirm" xml:space="preserve">
     <value>Видалити ваші налаштування Navpaky, списки слів, виключені програми, статистику, журнали та запис автозапуску цієї копії? Сама портативна тека залишиться, а Navpaky закриється.</value>
   </data>
+  <data name="PortableRemoveDataConfirmProfile" xml:space="preserve">
+    <value>Видалити ваші налаштування Navpaky, списки слів, виключені програми, статистику, журнали та запис автозапуску цієї копії? Встановлений на цьому ПК Navpaky зберігає дані там само, тож теж їх втратить. Сама портативна тека залишиться, а Navpaky закриється.</value>
+  </data>
   <data name="PortableRemoveDataConfirmButton" xml:space="preserve">
     <value>Видалити дані</value>
   </data>

@@ -1111,6 +1111,15 @@ namespace Navpaky.App {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Delete your Navpaky settings, word lists, excluded apps, statistics, logs and this copy&apos;s startup entry? Navpaky installed on this PC keeps its data in the same place, so it loses this data too. The portable folder itself stays, and Navpaky will close..
+        /// </summary>
+        public static string PortableRemoveDataConfirmProfile {
+            get {
+                return ResourceManager.GetString("PortableRemoveDataConfirmProfile", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Deletes the data folder next to Navpaky and this copy&apos;s startup entry, then exits. The portable folder and Navpaky itself stay..
         /// </summary>
         public static string PortableRemoveDataHintBeside {

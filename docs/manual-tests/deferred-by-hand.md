@@ -570,3 +570,14 @@ Written against the `add-portable-zip` branch. Automated unit tests cover portab
 - [ ] **Locked data file during "Remove data from this PC".** Hold `settings.json` open in another process (`[IO.File]::Open($path, 'Open', 'Read', 'None')`), trigger Settings → General → "Remove data from this PC", and confirm.
   Expected: Navpaky warns which folder could not be deleted before exiting, and keeps the portable folder intact.
   Observed:
+
+## fix-v1-followups
+
+Written against the `fix-v1-followups` branch. Unit tests show the removal messages at many text lengths in English and Ukrainian and check that the text gets its full height at the test machine's display scale, and that the confirmation text follows the data location. These steps check the look at other scales.
+
+- [ ] **"Remove data from this PC" confirmation at every scale.** For each display scale of 100%, 125% and 150% (Settings → System → Display → Scale; sign out and in if Windows asks), in English and in Ukrainian, open portable Settings → General → "Remove data from this PC" once with data "In my profile" and once with data "Next to Navpaky", then cancel.
+  Expected: every line of the text is fully visible and the buttons fit their labels. With "In my profile", the text says that Navpaky installed on this PC loses its data too; with "Next to Navpaky", it does not mention an installed copy.
+  Observed:
+- [ ] **"Could not delete" message at every scale.** At 100%, 125% and 150%, repeat the locked-file step of `add-portable-zip` above.
+  Expected: the message naming the folder that could not be deleted shows every line in full.
+  Observed:
