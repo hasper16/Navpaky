@@ -581,3 +581,22 @@ Written against the `fix-v1-followups` branch. Unit tests show the removal messa
 - [ ] **"Could not delete" message at every scale.** At 100%, 125% and 150%, repeat the locked-file step of `add-portable-zip` above.
   Expected: the message naming the folder that could not be deleted shows every line in full.
   Observed:
+
+## release-without-code-signing
+
+Written against the `release-without-code-signing` branch. Unit tests cover the release signature (round trip, other key, other version, changed package, missing or garbled `.sig`, no built-in key, non-P-256 keys), the update manager through a fake feed with and without a pinned publisher, the GitHub and local-feed sources fetching the `.sig` file, and the signing tool. A dry run of `release.yml` covers signing with a throwaway key and the release notes. These steps need a person, a clean PC or a real tag.
+
+From this change on, every local-feed update check (including the ones in `add-portable-zip.md` and `publish-as-folder.md`) also needs the newer package signed with a test release key and Navpaky started with `--update-key <test update-key.pub>` (`docs/release.md`, Local test build); `--update-pin` alone no longer applies an update.
+
+- [ ] **SmartScreen on a clean PC.** On a Windows PC that has never run Navpaky, download `NavpakySetup.exe` and `Navpaky-Portable.zip` from the first pre-release with a browser, and start each.
+  Expected: SmartScreen's "Windows protected your PC" appears, "More info" shows "Run anyway", and that starts the wizard or Navpaky. `Get-FileHash` of each download matches the hash in the release notes, and the notes' wording matches what SmartScreen showed.
+  Observed:
+- [ ] **Update from a signed local feed.** Follow `docs/release.md`, Local test build: install 0.1.0 (Debug), sign 0.2.0 with the test key, start with `--update-feed` and `--update-key`, choose "Check for updates", then "Restart to update".
+  Expected: Navpaky restarts as 0.2.0 with settings and word lists kept; the packages folder holds no `.sig` file afterwards.
+  Observed:
+- [ ] **Refused update with another key.** Repeat the previous step, but start Navpaky with `--update-key` pointing to another test key's `update-key.pub`.
+  Expected: Navpaky reports that it could not update, keeps running 0.1.0, and Diagnostics shows an update-signature Incident (`BadReleaseSignature`) with no path or key text.
+  Observed:
+- [ ] **First pre-release tag (task 7.1).** After the owner set `NAVPAKY_UPDATE_KEY` and `update-key.pub` is committed, push a pre-release tag such as `v0.5.0-rc.1`.
+  Expected: "Sign the update package" passes, the release stays a draft until "Upload to GitHub Releases" publishes it, and it lists the `.sig` file and a hash for every download; installed copies ignore the pre-release.
+  Observed:

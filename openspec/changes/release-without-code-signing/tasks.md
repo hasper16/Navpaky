@@ -28,10 +28,10 @@
 
 ## 5. Documentation
 
-- [ ] 5.1 Rewrite `docs/release.md`: one-time release-key setup (D7 commands, backup, loss and leak), certificate setup moved to "Optional: Authenticode", publishing steps for draft → publish, dry run, and the local test build with a test key and `--update-key`; verify every command in it matches `release.yml` and the tool's options
-- [ ] 5.2 Add the SmartScreen and `Get-FileHash` paragraph to `README.md` and `docs/user-guide.md#installing`; verify the links resolve and the text matches the release notes
-- [ ] 5.3 Update `docs/roadmap.md`: V3 deferred until after the first release (SignPath reapply), add this change and `add-store-package` (MSIX for the Microsoft Store, later), V4 waits for V3; verify the tables render
-- [ ] 5.4 Update `docs/manual-tests/` local-feed instructions (`add-portable-zip.md`, `publish-as-folder.md`, `deferred-by-hand.md`) to sign test packages with the tool and start with `--update-key`; add a `release-without-code-signing` section to `deferred-by-hand.md` (SmartScreen wording on a clean PC, update from a signed local feed, refused update with a wrong key); verify the steps match `docs/release.md`
+- [x] 5.1 Rewrite `docs/release.md`: one-time release-key setup (D7 commands, backup, loss and leak), certificate setup moved to "Optional: Authenticode", publishing steps for draft → publish, dry run, and the local test build with a test key and `--update-key`; verify every command in it matches `release.yml` and the tool's options
+- [x] 5.2 Add the SmartScreen and `Get-FileHash` paragraph to `README.md` and `docs/user-guide.md#installing`; verify the links resolve and the text matches the release notes
+- [x] 5.3 Update `docs/roadmap.md`: V3 deferred until after the first release (SignPath reapply), add this change and `add-store-package` (MSIX for the Microsoft Store, later), V4 waits for V3; verify the tables render
+- [x] 5.4 Add a `release-without-code-signing` section to `docs/manual-tests/deferred-by-hand.md` (SmartScreen wording on a clean PC, update from a signed local feed, refused update with a wrong key, first pre-release tag), with a note that earlier local-feed checks (`add-portable-zip.md`, `publish-as-folder.md`, left unchanged as records of those runs) now also need a signed `.sig` and `--update-key`; verify the steps match `docs/release.md`
 
 ## 6. Verification
 
