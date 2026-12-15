@@ -59,13 +59,22 @@ namespace Navpaky.Ui {
 
     /// <summary>
     /// For text a view sets in code: <paramref name="show"/> runs whenever the view loads and,
-    /// while it is loaded, whenever the language changes. Unloading lets go, so a closed view is
-    /// not kept alive.
+    /// while it is loaded, whenever the language changes, on the view's thread. Unloading lets
+    /// go, so a closed view is not kept alive.
     /// </summary>
     /// <param name="view">The view that shows the text.</param>
     /// <param name="show">Sets the text in the current language.</param>
     public static void Follow(FrameworkElement view, Action show) {
-      PropertyChangedEventHandler changed = (_, _) => show();
+      // A change from another thread is queued to the view's own, as bindings are; a closed
+      // view listens until its queued Unloaded runs. BeginInvoke: a caller the UI thread waits
+      // on must not deadlock.
+      PropertyChangedEventHandler changed = (_, _) => {
+        if (view.Dispatcher.CheckAccess()) {
+          show();
+        } else {
+          view.Dispatcher.BeginInvoke(show);
+        }
+      };
       view.Loaded += (_, _) => {
         Instance.PropertyChanged -= changed;
         Instance.PropertyChanged += changed;

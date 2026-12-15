@@ -1304,13 +1304,7 @@ namespace Navpaky.App {
 
       _confirmingRemoval = true;
       try {
-        var dialog = new Wpf.Ui.Controls.MessageBox {
-          Title = Strings.PortableRemoveData,
-          Content = Strings.PortableRemoveDataConfirm,
-          PrimaryButtonText = Strings.PortableRemoveDataConfirmButton,
-          CloseButtonText = Strings.WindowClose,
-          Owner = _settingsWindow,
-        };
+        FittingMessageBox dialog = PortableRemovalDialog.Confirm(_portableChoice, _settingsWindow);
         if (await dialog.ShowDialogAsync() != Wpf.Ui.Controls.MessageBoxResult.Primary) {
           return;
         }
@@ -1342,11 +1336,8 @@ namespace Navpaky.App {
             parts.Add(Strings.PortableRemoveDataStartupFailed);
           }
 
-          var warning = new Wpf.Ui.Controls.MessageBox {
-            Title = Strings.PortableRemoveData,
-            Content = string.Join(Environment.NewLine + Environment.NewLine, parts),
-            CloseButtonText = Strings.MovedClose,
-          };
+          FittingMessageBox warning = PortableRemovalDialog.Report(
+              string.Join(Environment.NewLine + Environment.NewLine, parts));
           await warning.ShowDialogAsync();
         }
       } catch (Exception e) when (

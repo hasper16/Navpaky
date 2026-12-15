@@ -53,3 +53,21 @@ jobs:
           }
           $app.Kill()
           $app.WaitForExit()
+
+  # Debug-only code (#if DEBUG, such as App.UiChecks.cs) must compile too; the tests run in
+  # the build job (fix-v1-followups, design D4).
+  debug-build:
+    runs-on: windows-latest
+    env:
+      DOTNET_NOLOGO: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Build
+        run: dotnet build -c Debug

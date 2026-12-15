@@ -793,6 +793,9 @@
   <data name="PortableRemoveDataConfirm" xml:space="preserve">
     <value>Delete your Navpaky settings, word lists, excluded apps, statistics, logs and this copy's startup entry? The portable folder itself stays, and Navpaky will close.</value>
   </data>
+  <data name="PortableRemoveDataConfirmProfile" xml:space="preserve">
+    <value>Delete your Navpaky settings, word lists, excluded apps, statistics, logs and this copy's startup entry? Navpaky installed on this PC keeps its data in the same place, so it loses this data too. The portable folder itself stays, and Navpaky will close.</value>
+  </data>
   <data name="PortableRemoveDataConfirmButton" xml:space="preserve">
     <value>Remove data</value>
   </data>
