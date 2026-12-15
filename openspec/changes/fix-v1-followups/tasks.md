@@ -12,7 +12,7 @@
 
 ## 3. Debug build in CI (design D4)
 
-- [ ] 3.1 Add a `debug-build` job to `.github/workflows/ci.yml` (checkout without credentials, setup-dotnet from `global.json`, `dotnet build -c Debug`, no tests); verify the job passes on the PR and `dotnet build Navpaky.slnx -c Debug` passes locally
+- [x] 3.1 Add a `debug-build` job to `.github/workflows/ci.yml` (checkout without credentials, setup-dotnet from `global.json`, `dotnet build -c Debug`, no tests); verify the job passes on the PR and `dotnet build Navpaky.slnx -c Debug` passes locally (local Debug build passed; the PR run of the job is checked before ready)
 
 ## 4. Verification
 
