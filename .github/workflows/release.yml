@@ -1,9 +1,9 @@
 name: Release
 
-# Builds, signs, packs and publishes Navpaky to GitHub Releases (design D4 of
-# add-auto-update-and-installer; docs/release.md). Pull requests never run this workflow, and
-# the signing secret lives in the `release` environment, which only pushed `v*` tags enter; a
-# manual run is a dry run even when it targets a tag.
+# Builds, packs, signs and publishes Navpaky to GitHub Releases (design D4 of
+# add-auto-update-and-installer, D6 of release-without-code-signing; docs/release.md). Pull
+# requests never run this workflow, and the signing secrets live in the `release` environment,
+# which only pushed `v*` tags enter; a manual run is a dry run even when it targets a tag.
 on:
   push:
     tags:
@@ -24,8 +24,8 @@ concurrency:
 jobs:
   release:
     runs-on: windows-latest
-    # Only tag runs enter the environment that holds the signing secret; a dry run packs
-    # unsigned and publishes nothing.
+    # Only tag runs enter the environment that holds the signing secrets; a dry run signs with a
+    # throwaway release key, packs without Authenticode and publishes nothing.
     environment: ${{ github.event_name == 'push' && github.ref_type == 'tag' && 'release' || '' }}
     permissions:
       contents: write
@@ -75,12 +75,23 @@ jobs:
       - name: Install vpk
         run: dotnet tool install vpk --version ${{ env.VPK_VERSION }} --tool-path .tools
 
-      # A tag never publishes unsigned code: Navpaky refuses updates its publisher did not sign.
+      # Authenticode is optional until a certificate exists (release-without-code-signing): with
+      # VPK_SIGN_PARAMS, vpk signs and the signer checks below run; without it, nothing is
+      # Authenticode-signed. Secrets cannot appear in `if:`, so this output gates those steps.
+      - name: Authenticode
+        id: authenticode
+        shell: pwsh
+        env:
+          SIGN_PARAMS: ${{ github.event_name == 'push' && secrets.VPK_SIGN_PARAMS || '' }}
+        run: |
+          $enabled = if ($env:SIGN_PARAMS) { 'true' } else { 'false' }
+          "enabled=$enabled" >> $env:GITHUB_OUTPUT
+          "Authenticode signing: $enabled"
+
       - name: Pack
         shell: pwsh
         env:
           VERSION: ${{ steps.version.outputs.value }}
-          EVENT_NAME: ${{ github.event_name }}
           SIGN_PARAMS: ${{ github.event_name == 'push' && secrets.VPK_SIGN_PARAMS || '' }}
         run: |
           $pack = @(
@@ -89,20 +100,47 @@ jobs:
             '--packAuthors', 'Pavlo Yeremenko', '--icon', 'src/Navpaky.App/Navpaky.ico',
             '--runtime', 'win-x64', '--shortcuts', 'StartMenuRoot',
             '--delta', 'None', '--exclude', '\.(pdb|xml)$', '--outputDir', 'releases')
-          # A dry run never signs, even if a secret of that name exists outside the environment.
-          if ($env:EVENT_NAME -eq 'push') {
-            if (-not $env:SIGN_PARAMS) {
-              throw 'VPK_SIGN_PARAMS is not set in the release environment.'
-            }
+          if ($env:SIGN_PARAMS) {
             $pack += @('--signParams', $env:SIGN_PARAMS)
           }
           & .tools/vpk @pack
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      # Navpaky refuses an update with an unsigned file or an unlisted signer, so a tag fails here
-      # instead (design D5 of publish-as-folder).
+      # The release signature every update needs (spec auto-update "Release signature"). A tag
+      # signs with the release key and checks the result against the committed public key, the
+      # one the app embeds, so a secret that does not match never publishes. A dry run uses a
+      # throwaway key. The key reaches only this step's environment, never a command line.
+      - name: Sign the update package
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+          EVENT_NAME: ${{ github.event_name }}
+          NAVPAKY_UPDATE_KEY: ${{ github.event_name == 'push' && secrets.NAVPAKY_UPDATE_KEY || '' }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $package = "releases/navpaky-app-$env:VERSION-full.nupkg"
+          $tool = @('run', '--project', 'tools/Navpaky.ReleaseSigning', '-c', 'Release', '--no-build', '--')
+          if ($env:EVENT_NAME -eq 'push') {
+            if (-not $env:NAVPAKY_UPDATE_KEY) {
+              throw 'NAVPAKY_UPDATE_KEY is not set in the release environment.'
+            }
+            $publicKey = 'src/Navpaky.App/Updates/update-key.pub'
+            if (-not (Test-Path $publicKey -PathType Leaf)) {
+              throw "$publicKey is not committed, so the app could verify no update."
+            }
+            dotnet @tool sign $package $env:VERSION
+          } else {
+            $publicKey = 'ephemeral-update-key.pub'
+            dotnet @tool sign-ephemeral $package $env:VERSION $publicKey
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet @tool verify $package $env:VERSION $publicKey
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      # Navpaky refuses an update with an unsigned file or an unlisted signer once a publisher is
+      # pinned, so a signed tag fails here instead (design D5 of publish-as-folder).
       - name: Check the package's signers
-        if: github.event_name == 'push'
+        if: steps.authenticode.outputs.enabled == 'true'
         shell: pwsh
         env:
           VERSION: ${{ steps.version.outputs.value }}
@@ -128,7 +166,7 @@ jobs:
           ConvertTo-Json -InputObject @($kept) -Depth 5 | Set-Content $assetsPath -Encoding utf8
 
       - name: Check the portable zip's signers
-        if: github.event_name == 'push' && github.ref_type == 'tag'
+        if: steps.authenticode.outputs.enabled == 'true'
         shell: pwsh
         run: ./tools/signing/Assert-PackageSigners.ps1 -Package setup/Navpaky-Portable.zip -PortableZip
 
@@ -169,7 +207,7 @@ jobs:
       # Signed with the packages' certificate, and published only when the wizard and the
       # Setup.exe inside it carry a valid signature from that one publisher.
       - name: Sign the install wizard
-        if: github.event_name == 'push' && github.ref_type == 'tag'
+        if: steps.authenticode.outputs.enabled == 'true'
         shell: pwsh
         env:
           SIGN_PARAMS: ${{ secrets.VPK_SIGN_PARAMS }}
@@ -203,6 +241,14 @@ jobs:
           Compress-Archive -Path setup-folder/NavpakySetup
           -DestinationPath setup/NavpakySetup.zip
 
+      # Spec auto-update "Checksums and SmartScreen note in release notes".
+      - name: Hashes and notes
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+          SIGNED: ${{ steps.authenticode.outputs.enabled }}
+        run: ./tools/signing/New-ReleaseNotes.ps1 -Version $env:VERSION -Signed:($env:SIGNED -eq 'true') -OutFile setup/release-notes.md
+
       - name: Keep dry-run packages
         if: github.event_name != 'push'
         uses: actions/upload-artifact@v7
@@ -213,7 +259,10 @@ jobs:
             setup/NavpakySetup.exe
             setup/NavpakySetup.zip
             setup/Navpaky-Portable.zip
+            setup/release-notes.md
 
+      # The release stays a draft until every asset, the signature and the notes are up, so no
+      # installed copy reads a release without its signature (spec "Release published complete").
       - name: Upload to GitHub Releases
         if: github.event_name == 'push' && github.ref_type == 'tag'
         shell: pwsh
@@ -225,13 +274,17 @@ jobs:
         run: |
           $upload = @(
             'upload', 'github', '--repoUrl', "https://github.com/$env:REPOSITORY",
-            '--token', $env:GITHUB_TOKEN, '--publish', '--releaseName', "Navpaky $env:VERSION",
+            '--token', $env:GITHUB_TOKEN, '--releaseName', "Navpaky $env:VERSION",
             '--tag', "v$env:VERSION", '--outputDir', 'releases')
           if ($env:VERSION.Contains('-')) {
             $upload += '--pre'
           }
           & .tools/vpk @upload
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          gh release upload "v$env:VERSION" setup/NavpakySetup.exe setup/NavpakySetup.zip setup/Navpaky-Portable.zip `
+          gh release upload "v$env:VERSION" setup/NavpakySetup.exe setup/NavpakySetup.zip `
+            setup/Navpaky-Portable.zip "releases/navpaky-app-$env:VERSION-full.nupkg.sig" `
+            --repo $env:REPOSITORY
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          gh release edit "v$env:VERSION" --notes-file setup/release-notes.md --draft=false `
             --repo $env:REPOSITORY
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

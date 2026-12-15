@@ -33,6 +33,10 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Sounds\*.wav" LogicalName="Navpaky.Sounds.%(Filename).wav" />
+    <!-- The release public key (design D5 of release-without-code-signing). Until it is
+         committed, the app has no key and refuses every update. -->
+    <EmbeddedResource Include="Updates\update-key.pub" LogicalName="Navpaky.UpdateKey.pub"
+                      Condition="Exists('Updates\update-key.pub')" />
   </ItemGroup>
 
   <ItemGroup>
