@@ -78,14 +78,14 @@ namespace Navpaky.Win32.Updates {
       }
 
       byte[] message = Message(packageId, version, Hash(package));
-      foreach (ReleaseKey key in keys) {
-        using ECDsa open = key.Open();
-        if (lines.Any(line => Matches(open, message, line))) {
-          return SignatureVerdict.Valid;
-        }
-      }
+      return keys.Any(key => Matches(key, message, lines))
+          ? SignatureVerdict.Valid
+          : SignatureVerdict.BadReleaseSignature;
+    }
 
-      return SignatureVerdict.BadReleaseSignature;
+    private static bool Matches(ReleaseKey key, byte[] message, string[] lines) {
+      using ECDsa open = key.Open();
+      return lines.Any(line => Matches(open, message, line));
     }
 
     private static bool Matches(ECDsa key, byte[] message, string line) {
