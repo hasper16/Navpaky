@@ -30,7 +30,7 @@ namespace Navpaky.App.Tests.Updates {
     }
 
     private NavpakyUpdateManager Manager() {
-      return new NavpakyUpdateManager(_feed, _ => SignatureVerdict.Valid, _feed.Locator);
+      return new NavpakyUpdateManager(_feed, (_, _) => SignatureVerdict.Valid, _feed.Locator);
     }
   }
 }

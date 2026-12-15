@@ -19,6 +19,12 @@ blocks programs in temporary folders, download `NavpakySetup.zip` instead, extra
 `NavpakySetup.exe`. To run Navpaky without installing, download `Navpaky-Portable.zip`, extract
 all, and run `Navpaky.exe`.
 
+Navpaky is not code-signed yet, so Windows SmartScreen may say "Windows protected your PC" when
+you start the installer or the portable Navpaky. Choose **More info**, then **Run anyway**. To
+check a download first, run `Get-FileHash .\NavpakySetup.exe` in PowerShell and compare the hash
+with the one in the release notes. Updates inside Navpaky need no such step: it applies only
+updates signed with its own release key.
+
 ## Prerequisites
 
 - Windows 10 or 11

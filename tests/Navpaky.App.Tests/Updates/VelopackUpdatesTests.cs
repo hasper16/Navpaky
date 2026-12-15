@@ -31,7 +31,8 @@ namespace Navpaky.App.Tests.Updates {
     public async Task UpdaterThatCannotStartKeepsNavpakyRunning() {
       _feed.Publish("1.3.0");
       int exits = 0;
-      var manager = new NavpakyUpdateManager(_feed, Verify, _feed.Locator);
+      var manager = new NavpakyUpdateManager(
+          _feed, (package, _) => Verify(package), _feed.Locator);
       var updates = new VelopackUpdates(manager, () => exits++, _incidents.Add, new ManualClock());
       await updates.CheckAndDownloadAsync();
 
@@ -98,7 +99,8 @@ namespace Navpaky.App.Tests.Updates {
     }
 
     private VelopackUpdates Updates() {
-      var manager = new NavpakyUpdateManager(_feed, Verify, _feed.Locator);
+      var manager = new NavpakyUpdateManager(
+          _feed, (package, _) => Verify(package), _feed.Locator);
       return new VelopackUpdates(manager, () => { }, _incidents.Add, new ManualClock());
     }
 
