@@ -7,6 +7,11 @@ namespace Navpaky.Win32.Updates {
   /// release-without-code-signing).
   /// </summary>
   public static class ReleaseSignature {
+    /// <summary>
+    /// The Velopack package id of Navpaky, as <c>release.yml</c> packs it.
+    /// </summary>
+    public const string PackageId = "navpaky-app";
+
     private const string _header = "navpaky-update-signature-v1";
     private const DSASignatureFormat _format =
         DSASignatureFormat.IeeeP1363FixedFieldConcatenation;

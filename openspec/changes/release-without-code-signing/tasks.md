@@ -16,8 +16,8 @@
 
 ## 3. Release tool
 
-- [ ] 3.1 Create `tools/Navpaky.ReleaseSigning` (`sign`, `sign --ephemeral --public-key-out`, `verify`) on top of `ReleaseSignature`, reading the private key only from `NAVPAKY_UPDATE_KEY`; verify tests that `sign` with an empty variable exits non-zero without echoing input, and that ephemeral sign → verify passes on a sample package
-- [ ] 3.2 Add the project to `Navpaky.slnx`; verify `dotnet build Navpaky.slnx -c Release` passes with analyzers
+- [x] 3.1 Create `tools/Navpaky.ReleaseSigning` (`sign`, `sign-ephemeral`, `verify`) on top of `ReleaseSignature`, reading the private key only from `NAVPAKY_UPDATE_KEY`; verify tests that `sign` with an empty variable exits non-zero without echoing input, and that ephemeral sign → verify passes on a sample package
+- [x] 3.2 Add the project to `Navpaky.slnx`; verify `dotnet build Navpaky.slnx -c Release` passes with analyzers
 
 ## 4. Release workflow
 

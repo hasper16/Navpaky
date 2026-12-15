@@ -9,7 +9,6 @@ namespace Navpaky.App.Updates {
   // add-auto-update-and-installer).
   internal static class NavpakyPublisher {
     public const string MainExe = "Navpaky.App.exe";
-    public const string PackageId = "navpaky-app";
 
     // No code-signing certificate exists (release-without-code-signing), so no publisher is
     // pinned and the release signature alone decides. Set the certificate's subject and its
@@ -52,7 +51,7 @@ namespace Navpaky.App.Updates {
         PublisherPin pin,
         bool checkRevocation = true) {
       SignatureVerdict verdict = ReleaseSignature.Verify(
-          package, SignatureFile(package), PackageId, version.ToString(), keys);
+          package, SignatureFile(package), ReleaseSignature.PackageId, version.ToString(), keys);
       if (verdict != SignatureVerdict.Valid || pin == PublisherPin.None) {
         return verdict;
       }

@@ -86,7 +86,8 @@ namespace Navpaky.App.Tests.Updates {
       string package = Path.Join(_feed.Root, $"source-{version}.nupkg");
       File.WriteAllBytes(package, [7, 7, 7]);
       if (signedAs is not null) {
-        string line = ReleaseSignature.Sign(package, "navpaky-app", signedAs, key ?? _key);
+        string line = ReleaseSignature.Sign(
+            package, ReleaseSignature.PackageId, signedAs, key ?? _key);
         File.WriteAllText(package + ".sig", line);
       }
 
