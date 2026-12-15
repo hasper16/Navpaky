@@ -57,7 +57,9 @@ namespace Navpaky.App.Tests.Views {
         needed.Measure(new Size(presenter.ActualWidth, double.PositiveInfinity));
         return presenter.ActualHeight + 0.01 >= needed.DesiredSize.Height;
       } finally {
-        box.Hide();
+        // WPF UI's Close() throws; its buttons close it through this command.
+        box.TemplateButtonCommand.Execute(Wpf.Ui.Controls.MessageBoxButton.Close);
+        Sta.Flush();
       }
     }
 
