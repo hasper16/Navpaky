@@ -119,15 +119,16 @@ The owner runs this in PowerShell 7 (`pwsh`), on their own PC, outside the repos
 
 ```powershell
 $key = [Security.Cryptography.ECDsa]::Create([Security.Cryptography.ECCurve+NamedCurves]::nistP256)
-Set-Content -NoNewline navpaky-update-key.private.pem $key.ExportPkcs8PrivateKeyPem()
-Set-Content -NoNewline update-key.pub $key.ExportSubjectPublicKeyInfoPem()
-gh secret set NAVPAKY_UPDATE_KEY --env release --repo hasper16/Navpaky < navpaky-update-key.private.pem
+Set-Content -NoNewline -Path navpaky-update-key.private.pem -Value $key.ExportPkcs8PrivateKeyPem()
+Set-Content -NoNewline -Path update-key.pub -Value $key.ExportSubjectPublicKeyInfoPem()
+Get-Content -Raw navpaky-update-key.private.pem | gh secret set NAVPAKY_UPDATE_KEY --env release --repo hasper16/Navpaky
+# Store navpaky-update-key.private.pem in your password manager now, then:
+Remove-Item navpaky-update-key.private.pem
 ```
 
-Then the owner:
-- stores the private PEM in their password manager as the offline backup;
-- deletes the file;
-- commits `update-key.pub` to `src/Navpaky.App/Updates/`, in a PR that names this change.
+PowerShell has no `<` input redirection, so the secret goes through a pipe. `-Path` and `-Value` are named, because a positional `Set-Content` binds the key text as the path. The commands were checked in pwsh 7 with a throwaway key, without the `gh secret set` line.
+
+The owner stores the private PEM in their password manager as the offline backup before the `Remove-Item` line. They then hand over only `update-key.pub`. A small follow-up PR commits it to `src/Navpaky.App/Updates/` before the first tag. This change merges without it (Migration Plan, step 1).
 
 Agents never run these steps. The docs also cover losing the key (copies can no longer update and need a manual reinstall) and a leaked key (replace the key in a release signed with the old key, and treat it as an incident).
 
@@ -155,7 +156,3 @@ The release notes carry the same text (D6 step 3). It is English only, as the re
 2. The owner runs D7: secret, backup and the public key PR.
 3. A pre-release tag (`v0.x.y-rc.1`, ignored by installed copies) checks the whole pipeline. Then the first release follows.
 4. Rollback: revert the change. No installed copy exists yet that depends on it.
-
-## Open Questions
-
-- Whether the owner commits `update-key.pub` inside this PR (task 7.1) or in a small follow-up PR before the first tag. Both work, and nothing else in the design depends on it.
