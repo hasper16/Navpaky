@@ -8,7 +8,7 @@
 
 ## 2. Language changes off the UI thread (design D3)
 
-- [ ] 2.1 `Localizer.Follow` runs `show` on the view's dispatcher when the change comes from another thread; failing test first in `tests/Navpaky.Setup.Tests/WizardWindowTests.cs`: with a wizard window open on the STA thread, `Localizer.Instance.Use` from the test thread does not throw, and the window shows the new language once its dispatcher runs; verify `dotnet test tests/Navpaky.Setup.Tests` passes, and passes again with `WizardViewModelTests` run right after `WizardWindowTests` 10 times in a row
+- [x] 2.1 `Localizer.Follow` runs `show` on the view's dispatcher when the change comes from another thread; failing test first in `tests/Navpaky.Setup.Tests/WizardWindowTests.cs`: with a wizard window open on the STA thread, `Localizer.Instance.Use` from the test thread does not throw, and the window shows the new language once its dispatcher runs; verify `dotnet test tests/Navpaky.Setup.Tests` passes, and passes again with `WizardViewModelTests` run right after `WizardWindowTests` 10 times in a row
 
 ## 3. Debug build in CI (design D4)
 
