@@ -1,3 +1,4 @@
+using System.Globalization;
 using Navpaky.App.Updates;
 using Navpaky.App.Views;
 using Xunit;
@@ -10,7 +11,7 @@ namespace Navpaky.App.Tests.Views {
     public void WithProfileStorageTheConfirmationWarnsAboutAnInstalledCopy() {
       Assert.Equal(
           Strings.PortableRemoveDataConfirmProfile, ConfirmText(PortableDataChoice.Profile));
-      Assert.Contains("installed", Strings.PortableRemoveDataConfirmProfile);
+      Assert.Contains("installed", English(nameof(Strings.PortableRemoveDataConfirmProfile)));
     }
 
     // No remembered location cannot reach the action; the warning is the safe side.
@@ -21,7 +22,7 @@ namespace Navpaky.App.Tests.Views {
     [Fact]
     public void WithStorageNextToNavpakyTheConfirmationLeavesInstalledCopiesOut() {
       Assert.Equal(Strings.PortableRemoveDataConfirm, ConfirmText(PortableDataChoice.Beside));
-      Assert.DoesNotContain("installed", Strings.PortableRemoveDataConfirm);
+      Assert.DoesNotContain("installed", English(nameof(Strings.PortableRemoveDataConfirm)));
     }
 
     [Fact]
@@ -38,6 +39,10 @@ namespace Navpaky.App.Tests.Views {
       Assert.Equal(
           (Strings.PortableRemoveDataConfirmButton, Strings.WindowClose), buttons);
     }
+
+    // Other tests switch Strings.Culture, so the wording check names its language.
+    private static string English(string key) =>
+        Strings.ResourceManager.GetString(key, CultureInfo.GetCultureInfo("en"))!;
 
     private static object? ConfirmText(PortableDataChoice? choice) {
       object? text = null;
