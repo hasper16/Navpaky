@@ -86,3 +86,9 @@ dismissed as `won't fix`.
 
 Merge, let the CodeQL push run on `main` finish, then list open alerts for `refs/heads/main`:
 expect 0. Rollback is a revert of the workflow and config commit.
+
+## Lesson
+
+Dismiss an alert only after the comment it cites is on `main`: adding the why-comments changed
+the code around eight catches, so the first `main` run after the merge opened them as new alerts
+(1602–1609) and they had to be dismissed again.
