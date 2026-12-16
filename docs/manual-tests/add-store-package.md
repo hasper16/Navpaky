@@ -1,0 +1,5 @@
+# Checks: add-store-package
+
+Unit tests cover packaged-mode detection, the Store lookup, the startup task states, Settings' locked sign-in, the wizard's refusal and keep-copy, the elevated all-users refusal, the import, the conflict offer and window, the 7-day markers, the GitHub copy's notice and the second-launch message. `tools/store/New-StorePackage.ps1` was run on a local Release publish with an invented identity (package built, manifest valid, `runFullTrust` the only capability), with an empty identity value (fails naming it) and with a pre-release version (fails naming it).
+
+What needs the Store-signed package and a person is in `docs/manual-tests/deferred-by-hand.md` under `## add-store-package`, the same steps as tasks group 7. An unsigned MSIX holding an executable can't be installed, so these wait for the owner's first Store submission (tasks group 8) or the Hyper-V lab with a lab-only test certificate. Never change Developer Mode on the owner's PC. Record counters, codes and pass/fail only, never typed text, Words or window titles.

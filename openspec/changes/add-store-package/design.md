@@ -101,7 +101,7 @@ A full-trust packaged process doesn't get a private named-object namespace, so t
 
 1. Copies the V2 publish folder into a staging layout.
 2. Adds `AppxManifest.xml`, rendered from `packaging/store/AppxManifest.template.xml` with the identity values and version `x.y.z.0` (the Store requires the fourth part to be 0).
-3. Adds the logo PNGs (44, 50, 150 px), rendered from the existing master icon by `docs/design/icons/tools/render`.
+3. Adds the logo PNGs (44, 50, 150 px), rendered from the existing master icon by `docs/design/icons/tools/build_icons.py`.
 4. Runs `makeappx pack /o /h SHA256`, which is in the Windows SDK on `windows-latest`.
 5. Runs `makeappx unpack` on the result and checks that the manifest's capabilities are exactly `runFullTrust`.
 

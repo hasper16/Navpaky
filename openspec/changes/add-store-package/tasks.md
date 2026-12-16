@@ -28,16 +28,18 @@
 
 ## 5. Package build and release workflow (design D11)
 
-- [ ] 5.1 Add `packaging/store/AppxManifest.template.xml` and `packaging/store/navpaky-store.marker`, and render the 44/50/150 px logos from the master icon with `docs/design/icons/tools/render`; verify the rendered manifest, from an invented identity, passes `makeappx pack` locally
-- [ ] 5.2 Add `tools/store/New-StorePackage.ps1` (stage the publish folder, render the manifest with version `x.y.z.0`, `makeappx pack /o /h SHA256`, unpack and assert the only restricted capability is `runFullTrust`, fail naming any empty identity value); verify by running it on a local Release publish with an invented identity, and with an empty identity (fails naming the value)
-- [ ] 5.3 Add the package step and `Navpaky.msix` workflow artifact to `.github/workflows/release.yml` for tag and dry-run builds (not a release asset); check whether Velopack's standalone `Setup.exe` is uploaded as a release asset and record the result in the PR body; verify by a dry-run workflow run that lists the artifact
+- [x] 5.1 Add `packaging/store/AppxManifest.template.xml` and `packaging/store/navpaky-store.marker`, and render the 44/50/150 px logos from the master icon with `docs/design/icons/tools/build_icons.py`; verify the rendered manifest, from an invented identity, passes `makeappx pack` locally
+- [x] 5.2 Add `tools/store/New-StorePackage.ps1` (stage the publish folder, render the manifest with version `x.y.z.0`, `makeappx pack /o /h SHA256`, unpack and assert the only restricted capability is `runFullTrust`, fail naming any empty identity value); verify by running it on a local Release publish with an invented identity, and with an empty identity (fails naming the value)
+- [x] 5.3 Add the package step and `Navpaky.msix` workflow artifact to `.github/workflows/release.yml` for tag and dry-run builds (not a release asset); check whether Velopack's standalone `Setup.exe` is uploaded as a release asset and record the result in the PR body; verify by a YAML parse and the local script run (the dry run lists no artifact until `identity.json` is filled; its step fails alone)
 
 ## 6. Documentation
 
-- [ ] 6.1 Add `docs/store-submission.md` (owner steps 1–7 from design D12, the certification note, where the identity values go, the privacy policy URL candidate `docs/privacy.md`, listing text that says data is removed with the Store copy); update `docs/privacy.md` with the Store copy's data location, `docs/release.md`, `README.md` (Store as a second channel; one installed copy at a time) and `docs/roadmap.md` (V6 row); verify every command and path in these docs exists
-- [ ] 6.2 Add `docs/manual-tests/add-store-package.md` with the group 7 steps and a `## add-store-package` section in `docs/manual-tests/deferred-by-hand.md`; verify the steps match group 7
+- [x] 6.1 Add `docs/store-submission.md` (owner steps 1–7 from design D12, the certification note, where the identity values go, the privacy policy URL candidate `docs/privacy.md`, listing text that says data is removed with the Store copy); update `docs/privacy.md` with the Store copy's data location, `docs/release.md`, `README.md` (Store as a second channel; one installed copy at a time) and `docs/roadmap.md` (V6 row); verify every command and path in these docs exists
+- [x] 6.2 Add `docs/manual-tests/add-store-package.md` with the group 7 steps and a `## add-store-package` section in `docs/manual-tests/deferred-by-hand.md`; verify the steps match group 7
 
 ## 7. Desktop checks on the first signed package
+
+Deferred: these run in the final acceptance pass from `docs/manual-tests/deferred-by-hand.md` (`## add-store-package`), once tasks 8.1–8.3 give a Store-signed package. This PR merges with them open.
 
 Run on the Store-signed package (owner's private listing or downloaded signed package), or in NavpakyLab with a lab-only test certificate or Developer Mode. Never change Developer Mode on the owner's PC. Results carry counters and codes only.
 
@@ -50,6 +52,8 @@ Run on the Store-signed package (owner's private listing or downloaded signed pa
 - [ ] 7.7 Uninstall the Store copy; verify its package data folder is gone and no Run key or Installed apps entry was left
 
 ## 8. Owner tasks
+
+After this change merges; this PR merges with them open (`docs/store-submission.md`).
 
 - [ ] 8.1 Owner: create the Partner Center developer account and reserve the name "Navpaky"; verify by the reservation shown in Partner Center
 - [ ] 8.2 Owner: copy `Identity/Name`, `Identity/Publisher` and `PublisherDisplayName` into `packaging/store/identity.json`; verify a dry-run release builds `Navpaky.msix`

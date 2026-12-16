@@ -60,7 +60,7 @@ Initiative after I2 (owner, 2026-11-24): **Portable and use without admin rights
 | V3 | `add-code-signing` (deferred) | A real code-signing certificate for every executable, including the wizard. SignPath Foundation declined for now; reapply after the first release. The design is parked in draft PR #80; reviving it adds Authenticode on top of V5's release signature | V5, first release |
 | V4 | Blocked by policy | A clear "blocked by your organization's policy, contact IT" message where Navpaky can detect it, and an IT page explaining how to allow Navpaky by publisher. Waits for V3: without a certificate there is no publisher to allow | V3 |
 | V5 | `release-without-code-signing` | auto-update, install-wizard: the first release ships without Authenticode; every update carries an ECDSA release signature checked against a key built into the app, releases list SHA-256 hashes and explain SmartScreen's "More info → Run anyway". Merges before the first release | V1, I4 |
-| V6 | `add-store-package` | MSIX package for the Microsoft Store, which signs it, as a second channel beside GitHub Releases. Not started | V5 |
+| V6 | `add-store-package` | store-package, install-wizard, app-lifecycle, tray-and-settings: an unsigned MSIX package for the Microsoft Store, which signs it, as a second channel beside GitHub Releases; packaged mode (data in the package folder, Store updates, sign-in through a startup task); one installed copy per user across both channels, with a one-time import into the Store copy. Partner Center steps are the owner's | V5 |
 
 Out of scope: any workaround that bypasses application control (AppLocker/WDAC), removable-media blocking or EDR/antivirus, and IT deployment tooling (Intune/SCCM/GPO, ADMX policies, silent IT installs).
 

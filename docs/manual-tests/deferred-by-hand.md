@@ -600,3 +600,29 @@ From this change on, every local-feed update check (including the ones in `add-p
 - [ ] **First pre-release tag (task 7.1).** After the owner set `NAVPAKY_UPDATE_KEY` and `update-key.pub` is committed, push a pre-release tag such as `v0.5.0-rc.1`.
   Expected: "Sign the update package" passes, the release stays a draft until "Upload to GitHub Releases" publishes it, and it lists the `.sig` file and a hash for every download; installed copies ignore the pre-release.
   Observed:
+
+## add-store-package
+
+Written against the `change/add-store-package` branch. Each step needs the Store-signed `Navpaky.msix` (the owner's private Store listing after tasks 8.1–8.3), or the Hyper-V lab with a lab-only test certificate; an unsigned package can't be installed. Never change Developer Mode on the owner's PC. Use only invented Words.
+
+- [ ] **Install and data (7.1).** Install the package and start Navpaky.
+  Expected: the tray icon appears; Task Manager's Package name column shows it; `settings.json` is in `%LOCALAPPDATA%\Packages\<package family>\RoamingState`, and no `%APPDATA%\Navpaky` was created.
+  Observed:
+- [ ] **Keyboard features (7.2).** In Notepad type "ghbdtn" and a space; then type a Word in the wrong layout and use the Hotkey; then do the same in an elevated window.
+  Expected: an automatic Correction with a Layout Switch, a manual Correction, and nothing in the elevated window (Incident count unchanged).
+  Observed:
+- [ ] **Launch at sign-in (7.3).** Leave launch at sign-in on in Welcome, sign out and in. Then turn Navpaky off in Task Manager's Startup apps and open Settings → General.
+  Expected: Navpaky starts at sign-in; afterwards the switch is off and disabled, with the hint that it was turned off in Windows.
+  Observed:
+- [ ] **Conflict with a GitHub install (7.4).** With a per-user GitHub install holding an invented Protected Word, start the Store copy and wait 30 s. Keep "Bring my settings and word lists" selected and choose "Remove the GitHub copy". After the restart change one setting. In Installed apps uninstall "Navpaky" (the GitHub copy) with its keep-data choice.
+  Expected: the window names the per-user copy; the Store copy restarts once with one tray icon and the GitHub copy's settings and the invented Word; the later change keeps the rest; Windows runs the GitHub copy's own uninstaller.
+  Observed:
+- [ ] **Second launch across channels (7.5).** With both copies installed, start the GitHub copy, then the Store copy; quit both, then start them in the other order.
+  Expected: the second one says two installed copies are present and exits; one tray icon remains each time. On its next start the GitHub copy shows its Store-copy notice once.
+  Observed:
+- [ ] **Wizard refuses (7.6).** With the Store copy installed, run `NavpakySetup.exe`; then, as an administrator, run it for all users while another user has the Store copy.
+  Expected: the first shows the Store-copy window before any page and installs nothing; the second ends with the Store-copy failure text and installs nothing.
+  Observed:
+- [ ] **Uninstall (7.7).** Uninstall the Store copy.
+  Expected: its package data folder is gone; no `HKCU\...\Run\Navpaky` value and no Installed apps entry for the GitHub channel was left.
+  Observed:
