@@ -139,7 +139,8 @@ namespace Navpaky.App {
 
     protected override void OnStartup(StartupEventArgs e) {
       base.OnStartup(e);
-      bool machine = MachineInstall.IsMachineRoot(Program.InstallRoot());
+      bool store = Program.Mode.IsStore;
+      bool machine = !store && MachineInstall.IsMachineRoot(Program.InstallRoot());
       int? replaced = TakeoverArgument.ProcessId(e.Args, machine);
       if (replaced is { } personal) {
         OldProcess.WaitForExit(personal, _oldProcessExitWait);
@@ -168,11 +169,15 @@ namespace Navpaky.App {
       UseUiLanguage(UiLanguage.System);
 
       string installRoot = Program.InstallRoot();
-      _isPortable = (VelopackLocator.IsCurrentSet && VelopackLocator.Current.IsPortable)
-          || PortableMode.IsPortableRoot(installRoot);
+      _isPortable = !store
+          && ((VelopackLocator.IsCurrentSet && VelopackLocator.Current.IsPortable)
+              || PortableMode.IsPortableRoot(installRoot));
       bool showReadOnlyNotice = false;
       bool showChoiceSaveFailed = false;
-      if (_isPortable) {
+      if (Program.Mode.StoreFamily is { } family) {
+        _data = DataFolders.ForPackage(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), family);
+      } else if (_isPortable) {
         bool writable = PortableMode.IsWritable(installRoot);
         PortableStartupResult startup = PortableStartup.Resolve(
             installRoot,
@@ -208,8 +213,15 @@ namespace Navpaky.App {
       _statsStore = new StatsStore(_localFolder);
       _wordsSaver = new WordListsSaver(_wordsStore, TimeProvider.System, ReportWordsNotSaved);
 
-      _installs.Start();
+      if (!store) {
+        _installs.Start();
+      }
+
       _incidents = new QueuedIncidentLog(new IncidentLog(_localFolder), ReportIncidentNotSaved);
+      if (Program.Mode.DetectionError is { } code) {
+        RecordIncident(new Incident(
+            DateTimeOffset.UtcNow, IncidentType.PackageCheckFailed, [(PackageCheckError)code]));
+      }
 
       // Windows holds the truth about starting at sign-in: Task Manager can change it.
       _launchAtSignIn = _isPortable ? _signIn.IsOnUnder(installRoot) : _signIn.IsOn();
@@ -225,7 +237,9 @@ namespace Navpaky.App {
       _indicator.Placed += WriteUiState;
 #endif
       _sounds = new SwitchSoundPlayer();
-      _tray = new TrayViewModel(_hub, TimeProvider.System, () => _worker?.ResumeSelfPause());
+      _tray = new TrayViewModel(_hub, TimeProvider.System, () => _worker?.ResumeSelfPause()) {
+        HasUpdateItem = !store,
+      };
       var trayIcon = (TaskbarIcon)FindResource("TrayIcon");
       var commands = new TrayCommands(
           OpenSettings,
@@ -260,11 +274,17 @@ namespace Navpaky.App {
 
       // After the subscription, so the first start's launch at sign-in reaches Windows.
       _hub.Update(settings => WelcomeViewModel.FirstStartDefaults(settings, _isPortable));
-      _signInChoice.TryRecord(_launchAtSignIn);
+      if (!store) {
+        _signInChoice.TryRecord(_launchAtSignIn);
+      }
+
       StartTrayFollowers();
       StartUpdates();
       StartCloseForUpdate();
-      StartLocationChecks();
+      if (!store) {
+        StartLocationChecks();
+      }
+
       if (WelcomeViewModel.OpensAtStart(_hub.Current)) {
         OpenWelcome();
       }
@@ -274,7 +294,9 @@ namespace Navpaky.App {
         _ = ShowQuietly(text, title);
       }
 
-      StartTakeover(machine, takesOver: replaced is not null);
+      if (!store) {
+        StartTakeover(machine, takesOver: replaced is not null);
+      }
 #if DEBUG
       if (e.Args.Contains(_checkFreeze)) {
         FreezeTwiceForCheck();
@@ -826,7 +848,9 @@ namespace Navpaky.App {
       }
 #endif
       IUpdateService service;
-      if (MachineInstall.IsMachineRoot(Program.InstallRoot())) {
+      if (Program.Mode.IsStore) {
+        service = new UnavailableUpdates();
+      } else if (MachineInstall.IsMachineRoot(Program.InstallRoot())) {
         service = new AllUsersUpdates(manager);
       } else if (_isPortable && !_portableCanUpdate) {
         service = new UnavailableUpdates();
@@ -1149,7 +1173,7 @@ namespace Navpaky.App {
           ? new PortableSettingsOptions(
               _portableCanUpdate, _portableChoice, ConfirmAndRemovePortableData)
           : null;
-      var settings = new SettingsViewModel(_hub!, portable);
+      var settings = new SettingsViewModel(_hub!, portable, fromStore: Program.Mode.IsStore);
       var hotkey = new HotkeyViewModel(_hub!, CheckHotkey);
       var apps = new ExcludedAppsViewModel(_hub!, AppNames.OfKey);
       SettingsSection[] sections = [

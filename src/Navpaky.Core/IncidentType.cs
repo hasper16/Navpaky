@@ -73,5 +73,11 @@ namespace Navpaky.Core {
     /// publisher, so it was discarded. Details: the signature verdict.
     /// </summary>
     UpdateSignatureFailed,
+
+    /// <summary>
+    /// Windows could not say whether Navpaky runs from its Microsoft Store package, so it runs as
+    /// a GitHub copy. Details: the Win32 error code.
+    /// </summary>
+    PackageCheckFailed,
   }
 }

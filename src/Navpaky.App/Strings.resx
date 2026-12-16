@@ -809,4 +809,7 @@
   <data name="PortableChoiceSaveFailed" xml:space="preserve">
     <value>Navpaky could not save your data location choice. Close any program locking the portable folder and try again.</value>
   </data>
+  <data name="StoreUpdatesHint" xml:space="preserve">
+    <value>Updates come from the Microsoft Store.</value>
+  </data>
 </root>

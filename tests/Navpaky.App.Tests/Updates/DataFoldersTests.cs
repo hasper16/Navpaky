@@ -26,6 +26,18 @@ namespace Navpaky.App.Tests.Updates {
       Assert.Equal(@$"{_localAppData}\Navpaky", data.Local);
     }
 
+    [Fact]
+    public void StoreCopyKeepsEverythingInItsPackageFolders() {
+      DataFolders data = DataFolders.ForPackage(_localAppData, "Invented.Navpaky_abcdefghijklm");
+
+      Assert.Equal(
+          @$"{_localAppData}\Packages\Invented.Navpaky_abcdefghijklm\RoamingState",
+          data.Settings);
+      Assert.Equal(
+          @$"{_localAppData}\Packages\Invented.Navpaky_abcdefghijklm\LocalState",
+          data.Local);
+    }
+
     [Theory]
     [InlineData(@"C:\Users\Invented\AppData\Local\Navpaky")]
     [InlineData(@"C:\Users\Invented\AppData\Local\navpaky\")]

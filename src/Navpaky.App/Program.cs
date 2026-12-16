@@ -7,6 +7,7 @@ using Navpaky.App.Updates;
 using Navpaky.Core;
 using Navpaky.Ui;
 using Navpaky.Win32;
+using Navpaky.Win32.Store;
 using Velopack;
 
 namespace Navpaky.App {
@@ -16,6 +17,9 @@ namespace Navpaky.App {
 
     private static readonly TimeSpan _answerWait = TimeSpan.FromSeconds(50);
 
+    // Read once, before anything else: the Store copy has no Velopack and no install hooks.
+    public static StartupMode Mode { get; private set; } = new(null, null);
+
     // Velopack runs first: during install, update and uninstall it calls Navpaky with its own
     // arguments and exits before any window, hook or single-instance claim exists.
     [STAThread]
@@ -23,6 +27,11 @@ namespace Navpaky.App {
       if (args.Contains(_checkFonts)) {
         _ = new System.Windows.Application();
         return BrandFonts.Check() ? 0 : 1;
+      }
+
+      Mode = StartupMode.From(PackageIdentity.Current());
+      if (Mode.IsStore) {
+        return RunApp();
       }
 
       string root = InstallRoot();
@@ -41,9 +50,7 @@ namespace Navpaky.App {
           .OnAfterInstallFastCallback(_ => ApplyInstall(machine))
           .OnBeforeUninstallFastCallback(_ => Uninstall(machine))
           .Run();
-      var app = new App();
-      app.InitializeComponent();
-      return app.Run();
+      return RunApp();
     }
 
     // Velopack runs Navpaky from <root>\current; the root holds the Navpaky.exe launcher.
@@ -53,6 +60,12 @@ namespace Navpaky.App {
 
     internal static string InstallRoot(string processPath) {
       return Path.GetDirectoryName(Path.GetDirectoryName(processPath))!;
+    }
+
+    private static int RunApp() {
+      var app = new App();
+      app.InitializeComponent();
+      return app.Run();
     }
 
     // Applies the install wizard's choices (design D4 of add-install-wizard). A step that fails

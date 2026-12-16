@@ -8,8 +8,8 @@
 
 ## 2. Packaged mode in the app (design D1, D2)
 
-- [ ] 2.1 Add `DataFolders.ForPackage(familyName)` resolving RoamingState and LocalState; failing tests first in `tests/Navpaky.App.Tests/Updates/DataFoldersTests.cs` (paths for an invented family name; never `%APPDATA%\Navpaky`); verify `dotnet test tests/Navpaky.App.Tests` passes
-- [ ] 2.2 Wire packaged mode in `Program.Main` and `App.OnStartup`: skip `VelopackApp`, use `ForPackage`, supply the unavailable `IUpdateService`, skip `DuplicateInstalls`, `InstallEntryKeeper`, `SignInRepair` and the portable prompt, record `Failed` as an Incident with its code; Settings shows "Updates come from the Microsoft Store" (English and Ukrainian) and the tray menu has no Check for updates item; failing tests first in `tests/Navpaky.App.Tests/Updates/StartupModeTests.cs`, `ViewModels/SettingsViewModelTests.cs` and `Localization/TranslationCompletenessTests`; verify `dotnet test tests/Navpaky.App.Tests` passes
+- [x] 2.1 Add `DataFolders.ForPackage(familyName)` resolving RoamingState and LocalState; failing tests first in `tests/Navpaky.App.Tests/Updates/DataFoldersTests.cs` (paths for an invented family name; never `%APPDATA%\Navpaky`); verify `dotnet test tests/Navpaky.App.Tests` passes
+- [x] 2.2 Wire packaged mode in `Program.Main` and `App.OnStartup`: skip `VelopackApp`, use `ForPackage`, supply the unavailable `IUpdateService`, skip `DuplicateInstalls`, `InstallEntryKeeper`, `SignInRepair` and the portable prompt, record `Failed` as an Incident with its code; Settings shows "Updates come from the Microsoft Store" (English and Ukrainian) and the tray menu has no Check for updates item; failing tests first in `tests/Navpaky.App.Tests/Updates/StartupModeTests.cs`, `ViewModels/SettingsViewModelTests.cs` and `Localization/TranslationCompletenessTests`; verify `dotnet test tests/Navpaky.App.Tests` passes
 
 ## 3. Launch at sign-in through the startup task (design D3)
 

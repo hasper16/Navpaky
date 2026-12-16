@@ -1922,6 +1922,15 @@ namespace Navpaky.App {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Updates come from the Microsoft Store..
+        /// </summary>
+        public static string StoreUpdatesHint {
+            get {
+                return ResourceManager.GetString("StoreUpdatesHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Sound.
         /// </summary>
         public static string SwitchSoundChoice {

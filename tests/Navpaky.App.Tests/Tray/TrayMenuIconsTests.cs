@@ -40,6 +40,28 @@ namespace Navpaky.App.Tests.Tray {
       Assert.Empty(missing);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void UpdateItemOnlyWhereUpdatesComeFromNavpaky(bool hasUpdateItem) {
+      List<string> headers = [];
+      Sta.Run(() => {
+        Sta.EnsureApplication();
+        using var hub = new SettingsHub(new Settings(), _ => { }, new ManualClock());
+        var model = new TrayViewModel(hub, new ManualClock(), () => { }) {
+          HasUpdateItem = hasUpdateItem,
+        };
+        var icon = new TaskbarIcon();
+        var view = new TrayIconView(icon, model, new TrayCommands(
+            () => { }, () => { }, () => { }, () => { }, () => { }, () => { }, () => { }));
+        view.Refresh();
+        headers.AddRange(All(icon.ContextMenu.Items).Select(item => (string)item.Header));
+      });
+
+      Assert.Equal(hasUpdateItem, headers.Contains(Strings.MenuCheckForUpdates));
+      Assert.Contains(Strings.MenuQuit, headers);
+    }
+
     private static IEnumerable<MenuItem> All(ItemCollection items) {
       foreach (MenuItem item in items.OfType<MenuItem>()) {
         yield return item;

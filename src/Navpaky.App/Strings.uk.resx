@@ -809,4 +809,7 @@
   <data name="PortableChoiceSaveFailed" xml:space="preserve">
     <value>Navpaky не вдалося зберегти вибір розташування даних. Закрийте програми, що блокують портативну теку, та спробуйте ще раз.</value>
   </data>
+  <data name="StoreUpdatesHint" xml:space="preserve">
+    <value>Оновлення надходять із Microsoft Store.</value>
+  </data>
 </root>

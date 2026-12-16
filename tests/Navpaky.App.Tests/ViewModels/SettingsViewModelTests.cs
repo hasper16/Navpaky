@@ -75,6 +75,15 @@ namespace Navpaky.App.Tests.ViewModels {
     }
 
     [Fact]
+    public void StoreCopySaysUpdatesComeFromTheStore() {
+      using var store = new SettingsViewModel(_hub, portable: null, fromStore: true);
+
+      Assert.False(store.CanConfigureUpdates);
+      Assert.Equal(Strings.StoreUpdatesHint, store.UpdatesDisabledHint);
+      Assert.False(store.IsPortable);
+    }
+
+    [Fact]
     public void RemovePortableDataInvokesAction() {
       int removed = 0;
       using var portable = new SettingsViewModel(
