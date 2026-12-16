@@ -1,0 +1,64 @@
+# Tasks
+
+## 1. Identity and packaged-mode detection (design D1, D4)
+
+- [ ] 1.1 Add `packaging/store/identity.json` (empty values) and an MSBuild step that turns `packageFamilyName` into a generated constant for `Navpaky.App` and `Navpaky.Setup`; move `Navpaky.Win32`, `Navpaky.App` and `Navpaky.Setup` to `net11.0-windows10.0.19041.0`; failing test first in `tests/Navpaky.Win32.Tests/Store/PackageFamilyNameTests.cs` (family name matches the publisher hash for an invented identity; empty identity yields an empty constant); verify `dotnet build Navpaky.slnx -c Release` has 0 warnings and record the publish size delta in the PR body
+- [ ] 1.2 Add `PackageIdentity.Current()` (`GetCurrentPackageFullName`, `GetCurrentPackageFamilyName` in `NativeMethods.txt`) returning `Packaged`, `NotPackaged` or `Failed(code)`; failing tests first in `tests/Navpaky.Win32.Tests/Store/PackageIdentityTests.cs` (unpackaged test host gives `NotPackaged`; result mapping for the three return codes through a seam); verify `dotnet test tests/Navpaky.Win32.Tests` passes
+- [ ] 1.3 Add `StorePackages.ForCurrentUser(familyName)` (`GetPackagesByPackageFamily`) returning `Found`, `None` or `Failed(code)`, with empty family name giving `None`; failing tests first in `tests/Navpaky.Win32.Tests/Store/StorePackagesTests.cs` (invented family name gives `None`; mapping of return codes); verify `dotnet test tests/Navpaky.Win32.Tests` passes
+
+## 2. Packaged mode in the app (design D1, D2)
+
+- [ ] 2.1 Add `DataFolders.ForPackage(familyName)` resolving RoamingState and LocalState; failing tests first in `tests/Navpaky.App.Tests/Updates/DataFoldersTests.cs` (paths for an invented family name; never `%APPDATA%\Navpaky`); verify `dotnet test tests/Navpaky.App.Tests` passes
+- [ ] 2.2 Wire packaged mode in `Program.Main` and `App.OnStartup`: skip `VelopackApp`, use `ForPackage`, supply the unavailable `IUpdateService`, skip `DuplicateInstalls`, `InstallEntryKeeper`, `SignInRepair` and the portable prompt, record `Failed` as an Incident with its code; Settings shows "Updates come from the Microsoft Store" (English and Ukrainian) and the tray has no update item; failing tests first in `tests/Navpaky.App.Tests/Updates/StartupModeTests.cs`, `ViewModels/SettingsViewModelTests.cs` and `Localization/TranslationCompletenessTests`; verify `dotnet test tests/Navpaky.App.Tests` passes
+
+## 3. Launch at sign-in through the startup task (design D3)
+
+- [ ] 3.1 Add `PackagedSignInLaunch` over `StartupTask` behind the existing sign-in toggle interface, mapping `Enabled`/`EnabledByPolicy` to on, `Disabled` to off, `DisabledByUser`/`DisabledByPolicy` to off and locked; failing tests first in `tests/Navpaky.Win32.Tests/PackagedSignInLaunchTests.cs` with a fake task (state mapping, enable, disable, locked states don't call enable); verify `dotnet test tests/Navpaky.Win32.Tests` passes
+- [ ] 3.2 Pick the sign-in implementation by mode in `App`; Settings shows a locked state as off and disabled with the user or policy hint (English and Ukrainian); Welcome's default uses the same toggle; failing tests first in `tests/Navpaky.App.Tests/ViewModels/SettingsViewModelTests.cs`, `Onboarding/WelcomeViewModelTests.cs` and `Views/SettingsAutomationTests.cs`; verify `dotnet test tests/Navpaky.App.Tests` passes
+
+## 4. Exclusive installed copies (design D5–D9)
+
+- [ ] 4.1 Wizard: run the current-user lookup before the Licence page and show a `StoreCopyFound` page ("Open Installed apps", "Close", no Next) in English and Ukrainian; `Failed` logs the code and continues; failing tests first in `tests/Navpaky.Setup.Tests/Wizard/WizardViewModelTests.cs` (found, none, failed); verify `dotnet test tests/Navpaky.Setup.Tests` passes
+- [ ] 4.2 Wizard elevated all-users step: `PackageManager.FindPackages(familyName)` before files are copied, ending with the same page text when any user has the Store copy; failing tests first in `tests/Navpaky.Setup.Tests/Install/MachineSetupTests.cs` through a lookup seam (found stops before copying; failed continues and logs the code); verify `dotnet test tests/Navpaky.Setup.Tests` passes
+- [ ] 4.3 Add `StoreImport` (read `settings.json` and `words.json` from `%APPDATA%\Navpaky`, parse with the existing loaders, write atomically through the package stores, per-file `Imported`/`Missing`/`Invalid`); failing tests first in `tests/Navpaky.App.Tests/Updates/StoreImportTests.cs` with invented words (both valid; corrupt settings keeps own settings and imports words; missing files; source files unchanged); verify `dotnet test tests/Navpaky.App.Tests` passes
+- [ ] 4.4 Packaged mode: reuse `PersonalInstall` and the all-users usability check 30 s after an unelevated start, skip when Welcome is due or open, show the conflict window (no focus steal, not topmost, taskbar button; names the copy; "Remove the GitHub copy" with the import box selected; "Not now"), keep the 7-day marker in LocalState, and on removal run the import and open `ms-settings:appsfeatures`; English and Ukrainian strings; failing tests first in `tests/Navpaky.App.Tests/Updates/StoreConflictTests.cs` (per-user found, all-users found with admin note, portable only, Not now within and after 7 days, import result shown) and `Views/StoreConflictWindowTests.cs`; verify `dotnet test tests/Navpaky.App.Tests` passes
+- [ ] 4.5 GitHub installed copy: on an unelevated start (not portable, not packaged) call `StorePackages.ForCurrentUser` and show the `QuietMessage` notice with "Open Installed apps", once per 7 days via `store-copy-notice.txt`; English and Ukrainian strings; failing tests first in `tests/Navpaky.App.Tests/Updates/StoreCopyNoticeTests.cs` (found, none, portable skips, marker within and after 7 days); verify `dotnet test tests/Navpaky.App.Tests` passes
+
+## 5. Package build and release workflow (design D11)
+
+- [ ] 5.1 Add `packaging/store/AppxManifest.template.xml` and render the 44/50/150 px logos from the master icon with `docs/design/icons/tools/render`; verify the rendered manifest, from an invented identity, passes `makeappx pack` locally
+- [ ] 5.2 Add `tools/store/New-StorePackage.ps1` (stage the publish folder, render the manifest with version `x.y.z.0`, `makeappx pack /o /h SHA256`, unpack and assert the only restricted capability is `runFullTrust`, fail naming any empty identity value); verify by running it on a local Release publish with an invented identity, and with an empty identity (fails naming the value)
+- [ ] 5.3 Add the package step and `Navpaky.msix` workflow artifact to `.github/workflows/release.yml` for tag and dry-run builds (not a release asset); check whether Velopack's standalone `Setup.exe` is uploaded as a release asset and record the result in the PR body; verify by a dry-run workflow run that lists the artifact
+
+## 6. Documentation
+
+- [ ] 6.1 Add `docs/store-submission.md` (owner steps 1–7 from design D12, the certification note, where the identity values go, the privacy policy URL candidate `docs/privacy.md`, listing text that says data is removed with the Store copy); update `docs/privacy.md` with the Store copy's data location, `docs/release.md`, `README.md` (Store as a second channel; one installed copy at a time) and `docs/roadmap.md` (V6 row); verify every command and path in these docs exists
+- [ ] 6.2 Add `docs/manual-tests/add-store-package.md` with the group 7 steps and a `## add-store-package` section in `docs/manual-tests/deferred-by-hand.md`; verify the steps match group 7
+
+## 7. Desktop checks on the first signed package
+
+Run on the Store-signed package (owner's private listing or downloaded signed package), or in NavpakyLab with a lab-only test certificate or Developer Mode. Never change Developer Mode on the owner's PC. Results carry counters and codes only.
+
+- [ ] 7.1 Install the package; verify Navpaky starts, shows its tray icon, Task Manager's Package name column shows it, and its settings file is in the package's RoamingState with no `%APPDATA%\Navpaky` created
+- [ ] 7.2 Verify a Correction with Layout Switch in Notepad, a manual Correction, and no Correction in an elevated window (Incident count unchanged)
+- [ ] 7.3 Verify launch at sign-in: on from Welcome starts Navpaky at the next sign-in; off in Task Manager shows the locked state in Settings
+- [ ] 7.4 With a per-user GitHub install present, verify the conflict window appears after 30 s, the import brings settings and words (invented words), and "Open Installed apps" lets Windows uninstall the GitHub copy with its own keep-data choice
+- [ ] 7.5 With both copies installed, start one then the other; verify the second exits and one tray icon remains (shared mutex)
+- [ ] 7.6 With the Store copy installed, run the wizard per-user and for all users; verify it refuses with the Store-copy page and installs nothing
+- [ ] 7.7 Uninstall the Store copy; verify its package data folder is gone and no Run key or Installed apps entry was left
+
+## 8. Owner tasks
+
+- [ ] 8.1 Owner: create the Partner Center developer account and reserve the name "Navpaky"; verify by the reservation shown in Partner Center
+- [ ] 8.2 Owner: copy `Identity/Name`, `Identity/Publisher`, `PublisherDisplayName` and the package family name into `packaging/store/identity.json`; verify a dry-run release builds `Navpaky.msix`
+- [ ] 8.3 Owner: submit `Navpaky.msix` with the privacy policy URL, the listing text and the `runFullTrust` certification note from `docs/store-submission.md`; verify by the certification result
+
+## 9. Verification
+
+- [ ] 9.1 Run `dotnet build Navpaky.slnx -c Release` (0 warnings, 0 errors) and `dotnet test Navpaky.slnx -c Release --no-build` at the final head SHA; record pass/fail counts in the PR body
+- [ ] 9.2 Run `/ponytail-review branch` and `security-audit` in guidance mode over `git diff origin/main...HEAD`; address findings and record the `## Security review` block in the PR body with the final head SHA
+
+## Workflow follow-up
+
+- Follow-up: move statistics between a GitHub copy and the Store copy (out of scope).
+- Archive on `chore/archive-add-store-package` after the PR is merged.
