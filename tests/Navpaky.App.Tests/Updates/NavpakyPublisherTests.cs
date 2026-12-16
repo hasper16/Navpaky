@@ -6,6 +6,7 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using Navpaky.App.Updates;
 using Navpaky.Win32.Updates;
+using Velopack;
 using Xunit;
 
 namespace Navpaky.App.Tests.Updates {
@@ -58,6 +59,22 @@ namespace Navpaky.App.Tests.Updates {
 
       Assert.All(listed, entry => Assert.Contains(entry, script, StringComparison.Ordinal));
       Assert.Equal(listed.Length, script.Split("'CN=").Length - 1);
+    }
+
+    [Fact]
+    public void BuildCarriesTheReleaseKey() {
+      using Stream? resource = typeof(NavpakyPublisher).Assembly
+          .GetManifestResourceStream("Navpaky.UpdateKey.pub");
+      Assert.NotNull(resource);
+      using var reader = new StreamReader(resource);
+      Assert.NotNull(ReleaseKey.FromPem(reader.ReadToEnd()));
+      Assert.Single(NavpakyPublisher.ReleaseKeys);
+
+      string package = Path.Combine(_folder, "navpaky-app-1.0.0-full.nupkg");
+      File.WriteAllBytes(package, [1, 2, 3]);
+      Assert.Equal(
+          SignatureVerdict.NoReleaseSignature,
+          NavpakyPublisher.Verify(package, SemanticVersion.Parse("1.0.0")));
     }
 
     [Fact]

@@ -8,3 +8,5 @@ src/Navpaky.Core/Profiles/*.json text eol=lf
 tests/fixtures/** text eol=lf
 # Accuracy corpus: byte-stable samples.
 data/accuracy/** text eol=lf
+# The release public key is embedded byte for byte (release-without-code-signing D7).
+src/Navpaky.App/Updates/update-key.pub text eol=lf

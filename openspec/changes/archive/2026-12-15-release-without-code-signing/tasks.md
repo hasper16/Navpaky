@@ -40,7 +40,7 @@
 
 ## 7. Owner
 
-- [ ] 7.1 Owner, after this change merges: run the D7 key setup and set the `NAVPAKY_UPDATE_KEY` environment secret, then hand over only `update-key.pub`; a small follow-up PR commits it to `src/Navpaky.App/Updates/` before the first tag. This PR merges without it, so builds refuse updates with `NoReleaseKey`. Verify a pre-release tag run passes "Sign the update package" (Still open when archived on 2026-12-15: PR #83 merged without `update-key.pub`; the follow-up PR that commits it closes this task before the first tag.)
+- [x] 7.1 Owner, after this change merges: run the D7 key setup and set the `NAVPAKY_UPDATE_KEY` environment secret, then hand over only `update-key.pub`; a small follow-up PR commits it to `src/Navpaky.App/Updates/` before the first tag. This PR merges without it, so builds refuse updates with `NoReleaseKey`. Verify a pre-release tag run passes "Sign the update package" (Closed on 2026-12-16: the owner set `NAVPAKY_UPDATE_KEY` and handed over only `update-key.pub`; `chore/commit-update-key` commits it, and `BuildCarriesTheReleaseKey` checks that the build embeds it.)
 
 ## Workflow follow-up
 
