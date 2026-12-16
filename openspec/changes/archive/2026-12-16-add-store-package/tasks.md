@@ -41,7 +41,7 @@
 
 ## 7. Desktop checks on the first signed package
 
-Deferred: these run in the final acceptance pass from `docs/manual-tests/deferred-by-hand.md` (`## add-store-package`), once tasks 8.1–8.3 give a Store-signed package. This PR merges with them open.
+Deferred: these run in the final acceptance pass from `docs/manual-tests/deferred-by-hand.md` (`## add-store-package`), once tasks 8.1–8.3 give a Store-signed package. This PR merges with them open. (Still open when archived on 2026-12-16: PR #87 merged as `f61359e`; they stay listed in that section.)
 
 Run on the Store-signed package (owner's private listing or downloaded signed package), or in NavpakyLab with a lab-only test certificate or Developer Mode. Never change Developer Mode on the owner's PC. Results carry counters and codes only.
 
@@ -55,7 +55,7 @@ Run on the Store-signed package (owner's private listing or downloaded signed pa
 
 ## 8. Owner tasks
 
-After this change merges; this PR merges with them open (`docs/store-submission.md`).
+After this change merges; this PR merges with them open (`docs/store-submission.md`). (Still open when archived on 2026-12-16; listed under "Owner steps (8.1–8.3)" in `docs/manual-tests/deferred-by-hand.md`.)
 
 - [ ] 8.1 Owner: create the Partner Center developer account and reserve the name "Navpaky"; verify by the reservation shown in Partner Center
 - [ ] 8.2 Owner: copy `Identity/Name`, `Identity/Publisher` and `PublisherDisplayName` into `packaging/store/identity.json`; verify a dry-run release builds `Navpaky.msix`
@@ -69,4 +69,4 @@ After this change merges; this PR merges with them open (`docs/store-submission.
 ## Workflow follow-up
 
 - Follow-up: move statistics between a GitHub copy and the Store copy (out of scope).
-- Archive on `chore/archive-add-store-package` after the PR is merged.
+- Archived on `chore/archive-add-store-package` on 2026-12-16, after PR #87 merged.

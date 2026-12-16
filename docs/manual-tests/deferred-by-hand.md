@@ -603,7 +603,7 @@ From this change on, every local-feed update check (including the ones in `add-p
 
 ## add-store-package
 
-Written against the `change/add-store-package` branch. Each step needs the Store-signed `Navpaky.msix` (the owner's private Store listing after tasks 8.1–8.3), or the Hyper-V lab with a lab-only test certificate; an unsigned package can't be installed. Never change Developer Mode on the owner's PC. Use only invented Words.
+Written against the `change/add-store-package` branch, merged to `main` as `f61359e` (PR #87) with tasks 7.1–7.7 and the owner's tasks 8.1–8.3 open; the change is archived as `2026-12-16-add-store-package`. Each step needs the Store-signed `Navpaky.msix` (the owner's private Store listing after tasks 8.1–8.3), or the Hyper-V lab with a lab-only test certificate; an unsigned package can't be installed. Never change Developer Mode on the owner's PC. Use only invented Words.
 
 - [ ] **Install and data (7.1).** Install the package and start Navpaky.
   Expected: the tray icon appears; Task Manager's Package name column shows it; `settings.json` is in `%LOCALAPPDATA%\Packages\<package family>\RoamingState`, and no `%APPDATA%\Navpaky` was created.
@@ -628,4 +628,18 @@ Written against the `change/add-store-package` branch. Each step needs the Store
   Observed:
 - [ ] **Release downloads (5.3).** On the first tag release after this change, open the release page.
   Expected: the assets are `NavpakySetup.exe`, `NavpakySetup.zip`, `Navpaky-Portable.zip`, `releases.win.json`, the full package and its `.sig`, with no `navpaky-app-win-Setup.exe`; an installed copy of the previous version still updates to it.
+  Observed:
+
+### Owner steps (8.1–8.3)
+
+These come before the steps above, which need the Store-signed package. Follow `docs/store-submission.md`.
+
+- [ ] **Partner Center account and name (8.1).** Create the developer account and reserve the name "Navpaky".
+  Expected: Partner Center shows the reservation.
+  Observed:
+- [ ] **Package identity (8.2).** Copy `Identity/Name`, `Identity/Publisher` and `PublisherDisplayName` into `packaging/store/identity.json`, then run a dry-run release.
+  Expected: the dry run builds `Navpaky.msix`.
+  Observed:
+- [ ] **Submission (8.3).** Submit `Navpaky.msix` with the privacy policy URL, the listing text and the `runFullTrust` certification note.
+  Expected: the certification result arrives; the private listing gives the signed package for the steps above.
   Observed:
