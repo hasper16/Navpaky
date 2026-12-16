@@ -167,6 +167,14 @@ The import SHALL copy only the GitHub copy's `settings.json` and `words.json`, r
 - **WHEN** the Store copy can't write an imported file into its data folder
 - **THEN** it writes the other file, names the part it couldn't save, leaves the GitHub copy installed and doesn't open the Windows page, and offers the move again after it restarts
 
+#### Scenario: Own data can't be saved before the import
+- **WHEN** the Store copy can't save its settings, statistics or word lists that the import doesn't replace
+- **THEN** it doesn't start the import, keeps running with those changes pending, names the part it couldn't save, and offers the move again at its next start
+
+#### Scenario: Restart after the import fails
+- **WHEN** Windows refuses to start the Store copy again after the import
+- **THEN** a message asks the user to start Navpaky from the Start menu before the running copy closes
+
 ### Requirement: GitHub copy finds the Store copy
 A GitHub installed copy SHALL check at start whether the current user has the Store copy. When it does, it SHALL show a window, once per 7 days (design decision), that says two installed copies can't run side by side, and points to removing one of them in Windows Settings. It SHALL NOT remove either copy. A portable copy SHALL NOT make this check.
 
