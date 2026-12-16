@@ -13,10 +13,12 @@ A Step 0 spike (docs only; this PC could not install a test package without chan
 - **Installed copies are mutually exclusive:** at most one installed copy per user: a Store copy, or a Velopack copy (per-user or all-users). The portable ZIP may run beside either.
   - The GitHub install wizard checks for a Store copy before it installs. If it finds one, it doesn't install, says why, warns that removing the Store copy deletes its data, offers to keep its settings and word lists for the next install, and points to removing the Store copy first.
   - A second launch from the other channel says that two installed copies are present before it exits.
-  - Both sides find the Store copy by a marker file in the package, not by identity values built into the GitHub copy.
+  - Both sides find the Store copy by its package family name, from the identity values built into the release, with plain Win32 calls (all users: Windows PowerShell's `Get-AppxPackage`), so the GitHub build needs no WinRT projection.
   - The Store installs with no hook for our code, so the earliest check on that side is the Store copy's first start. If it finds a Velopack install, it explains the conflict and offers to remove that copy, the way the existing duplicate-install offer works, with an optional one-time import of settings and word lists. Navpaky doesn't run two installed copies side by side, and the design states this limit.
 - **Store copy data:** the Store copy keeps settings, word lists, statistics and logs in its package data folder, never in `%APPDATA%\Navpaky` or `%LOCALAPPDATA%\Navpaky`. Uninstalling the Store copy deletes that data. This is the Store's rule, so the "keep data" uninstall choice doesn't apply to it.
 - **Launch at sign-in in the Store copy:** backed by the package's startup task instead of the HKCU Run key. The setting shows it as off, with a reason, when the user or a policy turned it off where only Windows Settings can turn it back on.
+- **GitHub build size unchanged:** only the Store build carries the Windows SDK projection; the wizard, update package and portable ZIP keep their size.
+- **Release downloads:** releases stop uploading Velopack's standalone `navpaky-app-win-Setup.exe`, which would install without the wizard's checks. The downloads are the wizard (exe and zip), the portable ZIP and the Store.
 - **Owner tasks:** the Partner Center account, the name reservation, the three identity values, the privacy policy URL, the submission with the `runFullTrust` justification, and the first-package desktop checks.
 
 ## Capabilities
@@ -29,12 +31,13 @@ A Step 0 spike (docs only; this PC could not install a test package without chan
 
 - `install-wizard`: refuse to install while the current user has a Store copy, and offer to keep its settings and word lists.
 - `app-lifecycle`: per-user settings storage names the Store copy's package data folder.
+- `auto-update`: release downloads no longer include Velopack's standalone setup, and the release notes stop listing its hash.
 - `tray-and-settings`: launch at sign-in in the Store copy uses the startup task and explains a state that only Windows can change; the tray menu has no Check for updates item in the Store copy.
 
 ## Impact
 
 - `src/Navpaky.Win32/` (packaged-mode probe and Store-package lookup through `NativeMethods.txt`, startup-task adapter), `src/Navpaky.App/` (`App.xaml.cs`, `Program.cs`, `Updates/`, `ViewModels/`, `Views/`, `Localization/`), `src/Navpaky.Setup/` (pre-install check, wizard page, strings).
-- New `packaging/store/` (manifest template, logo assets), `tools/store/` (pack script), `.github/workflows/release.yml` (MSIX build and artifact; no Store upload).
+- New `packaging/store/` (manifest template, logo assets), `tools/store/` (pack script), `.github/workflows/release.yml` (Store publish, MSIX build and artifact, no Store upload; no standalone Velopack setup asset), `.github/workflows/ci.yml` (Store-build compile), `tools/signing/New-ReleaseNotes.ps1`.
 - `docs/release.md`, `docs/store-submission.md` (new, owner steps and the `runFullTrust` justification), `README.md`, `docs/roadmap.md`, `docs/manual-tests/add-store-package.md`, `docs/manual-tests/deferred-by-hand.md`.
 - Tests in `tests/Navpaky.App.Tests/`, `tests/Navpaky.Win32.Tests/`, `tests/Navpaky.Setup.Tests/`.
 - Security-sensitive: CI release workflow, file-write paths, process execution and install detection. It gets a `security-audit` review in guidance mode.

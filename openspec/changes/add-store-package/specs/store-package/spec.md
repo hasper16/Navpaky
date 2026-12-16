@@ -1,16 +1,27 @@
 ## ADDED Requirements
 
 ### Requirement: Store package
-Each release SHALL produce `Navpaky.msix`, an unsigned MSIX package built from the same self-contained folder publish as the GitHub release. The Microsoft Store signs it on submission. The package SHALL run Navpaky as a full-trust desktop app at medium integrity, the same level as an installed GitHub copy. It SHALL declare no restricted capability other than `runFullTrust`.
+Each release SHALL produce `Navpaky.msix`, an unsigned MSIX package built from a self-contained folder publish of the same source as the GitHub release, built for the Store. The Microsoft Store signs it on submission. The package SHALL run Navpaky as a full-trust desktop app at medium integrity, the same level as an installed GitHub copy. It SHALL declare no restricted capability other than `runFullTrust`.
 
 #### Scenario: Release build
 - **WHEN** the release workflow runs for a tag
-- **THEN** `Navpaky.msix` is a workflow artifact, unsigned, holding the same Navpaky files as that release's GitHub package
+- **THEN** `Navpaky.msix` is a workflow artifact, unsigned, holding Navpaky built from that release's source
 - **AND** no step uploads it to the Store
 
 #### Scenario: Capabilities
 - **WHEN** the package manifest is read
 - **THEN** `runFullTrust` is its only restricted capability
+
+### Requirement: GitHub build size
+Only the Store build SHALL carry the Windows SDK projection that the Store copy needs. The GitHub release's wizard, update package and portable ZIP SHALL be built without it, so the Store channel doesn't make them larger (owner decision).
+
+#### Scenario: GitHub publish
+- **WHEN** the release workflow publishes Navpaky for the GitHub release
+- **THEN** the publish folder holds no Windows SDK projection assembly (`Microsoft.Windows.SDK.NET.dll`, `WinRT.Runtime.dll`)
+
+#### Scenario: Store publish
+- **WHEN** the release workflow publishes Navpaky for the Store package
+- **THEN** that publish holds the projection, and the package launches at sign-in through its startup task
 
 ### Requirement: Package identity
 The package identity (name, publisher, publisher display name) SHALL be the values Partner Center gives the owner, read from repository configuration. The package step SHALL fail when a value is missing.
@@ -160,11 +171,15 @@ A GitHub installed copy SHALL check at start whether the current user has the St
 - **THEN** the window appears and nothing is removed
 
 ### Requirement: Finding the Store copy
-Navpaky and the wizard SHALL recognise the Store copy by a marker file that only the Store package carries, among the packages registered for the user (or, in the wizard's elevated step, for every user). The lookup SHALL NOT depend on identity values compiled into the GitHub build, so a GitHub build made before the owner had the identity values still finds a Store copy installed later.
+Navpaky and the wizard SHALL recognise the Store copy by its package family name, derived from the package identity values built into the release, among the packages registered for the current user (or, in the wizard's elevated step, for every user). The GitHub build SHALL make these lookups without the Windows SDK projection. While the identity values are empty, the lookup SHALL report no Store copy without asking Windows: no Store copy can exist before the owner has the values.
 
-#### Scenario: GitHub build without identity values
-- **WHEN** a GitHub copy built while the identity values were empty starts, and the user installed the Store copy later
+#### Scenario: GitHub build with identity values
+- **WHEN** a GitHub copy built with the identity values starts, and the user installed the Store copy later
 - **THEN** it finds the Store copy
+
+#### Scenario: Identity values empty
+- **WHEN** a GitHub copy built while the identity values were empty starts
+- **THEN** the lookup reports no Store copy and makes no Windows call
 
 #### Scenario: Other packages
 - **WHEN** the user has many other Store apps and no Navpaky package
