@@ -4,7 +4,8 @@
        then runs Velopack's setup silently and hands the choices to the app. -->
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>$(DotNetTargetFramework)-windows</TargetFramework>
+    <TargetFramework>$(WindowsTargetFramework)</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
     <UseWPF>true</UseWPF>
     <AssemblyName>NavpakySetup</AssemblyName>
     <RootNamespace>Navpaky.Setup</RootNamespace>
