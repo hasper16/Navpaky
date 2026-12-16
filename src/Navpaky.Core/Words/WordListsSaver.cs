@@ -50,9 +50,13 @@ namespace Navpaky.Core.Words {
     /// <summary>
     /// Saves the latest snapshot now, if any change was taken.
     /// </summary>
-    public void Flush() {
+    /// <returns>
+    /// <see langword="false" /> when the save failed or the saver is disposed; the failure also
+    /// reaches the callback given to the constructor.
+    /// </returns>
+    public bool Flush() {
       _timer.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
-      Save();
+      return Save();
     }
 
     /// <inheritdoc />
@@ -64,16 +68,22 @@ namespace Navpaky.Core.Words {
       _timer.Dispose();
     }
 
-    private void Save() {
+    private bool Save() {
       lock (_fileLock) {
-        if (_disposed || Volatile.Read(ref _latest) is not { } lists) {
-          return;
+        if (_disposed) {
+          return false;
+        }
+
+        if (Volatile.Read(ref _latest) is not { } lists) {
+          return true;
         }
 
         try {
           _store.Save(lists);
+          return true;
         } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
           _failed(e);
+          return false;
         }
       }
     }
