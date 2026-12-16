@@ -96,13 +96,16 @@ namespace Navpaky.Win32.Store {
         using Process process = Process.Start(start)!;
         Task<string> output = process.StandardOutput.ReadToEndAsync();
         if (!process.WaitForExit(TimeSpan.FromSeconds(60))) {
-          process.Kill();
+          process.Kill(entireProcessTree: true);
           return new AllUsersQueryResult(_timeout, string.Empty);
         }
 
         return new AllUsersQueryResult(process.ExitCode, output.GetAwaiter().GetResult());
       } catch (Win32Exception e) {
         return new AllUsersQueryResult(e.NativeErrorCode, string.Empty);
+      } catch (InvalidOperationException) {
+        // It ended between the timeout and Kill; the wizard still treats the lookup as failed.
+        return new AllUsersQueryResult(_timeout, string.Empty);
       }
     }
 
