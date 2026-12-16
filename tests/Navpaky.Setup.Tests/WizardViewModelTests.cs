@@ -494,6 +494,31 @@ namespace Navpaky.Setup.Tests {
       }
     }
 
+    // The elevated step's log sits in a folder only it can write; it records its own lookup.
+    [Fact]
+    public async Task AnAllUsersInstallLeavesTheElevatedLogToTheElevatedStep() {
+      WizardViewModel? model = null;
+      model = Wizard(
+          storeLookupFailure: 5,
+          hook: _ => {
+            Directory.CreateDirectory(Path.GetDirectoryName(model!.LogPath)!);
+            File.WriteAllText(model.LogPath!, "log");
+          });
+      await ToPage(model, WizardPage.Folder);
+      model.ForAllUsers = true;
+      await ToPage(model, WizardPage.Options);
+
+      try {
+        await model.Next();
+
+        Assert.Equal(
+            "log",
+            await File.ReadAllTextAsync(model.LogPath!, TestContext.Current.CancellationToken));
+      } finally {
+        Directory.Delete(Path.GetDirectoryName(model.LogPath)!, recursive: true);
+      }
+    }
+
     [Fact]
     public async Task AFailedSetupThatWroteALogNamesIt() {
       _outcome = SetupOutcome.Failed;

@@ -145,6 +145,27 @@ namespace Navpaky.Setup.Tests {
     }
 
     [Fact]
+    public async Task AFailedStoreLookupIsLoggedWhenTheExtractionFails() {
+      var setup = new MachineSetup(
+          elevated: true,
+          _ => throw new IOException("disk full"),
+          _launcher,
+          Register,
+          Close,
+          _machine,
+          _temp) {
+        IsRegistered = () => _isRegistered,
+        CreateWorkFolder = PlainFolder,
+        FindStoreCopy = () => new StorePackageLookup.Failed(5),
+      };
+
+      Assert.Equal(1, await setup.RunAsync(_attempt, signIn: true));
+      string log = await File.ReadAllTextAsync(
+          MachineSetup.LogOf(_temp, _attempt), TestContext.Current.CancellationToken);
+      Assert.Contains("Store copy lookup failed: 5", log);
+    }
+
+    [Fact]
     public async Task AnUpdateOfTheAllUsersInstallDoesNotLookForTheStoreCopy() {
       _isRegistered = true;
       Installed("0.2.0");

@@ -174,16 +174,16 @@ namespace Navpaky.Setup.Install {
         Trace.WriteLine($"All-users setup failed: {e.GetType().Name}");
         return 1;
       } finally {
+        // A failed lookup installs as before and leaves its code in the attempt's own log,
+        // inside the folder this run made.
+        if (workCreated && lookup is StorePackageLookup.Failed failed) {
+          SetupLog.Note(LogOf(_tempRoot, attempt), SetupLog.StoreLookupFailed(failed.Code));
+        }
+
         if (payload is { } file) {
           // The folder wizard's own setup stays: only a copy made for this attempt goes.
           if (file.IsCopy) {
             TryDelete(() => File.Delete(file.Path));
-          }
-
-          // A failed lookup installs as before and leaves its code in the attempt's own log,
-          // inside the folder this run made.
-          if (workCreated && lookup is StorePackageLookup.Failed failed) {
-            SetupLog.Note(LogOf(_tempRoot, attempt), SetupLog.StoreLookupFailed(failed.Code));
           }
 
           // Fails when the setup left its log, which the failure message names.

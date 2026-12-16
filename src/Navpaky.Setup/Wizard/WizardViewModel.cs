@@ -407,7 +407,9 @@ namespace Navpaky.Setup.Wizard {
         outcome = SetupOutcome.Failed;
       }
 
-      if (_storeLookupFailure is { } code) {
+      // For all users the elevated step looks again and logs into its own folder, which this
+      // unelevated process can't write.
+      if (!ForAllUsers && _storeLookupFailure is { } code) {
         SetupLog.Note(LogPath, SetupLog.StoreLookupFailed(code));
       }
 
