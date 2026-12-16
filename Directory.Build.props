@@ -3,10 +3,6 @@
   <PropertyGroup>
     <!-- Every project targets this .NET; Windows projects add -windows (ADR 0005). -->
     <DotNetTargetFramework>net11.0</DotNetTargetFramework>
-    <!-- Windows projects share one platform version: the Store copy's startup task and package
-         lookups need the Windows SDK projection of build 19041, and a consumer with a lower
-         platform version than its reference fails restore (add-store-package, design D3). -->
-    <WindowsTargetFramework>$(DotNetTargetFramework)-windows10.0.19041.0</WindowsTargetFramework>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>

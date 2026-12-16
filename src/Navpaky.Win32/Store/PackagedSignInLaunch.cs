@@ -1,5 +1,3 @@
-using Windows.ApplicationModel;
-
 namespace Navpaky.Win32.Store {
   /// <summary>
   /// Launch at sign-in for the Store copy, through its package's startup task: in a package the
@@ -22,14 +20,6 @@ namespace Navpaky.Win32.Store {
     }
 
     /// <summary>
-    /// Returns launch at sign-in for this package's startup task.
-    /// </summary>
-    /// <returns>The launch at sign-in of this package.</returns>
-    public static PackagedSignInLaunch ForThisPackage() {
-      return new PackagedSignInLaunch(new WindowsStartupTask(TaskId));
-    }
-
-    /// <summary>
     /// Whether Navpaky starts at sign-in in this state.
     /// </summary>
     /// <param name="state">The task's state.</param>
@@ -46,6 +36,22 @@ namespace Navpaky.Win32.Store {
     public static bool IsLocked(SignInTaskState state) {
       return state is SignInTaskState.OffByUser or SignInTaskState.OffByPolicy
           or SignInTaskState.OnByPolicy;
+    }
+
+    /// <summary>
+    /// Maps a startup task's state, given as its documented <c>StartupTaskState</c> value, so this
+    /// code needs no Windows SDK projection (add-store-package D3).
+    /// </summary>
+    /// <param name="state">The <c>StartupTaskState</c> value.</param>
+    /// <returns>The sign-in state.</returns>
+    public static SignInTaskState From(int state) {
+      return state switch {
+        2 => SignInTaskState.On,
+        4 => SignInTaskState.OnByPolicy,
+        1 => SignInTaskState.OffByUser,
+        3 => SignInTaskState.OffByPolicy,
+        _ => SignInTaskState.Off,
+      };
     }
 
     /// <summary>
@@ -73,41 +79,6 @@ namespace Navpaky.Win32.Store {
 
       await _task.DisableAsync().ConfigureAwait(false);
       return await _task.ReadAsync().ConfigureAwait(false);
-    }
-
-    internal static SignInTaskState From(StartupTaskState state) {
-      return state switch {
-        StartupTaskState.Enabled => SignInTaskState.On,
-        StartupTaskState.EnabledByPolicy => SignInTaskState.OnByPolicy,
-        StartupTaskState.DisabledByUser => SignInTaskState.OffByUser,
-        StartupTaskState.DisabledByPolicy => SignInTaskState.OffByPolicy,
-        _ => SignInTaskState.Off,
-      };
-    }
-
-    // The start-up read blocks the UI thread once, so no continuation may need it. A package
-    // without the task in its manifest yields no task, which reads as off.
-    private sealed class WindowsStartupTask(string taskId) : IStartupTaskHandle {
-      public async Task<SignInTaskState> ReadAsync() {
-        StartupTask? task = await Find().ConfigureAwait(false);
-        return task is null ? SignInTaskState.Off : From(task.State);
-      }
-
-      public async Task<SignInTaskState> EnableAsync() {
-        StartupTask? task = await Find().ConfigureAwait(false);
-        return task is null
-            ? SignInTaskState.Off
-            : From(await task.RequestEnableAsync().AsTask().ConfigureAwait(false));
-      }
-
-      public async Task DisableAsync() {
-        StartupTask? task = await Find().ConfigureAwait(false);
-        task?.Disable();
-      }
-
-      private Task<StartupTask?> Find() {
-        return StartupTask.GetAsync(taskId).AsTask()!;
-      }
     }
   }
 }

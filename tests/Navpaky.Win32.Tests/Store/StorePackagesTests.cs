@@ -2,68 +2,82 @@ using Navpaky.Win32.Store;
 using Xunit;
 
 namespace Navpaky.Win32.Tests.Store {
-  public sealed class StorePackagesTests : IDisposable {
-    private readonly string _root = Path.Join(Path.GetTempPath(), "navpaky-" + Guid.NewGuid());
+  public sealed class StorePackagesTests {
+    // Public values of an inbox app: their family name is documented across Windows.
+    private static readonly StoreIdentity _calculator = new(
+        "Microsoft.WindowsCalculator",
+        "CN=Microsoft Corporation, O=Microsoft Corporation, L=Redmond, S=Washington, C=US");
 
-    public StorePackagesTests() {
-      Directory.CreateDirectory(_root);
-    }
+    private static readonly StoreIdentity _invented =
+        new("Invented.NavpakyTest", "CN=Invented Test Publisher");
 
-    public void Dispose() {
-      Directory.Delete(_root, recursive: true);
+    private int _queries;
+
+    [Fact]
+    public void FamilyNameComesFromNameAndPublisher() {
+      Assert.Equal("Microsoft.WindowsCalculator_8wekyb3d8bbwe", _calculator.FamilyName());
     }
 
     [Fact]
-    public void PackageWithTheMarkerIsFound() {
-      string other = Folder("Other.App");
-      string navpaky = Folder("Invented.Navpaky");
-      File.WriteAllText(Path.Join(navpaky, StorePackages.MarkerName), string.Empty);
+    public void EmptyIdentityFindsNothingWithoutAskingWindows() {
+      StoreIdentity empty = new(string.Empty, string.Empty);
 
-      StorePackageLookup result = StorePackages.Find(
-          () => [new("Other.App_1", other), new("Invented.Navpaky_2", navpaky)]);
+      Assert.IsType<StorePackageLookup.None>(StorePackages.ForCurrentUser(empty));
+      Assert.IsType<StorePackageLookup.None>(StorePackages.ForAllUsers(empty, Query(0, "x")));
+      Assert.Equal(0, _queries);
+    }
+
+    [Fact]
+    public void TestHostUserHasNoInventedPackage() {
+      Assert.IsType<StorePackageLookup.None>(StorePackages.ForCurrentUser(_invented));
+    }
+
+    [Fact]
+    public void RepositoryIdentityIsEmbedded() {
+      Assert.NotNull(StoreIdentity.Embedded());
+    }
+
+    [Fact]
+    public void AllUsersFindsTheFamilyAmongTheOutput() {
+      string family = _invented.FamilyName()!;
+      StorePackageLookup result =
+          StorePackages.ForAllUsers(_invented, Query(0, "Other_1\r\n" + family + "\r\n"));
 
       var found = Assert.IsType<StorePackageLookup.Found>(result);
-      Assert.Equal("Invented.Navpaky_2", found.FamilyName);
+      Assert.Equal(family, found.FamilyName);
     }
 
     [Fact]
-    public void NoMarkerMeansNone() {
-      string other = Folder("Other.App");
-
-      StorePackageLookup result = StorePackages.Find(() => [new("Other.App_1", other)]);
+    public void AllUsersWithOtherOutputFindsNothing() {
+      StorePackageLookup result =
+          StorePackages.ForAllUsers(_invented, Query(0, "Other_1\r\n\r\n"));
 
       Assert.IsType<StorePackageLookup.None>(result);
     }
 
     [Fact]
-    public void PackageWithoutAReadablePathIsSkipped() {
-      string navpaky = Folder("Invented.Navpaky");
-      File.WriteAllText(Path.Join(navpaky, StorePackages.MarkerName), string.Empty);
+    public void AllUsersExitCodeIsTheFailure() {
+      StorePackageLookup result = StorePackages.ForAllUsers(_invented, Query(1, string.Empty));
 
-      StorePackageLookup result = StorePackages.Find(
-          () => [new("Broken_1", null), new("Invented.Navpaky_2", navpaky)]);
-
-      Assert.IsType<StorePackageLookup.Found>(result);
+      Assert.Equal(1, Assert.IsType<StorePackageLookup.Failed>(result).Code);
     }
 
-    [Fact]
-    public void EnumerationThatThrowsIsAFailureWithItsCode() {
-      StorePackageLookup result = StorePackages.Find(
-          () => throw new UnauthorizedAccessException());
+    [Theory]
+    [InlineData("Bad'Name")]
+    [InlineData("Bad Name")]
+    public void AllUsersRefusesANameOutsideThePackageCharacterSet(string name) {
+      StorePackageLookup result =
+          StorePackages.ForAllUsers(new StoreIdentity(name, "CN=Invented"), Query(0, "x"));
 
-      var failed = Assert.IsType<StorePackageLookup.Failed>(result);
-      Assert.Equal(new UnauthorizedAccessException().HResult, failed.Code);
+      Assert.IsType<StorePackageLookup.Failed>(result);
+      Assert.Equal(0, _queries);
     }
 
-    [Fact]
-    public void TestHostUserHasNoStoreCopy() {
-      Assert.IsType<StorePackageLookup.None>(StorePackages.ForCurrentUser());
-    }
-
-    private string Folder(string name) {
-      string path = Path.Join(_root, name);
-      Directory.CreateDirectory(path);
-      return path;
+    private Func<string, AllUsersQueryResult> Query(int exitCode, string output) {
+      return _ => {
+        _queries++;
+        return new AllUsersQueryResult(exitCode, output);
+      };
     }
   }
 }

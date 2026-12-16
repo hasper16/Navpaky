@@ -1,5 +1,5 @@
-# Builds Navpaky.msix, the unsigned Microsoft Store package, from the self-contained folder publish
-# (design D11 of add-store-package); the Store signs it on submission. Fails, naming the value,
+# Builds Navpaky.msix, the unsigned Microsoft Store package, from the self-contained Store folder
+# publish (-p:StoreBuild=true; design D3, D11 of add-store-package); the Store signs it on submission. Fails, naming the value,
 # when an identity value in packaging/store/identity.json is empty (spec "Package identity").
 #
 # Usage: pwsh tools/store/New-StorePackage.ps1 -PublishDir publish -Version 1.2.3 -Out store/Navpaky.msix
@@ -43,7 +43,6 @@ try {
   Copy-Item $PublishDir $stage -Recurse
   Get-ChildItem $stage -Recurse -File -Include *.pdb, *.xml | Remove-Item
   Copy-Item (Join-Path $store 'Assets') (Join-Path $stage 'Assets') -Recurse
-  Copy-Item (Join-Path $store 'navpaky-store.marker') $stage
 
   $manifest = Get-Content (Join-Path $store 'AppxManifest.template.xml') -Raw
   $fill = @{
@@ -71,8 +70,9 @@ try {
       -or $capabilities[0].Name -ne 'runFullTrust') {
     throw 'The package must declare runFullTrust and no other capability.'
   }
-  if (-not (Test-Path (Join-Path $unpacked 'navpaky-store.marker'))) {
-    throw 'The package lacks navpaky-store.marker at its root.'
+  # Spec "GitHub build size": the startup task needs the projection, which only this build has.
+  if (-not (Test-Path (Join-Path $unpacked 'Microsoft.Windows.SDK.NET.dll'))) {
+    throw 'The package lacks the Windows SDK projection: publish with -p:StoreBuild=true.'
   }
   "Store package: $package ($Version.0)"
 } finally {

@@ -2,8 +2,7 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>$(WindowsTargetFramework)</TargetFramework>
-    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <TargetFramework>$(DotNetTargetFramework)-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <NeutralLanguage>en</NeutralLanguage>
     <StartupObject>Navpaky.App.Program</StartupObject>
@@ -13,6 +12,18 @@
     <!-- Managed exceptions only: no native crash minidumps (add-telemetry, design D1). -->
     <SentryNative>false</SentryNative>
   </PropertyGroup>
+
+  <!-- The Store build (-p:StoreBuild=true) alone carries the Windows SDK projection for the
+       startup task; the GitHub publish stays on the plain target (add-store-package, design D3). -->
+  <PropertyGroup Condition="'$(StoreBuild)' == 'true'">
+    <TargetFramework>$(DotNetTargetFramework)-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <DefineConstants>$(DefineConstants);STORE_BUILD</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(StoreBuild)' != 'true'">
+    <Compile Remove="Store\WindowsStartupTask.cs" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" />

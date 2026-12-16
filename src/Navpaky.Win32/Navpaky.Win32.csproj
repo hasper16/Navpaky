@@ -1,12 +1,20 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>$(WindowsTargetFramework)</TargetFramework>
-    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <TargetFramework>$(DotNetTargetFramework)-windows</TargetFramework>
+    <!-- PACKAGE_ID's layout differs only on x86; every Navpaky build runs as x64. -->
+    <CsWin32PlatformTarget>x64</CsWin32PlatformTarget>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.Windows.CsWin32" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- The Store identity, empty until the owner fills it, names the Store copy to look for
+       (add-store-package, design D4). -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\packaging\store\identity.json"
+                      LogicalName="Navpaky.StoreIdentity.json" />
   </ItemGroup>
 
   <ItemGroup>

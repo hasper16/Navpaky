@@ -16,6 +16,10 @@ namespace Navpaky.Win32.Store {
     /// </summary>
     /// <returns>The process's package identity.</returns>
     public static PackageIdentity Current() {
+      if (!OperatingSystem.IsWindowsVersionAtLeast(8)) {
+        return new NotPackaged();
+      }
+
       uint length = 0;
       WIN32_ERROR size = PInvoke.GetCurrentPackageFamilyName(ref length, default);
       if (size != WIN32_ERROR.ERROR_INSUFFICIENT_BUFFER) {

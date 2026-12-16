@@ -26,6 +26,6 @@ Navpaky's second channel beside GitHub Releases (`add-store-package`). The relea
 
 ## What the package is
 
-- Built by [`tools/store/New-StorePackage.ps1`](../tools/store/New-StorePackage.ps1) from the release's folder publish, with the manifest [`packaging/store/AppxManifest.template.xml`](../packaging/store/AppxManifest.template.xml), the logos in `packaging/store/Assets` (rendered by `docs/design/icons/tools/build_icons.py`) and the marker `navpaky-store.marker`, by which GitHub copies and the install wizard recognise the Store copy.
+- Built by [`tools/store/New-StorePackage.ps1`](../tools/store/New-StorePackage.ps1) from the release's Store publish (`Navpaky.App` built with `-p:StoreBuild=true`, the only build with the Windows SDK projection), with the manifest [`packaging/store/AppxManifest.template.xml`](../packaging/store/AppxManifest.template.xml) and the logos in `packaging/store/Assets` (rendered by `docs/design/icons/tools/build_icons.py`). GitHub copies and the install wizard recognise the Store copy by the package family name derived from `identity.json`, which every build embeds, so fill it before the first submission.
 - Version `x.y.z.0`; full trust at medium integrity (`runFullTrust` is its only capability); a startup task `NavpakyStartup` for launch at sign-in, off until the user turns it on.
 - The Store copy updates through the Store: it has no "Check for updates" item, and its data lives in its package folder (`%LOCALAPPDATA%\Packages\<package family>\RoamingState` and `LocalState`), which Windows deletes with it.

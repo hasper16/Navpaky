@@ -4,8 +4,7 @@
        brand theme, fonts and mark, the shared styles in Brand.xaml, and the interface-language
        switcher. -->
   <PropertyGroup>
-    <TargetFramework>$(WindowsTargetFramework)</TargetFramework>
-    <SupportedOSPlatformVersion>10.0.17763.0</SupportedOSPlatformVersion>
+    <TargetFramework>$(DotNetTargetFramework)-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <NeutralLanguage>en</NeutralLanguage>
   </PropertyGroup>

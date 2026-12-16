@@ -13,6 +13,7 @@ using H.NotifyIcon;
 using Navpaky.App.Feedback;
 using Navpaky.App.Localization;
 using Navpaky.App.Onboarding;
+using Navpaky.App.Store;
 using Navpaky.App.Telemetry;
 using Navpaky.App.Tray;
 using Navpaky.App.Updates;
@@ -70,7 +71,7 @@ namespace Navpaky.App {
     private readonly SignInLaunch _signIn = new();
 
     private readonly PackagedSignInLaunch? _packagedSignIn =
-        Program.Mode.IsStore ? PackagedSignInLaunch.ForThisPackage() : null;
+        Program.Mode.IsStore ? StoreSignIn.ForThisPackage() : null;
 
     private readonly SignInChoice _signInChoice = SignInChoice.ForThisInstall();
     private readonly InstallEntryStartup _installs = ThisPc.InstallEntryStartup();

@@ -1,16 +1,18 @@
 using Navpaky.Win32.Store;
-using Windows.ApplicationModel;
 using Xunit;
 
 namespace Navpaky.Win32.Tests.Store {
   public sealed class PackagedSignInLaunchTests {
+    // The documented StartupTaskState values: Disabled 0, DisabledByUser 1, Enabled 2,
+    // DisabledByPolicy 3, EnabledByPolicy 4.
     [Theory]
-    [InlineData(StartupTaskState.Enabled, SignInTaskState.On)]
-    [InlineData(StartupTaskState.EnabledByPolicy, SignInTaskState.OnByPolicy)]
-    [InlineData(StartupTaskState.Disabled, SignInTaskState.Off)]
-    [InlineData(StartupTaskState.DisabledByUser, SignInTaskState.OffByUser)]
-    [InlineData(StartupTaskState.DisabledByPolicy, SignInTaskState.OffByPolicy)]
-    public void WindowsStatesMapToSignInStates(StartupTaskState windows, SignInTaskState ours) {
+    [InlineData(2, SignInTaskState.On)]
+    [InlineData(4, SignInTaskState.OnByPolicy)]
+    [InlineData(0, SignInTaskState.Off)]
+    [InlineData(1, SignInTaskState.OffByUser)]
+    [InlineData(3, SignInTaskState.OffByPolicy)]
+    [InlineData(9, SignInTaskState.Off)]
+    public void WindowsStatesMapToSignInStates(int windows, SignInTaskState ours) {
       Assert.Equal(ours, PackagedSignInLaunch.From(windows));
     }
 
