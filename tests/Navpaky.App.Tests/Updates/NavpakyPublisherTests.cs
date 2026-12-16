@@ -70,7 +70,7 @@ namespace Navpaky.App.Tests.Updates {
       Assert.NotNull(ReleaseKey.FromPem(reader.ReadToEnd()));
       Assert.Single(NavpakyPublisher.ReleaseKeys);
 
-      string package = Path.Combine(_folder, "navpaky-app-1.0.0-full.nupkg");
+      string package = Path.Join(_folder, "navpaky-app-1.0.0-full.nupkg");
       File.WriteAllBytes(package, [1, 2, 3]);
       Assert.Equal(
           SignatureVerdict.NoReleaseSignature,
