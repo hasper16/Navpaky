@@ -249,6 +249,25 @@ jobs:
           SIGNED: ${{ steps.authenticode.outputs.enabled }}
         run: ./tools/signing/New-ReleaseNotes.ps1 -Version $env:VERSION -Signed:($env:SIGNED -eq 'true') -OutFile setup/release-notes.md
 
+      # The Microsoft Store package (design D11 of add-store-package): a workflow artifact for tag
+      # and dry runs, never a release asset. While packaging/store/identity.json is empty, or for
+      # a pre-release version, this step fails alone and the release goes on (spec "Package
+      # identity").
+      - name: Store package
+        id: store
+        continue-on-error: true
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        run: ./tools/store/New-StorePackage.ps1 -PublishDir publish -Version $env:VERSION -Out store/Navpaky.msix
+
+      - name: Keep the Store package
+        if: steps.store.outcome == 'success'
+        uses: actions/upload-artifact@v7
+        with:
+          name: store-${{ steps.version.outputs.value }}
+          path: store/Navpaky.msix
+
       - name: Keep dry-run packages
         if: github.event_name != 'push'
         uses: actions/upload-artifact@v7
