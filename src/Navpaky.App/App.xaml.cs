@@ -42,6 +42,7 @@ namespace Navpaky.App {
       Justification = "WPF ends the Application through OnExit, which disposes the fields.")]
   internal sealed partial class App {
     private const string _restartedAfterFreeze = SecondLaunch.RestartedAfterFreeze;
+    private const string _installedApps = "ms-settings:appsfeatures";
 #if DEBUG
     private const string _checkFreeze = "--check-freeze";
     private const string _checkSelfPause = "--check-self-pause";
@@ -131,6 +132,7 @@ namespace Navpaky.App {
     private ExecutableWatch? _executableWatch;
     private CloseForUpdate? _closeForUpdate;
     private DuplicateOffer? _duplicateOffer;
+    private StoreConflict? _storeConflict;
     private TakeoverFlow? _takeover;
 
     // Whether the keyboard hooks were installed at the start; UI thread only.
@@ -160,7 +162,8 @@ namespace Navpaky.App {
       _guard = SingleInstanceGuard.TryAcquire(SingleInstanceGuard.NameForCurrentUser());
       if (_guard is null) {
         _ = LeaveToTheOther(
-            SecondLaunch.Message(e.Args, replaced is not null), quietly: replaced is not null);
+            SecondLaunch.Message(e.Args, replaced is not null, OtherChannelInstalled(store)),
+            quietly: replaced is not null);
         return;
       }
 
@@ -303,6 +306,11 @@ namespace Navpaky.App {
 
       if (!store) {
         StartTakeover(machine, takesOver: replaced is not null);
+        if (!Environment.IsPrivilegedProcess) {
+          _ = ShowStoreCopyNoticeAsync();
+        }
+      } else if (!Environment.IsPrivilegedProcess) {
+        StartStoreConflict();
       }
 #if DEBUG
       if (e.Args.Contains(_checkFreeze)) {
@@ -343,6 +351,7 @@ namespace Navpaky.App {
     protected override void OnExit(ExitEventArgs e) {
       // First, so nothing starts or is shown any more.
       _duplicateOffer?.Dispose();
+      _storeConflict?.Dispose();
       _takeover?.Dispose();
       try {
         if (!_removingData) {
@@ -489,6 +498,24 @@ namespace Navpaky.App {
     }
 
     // The type only: a message that can't be shown must not stop Navpaky.
+    // Only reads; anything it can't read counts as no other copy.
+    private static bool OtherChannelInstalled(bool store) {
+      try {
+        if (store) {
+          return StoreConflict.Which(
+              ThisPc.PersonalInstall().Find(),
+              MachineInstall.ForThisPc().IsUsable(MachineInstall.MachineRoot)) is not null;
+        }
+
+        return !PortableMode.IsPortableRoot(Program.InstallRoot())
+            && StorePackages.ForCurrentUser() is StorePackageLookup.Found;
+      } catch (Exception e) when (e is IOException or UnauthorizedAccessException
+          or System.Security.SecurityException) {
+        Trace.WriteLine($"Navpaky could not look for the other copy: {e.GetType().Name}");
+        return false;
+      }
+    }
+
     private static async Task ShowQuietly(string text, string? title = null) {
       try {
         await QuietMessage.ShowAsync(
@@ -979,6 +1006,94 @@ namespace Navpaky.App {
           TimeProvider.System,
           action => Dispatcher.BeginInvoke(action));
       _duplicateOffer.Start();
+    }
+
+    // Design D6: only reads the Installed apps entries and folders, never writes them.
+    private void StartStoreConflict() {
+      PersonalInstall personal = ThisPc.PersonalInstall();
+      MachineInstall machine = MachineInstall.ForThisPc();
+      var marker = new PostponeMarker(Path.Join(_localFolder, "store-conflict.txt"));
+      _storeConflict = new StoreConflict(
+          () => StoreConflict.Which(
+              personal.Find(), machine.IsUsable(MachineInstall.MachineRoot)),
+          () => _welcomeWindow is not null || WelcomeViewModel.OpensAtStart(_hub!.Current),
+          marker.Until,
+          marker.Set,
+          StoreConflictWindow.AskAsync,
+          imports => _ = RemoveGitHubCopyAsync(imports),
+          TimeProvider.System,
+          action => Dispatcher.BeginInvoke(action));
+      _storeConflict.Start();
+    }
+
+    // Design D9. The package list can take a moment, so it is read off the UI thread.
+    private async Task ShowStoreCopyNoticeAsync() {
+      try {
+        var marker = new PostponeMarker(Path.Join(_localFolder, "store-copy-notice.txt"));
+        bool isPortable = _isPortable;
+        bool show = await Task.Run(() => StoreCopyNotice.ShouldShow(
+            isPortable, StorePackages.ForCurrentUser, marker.Until(), DateTimeOffset.UtcNow));
+        if (!show) {
+          return;
+        }
+
+        marker.Set(DateTimeOffset.UtcNow + StoreCopyNotice.Postponed);
+        if (await QuietMessage.ShowAsync(QuietMessage.Create(
+            Strings.StoreConflictTitle,
+            Strings.StoreCopyNoticeText,
+            Strings.StoreCopyNoticeOpen,
+            Strings.MovedClose))) {
+          OpenWithShell(_installedApps);
+        }
+      } catch (Exception e) {
+        // Best effort: the notice must never stop Navpaky.
+        Trace.WriteLine($"Navpaky could not show the Store copy notice: {e.GetType().Name}");
+      }
+    }
+
+    // Design D7, D8: Windows removes the GitHub copy. An import replaces what the running copy
+    // holds, so it stops like "Remove data from this PC", writes, and starts again.
+    private async Task RemoveGitHubCopyAsync(bool imports) {
+      StoreImport? import = null;
+      if (imports) {
+        string roaming = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        import = StoreImport.Read(Path.Join(roaming, Product.Name));
+        Trace.WriteLine(
+            $"Store import: settings {import.SettingsResult}, word lists {import.WordsResult}");
+        if (StoreConflictTexts.NotImported(import) is { } problem) {
+          await ShowQuietly(problem, Strings.StoreConflictTitle);
+        }
+      }
+
+      if (import is not { ImportsAnything: true } || _removingData) {
+        OpenWithShell(_installedApps);
+        return;
+      }
+
+      _removingData = true;
+      _hub!.Changed -= OnSettingsChanged;
+      StopWritersForRemoval();
+      _settingsWindow?.Close();
+      _welcomeWindow?.Close();
+      _statisticsWindow?.Close();
+      _exportWindow?.Close();
+      try {
+        import.WriteTo(_data.Settings);
+      } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
+        Trace.WriteLine($"Navpaky could not write the imported settings: {e.GetType().Name}");
+      }
+
+      OpenWithShell(_installedApps);
+      try {
+        Process.Start(
+            Environment.ProcessPath!,
+            [_restartedAfterFreeze, Environment.ProcessId.ToString(CultureInfo.InvariantCulture)])
+            ?.Dispose();
+      } catch (Win32Exception) {
+        Trace.WriteLine("Navpaky could not start again after the import.");
+      }
+
+      Shutdown();
     }
 
     private void OnUpdatesItem() {

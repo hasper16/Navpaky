@@ -818,4 +818,37 @@
   <data name="SignInLockedByPolicyHint" xml:space="preserve">
     <value>Your PC's administrator controls this setting.</value>
   </data>
+  <data name="StoreConflictTitle" xml:space="preserve">
+    <value>Two installed copies of Navpaky</value>
+  </data>
+  <data name="StoreConflictPerUser" xml:space="preserve">
+    <value>Navpaky from GitHub is also installed for you, and Navpaky can't run two installed copies. Remove the GitHub copy: Windows Settings opens at Installed apps, where you uninstall "Navpaky".</value>
+  </data>
+  <data name="StoreConflictAllUsers" xml:space="preserve">
+    <value>Navpaky from GitHub is also installed for all users of this PC, and Navpaky can't run two installed copies. Remove the GitHub copy: Windows Settings opens at Installed apps, where you uninstall "Navpaky".</value>
+  </data>
+  <data name="StoreConflictAdmin" xml:space="preserve">
+    <value>Removing it needs an administrator.</value>
+  </data>
+  <data name="StoreConflictRemove" xml:space="preserve">
+    <value>Remove the GitHub copy</value>
+  </data>
+  <data name="StoreConflictImport" xml:space="preserve">
+    <value>Bring my settings and word lists</value>
+  </data>
+  <data name="StoreImportSettingsNotBrought" xml:space="preserve">
+    <value>Your settings from the GitHub copy couldn't be read, so Navpaky keeps its own.</value>
+  </data>
+  <data name="StoreImportWordsNotBrought" xml:space="preserve">
+    <value>Your word lists from the GitHub copy couldn't be read, so Navpaky keeps its own.</value>
+  </data>
+  <data name="StoreCopyNoticeText" xml:space="preserve">
+    <value>You also have Navpaky from the Microsoft Store, and Navpaky can't run two installed copies side by side. Keep one: remove the other in Windows Settings, under Apps &gt; Installed apps.</value>
+  </data>
+  <data name="StoreCopyNoticeOpen" xml:space="preserve">
+    <value>Open Installed apps</value>
+  </data>
+  <data name="TwoInstalledCopies" xml:space="preserve">
+    <value>Two installed copies of Navpaky are on this PC: one from GitHub and one from the Microsoft Store. The running one stays. To use this one instead, quit the running Navpaky and start this one again. Then remove the other copy in Windows Settings, under Apps &gt; Installed apps.</value>
+  </data>
 </root>
