@@ -6,12 +6,16 @@ Defines Navpaky's Microsoft Store channel: the MSIX package and its identity, ho
 ## Requirements
 
 ### Requirement: Store package
-Each release SHALL produce `Navpaky.msix`, an unsigned MSIX package built from a self-contained folder publish of the same source as the GitHub release, built for the Store. The Microsoft Store signs it on submission. The package SHALL run Navpaky as a full-trust desktop app at medium integrity, the same level as an installed GitHub copy. It SHALL declare no restricted capability other than `runFullTrust`.
+Each stable release, tagged with a version without a suffix, SHALL produce `Navpaky.msix`, an unsigned MSIX package built from a self-contained folder publish of the same source as the GitHub release, built for the Store. The Microsoft Store signs it on submission. The package SHALL run Navpaky as a full-trust desktop app at medium integrity, the same level as an installed GitHub copy. It SHALL declare no restricted capability other than `runFullTrust`.
 
 #### Scenario: Release build
-- **WHEN** the release workflow runs for a tag
+- **WHEN** the release workflow runs for a stable tag
 - **THEN** `Navpaky.msix` is a workflow artifact, unsigned, holding Navpaky built from that release's source
 - **AND** no step uploads it to the Store
+
+#### Scenario: Pre-release tag
+- **WHEN** the release workflow runs for a tag with a version suffix, such as `v0.2.0-beta.1`
+- **THEN** no `Navpaky.msix` is built, and the rest of the release run goes on
 
 #### Scenario: Capabilities
 - **WHEN** the package manifest is read
@@ -95,7 +99,7 @@ Each user SHALL have at most one installed Navpaky: the Store copy or a GitHub c
 - **THEN** the second one exits, and only one tray icon remains
 
 ### Requirement: Second launch from the other channel
-When a second Navpaky exits because another one runs, and the second one is the Store copy while a GitHub install exists, or is a GitHub installed copy while the current user has the Store copy, it SHALL say before it exits that two installed copies are present, that the running one stays, and that quitting the running one and starting this one again resolves the conflict. It SHALL start no engine and change nothing. A second launch with no other installed copy SHALL behave as before.
+When a second Navpaky exits because another one runs, and the second one is the Store copy while a GitHub install exists, or is a GitHub-installed copy while the current user has the Store copy, it SHALL say before it exits that two installed copies are present, that the running one stays, that quitting the running one and starting this one again switches to this copy, and that removing the other copy in Installed apps resolves the conflict. It SHALL start no engine and change nothing. A second launch with no other installed copy SHALL behave as before.
 
 #### Scenario: Store copy started while the GitHub copy runs
 - **WHEN** a GitHub install is running and the user starts the Store copy
@@ -203,7 +207,7 @@ Navpaky and the wizard SHALL recognise the Store copy by its package family name
 - **THEN** the lookup reports no Store copy
 
 ### Requirement: Store submission material
-The repository SHALL hold the owner's Store submission steps: the developer account, the name reservation, where the three identity values go, the privacy policy URL, the listing text, and the certification note that explains why Navpaky needs `runFullTrust`. The note SHALL state that typed text never leaves the PC, and that Words are written to disk only in the opt-in word-analysis log, which stays on the PC.
+The repository SHALL hold the owner's Store submission steps: the developer account, the name reservation, where the three identity values go, the privacy policy URL, the listing text, and the certification note that explains why Navpaky needs `runFullTrust`. The note SHALL state that typed text never leaves the PC, and that Words are written to disk only in the user's word lists (Protected Words and Learned Words, in the app's own data folder) and, when the user turns it on, in the word-analysis log, all of which stay on the PC.
 
 #### Scenario: Owner prepares a submission
 - **WHEN** the owner follows the submission steps with a built `Navpaky.msix`

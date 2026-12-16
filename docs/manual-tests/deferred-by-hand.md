@@ -603,7 +603,7 @@ From this change on, every local-feed update check (including the ones in `add-p
 
 ## add-store-package
 
-Written against the `change/add-store-package` branch, merged to `main` as `f61359e` (PR #87) with tasks 7.1–7.7 and the owner's tasks 8.1–8.3 open; the change is archived as `2026-12-16-add-store-package`. Each step needs the Store-signed `Navpaky.msix` (the owner's private Store listing after tasks 8.1–8.3), or the Hyper-V lab with a lab-only test certificate; an unsigned package can't be installed. Never change Developer Mode on the owner's PC. Use only invented Words.
+Written against the `change/add-store-package` branch, merged to `main` as `f61359e` (PR #87) with tasks 7.1–7.7 and the owner's tasks 8.1–8.3 open; the change is archived as `2026-12-16-add-store-package`. Each desktop check 7.1–7.7 needs the Store-signed `Navpaky.msix` (the owner's private Store listing after tasks 8.1–8.3), or the Hyper-V lab with a lab-only test certificate; an unsigned package can't be installed. Never change Developer Mode on the owner's PC. Use only invented Words.
 
 - [ ] **Install and data (7.1).** Install the package and start Navpaky.
   Expected: the tray icon appears; Task Manager's Package name column shows it; `settings.json` is in `%LOCALAPPDATA%\Packages\<package family>\RoamingState`, and no `%APPDATA%\Navpaky` was created.
@@ -632,7 +632,7 @@ Written against the `change/add-store-package` branch, merged to `main` as `f613
 
 ### Owner steps (8.1–8.3)
 
-These come before the steps above, which need the Store-signed package. Follow `docs/store-submission.md`.
+These come before the desktop checks above and need no package beyond a built `Navpaky.msix`. Follow `docs/store-submission.md`.
 
 - [ ] **Partner Center account and name (8.1).** Create the developer account and reserve the name "Navpaky".
   Expected: Partner Center shows the reservation.
