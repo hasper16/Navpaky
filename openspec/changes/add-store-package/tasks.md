@@ -61,8 +61,8 @@ After this change merges; this PR merges with them open (`docs/store-submission.
 
 ## 9. Verification
 
-- [ ] 9.1 Run `dotnet build Navpaky.slnx -c Release` (0 warnings, 0 errors) and `dotnet test Navpaky.slnx -c Release --no-build` at the final head SHA; record pass/fail counts in the PR body
-- [ ] 9.2 Run `/ponytail-review branch` and `security-audit` in guidance mode over `git diff origin/main...HEAD`; address findings and record the `## Security review` block in the PR body with the final head SHA
+- [x] 9.1 Run `dotnet build Navpaky.slnx -c Release` (0 warnings, 0 errors) and `dotnet test Navpaky.slnx -c Release --no-build` at the final head SHA; record pass/fail counts in the PR body
+- [x] 9.2 Run `/ponytail-review branch` and `security-audit` in guidance mode over `git diff origin/main...HEAD`; address findings and record the `## Security review` block in the PR body with the final head SHA
 
 ## Workflow follow-up
 
