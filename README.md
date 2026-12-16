@@ -17,10 +17,11 @@ seconds. The [user guide](docs/user-guide.md#installing) explains its pages. On 
 blocks programs in temporary folders, download `NavpakySetup.zip` instead, extract all, and run
 `NavpakySetup.exe` from the extracted folder; it installs just for you. All-users installs use
 `NavpakySetup.exe`. To run Navpaky without installing, download `Navpaky-Portable.zip`, extract
-all, and run `Navpaky.exe`.
+all, and run `Navpaky.exe`. These are the release's only downloads; its other files are for
+automatic updates.
 
-Navpaky is also coming to the Microsoft Store, which signs it and keeps it updated
-([store-submission.md](docs/store-submission.md)). Navpaky can have one installed copy per user:
+Navpaky is also coming to the Microsoft Store, the third way to get it, which signs it and keeps
+it updated ([store-submission.md](docs/store-submission.md)). Navpaky can have one installed copy per user:
 the installer refuses while you have the Store copy, and the Store copy offers to bring your
 settings over and remove a GitHub install. A portable copy can sit beside either.
 

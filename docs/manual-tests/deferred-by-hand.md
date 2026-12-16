@@ -626,3 +626,6 @@ Written against the `change/add-store-package` branch. Each step needs the Store
 - [ ] **Uninstall (7.7).** Uninstall the Store copy.
   Expected: its package data folder is gone; no `HKCU\...\Run\Navpaky` value and no Installed apps entry for the GitHub channel was left.
   Observed:
+- [ ] **Release downloads (5.3).** On the first tag release after this change, open the release page.
+  Expected: the assets are `NavpakySetup.exe`, `NavpakySetup.zip`, `Navpaky-Portable.zip`, `releases.win.json`, the full package and its `.sig`, with no `navpaky-app-win-Setup.exe`; an installed copy of the previous version still updates to it.
+  Observed:

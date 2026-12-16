@@ -150,7 +150,10 @@ jobs:
 
       # Velopack builds navpaky-app-win-Portable.zip from the V2 folder layout; rename it to match
       # NavpakySetup.exe / NavpakySetup.zip and drop the Portable entry from assets.win.json so vpk
-      # upload github does not upload a duplicate under the old name.
+      # upload github does not upload a duplicate under the old name. The Installer entry, Velopack's
+      # standalone navpaky-app-win-Setup.exe, goes too: it installs without the wizard's checks, and
+      # updates read only releases.win.json and the packages (auto-update "Release downloads"). The
+      # file stays in releases/ for the wizard's payload.
       - name: Prepare the portable zip
         shell: pwsh
         run: |
@@ -162,7 +165,7 @@ jobs:
           }
           $assetsPath = 'releases/assets.win.json'
           $assets = Get-Content $assetsPath -Raw | ConvertFrom-Json
-          $kept = @($assets | Where-Object { $_.Type -ne 'Portable' })
+          $kept = @($assets | Where-Object { $_.Type -notin 'Portable', 'Installer' })
           ConvertTo-Json -InputObject @($kept) -Depth 5 | Set-Content $assetsPath -Encoding utf8
 
       - name: Check the portable zip's signers
@@ -249,8 +252,9 @@ jobs:
           SIGNED: ${{ steps.authenticode.outputs.enabled }}
         run: ./tools/signing/New-ReleaseNotes.ps1 -Version $env:VERSION -Signed:($env:SIGNED -eq 'true') -OutFile setup/release-notes.md
 
-      # The Microsoft Store package (design D11 of add-store-package): a workflow artifact for tag
-      # and dry runs, never a release asset. While packaging/store/identity.json is empty, or for
+      # The Microsoft Store package (design D3, D11 of add-store-package): a workflow artifact for
+      # tag and dry runs, never a release asset, from its own publish, the only one with the
+      # Windows SDK projection. While packaging/store/identity.json is empty, or for
       # a pre-release version, this step fails alone and the release goes on (spec "Package
       # identity").
       - name: Store package
@@ -259,7 +263,12 @@ jobs:
         shell: pwsh
         env:
           VERSION: ${{ steps.version.outputs.value }}
-        run: ./tools/store/New-StorePackage.ps1 -PublishDir publish -Version $env:VERSION -Out store/Navpaky.msix
+        run: |
+          $ErrorActionPreference = 'Stop'
+          dotnet publish src/Navpaky.App -c Release -r win-x64 --self-contained `
+            -p:PublishReadyToRun=true -p:Version=$env:VERSION -p:StoreBuild=true -o publish-store
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./tools/store/New-StorePackage.ps1 -PublishDir publish-store -Version $env:VERSION -Out store/Navpaky.msix
 
       - name: Keep the Store package
         if: steps.store.outcome == 'success'
