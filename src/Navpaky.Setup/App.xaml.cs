@@ -110,6 +110,9 @@ namespace Navpaky.Setup {
     }
 
     private async Task ShowStoreCopyAsync(string storeSettings) {
+      // The message boxes are the only windows: closing one must not end the wizard before the
+      // settings are kept and Installed apps opens.
+      ShutdownMode = ShutdownMode.OnExplicitShutdown;
       string roaming = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
       await StoreCopyWindow.ShowAsync(storeSettings, Path.Join(roaming, "Navpaky"));
       Shutdown();
