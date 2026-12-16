@@ -139,6 +139,9 @@ namespace Navpaky.Setup.Tests {
       MachineSetup setup = Setup(store: () => new StorePackageLookup.Failed(5));
 
       Assert.Equal(0, await setup.RunAsync(_attempt, signIn: true));
+      string log = await File.ReadAllTextAsync(
+          MachineSetup.LogOf(_temp, _attempt), TestContext.Current.CancellationToken);
+      Assert.Contains("Store copy lookup failed: 5", log);
     }
 
     [Fact]

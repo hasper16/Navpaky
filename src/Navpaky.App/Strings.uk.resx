@@ -851,4 +851,10 @@
   <data name="TwoInstalledCopies" xml:space="preserve">
     <value>На цьому ПК дві встановлені копії Navpaky: одна з GitHub, інша з Microsoft Store. Запущена копія продовжує працювати. Щоб використовувати цю, закрийте запущений Navpaky і знову запустіть цю копію. Потім видаліть іншу копію в Параметрах Windows, розділ «Програми» &gt; «Установлені програми».</value>
   </data>
+  <data name="StoreImportNotWritten" xml:space="preserve">
+    <value>Navpaky не вдалося зберегти {0} з копії з GitHub, тож поки залиште копію з GitHub. Після запуску Navpaky знову запропонує перенесення.</value>
+  </data>
+  <data name="SignInChangeFailed" xml:space="preserve">
+    <value>Navpaky не вдалося змінити запуск під час входу у Windows. Спробуйте перемикач ще раз.</value>
+  </data>
 </root>

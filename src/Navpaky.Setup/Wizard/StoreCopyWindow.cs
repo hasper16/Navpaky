@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using Navpaky.Core;
 using Navpaky.Setup.Install;
 using Navpaky.Ui;
 using MessageBox = Wpf.Ui.Controls.MessageBox;
@@ -33,13 +34,13 @@ namespace Navpaky.Setup.Wizard {
       return (box, keep);
     }
 
-    public static async Task ShowAsync(string storeSettings, string settings) {
+    public static async Task ShowAsync(string storeSettings, DataFolderPair data) {
       (MessageBox box, CheckBox keep) = Create();
       if (await box.ShowDialogAsync() != MessageBoxResult.Primary) {
         return;
       }
 
-      if (keep.IsChecked == true && Keep(storeSettings, settings) is { } problem) {
+      if (keep.IsChecked == true && Keep(storeSettings, data) is { } problem) {
         await new MessageBox {
           Title = Text("StoreCopyTitle"),
           Content = problem,
@@ -50,10 +51,16 @@ namespace Navpaky.Setup.Wizard {
       OpenInstalledApps();
     }
 
-    // Returns what to tell the user, or null when everything was kept.
-    public static string? Keep(string storeSettings, string settings) {
+    // Returns what to tell the user, or null when everything was kept. A backup a crashed run left
+    // comes back first, as at the wizard's start: put back later, it would replace the kept files.
+    public static string? Keep(string storeSettings, DataFolderPair data) {
       try {
-        IReadOnlyList<string> notCopied = StoreSettingsKeep.Copy(storeSettings, settings);
+        FreshBackups.RestoreLeftovers(data);
+        if (FreshBackups.AnyLeft(data)) {
+          return Text("StoreCopyKeepFailed");
+        }
+
+        IReadOnlyList<string> notCopied = StoreSettingsKeep.Copy(storeSettings, data.Roaming);
         return notCopied.Count == 0
             ? null
             : Text("StoreCopyNotKept").Replace("{0}", string.Join(", ", notCopied),

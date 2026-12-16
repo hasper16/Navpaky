@@ -93,6 +93,8 @@ namespace Navpaky.App {
     // The start-at-sign-in choice last written to or read from Windows; UI thread only.
     private bool _launchAtSignIn;
     private SignInLock _signInLock;
+    private PackagedSignInSync? _packagedSignInSync;
+    private SettingsViewModel? _settingsModel;
 
     // The desktop-shortcut choice last applied; UI thread only.
     private bool? _desktopShortcut;
@@ -1073,18 +1075,29 @@ namespace Navpaky.App {
 
       _removingData = true;
       _hub!.Changed -= OnSettingsChanged;
-      StopWritersForRemoval();
+
+      // What the import doesn't replace keeps the Store copy's pending changes.
+      if (!import.ImportsSettings) {
+        FlushSettings();
+      }
+
+      SaveStatistics();
+      StopWritersForRemoval(flushWords: !import.ImportsWords);
       _settingsWindow?.Close();
       _welcomeWindow?.Close();
       _statisticsWindow?.Close();
       _exportWindow?.Close();
-      try {
-        import.WriteTo(_data.Settings);
-      } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
-        Trace.WriteLine($"Navpaky could not write the imported settings: {e.GetType().Name}");
+
+      // A part that wasn't written keeps the GitHub copy; the offer comes again after the restart.
+      IReadOnlyList<string> failed = import.WriteTo(_data.Settings);
+      if (failed.Count > 0) {
+        await ShowQuietly(
+            UiText.Format(Strings.StoreImportNotWritten, string.Join(", ", failed)),
+            Strings.StoreConflictTitle);
+      } else {
+        OpenWithShell(_installedApps);
       }
 
-      OpenWithShell(_installedApps);
       try {
         Process.Start(
             Environment.ProcessPath!,
@@ -1182,7 +1195,8 @@ namespace Navpaky.App {
       if (_packagedSignIn is not null) {
         if (settings.LaunchAtSignIn != _launchAtSignIn) {
           _launchAtSignIn = settings.LaunchAtSignIn;
-          _ = ApplyPackagedSignInAsync(_packagedSignIn, settings.LaunchAtSignIn);
+          _packagedSignInSync ??= new PackagedSignInSync(_packagedSignIn, OnPackagedSignInSettled);
+          _ = _packagedSignInSync.ApplyAsync(settings.LaunchAtSignIn);
         }
       } else if (settings.LaunchAtSignIn != _launchAtSignIn && StartupProgramPath() is { } path) {
         _launchAtSignIn = settings.LaunchAtSignIn;
@@ -1271,19 +1285,23 @@ namespace Navpaky.App {
       }
     }
 
-    // A locked task stays as Windows has it, and the switch shows that state again.
-    private async Task ApplyPackagedSignInAsync(PackagedSignInLaunch signIn, bool on) {
-      SignInTaskState state;
-      try {
-        state = await signIn.SetAsync(on);
-      } catch (COMException e) {
-        Trace.WriteLine($"Navpaky could not change its startup task: {e.HResult}");
+    // A locked task stays as Windows has it, and the switch shows that state again. When Windows
+    // can't be read, the switch goes back so the user can try again.
+    private void OnPackagedSignInSettled(bool wanted, SignInTaskState? state) {
+      if (_removingData || _hub is null) {
         return;
       }
 
-      _signInLock = SignInLocks.Of(state);
-      bool actual = PackagedSignInLaunch.IsOn(state);
-      if (actual != on && !_removingData && _hub is not null) {
+      bool actual = !wanted;
+      if (state is { } known) {
+        _signInLock = SignInLocks.Of(known);
+        _settingsModel?.UseSignInLock(_signInLock);
+        actual = PackagedSignInLaunch.IsOn(known);
+      } else {
+        _ = ShowQuietly(Strings.SignInChangeFailed, Strings.SettingsTitle);
+      }
+
+      if (actual != wanted) {
         _launchAtSignIn = actual;
         _hub.Update(settings => settings with { LaunchAtSignIn = actual });
       }
@@ -1320,7 +1338,10 @@ namespace Navpaky.App {
 #if DEBUG
         NoteSettingsOpenedForCheck();
 #endif
-        _settingsWindow.Closed += (_, _) => _settingsWindow = null;
+        _settingsWindow.Closed += (_, _) => {
+          _settingsWindow = null;
+          _settingsModel = null;
+        };
         _settingsWindow.Show();
       }
 
@@ -1339,6 +1360,7 @@ namespace Navpaky.App {
           : null;
       var settings = new SettingsViewModel(
           _hub!, portable, fromStore: Program.Mode.IsStore, signInLock: _signInLock);
+      _settingsModel = settings;
       var hotkey = new HotkeyViewModel(_hub!, CheckHotkey);
       var apps = new ExcludedAppsViewModel(_hub!, AppNames.OfKey);
       SettingsSection[] sections = [
@@ -1549,7 +1571,7 @@ namespace Navpaky.App {
       }
     }
 
-    private bool StopWritersForRemoval() {
+    private bool StopWritersForRemoval(bool flushWords = false) {
       _trayTimer?.Stop();
       _statsTimer?.Stop();
       _updates?.Dispose();
@@ -1562,6 +1584,11 @@ namespace Navpaky.App {
       _freezeGuard = null;
       bool workerStopped = _worker is null || _worker.TryStop();
       _worker = null;
+      if (flushWords) {
+        // After the worker, so its last change is saved too.
+        _wordsSaver?.Flush();
+      }
+
       _wordsSaver?.Dispose();
       _wordsSaver = null;
       bool incidentsStopped = _incidents is null || _incidents.TryStop(TimeSpan.FromSeconds(2));

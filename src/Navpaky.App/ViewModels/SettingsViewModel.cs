@@ -10,7 +10,7 @@ namespace Navpaky.App.ViewModels {
     private readonly SettingsHub _hub;
     private readonly PortableSettingsOptions? _portable;
     private readonly bool _fromStore;
-    private readonly SignInLock _signInLock;
+    private SignInLock _signInLock;
 
     public SettingsViewModel(
         SettingsHub hub,
@@ -117,6 +117,17 @@ namespace Navpaky.App.ViewModels {
     };
 
     public bool IsPortable => _portable is not null;
+
+    // Windows can lock the task while the window is open, such as from Task Manager.
+    public void UseSignInLock(SignInLock value) {
+      if (_signInLock == value) {
+        return;
+      }
+
+      _signInLock = value;
+      OnPropertyChanged(nameof(CanChangeSignIn));
+      OnPropertyChanged(nameof(SignInHint));
+    }
 
     public bool CanConfigureUpdates => !_fromStore && (_portable?.CanConfigureUpdates ?? true);
 

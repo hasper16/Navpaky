@@ -1526,6 +1526,15 @@ namespace Navpaky.App {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Navpaky couldn&apos;t change launch at sign-in in Windows. Try the switch again..
+        /// </summary>
+        public static string SignInChangeFailed {
+            get {
+                return ResourceManager.GetString("SignInChangeFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Your PC&apos;s administrator controls this setting..
         /// </summary>
         public static string SignInLockedByPolicyHint {
@@ -2008,6 +2017,15 @@ namespace Navpaky.App {
         public static string StoreCopyNoticeText {
             get {
                 return ResourceManager.GetString("StoreCopyNoticeText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Navpaky couldn&apos;t save {0} from the GitHub copy, so keep the GitHub copy for now. Navpaky offers the move again after it starts..
+        /// </summary>
+        public static string StoreImportNotWritten {
+            get {
+                return ResourceManager.GetString("StoreImportNotWritten", resourceCulture);
             }
         }
         

@@ -851,4 +851,10 @@
   <data name="TwoInstalledCopies" xml:space="preserve">
     <value>Two installed copies of Navpaky are on this PC: one from GitHub and one from the Microsoft Store. The running one stays. To use this one instead, quit the running Navpaky and start this one again. Then remove the other copy in Windows Settings, under Apps &gt; Installed apps.</value>
   </data>
+  <data name="StoreImportNotWritten" xml:space="preserve">
+    <value>Navpaky couldn't save {0} from the GitHub copy, so keep the GitHub copy for now. Navpaky offers the move again after it starts.</value>
+  </data>
+  <data name="SignInChangeFailed" xml:space="preserve">
+    <value>Navpaky couldn't change launch at sign-in in Windows. Try the switch again.</value>
+  </data>
 </root>

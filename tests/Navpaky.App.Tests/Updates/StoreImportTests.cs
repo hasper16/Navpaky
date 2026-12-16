@@ -53,6 +53,31 @@ namespace Navpaky.App.Tests.Updates {
     }
 
     [Fact]
+    public void AFailedWriteStillWritesTheOtherFileAndIsNamed() {
+      new SettingsStore(_github).Save(new Settings(LaunchAtSignIn: false));
+      new WordListsStore(_github).Save(Lists());
+      Directory.CreateDirectory(Path.Join(_store, "settings.json"));
+
+      StoreImport import = StoreImport.Read(_github);
+      IReadOnlyList<string> failed = import.WriteTo(_store);
+
+      Assert.Equal(["settings.json"], failed);
+      Assert.Equal("zorvek", new WordListsStore(_store).Peek()!.Protected.Single().Text);
+    }
+
+    [Fact]
+    public void SaysWhichPartsItReplaces() {
+      File.WriteAllText(Path.Join(_github, "settings.json"), "{not json");
+      new WordListsStore(_github).Save(Lists());
+
+      StoreImport import = StoreImport.Read(_github);
+
+      Assert.False(import.ImportsSettings);
+      Assert.True(import.ImportsWords);
+      Assert.Empty(import.WriteTo(_store));
+    }
+
+    [Fact]
     public void MissingFilesImportNothing() {
       StoreImport import = StoreImport.Read(_github);
       import.WriteTo(_store);

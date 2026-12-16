@@ -479,6 +479,22 @@ namespace Navpaky.Setup.Tests {
     }
 
     [Fact]
+    public async Task AFailedStoreLookupIsInTheAttemptsLog() {
+      WizardViewModel model = Wizard(storeLookupFailure: 5);
+      await ToPage(model, WizardPage.Options);
+
+      try {
+        await model.Next();
+
+        Assert.Contains(
+            "Store copy lookup failed: 5",
+            await File.ReadAllTextAsync(model.LogPath!, TestContext.Current.CancellationToken));
+      } finally {
+        File.Delete(model.LogPath!);
+      }
+    }
+
+    [Fact]
     public async Task AFailedSetupThatWroteALogNamesIt() {
       _outcome = SetupOutcome.Failed;
       WizardViewModel? model = null;
@@ -889,7 +905,8 @@ namespace Navpaky.Setup.Tests {
         bool existingForAllUsers = false,
         bool updatesAllUsers = false,
         FakeShortcut? shortcut = null,
-        bool allUsersOffered = true) {
+        bool allUsersOffered = true,
+        int? storeLookupFailure = null) {
       var folders = new WizardFolders(
           existing is null ? null : new ExistingInstall(existing, existingForAllUsers),
           _defaultFolder,
@@ -920,7 +937,8 @@ namespace Navpaky.Setup.Tests {
             return Task.FromResult(_outcome);
           },
           _started.Add,
-          shortcut ?? new FakeShortcut(string.Empty));
+          shortcut ?? new FakeShortcut(string.Empty),
+          storeLookupFailure);
     }
 
     private WizardViewModel UpdateWizard(

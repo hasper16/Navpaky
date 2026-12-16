@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using Navpaky.Core;
 using Navpaky.Core.Words;
@@ -23,7 +24,11 @@ namespace Navpaky.App.Updates {
 
     public ImportResult WordsResult { get; }
 
-    public bool ImportsAnything => _settings is not null || _words is not null;
+    public bool ImportsSettings => _settings is not null;
+
+    public bool ImportsWords => _words is not null;
+
+    public bool ImportsAnything => ImportsSettings || ImportsWords;
 
     public static StoreImport Read(string githubSettings) {
       var settings = new SettingsStore(githubSettings);
@@ -37,15 +42,29 @@ namespace Navpaky.App.Updates {
           ResultOf(readWords, words.FilePath));
     }
 
-    public void WriteTo(string storeSettings) {
+    // Each file is written on its own, so one failure keeps the other; returns the failed names.
+    public IReadOnlyList<string> WriteTo(string storeSettings) {
+      var failed = new List<string>();
       if (_settings is not null) {
-        Directory.CreateDirectory(storeSettings);
-        new SettingsStore(storeSettings).Save(_settings);
+        var store = new SettingsStore(storeSettings);
+        Write(store.FilePath, () => store.Save(_settings), failed);
       }
 
       if (_words is not null) {
-        Directory.CreateDirectory(storeSettings);
-        new WordListsStore(storeSettings).Save(_words);
+        var store = new WordListsStore(storeSettings);
+        Write(store.FilePath, () => store.Save(_words), failed);
+      }
+
+      return failed;
+    }
+
+    private static void Write(string path, Action save, List<string> failed) {
+      try {
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        save();
+      } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
+        Trace.WriteLine($"Navpaky could not write an imported file: {e.GetType().Name}");
+        failed.Add(Path.GetFileName(path));
       }
     }
 

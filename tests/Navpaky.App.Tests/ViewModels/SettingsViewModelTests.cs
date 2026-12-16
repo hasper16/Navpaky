@@ -104,6 +104,19 @@ namespace Navpaky.App.Tests.ViewModels {
     }
 
     [Fact]
+    public void ALockFoundLaterShowsInTheOpenWindow() {
+      var changed = new List<string?>();
+      _model.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+      _model.UseSignInLock(SignInLocks.Of(SignInTaskState.OffByUser));
+
+      Assert.False(_model.CanChangeSignIn);
+      Assert.Equal(Strings.SignInLockedByUserHint, _model.SignInHint);
+      Assert.Contains(nameof(SettingsViewModel.CanChangeSignIn), changed);
+      Assert.Contains(nameof(SettingsViewModel.SignInHint), changed);
+    }
+
+    [Fact]
     public void RemovePortableDataInvokesAction() {
       int removed = 0;
       using var portable = new SettingsViewModel(

@@ -118,9 +118,13 @@ namespace Navpaky.Setup.Install {
       }
 
       // An update keeps the all-users install that is already there, so it doesn't look.
-      if (signIn is not null && StoreCopyBlocks()) {
+      StorePackageLookup lookup =
+          signIn is null ? new StorePackageLookup.None() : FindStoreCopy();
+      if (lookup is StorePackageLookup.Found) {
         return StoreCopyExitCode;
       }
+
+      bool workCreated = false;
 
       SetupFile? payload = null;
       try {
@@ -129,6 +133,8 @@ namespace Navpaky.Setup.Install {
         if (!CreateWorkFolder(work)) {
           return 1;
         }
+
+        workCreated = true;
 
         payload = _prepareSetup(work);
 
@@ -172,6 +178,12 @@ namespace Navpaky.Setup.Install {
           // The folder wizard's own setup stays: only a copy made for this attempt goes.
           if (file.IsCopy) {
             TryDelete(() => File.Delete(file.Path));
+          }
+
+          // A failed lookup installs as before and leaves its code in the attempt's own log,
+          // inside the folder this run made.
+          if (workCreated && lookup is StorePackageLookup.Failed failed) {
+            SetupLog.Note(LogOf(_tempRoot, attempt), SetupLog.StoreLookupFailed(failed.Code));
           }
 
           // Fails when the setup left its log, which the failure message names.
@@ -223,16 +235,6 @@ namespace Navpaky.Setup.Install {
       }
 
       return await setup.WaitForExitAsync(KillWait).ConfigureAwait(false) ? 1 : MayStillRunExitCode;
-    }
-
-    // A failed lookup installs as before and leaves its code in the trace.
-    private bool StoreCopyBlocks() {
-      StorePackageLookup lookup = FindStoreCopy();
-      if (lookup is StorePackageLookup.Failed failed) {
-        Trace.WriteLine($"Store copy lookup failed: {failed.Code}");
-      }
-
-      return lookup is StorePackageLookup.Found;
     }
   }
 }
