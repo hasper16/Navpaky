@@ -857,4 +857,10 @@
   <data name="SignInChangeFailed" xml:space="preserve">
     <value>Navpaky couldn't change launch at sign-in in Windows. Try the switch again.</value>
   </data>
+  <data name="StoreImportNotSaved" xml:space="preserve">
+    <value>Navpaky couldn't save {0}, so it didn't move anything yet. Keep the GitHub copy for now; Navpaky offers the move again the next time it starts.</value>
+  </data>
+  <data name="StoreRestartFailed" xml:space="preserve">
+    <value>Navpaky couldn't start again by itself. Start Navpaky from the Start menu.</value>
+  </data>
 </root>

@@ -696,9 +696,9 @@ namespace Navpaky.App {
     }
 
     // UI thread only, so a save never races the deletion that turning statistics off asks for.
-    private void SaveStatistics() {
+    private bool SaveStatistics() {
       if (_worker is null || _hub is null) {
-        return;
+        return true;
       }
 
       try {
@@ -707,8 +707,11 @@ namespace Navpaky.App {
         } else {
           _statsStore.Delete();
         }
+
+        return true;
       } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
         ReportStatisticsNotSaved(e);
+        return false;
       }
     }
 
@@ -1073,28 +1076,25 @@ namespace Navpaky.App {
         return;
       }
 
-      // What the import doesn't replace keeps the Store copy's pending changes. Nothing has
-      // stopped yet, so a failed save leaves the app running and the change pending.
-      if (!import.ImportsSettings) {
-        try {
-          FlushSettings();
-        } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
-          ReportSettingsNotSaved(e);
-          return;
-        }
+      // Nothing has stopped yet, so a failed save leaves the app running with the change pending,
+      // and the offer comes again at the next start.
+      if (NotSavedBeforeImport(import) is { } notSaved) {
+        await ShowQuietly(
+            UiText.Format(Strings.StoreImportNotSaved, notSaved), Strings.StoreConflictTitle);
+        return;
       }
 
       _removingData = true;
       _hub!.Changed -= OnSettingsChanged;
-      SaveStatistics();
-      StopWritersForRemoval(flushWords: !import.ImportsWords);
+      bool wordsSaved = StopWritersForRemoval(flushWords: !import.ImportsWords).WordsSaved;
       _settingsWindow?.Close();
       _welcomeWindow?.Close();
       _statisticsWindow?.Close();
       _exportWindow?.Close();
 
       // A part that wasn't written keeps the GitHub copy; the offer comes again after the restart.
-      IReadOnlyList<string> failed = import.WriteTo(_data.Settings);
+      IReadOnlyList<string> failed =
+          wordsSaved ? import.WriteTo(_data.Settings) : [Path.GetFileName(_wordsStore.FilePath)];
       if (failed.Count > 0) {
         await ShowQuietly(
             UiText.Format(Strings.StoreImportNotWritten, string.Join(", ", failed)),
@@ -1110,9 +1110,31 @@ namespace Navpaky.App {
             ?.Dispose();
       } catch (Win32Exception) {
         Trace.WriteLine("Navpaky could not start again after the import.");
+        await ShowQuietly(Strings.StoreRestartFailed, Strings.StoreConflictTitle);
       }
 
       Shutdown();
+    }
+
+    // What the import doesn't replace keeps the Store copy's pending changes; the first part
+    // that can't be saved is named.
+    private string? NotSavedBeforeImport(StoreImport import) {
+      if (!import.ImportsSettings) {
+        try {
+          FlushSettings();
+        } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
+          ReportSettingsNotSaved(e);
+          return Path.GetFileName(_settingsStore.FilePath);
+        }
+      }
+
+      if (!SaveStatistics()) {
+        return Path.GetFileName(_statsStore.FilePath);
+      }
+
+      return !import.ImportsWords && _wordsSaver?.Flush() == false
+          ? Path.GetFileName(_wordsStore.FilePath)
+          : null;
     }
 
     private void OnUpdatesItem() {
@@ -1529,7 +1551,7 @@ namespace Navpaky.App {
           _hub.Changed -= OnSettingsChanged;
         }
 
-        bool writersStopped = StopWritersForRemoval();
+        bool writersStopped = StopWritersForRemoval().WritersStopped;
         _settingsWindow?.Close();
         _welcomeWindow?.Close();
         _statisticsWindow?.Close();
@@ -1575,7 +1597,7 @@ namespace Navpaky.App {
       }
     }
 
-    private bool StopWritersForRemoval(bool flushWords = false) {
+    private (bool WritersStopped, bool WordsSaved) StopWritersForRemoval(bool flushWords = false) {
       _trayTimer?.Stop();
       _statsTimer?.Stop();
       _updates?.Dispose();
@@ -1588,10 +1610,9 @@ namespace Navpaky.App {
       _freezeGuard = null;
       bool workerStopped = _worker is null || _worker.TryStop();
       _worker = null;
-      if (flushWords) {
-        // After the worker, so its last change is saved too.
-        _wordsSaver?.Flush();
-      }
+
+      // After the worker, so its last change is saved too, and before the writer goes.
+      bool wordsSaved = !flushWords || _wordsSaver?.Flush() != false;
 
       _wordsSaver?.Dispose();
       _wordsSaver = null;
@@ -1601,7 +1622,7 @@ namespace Navpaky.App {
       _telemetry = null;
       _hub?.Dispose();
       _hub = null;
-      return workerStopped && incidentsStopped;
+      return (workerStopped && incidentsStopped, wordsSaved);
     }
   }
 }

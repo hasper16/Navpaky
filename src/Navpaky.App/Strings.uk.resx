@@ -857,4 +857,10 @@
   <data name="SignInChangeFailed" xml:space="preserve">
     <value>Navpaky не вдалося змінити запуск під час входу у Windows. Спробуйте перемикач ще раз.</value>
   </data>
+  <data name="StoreImportNotSaved" xml:space="preserve">
+    <value>Navpaky не вдалося зберегти {0}, тож він ще нічого не переніс. Поки залиште копію з GitHub; під час наступного запуску Navpaky знову запропонує перенесення.</value>
+  </data>
+  <data name="StoreRestartFailed" xml:space="preserve">
+    <value>Navpaky не вдалося перезапуститися самостійно. Запустіть Navpaky з меню «Пуск».</value>
+  </data>
 </root>

@@ -2021,6 +2021,15 @@ namespace Navpaky.App {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Navpaky couldn&apos;t save {0}, so it didn&apos;t move anything yet. Keep the GitHub copy for now; Navpaky offers the move again the next time it starts..
+        /// </summary>
+        public static string StoreImportNotSaved {
+            get {
+                return ResourceManager.GetString("StoreImportNotSaved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Navpaky couldn&apos;t save {0} from the GitHub copy, so keep the GitHub copy for now. Navpaky offers the move again after it starts..
         /// </summary>
         public static string StoreImportNotWritten {
@@ -2044,6 +2053,15 @@ namespace Navpaky.App {
         public static string StoreImportWordsNotBrought {
             get {
                 return ResourceManager.GetString("StoreImportWordsNotBrought", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Navpaky couldn&apos;t start again by itself. Start Navpaky from the Start menu..
+        /// </summary>
+        public static string StoreRestartFailed {
+            get {
+                return ResourceManager.GetString("StoreRestartFailed", resourceCulture);
             }
         }
         
