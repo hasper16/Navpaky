@@ -298,4 +298,28 @@
   <data name="DoneShortcutNotBack" xml:space="preserve">
     <value>The copy for all users was updated, but your Start-menu shortcut couldn't be put back. Your copy, data and sign-in choice stayed the same.</value>
   </data>
+  <data name="InstallStoreCopyFound" xml:space="preserve">
+    <value>A user of this PC has Navpaky from the Microsoft Store. Navpaky can have only one installed copy, so nothing was installed. Remove the Microsoft Store copy first, in that user's Windows Settings, under Apps &gt; Installed apps.</value>
+  </data>
+  <data name="StoreCopyTitle" xml:space="preserve">
+    <value>Navpaky from the Microsoft Store is installed</value>
+  </data>
+  <data name="StoreCopyText" xml:space="preserve">
+    <value>Navpaky can have only one installed copy, so this installer won't install it. Remove the Microsoft Store copy first, in Windows Settings under Apps &gt; Installed apps, then run this installer again. Removing it deletes its settings, word lists and statistics.</value>
+  </data>
+  <data name="StoreCopyKeep" xml:space="preserve">
+    <value>Keep my settings and word lists for the next install</value>
+  </data>
+  <data name="StoreCopyOpen" xml:space="preserve">
+    <value>Open Installed apps</value>
+  </data>
+  <data name="StoreCopyClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="StoreCopyNotKept" xml:space="preserve">
+    <value>These files were already there and were left as they are: {0}</value>
+  </data>
+  <data name="StoreCopyKeepFailed" xml:space="preserve">
+    <value>Your settings and word lists couldn't be kept.</value>
+  </data>
 </root>

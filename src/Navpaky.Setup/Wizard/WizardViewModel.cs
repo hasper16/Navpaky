@@ -275,6 +275,7 @@ namespace Navpaky.Setup.Wizard {
       SetupOutcome.NotRegistered => "InstallNotRegistered",
       SetupOutcome.DataNotRestored => "InstallDataNotRestored",
       SetupOutcome.BackupLeft => "InstallBackupLeft",
+      SetupOutcome.StoreCopyFound => "InstallStoreCopyFound",
       _ => "InstallFailed",
     };
 

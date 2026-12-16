@@ -298,4 +298,28 @@
   <data name="DoneShortcutNotBack" xml:space="preserve">
     <value>Копію для всіх користувачів оновлено, але ваш ярлик у меню «Пуск» не вдалося повернути. Ваша копія, дані та вибір щодо запуску під час входу не змінилися.</value>
   </data>
+  <data name="InstallStoreCopyFound" xml:space="preserve">
+    <value>У користувача цього ПК є Navpaky з Microsoft Store. Navpaky може мати лише одну встановлену копію, тому нічого не встановлено. Спершу видаліть копію з Microsoft Store у Параметрах Windows цього користувача, розділ «Програми» &gt; «Установлені програми».</value>
+  </data>
+  <data name="StoreCopyTitle" xml:space="preserve">
+    <value>Navpaky з Microsoft Store уже встановлено</value>
+  </data>
+  <data name="StoreCopyText" xml:space="preserve">
+    <value>Navpaky може мати лише одну встановлену копію, тому цей інсталятор її не встановить. Спершу видаліть копію з Microsoft Store у Параметрах Windows, розділ «Програми» &gt; «Установлені програми», а потім знову запустіть цей інсталятор. Під час видалення її параметри, списки слів і статистику буде стерто.</value>
+  </data>
+  <data name="StoreCopyKeep" xml:space="preserve">
+    <value>Зберегти мої параметри та списки слів для наступного встановлення</value>
+  </data>
+  <data name="StoreCopyOpen" xml:space="preserve">
+    <value>Відкрити «Установлені програми»</value>
+  </data>
+  <data name="StoreCopyClose" xml:space="preserve">
+    <value>Закрити</value>
+  </data>
+  <data name="StoreCopyNotKept" xml:space="preserve">
+    <value>Ці файли вже були на місці й залишилися без змін: {0}</value>
+  </data>
+  <data name="StoreCopyKeepFailed" xml:space="preserve">
+    <value>Не вдалося зберегти ваші параметри та списки слів.</value>
+  </data>
 </root>

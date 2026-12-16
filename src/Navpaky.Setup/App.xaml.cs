@@ -7,6 +7,7 @@ using Navpaky.Setup.Install;
 using Navpaky.Setup.Wizard;
 using Navpaky.Ui;
 using Navpaky.Win32;
+using Navpaky.Win32.Store;
 using Wpf.Ui.Appearance;
 
 namespace Navpaky.Setup {
@@ -37,6 +38,15 @@ namespace Navpaky.Setup {
       BrandFonts.Apply();
       _theme = new ThemeFollower(Dispatcher, () => { });
       Localizer.BindEveryWindow();
+      string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+      if (StoreCopyStart.StoreSettingsOf(
+          StorePackages.ForCurrentUser(),
+          local,
+          code => Trace.WriteLine($"Store copy lookup failed: {code}")) is { } storeSettings) {
+        _ = ShowStoreCopyAsync(storeSettings);
+        return;
+      }
+
       _window = new WizardWindow(Model());
       MainWindow = _window;
       _window.Show();
@@ -97,6 +107,12 @@ namespace Navpaky.Setup {
       } catch (Win32Exception e) {
         Trace.WriteLine($"Navpaky not started: {e.NativeErrorCode}");
       }
+    }
+
+    private async Task ShowStoreCopyAsync(string storeSettings) {
+      string roaming = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+      await StoreCopyWindow.ShowAsync(storeSettings, Path.Join(roaming, "Navpaky"));
+      Shutdown();
     }
   }
 }

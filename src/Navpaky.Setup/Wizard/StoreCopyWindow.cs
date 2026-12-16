@@ -1,0 +1,77 @@
+using System.Diagnostics;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using Navpaky.Setup.Install;
+using Navpaky.Ui;
+using MessageBox = Wpf.Ui.Controls.MessageBox;
+using MessageBoxResult = Wpf.Ui.Controls.MessageBoxResult;
+
+namespace Navpaky.Setup.Wizard {
+  // Shown instead of the wizard while the current user has the Microsoft Store copy (spec
+  // install-wizard, "No install beside the Store copy" and "Keep the Store copy's settings").
+  internal static class StoreCopyWindow {
+    public static async Task ShowAsync(string storeSettings, string settings) {
+      var keep = new CheckBox {
+        Content = Text("StoreCopyKeep"),
+        IsChecked = true,
+        Margin = new Thickness(0, 12, 0, 0),
+      };
+      var content = new StackPanel();
+      content.Children.Add(new TextBlock {
+        Text = Text("StoreCopyText"),
+        TextWrapping = TextWrapping.Wrap,
+        MaxWidth = 460,
+      });
+      content.Children.Add(keep);
+      var box = new MessageBox {
+        Title = Text("StoreCopyTitle"),
+        Content = content,
+        PrimaryButtonText = Text("StoreCopyOpen"),
+        CloseButtonText = Text("StoreCopyClose"),
+      };
+      if (await box.ShowDialogAsync() != MessageBoxResult.Primary) {
+        return;
+      }
+
+      if (keep.IsChecked == true && Keep(storeSettings, settings) is { } problem) {
+        await new MessageBox {
+          Title = Text("StoreCopyTitle"),
+          Content = problem,
+          CloseButtonText = Text("StoreCopyClose"),
+        }.ShowDialogAsync();
+      }
+
+      OpenInstalledApps();
+    }
+
+    // Returns what to tell the user, or null when everything was kept.
+    private static string? Keep(string storeSettings, string settings) {
+      try {
+        IReadOnlyList<string> notCopied = StoreSettingsKeep.Copy(storeSettings, settings);
+        return notCopied.Count == 0
+            ? null
+            : Text("StoreCopyNotKept").Replace("{0}", string.Join(", ", notCopied),
+                StringComparison.Ordinal);
+      } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
+        Trace.WriteLine($"Store copy settings not kept: {e.GetType().Name}");
+        return Text("StoreCopyKeepFailed");
+      }
+    }
+
+    // Through explorer.exe by full path, as Navpaky opens Settings pages (Sonar S4036).
+    private static void OpenInstalledApps() {
+      string explorer = Path.Join(
+          Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe");
+      try {
+        Process.Start(explorer, "ms-settings:appsfeatures")?.Dispose();
+      } catch (System.ComponentModel.Win32Exception e) {
+        Trace.WriteLine($"Installed apps not opened: {e.NativeErrorCode}");
+      }
+    }
+
+    private static string Text(string key) {
+      return Localizer.Instance[key];
+    }
+  }
+}

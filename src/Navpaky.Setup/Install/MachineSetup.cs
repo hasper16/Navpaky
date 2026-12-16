@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using Navpaky.Core;
 using Navpaky.Win32;
+using Navpaky.Win32.Store;
 
 namespace Navpaky.Setup.Install {
   // The wizard started elevated for an all-users install (design D2 of add-machine-wide-install).
@@ -26,6 +27,10 @@ namespace Navpaky.Setup.Install {
     // Only updating an older all-users install was asked, and it is no longer registered or
     // older (design D4 of update-all-users-beside-own-install). Nothing was installed.
     public const int NotOlderExitCode = 6;
+
+    // A user of this PC has the Microsoft Store copy, and Navpaky has one installed copy per user
+    // (spec install-wizard, "All-users install and other users' Store copies"). Nothing changed.
+    public const int StoreCopyExitCode = 7;
 
     private const string _update = "update";
 
@@ -72,6 +77,9 @@ namespace Navpaky.Setup.Install {
     // The version this wizard installs; tests replace it.
     public string OwnVersion { get; init; } = SetupVersion.Own;
 
+    // Every user's packages, which only an administrator may list; tests replace it.
+    public Func<StorePackageLookup> FindStoreCopy { get; init; } = StorePackages.ForAllUsers;
+
     public static string[] Arguments(Guid attempt, bool signIn) {
       return [Argument, attempt.ToString("N"), signIn ? "on" : "off"];
     }
@@ -107,6 +115,11 @@ namespace Navpaky.Setup.Install {
       // A folder that is already there could be someone else's.
       if (!_elevated || Directory.Exists(work)) {
         return 1;
+      }
+
+      // An update keeps the all-users install that is already there, so it doesn't look.
+      if (signIn is not null && StoreCopyBlocks()) {
+        return StoreCopyExitCode;
       }
 
       SetupFile? payload = null;
@@ -210,6 +223,16 @@ namespace Navpaky.Setup.Install {
       }
 
       return await setup.WaitForExitAsync(KillWait).ConfigureAwait(false) ? 1 : MayStillRunExitCode;
+    }
+
+    // A failed lookup installs as before and leaves its code in the trace.
+    private bool StoreCopyBlocks() {
+      StorePackageLookup lookup = FindStoreCopy();
+      if (lookup is StorePackageLookup.Failed failed) {
+        Trace.WriteLine($"Store copy lookup failed: {failed.Code}");
+      }
+
+      return lookup is StorePackageLookup.Found;
     }
   }
 }

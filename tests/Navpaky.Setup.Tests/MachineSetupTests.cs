@@ -2,6 +2,7 @@ using System.IO;
 using Microsoft.Win32;
 using Navpaky.Setup.Install;
 using Navpaky.Win32;
+using Navpaky.Win32.Store;
 using Xunit;
 
 namespace Navpaky.Setup.Tests {
@@ -117,6 +118,38 @@ namespace Navpaky.Setup.Tests {
 
       Assert.Equal(1, await Setup().RunAsync(_attempt, signIn: true));
       Assert.Empty(_launcher.Runs);
+    }
+
+    [Fact]
+    public async Task AStoreCopyOfAnyUserStopsTheInstallBeforeAnyChange() {
+      MachineSetup setup = Setup(
+          store: () => new StorePackageLookup.Found("Invented.Navpaky_abcdefghijklm"));
+
+      Assert.Equal(
+          MachineSetup.StoreCopyExitCode, await setup.RunAsync(_attempt, signIn: true));
+
+      Assert.Empty(_steps);
+      Assert.Empty(_registered);
+      Assert.False(Directory.Exists(_work));
+    }
+
+    [Fact]
+    public async Task AFailedStoreLookupInstallsAsBefore() {
+      _launcher.Install = () => Installed("0.2.0");
+      MachineSetup setup = Setup(store: () => new StorePackageLookup.Failed(5));
+
+      Assert.Equal(0, await setup.RunAsync(_attempt, signIn: true));
+    }
+
+    [Fact]
+    public async Task AnUpdateOfTheAllUsersInstallDoesNotLookForTheStoreCopy() {
+      _isRegistered = true;
+      Installed("0.2.0");
+      _launcher.Install = () => Installed("0.4.0");
+      MachineSetup setup = Setup(
+          store: () => new StorePackageLookup.Found("Invented.Navpaky_abcdefghijklm"));
+
+      Assert.Equal(0, await setup.RunAsync(_attempt, signIn: null));
     }
 
     [Fact]
@@ -370,12 +403,16 @@ namespace Navpaky.Setup.Tests {
       return Setup(true, install.Register, () => install.IsRegistered(_machine));
     }
 
-    private MachineSetup Setup(bool elevated = true) {
-      return Setup(elevated, Register, () => _isRegistered);
+    private MachineSetup Setup(
+        bool elevated = true, Func<StorePackageLookup>? store = null) {
+      return Setup(elevated, Register, () => _isRegistered, store);
     }
 
     private MachineSetup Setup(
-        bool elevated, Action<string, string, bool?> register, Func<bool> isRegistered) {
+        bool elevated,
+        Action<string, string, bool?> register,
+        Func<bool> isRegistered,
+        Func<StorePackageLookup>? store = null) {
       _launcher.Started = () => _steps.Add("setup");
       return new MachineSetup(
           elevated,
@@ -395,6 +432,7 @@ namespace Navpaky.Setup.Tests {
         Timeout = TimeSpan.FromMilliseconds(10),
         KillWait = TimeSpan.FromMilliseconds(10),
         OwnVersion = "0.4.0",
+        FindStoreCopy = store ?? (() => new StorePackageLookup.None()),
       };
     }
 

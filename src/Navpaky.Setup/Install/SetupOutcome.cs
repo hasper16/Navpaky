@@ -26,5 +26,8 @@ namespace Navpaky.Setup.Install {
     // Nothing was started: a Start-fresh backup of an earlier attempt is left, or the check for
     // one failed. No Retry (design D9).
     BackupLeft,
+
+    // Nothing was started: a user of this PC has the Microsoft Store copy.
+    StoreCopyFound,
   }
 }
