@@ -40,7 +40,7 @@ namespace Navpaky.App.Tests.ViewModels {
 
       await sync.ApplyAsync(true);
 
-      Assert.Equal([(true, (SignInTaskState?)null)], _settled);
+      Assert.Equal([(true, default(SignInTaskState?))], _settled);
     }
 
     private void Record(bool wanted, SignInTaskState? state) {

@@ -1073,14 +1073,19 @@ namespace Navpaky.App {
         return;
       }
 
-      _removingData = true;
-      _hub!.Changed -= OnSettingsChanged;
-
-      // What the import doesn't replace keeps the Store copy's pending changes.
+      // What the import doesn't replace keeps the Store copy's pending changes. Nothing has
+      // stopped yet, so a failed save leaves the app running and the change pending.
       if (!import.ImportsSettings) {
-        FlushSettings();
+        try {
+          FlushSettings();
+        } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
+          ReportSettingsNotSaved(e);
+          return;
+        }
       }
 
+      _removingData = true;
+      _hub!.Changed -= OnSettingsChanged;
       SaveStatistics();
       StopWritersForRemoval(flushWords: !import.ImportsWords);
       _settingsWindow?.Close();
@@ -1301,10 +1306,9 @@ namespace Navpaky.App {
         _ = ShowQuietly(Strings.SignInChangeFailed, Strings.SettingsTitle);
       }
 
-      if (actual != wanted) {
-        _launchAtSignIn = actual;
-        _hub.Update(settings => settings with { LaunchAtSignIn = actual });
-      }
+      // Settings opened during the change may show what Windows held before it.
+      _launchAtSignIn = actual;
+      _hub.Update(settings => settings with { LaunchAtSignIn = actual });
     }
 
     private string? StartupProgramPath() {
