@@ -98,6 +98,7 @@ namespace Navpaky.App.Tests.ViewModels {
 
     [Fact]
     public void UnlockedSignInCanChange() {
+      Assert.Equal(SignInLock.None.ToString(), SignInLocks.Of(SignInTaskState.On).ToString());
       Assert.True(_model.CanChangeSignIn);
       Assert.Null(_model.SignInHint);
     }

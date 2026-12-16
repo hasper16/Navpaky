@@ -139,6 +139,24 @@ namespace Navpaky.App.Tests.Updates {
     }
 
     [Fact]
+    public void SaysWhenBothPartsWereNotBroughtOver() {
+      string folder = Directory.CreateTempSubdirectory("navpaky-").FullName;
+      try {
+        File.WriteAllText(Path.Join(folder, "settings.json"), "{not json");
+        File.WriteAllText(Path.Join(folder, "words.json"), "{not json");
+
+        string? text = StoreConflictTexts.NotImported(StoreImport.Read(folder));
+
+        Assert.Equal(
+            Strings.StoreImportSettingsNotBrought + Environment.NewLine
+                + Strings.StoreImportWordsNotBrought,
+            text);
+      } finally {
+        Directory.Delete(folder, recursive: true);
+      }
+    }
+
+    [Fact]
     public void AMissingFileIsNoProblemToReport() {
       string folder = Directory.CreateTempSubdirectory("navpaky-").FullName;
       try {

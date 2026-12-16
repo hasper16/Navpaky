@@ -11,7 +11,7 @@ namespace Navpaky.Setup.Wizard {
   // Shown instead of the wizard while the current user has the Microsoft Store copy (spec
   // install-wizard, "No install beside the Store copy" and "Keep the Store copy's settings").
   internal static class StoreCopyWindow {
-    public static async Task ShowAsync(string storeSettings, string settings) {
+    public static (MessageBox Box, CheckBox Keep) Create() {
       var keep = new CheckBox {
         Content = Text("StoreCopyKeep"),
         IsChecked = true,
@@ -30,6 +30,11 @@ namespace Navpaky.Setup.Wizard {
         PrimaryButtonText = Text("StoreCopyOpen"),
         CloseButtonText = Text("StoreCopyClose"),
       };
+      return (box, keep);
+    }
+
+    public static async Task ShowAsync(string storeSettings, string settings) {
+      (MessageBox box, CheckBox keep) = Create();
       if (await box.ShowDialogAsync() != MessageBoxResult.Primary) {
         return;
       }
@@ -46,7 +51,7 @@ namespace Navpaky.Setup.Wizard {
     }
 
     // Returns what to tell the user, or null when everything was kept.
-    private static string? Keep(string storeSettings, string settings) {
+    public static string? Keep(string storeSettings, string settings) {
       try {
         IReadOnlyList<string> notCopied = StoreSettingsKeep.Copy(storeSettings, settings);
         return notCopied.Count == 0

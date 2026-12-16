@@ -467,6 +467,18 @@ namespace Navpaky.Setup.Tests {
     }
 
     [Fact]
+    public async Task AStoreCopyOfAnotherUserSaysWhyNothingWasInstalled() {
+      _outcome = SetupOutcome.StoreCopyFound;
+      WizardViewModel model = Wizard();
+      await ToPage(model, WizardPage.Options);
+
+      await model.Next();
+
+      Assert.True(model.Failed);
+      Assert.Equal("InstallStoreCopyFound", model.FailureText);
+    }
+
+    [Fact]
     public async Task AFailedSetupThatWroteALogNamesIt() {
       _outcome = SetupOutcome.Failed;
       WizardViewModel? model = null;
