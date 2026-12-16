@@ -29,6 +29,10 @@ With "Keep my settings and word lists" selected, the wizard SHALL copy the Store
 - **WHEN** `%APPDATA%\Navpaky\settings.json` already exists
 - **THEN** the wizard leaves it unchanged and says the Store copy's settings weren't copied
 
+#### Scenario: Backup left by a crashed run
+- **WHEN** a Start-fresh backup that a crashed wizard run left is in place and the user keeps the Store copy's settings
+- **THEN** the wizard puts the backup back first, then copies only the files it doesn't hold; when the backup can't be put back, it copies nothing and says the settings weren't kept
+
 ### Requirement: Store copy check limits
 Updates applied by an installed GitHub copy SHALL NOT look for the Store copy. When the wizard's check fails, the wizard SHALL install as before and record the error code in its log.
 

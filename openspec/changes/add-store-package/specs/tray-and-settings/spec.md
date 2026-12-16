@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Launch at sign-in in the Store copy
-In the Store copy, the launch-at-sign-in setting SHALL use the package's startup task, not the Run key. When the user or a policy turned the startup task off in a way only Windows can undo, the setting SHALL show as off, be disabled, and say where to turn it back on. Welcome's default for launch at sign-in SHALL be the same as an installed GitHub copy's.
+In the Store copy, the launch-at-sign-in setting SHALL use the package's startup task, not the Run key. When the user or a policy turned the startup task off in a way only Windows can undo, the setting SHALL show as off, be disabled, and say where to turn it back on. Welcome's default for launch at sign-in SHALL be the same as an installed GitHub copy's. Changes SHALL reach the startup task one at a time, and the last one the user made SHALL win.
 
 #### Scenario: Turn on
 - **WHEN** the user turns launch at sign-in on in the Store copy and signs in again
@@ -14,6 +14,14 @@ In the Store copy, the launch-at-sign-in setting SHALL use the package's startup
 #### Scenario: Turned off by policy
 - **WHEN** a group policy turned off startup tasks
 - **THEN** Settings shows launch at sign-in as off and disabled, with a hint that the PC's administrator controls it
+
+#### Scenario: Quick changes
+- **WHEN** the user turns launch at sign-in on and off again before Windows answers the first change
+- **THEN** the startup task ends off, and the setting shows off
+
+#### Scenario: Windows refuses the change
+- **WHEN** Windows returns an error while Navpaky changes the startup task
+- **THEN** the setting shows the startup task's state as Windows holds it, or goes back to its previous value with a message to try again when that state can't be read
 
 ## MODIFIED Requirements
 

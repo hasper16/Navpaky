@@ -163,6 +163,10 @@ The import SHALL copy only the GitHub copy's `settings.json` and `words.json`, r
 - **WHEN** the GitHub copy's `settings.json` can't be parsed
 - **THEN** the Store copy keeps its own settings, imports `words.json`, and says the settings weren't brought over
 
+#### Scenario: Import can't be written
+- **WHEN** the Store copy can't write an imported file into its data folder
+- **THEN** it writes the other file, names the part it couldn't save, leaves the GitHub copy installed and doesn't open the Windows page, and offers the move again after it restarts
+
 ### Requirement: GitHub copy finds the Store copy
 A GitHub installed copy SHALL check at start whether the current user has the Store copy. When it does, it SHALL show a window, once per 7 days (design decision), that says two installed copies can't run side by side, and points to removing one of them in Windows Settings. It SHALL NOT remove either copy. A portable copy SHALL NOT make this check.
 
