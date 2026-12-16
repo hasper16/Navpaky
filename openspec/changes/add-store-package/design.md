@@ -49,23 +49,29 @@ Spike findings (Microsoft Learn, 2026-12-15; no runtime run, because this PC can
 
 The manifest declares `desktop:StartupTask` `TaskId="NavpakyStartup"` with `Enabled="false"`. `Navpaky.Win32.PackagedSignInLaunch` wraps `Windows.ApplicationModel.StartupTask.GetAsync("NavpakyStartup")`. It reads the state: `Enabled` or `EnabledByPolicy` mean on, `Disabled` means off, `DisabledByUser` and `DisabledByPolicy` mean off and locked. It turns the task on with `RequestEnableAsync` and off with `Disable`. Calls run on the UI thread with `await`, the same thread as today's Settings toggle. `App` picks `SignInLaunch` or `PackagedSignInLaunch` by mode, behind the existing toggle interface. Welcome's "launch at sign-in" default then calls `RequestEnableAsync`. Desktop apps get no consent dialog for this, and 10.2.8 is met because the user chose it in Welcome.
 
-This needs the Windows SDK projection, so `Navpaky.Win32` and `Navpaky.App` move to `net11.0-windows10.0.19041.0` (`uap10` also needs build 19041). Windows 10 2004 is the floor for the Store copy. The GitHub copy's floor stays as it is: the projection loads lazily and runs only in packaged mode.
+This needs the Windows SDK projection. `Directory.Build.props` gains `WindowsTargetFramework` = `$(DotNetTargetFramework)-windows10.0.19041.0`, and every project that targets `-windows` today switches to it: `src`, `tests` and `tools`. Moving only some of them would break restore (NU1201) for a lower-platform consumer such as `Navpaky.Win32.Tests` or `Navpaky.ReleaseSigning`. `SupportedOSPlatformVersion` stays at `10.0.17763.0`, so the platform analyzer flags every WinRT call. Each WinRT call runs behind `OperatingSystem.IsWindowsVersionAtLeast(10, 0, 19041)`, and in practice only in packaged mode, whose manifest requires 19041. Windows 10 2004 is the floor for the Store copy. The GitHub copy's floor doesn't change: the projection loads only when a WinRT call runs.
 
 *Alternative:* an always-enabled startup task with the setting stored in our own settings, where Navpaky exits early at sign-in when the setting is off. It was rejected because it still starts a process at every sign-in, and Task Manager would show a state that disagrees with Settings.
 
 ### D4. Store package identity and lookup
 
-`packaging/store/identity.json` holds `name`, `publisher`, `publisherDisplayName` and `packageFamilyName` from Partner Center's Product identity page. These are public values, not secrets. Until the owner fills them, the file holds empty strings and the package step fails (spec "Package identity"), while the lookups below treat an empty family name as "no Store copy". The family name is built into `Navpaky.Setup` and `Navpaky.App` as an MSBuild-generated constant from the same file. A unit test checks that the family name matches the publisher hash (the documented `Name_<13-char publisher id>` rule).
+`packaging/store/identity.json` holds `name`, `publisher` and `publisherDisplayName` from Partner Center's Product identity page. These are public values, not secrets. Until the owner fills them, the file holds empty strings and the package step fails (spec "Package identity"). Only the pack script reads the file; nothing is compiled into the GitHub build.
 
-`Navpaky.Win32.StorePackages.ForCurrentUser(familyName)` calls `GetPackagesByPackageFamily` (CsWin32). It needs no elevation, and its results are `Found`, `None` or `Failed(code)`. For the elevated all-users install, `Navpaky.Setup` calls `Windows.Management.Deployment.PackageManager.FindPackages(familyName)` inside the existing elevated step and reports whether any user has it. This also moves `Navpaky.Setup` to the 19041 TFM. It runs on the wizard's worker thread, the same one as the existing install lookups.
+The lookups don't depend on identity values. A GitHub build made before the owner had them must still find a Store copy installed later. The package carries a marker file `navpaky-store.marker` at its root, and nothing else installs it. `Navpaky.Win32.StorePackages` enumerates `Windows.Management.Deployment.PackageManager.FindPackagesForUser(string.Empty)`, the current user's packages, which needs no elevation. It reports `Found(familyName)` for the first package whose `InstalledPath` holds the marker, `None` otherwise, or `Failed(code)` when enumeration throws. A package whose path can't be read is skipped. The elevated all-users step of `Navpaky.Setup` uses `FindPackages()`, all users, which is allowed for an administrator, with the same marker test. Both run off the UI thread: on the wizard's worker thread and on the app's start-up task.
+
+*Alternative:* `GetPackagesByPackageFamily` with a family name compiled from `identity.json`. It was rejected because a build without the values would report "no Store copy" forever (review finding).
+
+A package that copies the marker can only make the wizard refuse to install. That is a denial, not an escalation, and it is accepted.
 
 ### D5. Wizard refusal
 
-`WizardViewModel` runs the current-user lookup before the Licence page. When the result is `Found`, the wizard shows a `StoreCopyFound` page with "Open Installed apps" (`ms-settings:appsfeatures`) and "Close", and no Next button. The elevated all-users step repeats the all-users lookup before it copies files, and ends with the same page text when it finds the Store copy. `Failed` logs the code and goes on (spec "Store copy check limits"). Updates applied by `Update.exe` don't start the wizard, so they never check.
+`WizardViewModel` runs the current-user lookup before the Licence page. When the result is `Found`, the wizard shows a `StoreCopyFound` page and no Next button. The page warns that removing the Store copy deletes its data, and it has a "Keep my settings and word lists" box (selected), "Open Installed apps" (`ms-settings:appsfeatures`) and "Close". With the box selected, "Open Installed apps" first copies `settings.json` and `words.json` unchanged from `%LOCALAPPDATA%\Packages\<found family>\RoamingState` into `%APPDATA%\Navpaky`. A file that already exists there is skipped and named on the page. The copy is byte for byte, without parsing; Welcome back already handles an unreadable settings file. The next wizard run then finds them as kept data. The elevated all-users step repeats the all-users lookup before it copies files, and ends with the same page text when it finds the Store copy. `Failed` logs the code and goes on (spec "Store copy check limits"). Updates applied by `Update.exe` don't start the wizard, so they never check.
 
 ### D6. Store copy finds a GitHub install
 
 At start, unelevated and 30 s after start (the same timer as the duplicate-install offer), packaged mode reuses `PersonalInstall` and the all-users usability check from `DuplicateInstalls`. Both read only the Installed apps entries and folders. In a full-trust package, HKCU and HKLM reads see the real registry merged with the package's private view. The package never writes those keys, so the view is the real one. This is unverified at runtime; desktop check 7.4 covers it. The window reuses the duplicate-install window's style (no focus steal, not topmost, taskbar button). Its 7-day "Not now" marker lives in the package's LocalState.
+
+When the Store copy can't take the mutex at start (D10), `SecondLaunch` gets a third case. If the GitHub install lookup above, or `StorePackages` in a GitHub installed copy, finds the other channel's copy, it shows "Two installed copies" before it exits (spec "Second launch from the other channel"). Both lookups only read, and they run before anything else starts.
 
 ### D7. Removal is handed to Windows
 
@@ -75,11 +81,15 @@ At start, unelevated and 30 s after start (the same timer as the duplicate-insta
 
 ### D8. One-time import
 
-`StoreImport` reads `%APPDATA%\Navpaky\settings.json` and `words.json` from the real profile. The Store copy never writes there, so no private copy shadows the read. It parses each file with the existing `SettingsStore` and `WordStore` loaders, so invalid data is detected the same way as at start, and writes each file atomically into RoamingState through the same stores. It runs on the UI thread before the removal page opens. The files are small, and the user is waiting. The result is a per-file `Imported`, `Missing` or `Invalid`, and the window shows which parts weren't brought over. Logs carry only these result codes.
+`StoreImport` reads `%APPDATA%\Navpaky\settings.json` and `words.json` from the real profile. The Store copy never writes there, so no private copy shadows the read. It parses each file with the existing settings and `WordListsStore` loaders, so invalid data is detected the same way as at start. The result is a per-file `Imported`, `Missing` or `Invalid`, and the window shows which parts weren't brought over. Logs carry only these result codes.
+
+The running `SettingsHub` and the worker's word lists still hold the old state, and their next save would overwrite an import. So when anything was imported, `App` runs the same stop sequence as "Remove data from this PC". It sets `_removingData`, so nothing is flushed on exit, stops the timers, worker and writers, and then writes the valid files atomically into RoamingState. It opens `ms-settings:appsfeatures`, starts its own executable with `--after-import <pid>`, and shuts down. The new process waits for the old one to exit, through the existing `OldProcess.WaitForExit`, before it takes the mutex, then loads the imported files as at any start. All of this runs on the UI thread. The files are small, and the user is waiting.
+
+*Alternative:* push the imported state into the live `SettingsHub` and the worker. It was rejected because the worker owns the word lists and has no replace command, and a restart reuses tested paths.
 
 ### D9. GitHub copy finds the Store copy
 
-At start, unelevated, an installed GitHub copy (not portable, not packaged) calls `StorePackages.ForCurrentUser`. On `Found` it shows a notice through `QuietMessage` with "Open Installed apps", and keeps a 7-day marker `store-copy-notice.txt` in `%LOCALAPPDATA%\Navpaky`. It removes nothing.
+At start, unelevated, an installed GitHub copy (not portable, not packaged) calls the current-user `StorePackages` lookup. On `Found` it shows a notice through `QuietMessage` with "Open Installed apps", and keeps a 7-day marker `store-copy-notice.txt` in `%LOCALAPPDATA%\Navpaky`. It removes nothing.
 
 ### D10. Single instance across channels
 
@@ -105,13 +115,13 @@ Manifest essentials: `TargetDeviceFamily Windows.Desktop MinVersion=10.0.19041.0
 
 1. Create the developer account.
 2. Reserve the name "Navpaky".
-3. Copy the three identity values and the family name into `identity.json`.
+3. Copy the three identity values into `identity.json`.
 4. Give the privacy policy URL; the repository's `docs/privacy.md`, published on GitHub, is the candidate.
 5. Use the listing text, which states that the Store copy's data is removed with it.
 6. Upload the artifact.
 7. Paste the certification note.
 
-The certification note: "Navpaky is a desktop keyboard-layout corrector. It needs full trust for a low-level keyboard hook and SendInput, so that it can retype a word typed in the wrong layout in the user's foreground app and switch the layout. Typed text stays in memory and never leaves the PC; optional telemetry carries counters only."
+The certification note: "Navpaky is a desktop keyboard-layout corrector. It needs full trust for a low-level keyboard hook and SendInput, so that it can retype a word typed in the wrong layout in the user's foreground app and switch the layout. Typed text never leaves the PC. Words are written to disk only if the user turns on the word-analysis log, which stays in the app's local data folder. Optional telemetry carries counters only."
 
 ## Risks / Trade-offs
 
@@ -119,7 +129,8 @@ The certification note: "Navpaky is a desktop keyboard-layout corrector. It need
 - **Runtime facts from docs only.** The hook, `SendInput`, the tray, the startup task, merged registry reads and the shared mutex in a package come from docs only. Mitigation: the desktop-check group 7 runs on the first signed package before `ready`. A failure there reopens this design through `/opsx:update`.
 - **Standalone Velopack setup.** If the release still uploads Velopack's own `Setup.exe` beside the wizard, it skips the wizard's check. Mitigation: task 5.3 checks the release assets, and D9 still warns after such an install.
 - **Data loss on Store uninstall.** Uninstalling the Store copy deletes its data. Mitigation: the listing and Welcome text say so, and the GitHub copy remains the channel that keeps data.
-- **TFM change.** Moving to the 19041 TFM grows the publish by the WinRT projection. Mitigation: task 1.1 records the size delta in the PR, and the GitHub copy keeps working on every Windows 10 build Navpaky supports today.
+- **TFM change.** Moving to the 19041 TFM grows the publish by the WinRT projection. Mitigation: task 1.1 records the size delta in the PR. The GitHub copy keeps its floor, because WinRT calls are guarded and run only in packaged mode or in the Store lookups. The lookups treat `Failed` as "no Store copy".
+- **Restart after import.** The import restarts the Store copy. Mitigation: the restart reuses the removal stop sequence and the takeover wait, and desktop check 7.4 covers it.
 - **Certification refusal of `runFullTrust`.** Mitigation: the certification note (D12) and a privacy policy. Desktop Bridge apps with this capability are routinely accepted.
 
 ## Migration Plan

@@ -20,7 +20,11 @@ The package identity (name, publisher, publisher display name) SHALL be the valu
 - **THEN** the package step fails and names the missing value, and the rest of the release is unaffected
 
 ### Requirement: Packaged mode
-Navpaky SHALL detect at start whether it runs from a package. In packaged mode it SHALL NOT check for, download or apply Velopack updates. Settings SHALL say that updates come from the Microsoft Store, and the tray menu SHALL have no update item. Packaged mode SHALL NOT read or write the GitHub copy's Installed apps entries, offer the per-user vs all-users removal (spec `auto-update`), or run the portable data-location prompt.
+Navpaky SHALL detect at start whether it runs from a package. In packaged mode it SHALL NOT check for, download or apply Velopack updates. Settings SHALL say that updates come from the Microsoft Store, and the tray menu SHALL have no update item. It SHALL NOT offer the per-user vs all-users removal (spec `auto-update`) or run the portable data-location prompt.
+
+#### Scenario: Install flows off
+- **WHEN** Navpaky runs in packaged mode
+- **THEN** it doesn't offer the per-user vs all-users removal or the portable data-location prompt
 
 #### Scenario: Started from the Store
 - **WHEN** Navpaky starts from the Store package
@@ -33,6 +37,13 @@ Navpaky SHALL detect at start whether it runs from a package. In packaged mode i
 #### Scenario: Detection fails
 - **WHEN** the check for a package returns an error other than "no package"
 - **THEN** Navpaky treats itself as not packaged for updates, records an Incident with the error code, and keeps running
+
+### Requirement: GitHub install records in packaged mode
+Packaged mode SHALL NOT write, repair or remove the GitHub copy's Installed apps entries. It MAY read those entries and folders to find a GitHub install (requirement "Store copy finds a GitHub install").
+
+#### Scenario: Reads only
+- **WHEN** the Store copy looks for a GitHub install
+- **THEN** the Installed apps entries are unchanged afterwards
 
 ### Requirement: Keyboard features in the Store copy
 The Store copy SHALL capture keys, make Corrections, switch Layouts and show its tray icon as an installed GitHub copy does. It SHALL NOT correct text in windows that run at a higher integrity level, as an installed GitHub copy can't either.
@@ -67,6 +78,21 @@ Each user SHALL have at most one installed Navpaky: the Store copy or a GitHub c
 - **WHEN** the Store copy runs and the user starts a GitHub installed copy in the same session
 - **THEN** the second one exits, and only one tray icon remains
 
+### Requirement: Second launch from the other channel
+When a second Navpaky exits because another one runs, and the second one is the Store copy while a GitHub install exists, or is a GitHub installed copy while the current user has the Store copy, it SHALL say before it exits that two installed copies are present, that the running one stays, and that quitting the running one and starting this one again resolves the conflict. It SHALL start no engine and change nothing. A second launch with no other installed copy SHALL behave as before.
+
+#### Scenario: Store copy started while the GitHub copy runs
+- **WHEN** a GitHub install is running and the user starts the Store copy
+- **THEN** the Store copy shows the message and exits, and the GitHub copy keeps running unchanged
+
+#### Scenario: GitHub copy started while the Store copy runs
+- **WHEN** the Store copy is running and the user starts the GitHub installed copy
+- **THEN** the GitHub copy shows the message and exits, and the Store copy keeps running unchanged
+
+#### Scenario: Plain second launch
+- **WHEN** only the Store copy is installed and the user starts it again while it runs
+- **THEN** the second one exits without a message, as today
+
 ### Requirement: Store copy finds a GitHub install
 At each unelevated start, the Store copy SHALL check whether the current user's usable per-user install or the usable all-users install exists (definitions in spec `auto-update`). When it finds one and no Welcome window is due or open, it SHALL show the window in "Conflict window in the Store copy", which follows "Offer stays out of the way" in spec `auto-update`. Navpaky SHALL remove nothing unless the user chooses to.
 
@@ -98,11 +124,22 @@ When the user chooses "Remove the GitHub copy", the Store copy SHALL first impor
 
 #### Scenario: Remove with import
 - **WHEN** the user keeps the box selected and chooses to remove the GitHub copy
-- **THEN** the Store copy's settings and word lists equal the GitHub copy's, and the Windows uninstall page opens
+- **THEN** the Windows uninstall page opens, the Store copy restarts, and its settings and word lists equal the GitHub copy's
+
+#### Scenario: Change after the import
+- **WHEN** the import has run and the user changes a setting in the restarted Store copy
+- **THEN** the imported settings and word lists are kept apart from that one change
 
 #### Scenario: Removal not finished
 - **WHEN** the user closes the Windows page without uninstalling, and later starts the Store copy
 - **THEN** the window appears again at that start, unless "Not now" was chosen within 7 days
+
+### Requirement: Restart after the import
+After an import that brought anything over, the Store copy SHALL restart, so the imported settings and word lists replace the running ones and no later save overwrites them.
+
+#### Scenario: Restart
+- **WHEN** the import brought settings over
+- **THEN** the Store copy restarts once, and a single tray icon remains
 
 ### Requirement: One-time settings import
 The import SHALL copy only the GitHub copy's `settings.json` and `words.json`, replacing the Store copy's own. It SHALL NOT copy statistics, logs, Incidents or telemetry records. It SHALL leave the GitHub copy's files unchanged. When a file can't be read, or isn't valid, the Store copy SHALL keep its own file and say that this part wasn't brought over.
@@ -122,8 +159,19 @@ A GitHub installed copy SHALL check at start whether the current user has the St
 - **WHEN** the user installed the Store copy while a GitHub install exists, and the GitHub copy starts
 - **THEN** the window appears and nothing is removed
 
+### Requirement: Finding the Store copy
+Navpaky and the wizard SHALL recognise the Store copy by a marker file that only the Store package carries, among the packages registered for the user (or, in the wizard's elevated step, for every user). The lookup SHALL NOT depend on identity values compiled into the GitHub build, so a GitHub build made before the owner had the identity values still finds a Store copy installed later.
+
+#### Scenario: GitHub build without identity values
+- **WHEN** a GitHub copy built while the identity values were empty starts, and the user installed the Store copy later
+- **THEN** it finds the Store copy
+
+#### Scenario: Other packages
+- **WHEN** the user has many other Store apps and no Navpaky package
+- **THEN** the lookup reports no Store copy
+
 ### Requirement: Store submission material
-The repository SHALL hold the owner's Store submission steps: the developer account, the name reservation, where the three identity values go, the privacy policy URL, the listing text, and the certification note that explains why Navpaky needs `runFullTrust`. The note SHALL state that typed text stays in memory and never leaves the PC.
+The repository SHALL hold the owner's Store submission steps: the developer account, the name reservation, where the three identity values go, the privacy policy URL, the listing text, and the certification note that explains why Navpaky needs `runFullTrust`. The note SHALL state that typed text never leaves the PC, and that Words are written to disk only in the opt-in word-analysis log, which stays on the PC.
 
 #### Scenario: Owner prepares a submission
 - **WHEN** the owner follows the submission steps with a built `Navpaky.msix`
