@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.IO;
 using Navpaky.Core;
 using Navpaky.Win32;
+using Navpaky.Win32.Store;
 
 namespace Navpaky.Setup.Install {
   // The wizard started elevated for an all-users install (design D2 of add-machine-wide-install).
@@ -26,6 +27,10 @@ namespace Navpaky.Setup.Install {
     // Only updating an older all-users install was asked, and it is no longer registered or
     // older (design D4 of update-all-users-beside-own-install). Nothing was installed.
     public const int NotOlderExitCode = 6;
+
+    // A user of this PC has the Microsoft Store copy, and Navpaky has one installed copy per user
+    // (spec install-wizard, "All-users install and other users' Store copies"). Nothing changed.
+    public const int StoreCopyExitCode = 7;
 
     private const string _update = "update";
 
@@ -72,6 +77,9 @@ namespace Navpaky.Setup.Install {
     // The version this wizard installs; tests replace it.
     public string OwnVersion { get; init; } = SetupVersion.Own;
 
+    // Every user's packages, which only an administrator may list; tests replace it.
+    public Func<StorePackageLookup> FindStoreCopy { get; init; } = StorePackages.ForAllUsers;
+
     public static string[] Arguments(Guid attempt, bool signIn) {
       return [Argument, attempt.ToString("N"), signIn ? "on" : "off"];
     }
@@ -109,6 +117,15 @@ namespace Navpaky.Setup.Install {
         return 1;
       }
 
+      // An update keeps the all-users install that is already there, so it doesn't look.
+      StorePackageLookup lookup =
+          signIn is null ? new StorePackageLookup.None() : FindStoreCopy();
+      if (lookup is StorePackageLookup.Found) {
+        return StoreCopyExitCode;
+      }
+
+      bool workCreated = false;
+
       SetupFile? payload = null;
       try {
         // With the same account elevated, its unelevated programs can write to its temp folder
@@ -116,6 +133,8 @@ namespace Navpaky.Setup.Install {
         if (!CreateWorkFolder(work)) {
           return 1;
         }
+
+        workCreated = true;
 
         payload = _prepareSetup(work);
 
@@ -155,6 +174,12 @@ namespace Navpaky.Setup.Install {
         Trace.WriteLine($"All-users setup failed: {e.GetType().Name}");
         return 1;
       } finally {
+        // A failed lookup installs as before and leaves its code in the attempt's own log,
+        // inside the folder this run made.
+        if (workCreated && lookup is StorePackageLookup.Failed failed) {
+          SetupLog.Note(LogOf(_tempRoot, attempt), SetupLog.StoreLookupFailed(failed.Code));
+        }
+
         if (payload is { } file) {
           // The folder wizard's own setup stays: only a copy made for this attempt goes.
           if (file.IsCopy) {

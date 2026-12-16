@@ -107,3 +107,8 @@ ShellLink
 IShellLinkW
 IPersistFile
 STGM
+GetCurrentPackageFamilyName
+FindPackagesByPackageFamily
+PackageFamilyNameFromId
+PACKAGE_ID
+PACKAGE_FILTER_HEAD

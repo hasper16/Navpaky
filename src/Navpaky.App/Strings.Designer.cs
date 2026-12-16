@@ -1526,6 +1526,33 @@ namespace Navpaky.App {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Navpaky couldn&apos;t change launch at sign-in in Windows. Try the switch again..
+        /// </summary>
+        public static string SignInChangeFailed {
+            get {
+                return ResourceManager.GetString("SignInChangeFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your PC&apos;s administrator controls this setting..
+        /// </summary>
+        public static string SignInLockedByPolicyHint {
+            get {
+                return ResourceManager.GetString("SignInLockedByPolicyHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Turned off in Windows. Turn it on in Windows Settings, under Apps &gt; Startup..
+        /// </summary>
+        public static string SignInLockedByUserHint {
+            get {
+                return ResourceManager.GetString("SignInLockedByUserHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Email address.
         /// </summary>
         public static string SignUpEmail {
@@ -1922,6 +1949,132 @@ namespace Navpaky.App {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Removing it needs an administrator..
+        /// </summary>
+        public static string StoreConflictAdmin {
+            get {
+                return ResourceManager.GetString("StoreConflictAdmin", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Navpaky from GitHub is also installed for all users of this PC, and Navpaky can&apos;t run two installed copies. Remove the GitHub copy: Windows Settings opens at Installed apps, where you uninstall &quot;Navpaky&quot;..
+        /// </summary>
+        public static string StoreConflictAllUsers {
+            get {
+                return ResourceManager.GetString("StoreConflictAllUsers", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Bring my settings and word lists.
+        /// </summary>
+        public static string StoreConflictImport {
+            get {
+                return ResourceManager.GetString("StoreConflictImport", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Navpaky from GitHub is also installed for you, and Navpaky can&apos;t run two installed copies. Remove the GitHub copy: Windows Settings opens at Installed apps, where you uninstall &quot;Navpaky&quot;..
+        /// </summary>
+        public static string StoreConflictPerUser {
+            get {
+                return ResourceManager.GetString("StoreConflictPerUser", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Remove the GitHub copy.
+        /// </summary>
+        public static string StoreConflictRemove {
+            get {
+                return ResourceManager.GetString("StoreConflictRemove", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Two installed copies of Navpaky.
+        /// </summary>
+        public static string StoreConflictTitle {
+            get {
+                return ResourceManager.GetString("StoreConflictTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open Installed apps.
+        /// </summary>
+        public static string StoreCopyNoticeOpen {
+            get {
+                return ResourceManager.GetString("StoreCopyNoticeOpen", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to You also have Navpaky from the Microsoft Store, and Navpaky can&apos;t run two installed copies side by side. Keep one: remove the other in Windows Settings, under Apps &gt; Installed apps..
+        /// </summary>
+        public static string StoreCopyNoticeText {
+            get {
+                return ResourceManager.GetString("StoreCopyNoticeText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Navpaky couldn&apos;t save {0}, so it didn&apos;t move anything yet. Keep the GitHub copy for now; Navpaky offers the move again the next time it starts..
+        /// </summary>
+        public static string StoreImportNotSaved {
+            get {
+                return ResourceManager.GetString("StoreImportNotSaved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Navpaky couldn&apos;t save {0} from the GitHub copy, so keep the GitHub copy for now. Navpaky offers the move again after it starts..
+        /// </summary>
+        public static string StoreImportNotWritten {
+            get {
+                return ResourceManager.GetString("StoreImportNotWritten", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your settings from the GitHub copy couldn&apos;t be read, so Navpaky keeps its own..
+        /// </summary>
+        public static string StoreImportSettingsNotBrought {
+            get {
+                return ResourceManager.GetString("StoreImportSettingsNotBrought", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your word lists from the GitHub copy couldn&apos;t be read, so Navpaky keeps its own..
+        /// </summary>
+        public static string StoreImportWordsNotBrought {
+            get {
+                return ResourceManager.GetString("StoreImportWordsNotBrought", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Navpaky couldn&apos;t start again by itself. Start Navpaky from the Start menu..
+        /// </summary>
+        public static string StoreRestartFailed {
+            get {
+                return ResourceManager.GetString("StoreRestartFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Updates come from the Microsoft Store..
+        /// </summary>
+        public static string StoreUpdatesHint {
+            get {
+                return ResourceManager.GetString("StoreUpdatesHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Sound.
         /// </summary>
         public static string SwitchSoundChoice {
@@ -2053,6 +2206,15 @@ namespace Navpaky.App {
         public static string TurnOnIn {
             get {
                 return ResourceManager.GetString("TurnOnIn", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Two installed copies of Navpaky are on this PC: one from GitHub and one from the Microsoft Store. The running one stays. To use this one instead, quit the running Navpaky and start this one again. Then remove the other copy in Windows Settings, under Apps &gt; Installed apps..
+        /// </summary>
+        public static string TwoInstalledCopies {
+            get {
+                return ResourceManager.GetString("TwoInstalledCopies", resourceCulture);
             }
         }
         

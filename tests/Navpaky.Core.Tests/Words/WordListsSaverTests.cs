@@ -79,6 +79,19 @@ namespace Navpaky.Core.Tests.Words {
       Assert.Equal(["zorbit"], SavedWords());
     }
 
+    [Fact]
+    public void FlushSaysWhetherTheListsWereSaved() {
+      using var saver = new WordListsSaver(_store, _clock, _ => { });
+      saver.Changed(Protecting("ntcn"));
+      Directory.CreateDirectory(_folder.FullName);
+      using (File.Open(_store.FilePath, FileMode.Create, FileAccess.Write, FileShare.None)) {
+        Assert.False(saver.Flush());
+      }
+
+      Assert.True(saver.Flush());
+      Assert.Equal(["ntcn"], SavedWords());
+    }
+
     private static WordListsDocument Protecting(params string[] words) {
       return new WordListsDocument(
           [.. words.Select(word => new ProtectedWord(word, WordSource.Auto, _monday))], []);

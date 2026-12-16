@@ -18,6 +18,9 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[4]
 APP = ROOT / "docs/design/icons/app"
 OUT = ROOT / "src/Navpaky.App"
+STORE = ROOT / "packaging/store/Assets"
+# The Microsoft Store package's logos at scale 100 (design D11 of add-store-package).
+STORE_LOGOS = {"Square44x44Logo.png": 44, "StoreLogo.png": 50, "Square150x150Logo.png": 150}
 ICO_SIZES = [16, 20, 24, 32, 40, 48, 64, 96, 128, 256]
 
 
@@ -56,7 +59,10 @@ def write_ico(path: Path, sizes: list[int]) -> None:
 def main() -> None:
     write_ico(OUT / "Navpaky.ico", ICO_SIZES)
     for size in (64, 128):
-        render(size).save(OUT / f"Assets/mark-{size}.png", optimize=True)
+        render(size).save(ROOT / f"src/Navpaky.Ui/Assets/mark-{size}.png", optimize=True)
+    STORE.mkdir(parents=True, exist_ok=True)
+    for name, size in STORE_LOGOS.items():
+        render(size).save(STORE / name, optimize=True)
 
 
 if __name__ == "__main__":

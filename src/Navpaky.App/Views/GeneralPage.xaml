@@ -13,8 +13,9 @@
   <StackPanel>
     <Border Style="{StaticResource SettingsCard}">
       <StackPanel>
-        <u:SettingRow Label="{u:Loc LaunchAtSignIn}">
+        <u:SettingRow Label="{u:Loc LaunchAtSignIn}" Hint="{Binding SignInHint}">
           <ui:ToggleSwitch IsChecked="{Binding LaunchAtSignIn}"
+                           IsEnabled="{Binding CanChangeSignIn}"
                            AutomationProperties.Name="{u:Loc LaunchAtSignIn}" />
         </u:SettingRow>
         <u:SettingRow Label="{u:Loc AutoCheckForUpdates}"

@@ -21,6 +21,14 @@ namespace Navpaky.App.Updates {
       return new DataFolders(folder, folder);
     }
 
+    // The Store copy's own folders, which Windows removes with the package; writes there aren't
+    // redirected, unlike %APPDATA%\Navpaky, which a GitHub copy may share (add-store-package D2).
+    public static DataFolders ForPackage(string localAppData, string familyName) {
+      string package = Path.GetFullPath(Path.Join(localAppData, "Packages", familyName));
+      return new DataFolders(
+          Path.Join(package, "RoamingState"), Path.Join(package, "LocalState"));
+    }
+
     // Velopack deletes its whole install root on uninstall, so data inside it could not be kept
     // when the user declines deletion; a packaging mistake must not reach a user's data. The
     // pack id is navpaky-app for this reason: Windows paths ignore case, so an id of navpaky

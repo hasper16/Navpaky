@@ -270,6 +270,7 @@ namespace Navpaky.Setup.Tests {
     [InlineData(1, SetupOutcome.Failed)]
     [InlineData(MachineSetup.NotOlderExitCode, SetupOutcome.Failed)]
     [InlineData(MachineSetup.NotRegisteredExitCode, SetupOutcome.NotRegistered)]
+    [InlineData(MachineSetup.StoreCopyExitCode, SetupOutcome.StoreCopyFound)]
     public async Task AFailedAllUsersUpdateSaysWhy(int exitCode, object expected) {
       SetupRunner runner = new(Extract(Stub(0, acknowledge: true)), new ProcessSetupLauncher()) {
         Elevated = new ElevatedFake(exitCode, acknowledgement: null),

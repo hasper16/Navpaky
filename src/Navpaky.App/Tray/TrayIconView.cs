@@ -137,10 +137,13 @@ namespace Navpaky.App.Tray {
           Strings.MenuStatistics, _commands.OpenStatistics, SymbolRegular.DataBarVertical24));
       items.Add(Item(Strings.MenuWelcome, _commands.OpenWelcome, SymbolRegular.Wand24));
       items.Add(new Separator());
-      MenuItem updates = Item(
-          _model.UpdateItemText, _commands.Updates, SymbolRegular.ArrowDownload24);
-      updates.IsEnabled = _model.UpdateItemEnabled;
-      items.Add(updates);
+      if (_model.HasUpdateItem) {
+        MenuItem updates = Item(
+            _model.UpdateItemText, _commands.Updates, SymbolRegular.ArrowDownload24);
+        updates.IsEnabled = _model.UpdateItemEnabled;
+        items.Add(updates);
+      }
+
       items.Add(Item(Strings.MenuAbout, _commands.OpenAbout, SymbolRegular.Info24));
       items.Add(Item(Strings.MenuQuit, _commands.Quit, SymbolRegular.Power24));
     }

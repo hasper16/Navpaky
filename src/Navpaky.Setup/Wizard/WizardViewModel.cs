@@ -15,6 +15,7 @@ namespace Navpaky.Setup.Wizard {
     private readonly RunSetup _runSetup;
     private readonly Action<string> _startApp;
     private readonly IOwnShortcut _shortcut;
+    private readonly int? _storeLookupFailure;
     private readonly IReadOnlyList<WizardPage> _pages;
     private readonly IReadOnlyList<WizardPage> _updatePages;
     private readonly CultureInfo _windowsCulture = CultureInfo.CurrentUICulture;
@@ -41,8 +42,10 @@ namespace Navpaky.Setup.Wizard {
         WizardFolders folders,
         RunSetup runSetup,
         Action<string> startApp,
-        IOwnShortcut shortcut) {
+        IOwnShortcut shortcut,
+        int? storeLookupFailure = null) {
       Kept = kept;
+      _storeLookupFailure = storeLookupFailure;
       _folders = folders;
       _runSetup = runSetup;
       _startApp = startApp;
@@ -275,6 +278,7 @@ namespace Navpaky.Setup.Wizard {
       SetupOutcome.NotRegistered => "InstallNotRegistered",
       SetupOutcome.DataNotRestored => "InstallDataNotRestored",
       SetupOutcome.BackupLeft => "InstallBackupLeft",
+      SetupOutcome.StoreCopyFound => "InstallStoreCopyFound",
       _ => "InstallFailed",
     };
 
@@ -401,6 +405,12 @@ namespace Navpaky.Setup.Wizard {
       } catch (Exception e) when (e is IOException or UnauthorizedAccessException
           or System.ComponentModel.Win32Exception) {
         outcome = SetupOutcome.Failed;
+      }
+
+      // For all users the elevated step looks again and logs into its own folder, which this
+      // unelevated process can't write.
+      if (!ForAllUsers && _storeLookupFailure is { } code) {
+        SetupLog.Note(LogPath, SetupLog.StoreLookupFailed(code));
       }
 
       // Design D6: Velopack's setup can replace the user's own shortcut with the shared one.

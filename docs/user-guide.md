@@ -17,7 +17,7 @@ The wizard asks everything before it copies anything:
 5. **Options:** start Navpaky when you sign in to Windows (on by default) and a desktop shortcut (off by default; Navpaky is always in the Start menu and the tray).
 6. **Installing** and **Done:** Finish starts Navpaky when "Start Navpaky now" is checked. If the install fails, Retry, when the wizard offers it, tries again, and the log path shows where the details are.
 
-Your choices take effect even if you don't start Navpaky right away. Installed with the plain `navpaky-app-win-Setup.exe` instead, Navpaky asks the language, sign-in and shortcut questions in its Welcome.
+Your choices take effect even if you don't start Navpaky right away. Installed from the Microsoft Store instead, Navpaky asks the language and sign-in questions in its Welcome.
 
 ## The tray icon
 

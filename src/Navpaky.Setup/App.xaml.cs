@@ -7,6 +7,7 @@ using Navpaky.Setup.Install;
 using Navpaky.Setup.Wizard;
 using Navpaky.Ui;
 using Navpaky.Win32;
+using Navpaky.Win32.Store;
 using Wpf.Ui.Appearance;
 
 namespace Navpaky.Setup {
@@ -37,7 +38,17 @@ namespace Navpaky.Setup {
       BrandFonts.Apply();
       _theme = new ThemeFollower(Dispatcher, () => { });
       Localizer.BindEveryWindow();
-      _window = new WizardWindow(Model());
+      string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+      int? lookupFailure = null;
+      if (StoreCopyStart.StoreSettingsOf(
+          StorePackages.ForCurrentUser(),
+          local,
+          code => lookupFailure = code) is { } storeSettings) {
+        _ = ShowStoreCopyAsync(storeSettings);
+        return;
+      }
+
+      _window = new WizardWindow(Model(lookupFailure));
       MainWindow = _window;
       _window.Show();
     }
@@ -49,10 +60,15 @@ namespace Navpaky.Setup {
       base.OnExit(e);
     }
 
-    private static WizardViewModel Model() {
+    private static DataFolderPair DataFolders() {
       string roaming = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
       string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-      var data = new DataFolderPair(Path.Join(roaming, "Navpaky"), Path.Join(local, "Navpaky"));
+      return new DataFolderPair(Path.Join(roaming, "Navpaky"), Path.Join(local, "Navpaky"));
+    }
+
+    private static WizardViewModel Model(int? storeLookupFailure) {
+      string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+      DataFolderPair data = DataFolders();
       RestoreLeftovers(data);
       var probe = new DiskFolders();
       ExistingInstall? existing = InstallLookup.Existing(new UninstallEntry(), probe);
@@ -78,7 +94,8 @@ namespace Navpaky.Setup {
           StartNavpaky,
           new StartMenuShortcut(Path.Join(
               Environment.GetFolderPath(Environment.SpecialFolder.Programs),
-              DesktopShortcut.FileName)));
+              DesktopShortcut.FileName)),
+          storeLookupFailure);
     }
 
     // A backup a crashed run left is put back before the wizard looks for kept data (design D4);
@@ -97,6 +114,14 @@ namespace Navpaky.Setup {
       } catch (Win32Exception e) {
         Trace.WriteLine($"Navpaky not started: {e.NativeErrorCode}");
       }
+    }
+
+    private async Task ShowStoreCopyAsync(string storeSettings) {
+      // The message boxes are the only windows: closing one must not end the wizard before the
+      // settings are kept and Installed apps opens.
+      ShutdownMode = ShutdownMode.OnExplicitShutdown;
+      await StoreCopyWindow.ShowAsync(storeSettings, DataFolders());
+      Shutdown();
     }
   }
 }

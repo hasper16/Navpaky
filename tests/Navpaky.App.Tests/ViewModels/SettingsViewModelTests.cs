@@ -3,6 +3,7 @@ using Navpaky.App.ViewModels;
 using Navpaky.Core;
 using Navpaky.Core.Detection;
 using Navpaky.Core.Tests;
+using Navpaky.Win32.Store;
 using Xunit;
 
 namespace Navpaky.App.Tests.ViewModels {
@@ -72,6 +73,47 @@ namespace Navpaky.App.Tests.ViewModels {
       Assert.False(portable.CanConfigureUpdates);
       Assert.NotNull(portable.UpdatesDisabledHint);
       Assert.False(string.IsNullOrWhiteSpace(portable.PortableRemoveHint));
+    }
+
+    [Fact]
+    public void StoreCopySaysUpdatesComeFromTheStore() {
+      using var store = new SettingsViewModel(_hub, portable: null, fromStore: true);
+
+      Assert.False(store.CanConfigureUpdates);
+      Assert.Equal(Strings.StoreUpdatesHint, store.UpdatesDisabledHint);
+      Assert.False(store.IsPortable);
+    }
+
+    [Theory]
+    [InlineData(SignInTaskState.OffByUser, "SignInLockedByUserHint")]
+    [InlineData(SignInTaskState.OffByPolicy, "SignInLockedByPolicyHint")]
+    [InlineData(SignInTaskState.OnByPolicy, "SignInLockedByPolicyHint")]
+    public void LockedSignInIsDisabledWithItsReason(SignInTaskState state, string hint) {
+      using var store = new SettingsViewModel(
+          _hub, portable: null, fromStore: true, signInLock: SignInLocks.Of(state));
+
+      Assert.False(store.CanChangeSignIn);
+      Assert.Equal(Strings.ResourceManager.GetString(hint, Strings.Culture), store.SignInHint);
+    }
+
+    [Fact]
+    public void UnlockedSignInCanChange() {
+      Assert.Equal(SignInLock.None.ToString(), SignInLocks.Of(SignInTaskState.On).ToString());
+      Assert.True(_model.CanChangeSignIn);
+      Assert.Null(_model.SignInHint);
+    }
+
+    [Fact]
+    public void ALockFoundLaterShowsInTheOpenWindow() {
+      var changed = new List<string?>();
+      _model.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+      _model.UseSignInLock(SignInLocks.Of(SignInTaskState.OffByUser));
+
+      Assert.False(_model.CanChangeSignIn);
+      Assert.Equal(Strings.SignInLockedByUserHint, _model.SignInHint);
+      Assert.Contains(nameof(SettingsViewModel.CanChangeSignIn), changed);
+      Assert.Contains(nameof(SettingsViewModel.SignInHint), changed);
     }
 
     [Fact]

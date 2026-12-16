@@ -4,12 +4,23 @@ namespace Navpaky.App {
   internal static class SecondLaunch {
     public const string RestartedAfterFreeze = "--restarted-after-freeze";
 
-    public static string? Message(IReadOnlyList<string> args, bool takesOver) {
+    // otherChannel: the Store copy and a GitHub install are both there (spec store-package,
+    // "Second launch from the other channel").
+    public static string? Message(
+        IReadOnlyList<string> args, bool takesOver, bool otherChannel = false) {
       if (takesOver) {
         return Strings.DuplicateNotSwitched;
       }
 
-      return args.Count == 0 || args[0] == RestartedAfterFreeze ? null : Strings.AlreadyRunning;
+      if (args.Count > 0 && args[0] == RestartedAfterFreeze) {
+        return null;
+      }
+
+      if (otherChannel) {
+        return Strings.TwoInstalledCopies;
+      }
+
+      return args.Count == 0 ? null : Strings.AlreadyRunning;
     }
   }
 }

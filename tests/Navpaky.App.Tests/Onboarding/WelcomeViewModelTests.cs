@@ -103,6 +103,21 @@ namespace Navpaky.App.Tests.Onboarding {
     }
 
     [Fact]
+    public void StoreCopyAsksSignInButNoDesktopShortcut() {
+      using var model = new WelcomeViewModel(_hub, [], fromStore: true);
+
+      Assert.True(model.AsksAutostartAndShortcut);
+      Assert.False(model.AsksDesktopShortcut);
+    }
+
+    [Fact]
+    public void InstalledCopyAsksForTheDesktopShortcut() {
+      using var model = new WelcomeViewModel(_hub, []);
+
+      Assert.True(model.AsksDesktopShortcut);
+    }
+
+    [Fact]
     public void TheWizardsSignInChoiceStandsOnTheFirstStart() {
       var fromWizard = new Settings(LaunchAtSignIn: false, InstallQuestionsAnswered: true);
 

@@ -96,6 +96,7 @@ namespace Navpaky.Setup.Install {
         MachineSetup.StillRunningExitCode => SetupOutcome.StillRunning,
         MachineSetup.NotStartedExitCode => SetupOutcome.NotStarted,
         MachineSetup.NotRegisteredExitCode => SetupOutcome.NotRegistered,
+        MachineSetup.StoreCopyExitCode => SetupOutcome.StoreCopyFound,
         _ => SetupOutcome.Failed,
       };
     }

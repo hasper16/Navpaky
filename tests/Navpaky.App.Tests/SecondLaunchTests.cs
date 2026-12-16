@@ -32,5 +32,25 @@ namespace Navpaky.App.Tests {
           Strings.DuplicateNotSwitched,
           SecondLaunch.Message([TakeoverArgument.Name, "1234"], takesOver: true));
     }
+
+    [Fact]
+    public void TheOtherChannelsCopySaysTwoAreInstalled() {
+      Assert.Equal(
+          Strings.TwoInstalledCopies,
+          SecondLaunch.Message([], takesOver: false, otherChannel: true));
+    }
+
+    [Fact]
+    public void WithArgumentsTheOtherChannelStillComesFirst() {
+      Assert.Equal(
+          Strings.TwoInstalledCopies,
+          SecondLaunch.Message(["--update-feed", "Feed"], takesOver: false, otherChannel: true));
+    }
+
+    [Fact]
+    public void ARestartAfterAFreezeOrImportStaysSilentBesideTheOtherChannel() {
+      Assert.Null(SecondLaunch.Message(
+          ["--restarted-after-freeze", "1234"], takesOver: false, otherChannel: true));
+    }
   }
 }

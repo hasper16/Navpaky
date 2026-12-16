@@ -5,6 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
@@ -12,6 +13,7 @@ using H.NotifyIcon;
 using Navpaky.App.Feedback;
 using Navpaky.App.Localization;
 using Navpaky.App.Onboarding;
+using Navpaky.App.Store;
 using Navpaky.App.Telemetry;
 using Navpaky.App.Tray;
 using Navpaky.App.Updates;
@@ -26,6 +28,7 @@ using Navpaky.Win32;
 using Navpaky.Win32.Diagnostics;
 using Navpaky.Win32.Focus;
 using Navpaky.Win32.Hotkeys;
+using Navpaky.Win32.Store;
 using Velopack.Locators;
 #if DEBUG
 using Navpaky.Win32.Updates;
@@ -40,6 +43,7 @@ namespace Navpaky.App {
       Justification = "WPF ends the Application through OnExit, which disposes the fields.")]
   internal sealed partial class App {
     private const string _restartedAfterFreeze = SecondLaunch.RestartedAfterFreeze;
+    private const string _installedApps = "ms-settings:appsfeatures";
 #if DEBUG
     private const string _checkFreeze = "--check-freeze";
     private const string _checkSelfPause = "--check-self-pause";
@@ -65,6 +69,10 @@ namespace Navpaky.App {
     private static readonly CultureInfo _windowsLanguage = CultureInfo.CurrentUICulture;
 
     private readonly SignInLaunch _signIn = new();
+
+    private readonly PackagedSignInLaunch? _packagedSignIn =
+        Program.Mode.IsStore ? StoreSignIn.ForThisPackage() : null;
+
     private readonly SignInChoice _signInChoice = SignInChoice.ForThisInstall();
     private readonly InstallEntryStartup _installs = ThisPc.InstallEntryStartup();
 
@@ -84,6 +92,9 @@ namespace Navpaky.App {
 
     // The start-at-sign-in choice last written to or read from Windows; UI thread only.
     private bool _launchAtSignIn;
+    private SignInLock _signInLock;
+    private PackagedSignInSync? _packagedSignInSync;
+    private SettingsViewModel? _settingsModel;
 
     // The desktop-shortcut choice last applied; UI thread only.
     private bool? _desktopShortcut;
@@ -124,6 +135,7 @@ namespace Navpaky.App {
     private ExecutableWatch? _executableWatch;
     private CloseForUpdate? _closeForUpdate;
     private DuplicateOffer? _duplicateOffer;
+    private StoreConflict? _storeConflict;
     private TakeoverFlow? _takeover;
 
     // Whether the keyboard hooks were installed at the start; UI thread only.
@@ -139,7 +151,8 @@ namespace Navpaky.App {
 
     protected override void OnStartup(StartupEventArgs e) {
       base.OnStartup(e);
-      bool machine = MachineInstall.IsMachineRoot(Program.InstallRoot());
+      bool store = Program.Mode.IsStore;
+      bool machine = !store && MachineInstall.IsMachineRoot(Program.InstallRoot());
       int? replaced = TakeoverArgument.ProcessId(e.Args, machine);
       if (replaced is { } personal) {
         OldProcess.WaitForExit(personal, _oldProcessExitWait);
@@ -152,7 +165,8 @@ namespace Navpaky.App {
       _guard = SingleInstanceGuard.TryAcquire(SingleInstanceGuard.NameForCurrentUser());
       if (_guard is null) {
         _ = LeaveToTheOther(
-            SecondLaunch.Message(e.Args, replaced is not null), quietly: replaced is not null);
+            SecondLaunch.Message(e.Args, replaced is not null, OtherChannelInstalled(store)),
+            quietly: replaced is not null);
         return;
       }
 
@@ -168,11 +182,15 @@ namespace Navpaky.App {
       UseUiLanguage(UiLanguage.System);
 
       string installRoot = Program.InstallRoot();
-      _isPortable = (VelopackLocator.IsCurrentSet && VelopackLocator.Current.IsPortable)
-          || PortableMode.IsPortableRoot(installRoot);
+      _isPortable = !store
+          && ((VelopackLocator.IsCurrentSet && VelopackLocator.Current.IsPortable)
+              || PortableMode.IsPortableRoot(installRoot));
       bool showReadOnlyNotice = false;
       bool showChoiceSaveFailed = false;
-      if (_isPortable) {
+      if (Program.Mode.StoreFamily is { } family) {
+        _data = DataFolders.ForPackage(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), family);
+      } else if (_isPortable) {
         bool writable = PortableMode.IsWritable(installRoot);
         PortableStartupResult startup = PortableStartup.Resolve(
             installRoot,
@@ -208,11 +226,18 @@ namespace Navpaky.App {
       _statsStore = new StatsStore(_localFolder);
       _wordsSaver = new WordListsSaver(_wordsStore, TimeProvider.System, ReportWordsNotSaved);
 
-      _installs.Start();
+      if (!store) {
+        _installs.Start();
+      }
+
       _incidents = new QueuedIncidentLog(new IncidentLog(_localFolder), ReportIncidentNotSaved);
+      if (Program.Mode.DetectionError is { } code) {
+        RecordIncident(new Incident(
+            DateTimeOffset.UtcNow, IncidentType.PackageCheckFailed, [(PackageCheckError)code]));
+      }
 
       // Windows holds the truth about starting at sign-in: Task Manager can change it.
-      _launchAtSignIn = _isPortable ? _signIn.IsOnUnder(installRoot) : _signIn.IsOn();
+      _launchAtSignIn = ReadSignIn();
       Settings loaded = _settingsStore.Load().ForNewSession() with {
         LaunchAtSignIn = _launchAtSignIn,
       };
@@ -225,7 +250,9 @@ namespace Navpaky.App {
       _indicator.Placed += WriteUiState;
 #endif
       _sounds = new SwitchSoundPlayer();
-      _tray = new TrayViewModel(_hub, TimeProvider.System, () => _worker?.ResumeSelfPause());
+      _tray = new TrayViewModel(_hub, TimeProvider.System, () => _worker?.ResumeSelfPause()) {
+        HasUpdateItem = !store,
+      };
       var trayIcon = (TaskbarIcon)FindResource("TrayIcon");
       var commands = new TrayCommands(
           OpenSettings,
@@ -260,11 +287,17 @@ namespace Navpaky.App {
 
       // After the subscription, so the first start's launch at sign-in reaches Windows.
       _hub.Update(settings => WelcomeViewModel.FirstStartDefaults(settings, _isPortable));
-      _signInChoice.TryRecord(_launchAtSignIn);
+      if (!store) {
+        _signInChoice.TryRecord(_launchAtSignIn);
+      }
+
       StartTrayFollowers();
       StartUpdates();
       StartCloseForUpdate();
-      StartLocationChecks();
+      if (!store) {
+        StartLocationChecks();
+      }
+
       if (WelcomeViewModel.OpensAtStart(_hub.Current)) {
         OpenWelcome();
       }
@@ -274,7 +307,14 @@ namespace Navpaky.App {
         _ = ShowQuietly(text, title);
       }
 
-      StartTakeover(machine, takesOver: replaced is not null);
+      if (!store) {
+        StartTakeover(machine, takesOver: replaced is not null);
+        if (!Environment.IsPrivilegedProcess) {
+          _ = ShowStoreCopyNoticeAsync();
+        }
+      } else if (!Environment.IsPrivilegedProcess) {
+        StartStoreConflict();
+      }
 #if DEBUG
       if (e.Args.Contains(_checkFreeze)) {
         FreezeTwiceForCheck();
@@ -314,6 +354,7 @@ namespace Navpaky.App {
     protected override void OnExit(ExitEventArgs e) {
       // First, so nothing starts or is shown any more.
       _duplicateOffer?.Dispose();
+      _storeConflict?.Dispose();
       _takeover?.Dispose();
       try {
         if (!_removingData) {
@@ -460,6 +501,24 @@ namespace Navpaky.App {
     }
 
     // The type only: a message that can't be shown must not stop Navpaky.
+    // Only reads; anything it can't read counts as no other copy.
+    private static bool OtherChannelInstalled(bool store) {
+      try {
+        if (store) {
+          return StoreConflict.Which(
+              ThisPc.PersonalInstall().Find(),
+              MachineInstall.ForThisPc().IsUsable(MachineInstall.MachineRoot)) is not null;
+        }
+
+        return !PortableMode.IsPortableRoot(Program.InstallRoot())
+            && StorePackages.ForCurrentUser() is StorePackageLookup.Found;
+      } catch (Exception e) when (e is IOException or UnauthorizedAccessException
+          or System.Security.SecurityException) {
+        Trace.WriteLine($"Navpaky could not look for the other copy: {e.GetType().Name}");
+        return false;
+      }
+    }
+
     private static async Task ShowQuietly(string text, string? title = null) {
       try {
         await QuietMessage.ShowAsync(
@@ -637,9 +696,9 @@ namespace Navpaky.App {
     }
 
     // UI thread only, so a save never races the deletion that turning statistics off asks for.
-    private void SaveStatistics() {
+    private bool SaveStatistics() {
       if (_worker is null || _hub is null) {
-        return;
+        return true;
       }
 
       try {
@@ -648,8 +707,11 @@ namespace Navpaky.App {
         } else {
           _statsStore.Delete();
         }
+
+        return true;
       } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
         ReportStatisticsNotSaved(e);
+        return false;
       }
     }
 
@@ -826,7 +888,9 @@ namespace Navpaky.App {
       }
 #endif
       IUpdateService service;
-      if (MachineInstall.IsMachineRoot(Program.InstallRoot())) {
+      if (Program.Mode.IsStore) {
+        service = new UnavailableUpdates();
+      } else if (MachineInstall.IsMachineRoot(Program.InstallRoot())) {
         service = new AllUsersUpdates(manager);
       } else if (_isPortable && !_portableCanUpdate) {
         service = new UnavailableUpdates();
@@ -950,6 +1014,129 @@ namespace Navpaky.App {
       _duplicateOffer.Start();
     }
 
+    // Design D6: only reads the Installed apps entries and folders, never writes them.
+    private void StartStoreConflict() {
+      PersonalInstall personal = ThisPc.PersonalInstall();
+      MachineInstall machine = MachineInstall.ForThisPc();
+      var marker = new PostponeMarker(Path.Join(_localFolder, "store-conflict.txt"));
+      _storeConflict = new StoreConflict(
+          () => StoreConflict.Which(
+              personal.Find(), machine.IsUsable(MachineInstall.MachineRoot)),
+          () => _welcomeWindow is not null || WelcomeViewModel.OpensAtStart(_hub!.Current),
+          marker.Until,
+          marker.Set,
+          StoreConflictWindow.AskAsync,
+          imports => _ = RemoveGitHubCopyAsync(imports),
+          TimeProvider.System,
+          action => Dispatcher.BeginInvoke(action));
+      _storeConflict.Start();
+    }
+
+    // Design D9. The package list can take a moment, so it is read off the UI thread.
+    private async Task ShowStoreCopyNoticeAsync() {
+      try {
+        var marker = new PostponeMarker(Path.Join(_localFolder, "store-copy-notice.txt"));
+        bool isPortable = _isPortable;
+        bool show = await Task.Run(() => StoreCopyNotice.ShouldShow(
+            isPortable, StorePackages.ForCurrentUser, marker.Until(), DateTimeOffset.UtcNow));
+        if (!show) {
+          return;
+        }
+
+        marker.Set(DateTimeOffset.UtcNow + StoreCopyNotice.Postponed);
+        if (await QuietMessage.ShowAsync(QuietMessage.Create(
+            Strings.StoreConflictTitle,
+            Strings.StoreCopyNoticeText,
+            Strings.StoreCopyNoticeOpen,
+            Strings.MovedClose))) {
+          OpenWithShell(_installedApps);
+        }
+      } catch (Exception e) {
+        // Best effort: the notice must never stop Navpaky.
+        Trace.WriteLine($"Navpaky could not show the Store copy notice: {e.GetType().Name}");
+      }
+    }
+
+    // Design D7, D8: Windows removes the GitHub copy. An import replaces what the running copy
+    // holds, so it stops like "Remove data from this PC", writes, and starts again.
+    private async Task RemoveGitHubCopyAsync(bool imports) {
+      StoreImport? import = null;
+      if (imports) {
+        string roaming = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        import = StoreImport.Read(Path.Join(roaming, Product.Name));
+        Trace.WriteLine(
+            $"Store import: settings {import.SettingsResult}, word lists {import.WordsResult}");
+        if (StoreConflictTexts.NotImported(import) is { } problem) {
+          await ShowQuietly(problem, Strings.StoreConflictTitle);
+        }
+      }
+
+      if (import is not { ImportsAnything: true } || _removingData) {
+        OpenWithShell(_installedApps);
+        return;
+      }
+
+      // Nothing has stopped yet, so a failed save leaves the app running with the change pending,
+      // and the offer comes again at the next start.
+      if (NotSavedBeforeImport(import) is { } notSaved) {
+        await ShowQuietly(
+            UiText.Format(Strings.StoreImportNotSaved, notSaved), Strings.StoreConflictTitle);
+        return;
+      }
+
+      _removingData = true;
+      _hub!.Changed -= OnSettingsChanged;
+      bool wordsSaved = StopWritersForRemoval(flushWords: !import.ImportsWords).WordsSaved;
+      _settingsWindow?.Close();
+      _welcomeWindow?.Close();
+      _statisticsWindow?.Close();
+      _exportWindow?.Close();
+
+      // A part that wasn't written keeps the GitHub copy; the offer comes again after the restart.
+      IReadOnlyList<string> failed =
+          wordsSaved ? import.WriteTo(_data.Settings) : [Path.GetFileName(_wordsStore.FilePath)];
+      if (failed.Count > 0) {
+        await ShowQuietly(
+            UiText.Format(Strings.StoreImportNotWritten, string.Join(", ", failed)),
+            Strings.StoreConflictTitle);
+      } else {
+        OpenWithShell(_installedApps);
+      }
+
+      try {
+        Process.Start(
+            Environment.ProcessPath!,
+            [_restartedAfterFreeze, Environment.ProcessId.ToString(CultureInfo.InvariantCulture)])
+            ?.Dispose();
+      } catch (Win32Exception) {
+        Trace.WriteLine("Navpaky could not start again after the import.");
+        await ShowQuietly(Strings.StoreRestartFailed, Strings.StoreConflictTitle);
+      }
+
+      Shutdown();
+    }
+
+    // What the import doesn't replace keeps the Store copy's pending changes; the first part
+    // that can't be saved is named.
+    private string? NotSavedBeforeImport(StoreImport import) {
+      if (!import.ImportsSettings) {
+        try {
+          FlushSettings();
+        } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
+          ReportSettingsNotSaved(e);
+          return Path.GetFileName(_settingsStore.FilePath);
+        }
+      }
+
+      if (!SaveStatistics()) {
+        return Path.GetFileName(_statsStore.FilePath);
+      }
+
+      return !import.ImportsWords && _wordsSaver?.Flush() == false
+          ? Path.GetFileName(_wordsStore.FilePath)
+          : null;
+    }
+
     private void OnUpdatesItem() {
       _updates?.Choose(() => OpenWithShell(InstallSource.ReleasesPage));
     }
@@ -1032,13 +1219,20 @@ namespace Navpaky.App {
 
       // Only the user's own change of this switch writes to Windows, so an unrelated change
       // never undoes a disable made in Task Manager meanwhile.
-      if (settings.LaunchAtSignIn != _launchAtSignIn && StartupProgramPath() is { } path) {
+      if (_packagedSignIn is not null) {
+        if (settings.LaunchAtSignIn != _launchAtSignIn) {
+          _launchAtSignIn = settings.LaunchAtSignIn;
+          _packagedSignInSync ??= new PackagedSignInSync(_packagedSignIn, OnPackagedSignInSettled);
+          _ = _packagedSignInSync.ApplyAsync(settings.LaunchAtSignIn);
+        }
+      } else if (settings.LaunchAtSignIn != _launchAtSignIn && StartupProgramPath() is { } path) {
         _launchAtSignIn = settings.LaunchAtSignIn;
         _signIn.Set(settings.LaunchAtSignIn, path);
         _signInChoice.TryRecord(settings.LaunchAtSignIn);
       }
 
-      if (!_isPortable && settings.DesktopShortcut != _desktopShortcut) {
+      if (!_isPortable && !Program.Mode.IsStore
+          && settings.DesktopShortcut != _desktopShortcut) {
         _desktopShortcut = settings.DesktopShortcut;
         ApplyDesktopShortcut(settings.DesktopShortcut == true);
       }
@@ -1073,7 +1267,8 @@ namespace Navpaky.App {
 
       if (_welcomeWindow is null) {
         ReadLaunchAtSignIn();
-        var welcome = new WelcomeViewModel(_hub, _worker?.InstalledLayouts ?? [], _isPortable);
+        var welcome = new WelcomeViewModel(
+            _hub, _worker?.InstalledLayouts ?? [], _isPortable, Program.Mode.IsStore);
         var hotkey = new HotkeyViewModel(_hub, CheckHotkey);
         _welcome = welcome;
         _welcomeWindow = new WelcomeWindow(
@@ -1097,8 +1292,45 @@ namespace Navpaky.App {
 
     // The user may have turned Navpaky off under Startup apps in Task Manager meanwhile.
     private void ReadLaunchAtSignIn() {
-      _launchAtSignIn = _isPortable ? _signIn.IsOnUnder(Program.InstallRoot()) : _signIn.IsOn();
+      _launchAtSignIn = ReadSignIn();
       _hub!.Update(settings => settings with { LaunchAtSignIn = _launchAtSignIn });
+    }
+
+    // Windows holds the truth: Task Manager, Settings or a policy can change it.
+    private bool ReadSignIn() {
+      if (_packagedSignIn is null) {
+        return _isPortable ? _signIn.IsOnUnder(Program.InstallRoot()) : _signIn.IsOn();
+      }
+
+      try {
+        SignInTaskState state = _packagedSignIn.ReadAsync().GetAwaiter().GetResult();
+        _signInLock = SignInLocks.Of(state);
+        return PackagedSignInLaunch.IsOn(state);
+      } catch (COMException e) {
+        Trace.WriteLine($"Navpaky could not read its startup task: {e.HResult}");
+        return false;
+      }
+    }
+
+    // A locked task stays as Windows has it, and the switch shows that state again. When Windows
+    // can't be read, the switch goes back so the user can try again.
+    private void OnPackagedSignInSettled(bool wanted, SignInTaskState? state) {
+      if (_removingData || _hub is null) {
+        return;
+      }
+
+      bool actual = !wanted;
+      if (state is { } known) {
+        _signInLock = SignInLocks.Of(known);
+        _settingsModel?.UseSignInLock(_signInLock);
+        actual = PackagedSignInLaunch.IsOn(known);
+      } else {
+        _ = ShowQuietly(Strings.SignInChangeFailed, Strings.SettingsTitle);
+      }
+
+      // Settings opened during the change may show what Windows held before it.
+      _launchAtSignIn = actual;
+      _hub.Update(settings => settings with { LaunchAtSignIn = actual });
     }
 
     private string? StartupProgramPath() {
@@ -1132,7 +1364,10 @@ namespace Navpaky.App {
 #if DEBUG
         NoteSettingsOpenedForCheck();
 #endif
-        _settingsWindow.Closed += (_, _) => _settingsWindow = null;
+        _settingsWindow.Closed += (_, _) => {
+          _settingsWindow = null;
+          _settingsModel = null;
+        };
         _settingsWindow.Show();
       }
 
@@ -1149,7 +1384,9 @@ namespace Navpaky.App {
           ? new PortableSettingsOptions(
               _portableCanUpdate, _portableChoice, ConfirmAndRemovePortableData)
           : null;
-      var settings = new SettingsViewModel(_hub!, portable);
+      var settings = new SettingsViewModel(
+          _hub!, portable, fromStore: Program.Mode.IsStore, signInLock: _signInLock);
+      _settingsModel = settings;
       var hotkey = new HotkeyViewModel(_hub!, CheckHotkey);
       var apps = new ExcludedAppsViewModel(_hub!, AppNames.OfKey);
       SettingsSection[] sections = [
@@ -1314,7 +1551,7 @@ namespace Navpaky.App {
           _hub.Changed -= OnSettingsChanged;
         }
 
-        bool writersStopped = StopWritersForRemoval();
+        bool writersStopped = StopWritersForRemoval().WritersStopped;
         _settingsWindow?.Close();
         _welcomeWindow?.Close();
         _statisticsWindow?.Close();
@@ -1360,7 +1597,7 @@ namespace Navpaky.App {
       }
     }
 
-    private bool StopWritersForRemoval() {
+    private (bool WritersStopped, bool WordsSaved) StopWritersForRemoval(bool flushWords = false) {
       _trayTimer?.Stop();
       _statsTimer?.Stop();
       _updates?.Dispose();
@@ -1373,6 +1610,10 @@ namespace Navpaky.App {
       _freezeGuard = null;
       bool workerStopped = _worker is null || _worker.TryStop();
       _worker = null;
+
+      // After the worker, so its last change is saved too, and before the writer goes.
+      bool wordsSaved = !flushWords || _wordsSaver?.Flush() != false;
+
       _wordsSaver?.Dispose();
       _wordsSaver = null;
       bool incidentsStopped = _incidents is null || _incidents.TryStop(TimeSpan.FromSeconds(2));
@@ -1381,7 +1622,7 @@ namespace Navpaky.App {
       _telemetry = null;
       _hub?.Dispose();
       _hub = null;
-      return workerStopped && incidentsStopped;
+      return (workerStopped && incidentsStopped, wordsSaved);
     }
   }
 }

@@ -467,6 +467,59 @@ namespace Navpaky.Setup.Tests {
     }
 
     [Fact]
+    public async Task AStoreCopyOfAnotherUserSaysWhyNothingWasInstalled() {
+      _outcome = SetupOutcome.StoreCopyFound;
+      WizardViewModel model = Wizard();
+      await ToPage(model, WizardPage.Options);
+
+      await model.Next();
+
+      Assert.True(model.Failed);
+      Assert.Equal("InstallStoreCopyFound", model.FailureText);
+    }
+
+    [Fact]
+    public async Task AFailedStoreLookupIsInTheAttemptsLog() {
+      WizardViewModel model = Wizard(storeLookupFailure: 5);
+      await ToPage(model, WizardPage.Options);
+
+      try {
+        await model.Next();
+
+        Assert.Contains(
+            "Store copy lookup failed: 5",
+            await File.ReadAllTextAsync(model.LogPath!, TestContext.Current.CancellationToken));
+      } finally {
+        File.Delete(model.LogPath!);
+      }
+    }
+
+    // The elevated step's log sits in a folder only it can write; it records its own lookup.
+    [Fact]
+    public async Task AnAllUsersInstallLeavesTheElevatedLogToTheElevatedStep() {
+      WizardViewModel? model = null;
+      model = Wizard(
+          storeLookupFailure: 5,
+          hook: _ => {
+            Directory.CreateDirectory(Path.GetDirectoryName(model!.LogPath)!);
+            File.WriteAllText(model.LogPath!, "log");
+          });
+      await ToPage(model, WizardPage.Folder);
+      model.ForAllUsers = true;
+      await ToPage(model, WizardPage.Options);
+
+      try {
+        await model.Next();
+
+        Assert.Equal(
+            "log",
+            await File.ReadAllTextAsync(model.LogPath!, TestContext.Current.CancellationToken));
+      } finally {
+        Directory.Delete(Path.GetDirectoryName(model.LogPath)!, recursive: true);
+      }
+    }
+
+    [Fact]
     public async Task AFailedSetupThatWroteALogNamesIt() {
       _outcome = SetupOutcome.Failed;
       WizardViewModel? model = null;
@@ -877,7 +930,8 @@ namespace Navpaky.Setup.Tests {
         bool existingForAllUsers = false,
         bool updatesAllUsers = false,
         FakeShortcut? shortcut = null,
-        bool allUsersOffered = true) {
+        bool allUsersOffered = true,
+        int? storeLookupFailure = null) {
       var folders = new WizardFolders(
           existing is null ? null : new ExistingInstall(existing, existingForAllUsers),
           _defaultFolder,
@@ -908,7 +962,8 @@ namespace Navpaky.Setup.Tests {
             return Task.FromResult(_outcome);
           },
           _started.Add,
-          shortcut ?? new FakeShortcut(string.Empty));
+          shortcut ?? new FakeShortcut(string.Empty),
+          storeLookupFailure);
     }
 
     private WizardViewModel UpdateWizard(

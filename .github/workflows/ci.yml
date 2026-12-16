@@ -54,6 +54,17 @@ jobs:
           $app.Kill()
           $app.WaitForExit()
 
+      # Only the Store build carries the Windows SDK projection, and its startup-task adapter must
+      # compile with the analyzers (add-store-package, design D3; spec "GitHub build size").
+      - name: Store build
+        shell: pwsh
+        run: |
+          if (Test-Path smoke/Microsoft.Windows.SDK.NET.dll) {
+            throw 'The GitHub publish carries the Windows SDK projection.'
+          }
+          dotnet build src/Navpaky.App -c Release -p:StoreBuild=true
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
   # Debug-only code (#if DEBUG, such as App.UiChecks.cs) must compile too; the tests run in
   # the build job (fix-v1-followups, design D4).
   debug-build:

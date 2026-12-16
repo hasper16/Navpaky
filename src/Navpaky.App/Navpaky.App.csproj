@@ -13,6 +13,18 @@
     <SentryNative>false</SentryNative>
   </PropertyGroup>
 
+  <!-- The Store build (-p:StoreBuild=true) alone carries the Windows SDK projection for the
+       startup task; the GitHub publish stays on the plain target (add-store-package, design D3). -->
+  <PropertyGroup Condition="'$(StoreBuild)' == 'true'">
+    <TargetFramework>$(DotNetTargetFramework)-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <DefineConstants>$(DefineConstants);STORE_BUILD</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(StoreBuild)' != 'true'">
+    <Compile Remove="Store\WindowsStartupTask.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="H.NotifyIcon.Wpf" />

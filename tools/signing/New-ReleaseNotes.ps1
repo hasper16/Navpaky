@@ -17,7 +17,6 @@ $assets = @(
   'setup/NavpakySetup.exe'
   'setup/NavpakySetup.zip'
   'setup/Navpaky-Portable.zip'
-  'releases/navpaky-app-win-Setup.exe'
   "releases/navpaky-app-$Version-full.nupkg"
   "releases/navpaky-app-$Version-full.nupkg.sig"
   'releases/releases.win.json'

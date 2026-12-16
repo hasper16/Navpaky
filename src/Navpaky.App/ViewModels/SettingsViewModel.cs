@@ -9,10 +9,18 @@ namespace Navpaky.App.ViewModels {
   internal sealed class SettingsViewModel : ObservableObject, IDisposable {
     private readonly SettingsHub _hub;
     private readonly PortableSettingsOptions? _portable;
+    private readonly bool _fromStore;
+    private SignInLock _signInLock;
 
-    public SettingsViewModel(SettingsHub hub, PortableSettingsOptions? portable = null) {
+    public SettingsViewModel(
+        SettingsHub hub,
+        PortableSettingsOptions? portable = null,
+        bool fromStore = false,
+        SignInLock signInLock = SignInLock.None) {
       _hub = hub;
       _portable = portable;
+      _fromStore = fromStore;
+      _signInLock = signInLock;
       _hub.Changed += OnHubChanged;
     }
 
@@ -100,12 +108,38 @@ namespace Navpaky.App.ViewModels {
       }
     }
 
+    public bool CanChangeSignIn => _signInLock == SignInLock.None;
+
+    public string? SignInHint => _signInLock switch {
+      SignInLock.ByUser => Strings.SignInLockedByUserHint,
+      SignInLock.ByPolicy => Strings.SignInLockedByPolicyHint,
+      _ => null,
+    };
+
     public bool IsPortable => _portable is not null;
 
-    public bool CanConfigureUpdates => _portable?.CanConfigureUpdates ?? true;
+    // Windows can lock the task while the window is open, such as from Task Manager.
+    public void UseSignInLock(SignInLock value) {
+      if (_signInLock == value) {
+        return;
+      }
 
-    public string? UpdatesDisabledHint =>
-        CanConfigureUpdates ? null : Strings.PortableUpdatesDisabledHint;
+      _signInLock = value;
+      OnPropertyChanged(nameof(CanChangeSignIn));
+      OnPropertyChanged(nameof(SignInHint));
+    }
+
+    public bool CanConfigureUpdates => !_fromStore && (_portable?.CanConfigureUpdates ?? true);
+
+    public string? UpdatesDisabledHint {
+      get {
+        if (_fromStore) {
+          return Strings.StoreUpdatesHint;
+        }
+
+        return CanConfigureUpdates ? null : Strings.PortableUpdatesDisabledHint;
+      }
+    }
 
     public string PortableRemoveHint => _portable?.DataChoice == PortableDataChoice.Beside
         ? Strings.PortableRemoveDataHintBeside
