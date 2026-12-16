@@ -812,4 +812,10 @@
   <data name="StoreUpdatesHint" xml:space="preserve">
     <value>Оновлення надходять із Microsoft Store.</value>
   </data>
+  <data name="SignInLockedByUserHint" xml:space="preserve">
+    <value>Вимкнено у Windows. Увімкніть у Параметрах Windows, розділ «Програми» &gt; «Автозавантаження».</value>
+  </data>
+  <data name="SignInLockedByPolicyHint" xml:space="preserve">
+    <value>Цим параметром керує адміністратор вашого ПК.</value>
+  </data>
 </root>

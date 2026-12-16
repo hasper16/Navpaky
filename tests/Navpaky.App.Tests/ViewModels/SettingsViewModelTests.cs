@@ -3,6 +3,7 @@ using Navpaky.App.ViewModels;
 using Navpaky.Core;
 using Navpaky.Core.Detection;
 using Navpaky.Core.Tests;
+using Navpaky.Win32.Store;
 using Xunit;
 
 namespace Navpaky.App.Tests.ViewModels {
@@ -81,6 +82,24 @@ namespace Navpaky.App.Tests.ViewModels {
       Assert.False(store.CanConfigureUpdates);
       Assert.Equal(Strings.StoreUpdatesHint, store.UpdatesDisabledHint);
       Assert.False(store.IsPortable);
+    }
+
+    [Theory]
+    [InlineData(SignInTaskState.OffByUser, "SignInLockedByUserHint")]
+    [InlineData(SignInTaskState.OffByPolicy, "SignInLockedByPolicyHint")]
+    [InlineData(SignInTaskState.OnByPolicy, "SignInLockedByPolicyHint")]
+    public void LockedSignInIsDisabledWithItsReason(SignInTaskState state, string hint) {
+      using var store = new SettingsViewModel(
+          _hub, portable: null, fromStore: true, signInLock: SignInLocks.Of(state));
+
+      Assert.False(store.CanChangeSignIn);
+      Assert.Equal(Strings.ResourceManager.GetString(hint, Strings.Culture), store.SignInHint);
+    }
+
+    [Fact]
+    public void UnlockedSignInCanChange() {
+      Assert.True(_model.CanChangeSignIn);
+      Assert.Null(_model.SignInHint);
     }
 
     [Fact]

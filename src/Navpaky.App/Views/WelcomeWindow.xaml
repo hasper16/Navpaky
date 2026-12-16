@@ -213,7 +213,7 @@
               </u:SettingRow>
               <u:SettingRow Label="{u:Loc WelcomeShortcut}"
                             Hint="{u:Loc WelcomeShortcutHint}"
-                            Visibility="{Binding AsksAutostartAndShortcut, Converter={StaticResource Shown}}">
+                            Visibility="{Binding AsksDesktopShortcut, Converter={StaticResource Shown}}">
                 <ui:ToggleSwitch IsChecked="{Binding DesktopShortcut}"
                                  AutomationProperties.Name="{u:Loc WelcomeShortcut}" />
               </u:SettingRow>

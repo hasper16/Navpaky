@@ -13,15 +13,20 @@ namespace Navpaky.App.Onboarding {
 
     private readonly SettingsHub _hub;
     private readonly bool _isPortable;
+    private readonly bool _fromStore;
     private string[] _languages;
     private bool _tryItWorked;
     private bool _closedWithDone;
     private int _step;
 
     public WelcomeViewModel(
-        SettingsHub hub, IReadOnlyList<LayoutId> layouts, bool isPortable = false) {
+        SettingsHub hub,
+        IReadOnlyList<LayoutId> layouts,
+        bool isPortable = false,
+        bool fromStore = false) {
       _hub = hub;
       _isPortable = isPortable;
+      _fromStore = fromStore;
       _hub.Changed += OnHubChanged;
       _languages = LanguagesOf(layouts);
     }
@@ -46,6 +51,9 @@ namespace Navpaky.App.Onboarding {
 
     public bool AsksAutostartAndShortcut =>
         !_hub.Current.InstallQuestionsAnswered && !_isPortable;
+
+    // A shortcut to the Store copy's versioned install folder would break at its next update.
+    public bool AsksDesktopShortcut => AsksAutostartAndShortcut && !_fromStore;
 
     public UiLanguage Language {
       get => _hub.Current.UiLanguage;
@@ -176,6 +184,7 @@ namespace Navpaky.App.Onboarding {
       OnPropertyChanged(nameof(TelemetryAgreed));
       OnPropertyChanged(nameof(AsksInstallQuestions));
       OnPropertyChanged(nameof(AsksAutostartAndShortcut));
+      OnPropertyChanged(nameof(AsksDesktopShortcut));
       OnPropertyChanged(nameof(Language));
       OnPropertyChanged(nameof(UsesSystemLanguage));
       OnPropertyChanged(nameof(UsesEnglish));

@@ -812,4 +812,10 @@
   <data name="StoreUpdatesHint" xml:space="preserve">
     <value>Updates come from the Microsoft Store.</value>
   </data>
+  <data name="SignInLockedByUserHint" xml:space="preserve">
+    <value>Turned off in Windows. Turn it on in Windows Settings, under Apps &gt; Startup.</value>
+  </data>
+  <data name="SignInLockedByPolicyHint" xml:space="preserve">
+    <value>Your PC's administrator controls this setting.</value>
+  </data>
 </root>

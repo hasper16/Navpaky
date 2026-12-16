@@ -1526,6 +1526,24 @@ namespace Navpaky.App {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Your PC&apos;s administrator controls this setting..
+        /// </summary>
+        public static string SignInLockedByPolicyHint {
+            get {
+                return ResourceManager.GetString("SignInLockedByPolicyHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Turned off in Windows. Turn it on in Windows Settings, under Apps &gt; Startup..
+        /// </summary>
+        public static string SignInLockedByUserHint {
+            get {
+                return ResourceManager.GetString("SignInLockedByUserHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Email address.
         /// </summary>
         public static string SignUpEmail {

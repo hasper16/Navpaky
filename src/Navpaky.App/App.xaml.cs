@@ -5,6 +5,7 @@ using System.Globalization;
 using System.IO;
 using System.Reflection;
 using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
@@ -26,6 +27,7 @@ using Navpaky.Win32;
 using Navpaky.Win32.Diagnostics;
 using Navpaky.Win32.Focus;
 using Navpaky.Win32.Hotkeys;
+using Navpaky.Win32.Store;
 using Velopack.Locators;
 #if DEBUG
 using Navpaky.Win32.Updates;
@@ -65,6 +67,10 @@ namespace Navpaky.App {
     private static readonly CultureInfo _windowsLanguage = CultureInfo.CurrentUICulture;
 
     private readonly SignInLaunch _signIn = new();
+
+    private readonly PackagedSignInLaunch? _packagedSignIn =
+        Program.Mode.IsStore ? PackagedSignInLaunch.ForThisPackage() : null;
+
     private readonly SignInChoice _signInChoice = SignInChoice.ForThisInstall();
     private readonly InstallEntryStartup _installs = ThisPc.InstallEntryStartup();
 
@@ -84,6 +90,7 @@ namespace Navpaky.App {
 
     // The start-at-sign-in choice last written to or read from Windows; UI thread only.
     private bool _launchAtSignIn;
+    private SignInLock _signInLock;
 
     // The desktop-shortcut choice last applied; UI thread only.
     private bool? _desktopShortcut;
@@ -224,7 +231,7 @@ namespace Navpaky.App {
       }
 
       // Windows holds the truth about starting at sign-in: Task Manager can change it.
-      _launchAtSignIn = _isPortable ? _signIn.IsOnUnder(installRoot) : _signIn.IsOn();
+      _launchAtSignIn = ReadSignIn();
       Settings loaded = _settingsStore.Load().ForNewSession() with {
         LaunchAtSignIn = _launchAtSignIn,
       };
@@ -1056,13 +1063,19 @@ namespace Navpaky.App {
 
       // Only the user's own change of this switch writes to Windows, so an unrelated change
       // never undoes a disable made in Task Manager meanwhile.
-      if (settings.LaunchAtSignIn != _launchAtSignIn && StartupProgramPath() is { } path) {
+      if (_packagedSignIn is not null) {
+        if (settings.LaunchAtSignIn != _launchAtSignIn) {
+          _launchAtSignIn = settings.LaunchAtSignIn;
+          _ = ApplyPackagedSignInAsync(_packagedSignIn, settings.LaunchAtSignIn);
+        }
+      } else if (settings.LaunchAtSignIn != _launchAtSignIn && StartupProgramPath() is { } path) {
         _launchAtSignIn = settings.LaunchAtSignIn;
         _signIn.Set(settings.LaunchAtSignIn, path);
         _signInChoice.TryRecord(settings.LaunchAtSignIn);
       }
 
-      if (!_isPortable && settings.DesktopShortcut != _desktopShortcut) {
+      if (!_isPortable && !Program.Mode.IsStore
+          && settings.DesktopShortcut != _desktopShortcut) {
         _desktopShortcut = settings.DesktopShortcut;
         ApplyDesktopShortcut(settings.DesktopShortcut == true);
       }
@@ -1097,7 +1110,8 @@ namespace Navpaky.App {
 
       if (_welcomeWindow is null) {
         ReadLaunchAtSignIn();
-        var welcome = new WelcomeViewModel(_hub, _worker?.InstalledLayouts ?? [], _isPortable);
+        var welcome = new WelcomeViewModel(
+            _hub, _worker?.InstalledLayouts ?? [], _isPortable, Program.Mode.IsStore);
         var hotkey = new HotkeyViewModel(_hub, CheckHotkey);
         _welcome = welcome;
         _welcomeWindow = new WelcomeWindow(
@@ -1121,8 +1135,42 @@ namespace Navpaky.App {
 
     // The user may have turned Navpaky off under Startup apps in Task Manager meanwhile.
     private void ReadLaunchAtSignIn() {
-      _launchAtSignIn = _isPortable ? _signIn.IsOnUnder(Program.InstallRoot()) : _signIn.IsOn();
+      _launchAtSignIn = ReadSignIn();
       _hub!.Update(settings => settings with { LaunchAtSignIn = _launchAtSignIn });
+    }
+
+    // Windows holds the truth: Task Manager, Settings or a policy can change it.
+    private bool ReadSignIn() {
+      if (_packagedSignIn is null) {
+        return _isPortable ? _signIn.IsOnUnder(Program.InstallRoot()) : _signIn.IsOn();
+      }
+
+      try {
+        SignInTaskState state = _packagedSignIn.ReadAsync().GetAwaiter().GetResult();
+        _signInLock = SignInLocks.Of(state);
+        return PackagedSignInLaunch.IsOn(state);
+      } catch (COMException e) {
+        Trace.WriteLine($"Navpaky could not read its startup task: {e.HResult}");
+        return false;
+      }
+    }
+
+    // A locked task stays as Windows has it, and the switch shows that state again.
+    private async Task ApplyPackagedSignInAsync(PackagedSignInLaunch signIn, bool on) {
+      SignInTaskState state;
+      try {
+        state = await signIn.SetAsync(on);
+      } catch (COMException e) {
+        Trace.WriteLine($"Navpaky could not change its startup task: {e.HResult}");
+        return;
+      }
+
+      _signInLock = SignInLocks.Of(state);
+      bool actual = PackagedSignInLaunch.IsOn(state);
+      if (actual != on && !_removingData && _hub is not null) {
+        _launchAtSignIn = actual;
+        _hub.Update(settings => settings with { LaunchAtSignIn = actual });
+      }
     }
 
     private string? StartupProgramPath() {
@@ -1173,7 +1221,8 @@ namespace Navpaky.App {
           ? new PortableSettingsOptions(
               _portableCanUpdate, _portableChoice, ConfirmAndRemovePortableData)
           : null;
-      var settings = new SettingsViewModel(_hub!, portable, fromStore: Program.Mode.IsStore);
+      var settings = new SettingsViewModel(
+          _hub!, portable, fromStore: Program.Mode.IsStore, signInLock: _signInLock);
       var hotkey = new HotkeyViewModel(_hub!, CheckHotkey);
       var apps = new ExcludedAppsViewModel(_hub!, AppNames.OfKey);
       SettingsSection[] sections = [

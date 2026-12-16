@@ -13,8 +13,8 @@
 
 ## 3. Launch at sign-in through the startup task (design D3)
 
-- [ ] 3.1 Add `PackagedSignInLaunch` over `StartupTask` behind the existing sign-in toggle interface, mapping `Enabled`/`EnabledByPolicy` to on, `Disabled` to off, `DisabledByUser`/`DisabledByPolicy` to off and locked; failing tests first in `tests/Navpaky.Win32.Tests/PackagedSignInLaunchTests.cs` with a fake task (state mapping, enable, disable, locked states don't call enable); verify `dotnet test tests/Navpaky.Win32.Tests` passes
-- [ ] 3.2 Pick the sign-in implementation by mode in `App`; Settings shows a locked state as off and disabled with the user or policy hint (English and Ukrainian); Welcome's default uses the same toggle; failing tests first in `tests/Navpaky.App.Tests/ViewModels/SettingsViewModelTests.cs`, `Onboarding/WelcomeViewModelTests.cs` and `Views/SettingsAutomationTests.cs`; verify `dotnet test tests/Navpaky.App.Tests` passes
+- [x] 3.1 Add `PackagedSignInLaunch` over `StartupTask` behind the existing sign-in toggle interface, mapping `Enabled`/`EnabledByPolicy` to on, `Disabled` to off, `DisabledByUser`/`DisabledByPolicy` to off and locked; failing tests first in `tests/Navpaky.Win32.Tests/PackagedSignInLaunchTests.cs` with a fake task (state mapping, enable, disable, locked states don't call enable); verify `dotnet test tests/Navpaky.Win32.Tests` passes
+- [x] 3.2 Pick the sign-in implementation by mode in `App`; Settings shows a locked state as off and disabled with the user or policy hint (English and Ukrainian); Welcome's default uses the same toggle, and the Store copy's Welcome offers no desktop shortcut (it would point into the versioned package folder); failing tests first in `tests/Navpaky.App.Tests/ViewModels/SettingsViewModelTests.cs`, `Onboarding/WelcomeViewModelTests.cs` and `Views/SettingsAutomationTests.cs`; verify `dotnet test tests/Navpaky.App.Tests` passes
 
 ## 4. Exclusive installed copies (design D5–D9)
 

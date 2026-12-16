@@ -10,12 +10,17 @@ namespace Navpaky.App.ViewModels {
     private readonly SettingsHub _hub;
     private readonly PortableSettingsOptions? _portable;
     private readonly bool _fromStore;
+    private readonly SignInLock _signInLock;
 
     public SettingsViewModel(
-        SettingsHub hub, PortableSettingsOptions? portable = null, bool fromStore = false) {
+        SettingsHub hub,
+        PortableSettingsOptions? portable = null,
+        bool fromStore = false,
+        SignInLock signInLock = SignInLock.None) {
       _hub = hub;
       _portable = portable;
       _fromStore = fromStore;
+      _signInLock = signInLock;
       _hub.Changed += OnHubChanged;
     }
 
@@ -102,6 +107,14 @@ namespace Navpaky.App.ViewModels {
         }
       }
     }
+
+    public bool CanChangeSignIn => _signInLock == SignInLock.None;
+
+    public string? SignInHint => _signInLock switch {
+      SignInLock.ByUser => Strings.SignInLockedByUserHint,
+      SignInLock.ByPolicy => Strings.SignInLockedByPolicyHint,
+      _ => null,
+    };
 
     public bool IsPortable => _portable is not null;
 
