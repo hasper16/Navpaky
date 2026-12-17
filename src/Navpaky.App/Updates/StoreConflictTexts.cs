@@ -17,6 +17,10 @@ namespace Navpaky.App.Updates {
         parts.Add(Strings.StoreImportWordsNotBrought);
       }
 
+      if (import.StatisticsResult == ImportResult.Invalid) {
+        parts.Add(Strings.StoreImportStatisticsNotBrought);
+      }
+
       return parts.Count == 0 ? null : string.Join(Environment.NewLine, parts);
     }
   }

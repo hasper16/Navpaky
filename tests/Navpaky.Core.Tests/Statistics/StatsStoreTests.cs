@@ -30,6 +30,33 @@ namespace Navpaky.Core.Tests.Statistics {
       _root.Delete(recursive: true);
     }
 
+    // Design D5 of close-release-followups: the Store copy reads the GitHub copy's counters
+    // without changing its files.
+    [Fact]
+    public void PeekReadsTheCounters() {
+      var store = new StatsStore(_folder);
+      store.Save(new StatsDocument([DayStats.Empty(_monday).Add(StatCounter.Undos)]));
+
+      DayStats only = Assert.Single(new StatsStore(_folder).Peek()?.Days ?? []);
+      Assert.Equal(1, only.Count(StatCounter.Undos));
+    }
+
+    [Fact]
+    public void PeekLeavesAnUnreadableFileWhereItIs() {
+      Directory.CreateDirectory(_folder);
+      string path = Path.Join(_folder, "stats.json");
+      File.WriteAllText(path, "{not json");
+
+      Assert.Null(new StatsStore(_folder).Peek());
+      Assert.Equal(["stats.json"], Directory.GetFiles(_folder).Select(Path.GetFileName));
+      Assert.Equal("{not json", File.ReadAllText(path));
+    }
+
+    [Fact]
+    public void PeekOfAMissingFileIsNull() {
+      Assert.Null(new StatsStore(_folder).Peek());
+    }
+
     [Fact]
     public void CountersSurviveARestart() {
       DurationStats durations = DurationStats.Empty

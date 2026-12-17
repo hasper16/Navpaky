@@ -243,6 +243,23 @@ namespace Navpaky.Setup.Tests {
 
     // Design D3 of update-all-users-beside-own-install: no choices cross, and the hook isn't run
     // again; the elevated step's exit code decides.
+    // Design D6 of close-release-followups.
+    [Fact]
+    public async Task TheAllUsersUpdateHandsTheFailedLookupCodeOver() {
+      var elevated = new ElevatedFake(0, acknowledgement: null);
+      SetupRunner runner = new(Extract(Stub(0, acknowledge: true)), new HookLauncher(null)) {
+        Elevated = elevated,
+        Self = _self,
+        StoreLookupFailure = 5,
+      };
+
+      await runner.RunAsync(_choices, InstallMode.AllUsersUpdate, _data, _log, progress: null);
+
+      Assert.Equal(
+          [(_self, "--all-users-setup|6f9619ff8b86d011b42d00c04fc964ff|update|5")],
+          elevated.Runs.Select(run => (run.Exe, string.Join('|', run.Args))));
+    }
+
     [Fact]
     public async Task TheAllUsersUpdateHandsNoChoicesOver() {
       Directory.CreateDirectory(_data.Local);

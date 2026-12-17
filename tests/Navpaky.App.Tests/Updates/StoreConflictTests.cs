@@ -130,7 +130,7 @@ namespace Navpaky.App.Tests.Updates {
       try {
         File.WriteAllText(Path.Join(folder, "settings.json"), "{not json");
 
-        string? text = StoreConflictTexts.NotImported(StoreImport.Read(folder));
+        string? text = StoreConflictTexts.NotImported(StoreImport.Read(folder, folder));
 
         Assert.Equal(Strings.StoreImportSettingsNotBrought, text);
       } finally {
@@ -139,17 +139,19 @@ namespace Navpaky.App.Tests.Updates {
     }
 
     [Fact]
-    public void SaysWhenBothPartsWereNotBroughtOver() {
+    public void SaysWhenEveryPartWasNotBroughtOver() {
       string folder = Directory.CreateTempSubdirectory("navpaky-").FullName;
       try {
         File.WriteAllText(Path.Join(folder, "settings.json"), "{not json");
         File.WriteAllText(Path.Join(folder, "words.json"), "{not json");
+        File.WriteAllText(Path.Join(folder, "stats.json"), "{not json");
 
-        string? text = StoreConflictTexts.NotImported(StoreImport.Read(folder));
+        string? text = StoreConflictTexts.NotImported(StoreImport.Read(folder, folder));
 
         Assert.Equal(
             Strings.StoreImportSettingsNotBrought + Environment.NewLine
-                + Strings.StoreImportWordsNotBrought,
+                + Strings.StoreImportWordsNotBrought + Environment.NewLine
+                + Strings.StoreImportStatisticsNotBrought,
             text);
       } finally {
         Directory.Delete(folder, recursive: true);
@@ -160,7 +162,7 @@ namespace Navpaky.App.Tests.Updates {
     public void AMissingFileIsNoProblemToReport() {
       string folder = Directory.CreateTempSubdirectory("navpaky-").FullName;
       try {
-        Assert.Null(StoreConflictTexts.NotImported(StoreImport.Read(folder)));
+        Assert.Null(StoreConflictTexts.NotImported(StoreImport.Read(folder, folder)));
       } finally {
         Directory.Delete(folder, recursive: true);
       }

@@ -46,6 +46,21 @@ namespace Navpaky.Core.Statistics {
     }
 
     /// <summary>
+    /// Returns the stored counters without changing the file.
+    /// </summary>
+    /// <returns>
+    /// The stored counters, or <see langword="null" /> when the file is missing, unreadable or
+    /// not valid.
+    /// </returns>
+    public StatsDocument? Peek() {
+      try {
+        return StatsJson.Parse(File.ReadAllBytes(FilePath));
+      } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
+        return null;
+      }
+    }
+
+    /// <summary>
     /// Writes the counters to the file, replacing it in one step; the snapshot saved last is
     /// not written again.
     /// </summary>

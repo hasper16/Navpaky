@@ -834,13 +834,16 @@
     <value>Remove the GitHub copy</value>
   </data>
   <data name="StoreConflictImport" xml:space="preserve">
-    <value>Bring my settings and word lists</value>
+    <value>Bring my settings, word lists and statistics</value>
   </data>
   <data name="StoreImportSettingsNotBrought" xml:space="preserve">
     <value>Your settings from the GitHub copy couldn't be read, so Navpaky keeps its own.</value>
   </data>
   <data name="StoreImportWordsNotBrought" xml:space="preserve">
     <value>Your word lists from the GitHub copy couldn't be read, so Navpaky keeps its own.</value>
+  </data>
+  <data name="StoreImportStatisticsNotBrought" xml:space="preserve">
+    <value>Your statistics from the GitHub copy couldn't be read, so Navpaky keeps its own.</value>
   </data>
   <data name="StoreCopyNoticeText" xml:space="preserve">
     <value>You also have Navpaky from the Microsoft Store, and Navpaky can't run two installed copies side by side. Keep one: remove the other in Windows Settings, under Apps &gt; Installed apps.</value>

@@ -834,13 +834,16 @@
     <value>Видалити копію з GitHub</value>
   </data>
   <data name="StoreConflictImport" xml:space="preserve">
-    <value>Перенести мої параметри та списки слів</value>
+    <value>Перенести мої параметри, списки слів і статистику</value>
   </data>
   <data name="StoreImportSettingsNotBrought" xml:space="preserve">
     <value>Не вдалося прочитати ваші параметри з копії з GitHub, тому Navpaky залишає власні.</value>
   </data>
   <data name="StoreImportWordsNotBrought" xml:space="preserve">
     <value>Не вдалося прочитати ваші списки слів з копії з GitHub, тому Navpaky залишає власні.</value>
+  </data>
+  <data name="StoreImportStatisticsNotBrought" xml:space="preserve">
+    <value>Не вдалося прочитати вашу статистику з копії з GitHub, тому Navpaky залишає власну.</value>
   </data>
   <data name="StoreCopyNoticeText" xml:space="preserve">
     <value>У вас також є Navpaky з Microsoft Store, а дві встановлені копії Navpaky не можуть працювати поруч. Залиште одну: видаліть іншу в Параметрах Windows, розділ «Програми» &gt; «Установлені програми».</value>

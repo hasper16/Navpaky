@@ -54,16 +54,54 @@ namespace Navpaky.Setup.Tests {
           MachineSetup.Arguments(_attempt, signIn: false));
       string[] args = MachineSetup.Arguments(_attempt, signIn: false);
 
-      Assert.Equal((_attempt, (bool?)false), MachineSetup.Parse(args));
+      Assert.Equal<(Guid, bool?, int?)?>((_attempt, false, null), MachineSetup.Parse(args));
     }
 
     // Design D4 of update-all-users-beside-own-install: a fixed word, no version or path.
     [Fact]
     public void UpdateArgumentsCarryOnlyTheAttempt() {
-      string[] args = MachineSetup.UpdateArguments(_attempt);
+      string[] args = MachineSetup.UpdateArguments(_attempt, storeLookupFailure: null);
 
       Assert.Equal(["--all-users-setup", "6f9619ff8b86d011b42d00c04fc964ff", "update"], args);
-      Assert.Equal<(Guid, bool?)?>((_attempt, null), MachineSetup.Parse(args));
+      Assert.Equal<(Guid, bool?, int?)?>((_attempt, null, null), MachineSetup.Parse(args));
+    }
+
+    // Design D6 of close-release-followups: the update doesn't look again, so the wizard's own
+    // failed lookup code crosses as a number and nothing else.
+    [Theory]
+    [InlineData(5, "5")]
+    [InlineData(-2147024891, "-2147024891")]
+    public void UpdateArgumentsCarryAFailedLookupCode(int code, string text) {
+      string[] args = MachineSetup.UpdateArguments(_attempt, code);
+
+      Assert.Equal(
+          ["--all-users-setup", "6f9619ff8b86d011b42d00c04fc964ff", "update", text], args);
+      Assert.Equal<(Guid, bool?, int?)?>((_attempt, null, code), MachineSetup.Parse(args));
+    }
+
+    [Theory]
+    [InlineData("update", "five")]
+    [InlineData("update", "5 ")]
+    [InlineData("update", "")]
+    [InlineData("on", "5")]
+    [InlineData("off", "5")]
+    public void ALookupCodeIsTakenOnlyAsANumberWithAnUpdate(string mode, string code) {
+      string[] args = ["--all-users-setup", "6f9619ff8b86d011b42d00c04fc964ff", mode, code];
+
+      Assert.Null(MachineSetup.Parse(args));
+    }
+
+    [Fact]
+    public async Task AnUpdateLogsTheWizardsFailedLookupCode() {
+      _isRegistered = true;
+      Installed("0.2.0");
+      _launcher.Install = () => Installed("0.4.0");
+
+      Assert.Equal(0, await Setup().RunAsync(_attempt, signIn: null, storeLookupFailure: 5));
+
+      string log = await File.ReadAllTextAsync(
+          MachineSetup.LogOf(_temp, _attempt), TestContext.Current.CancellationToken);
+      Assert.Contains("Store copy lookup failed: 5", log);
     }
 
     [Fact]

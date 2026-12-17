@@ -614,8 +614,8 @@ Written against the `change/add-store-package` branch, merged to `main` as `f613
 - [ ] **Launch at sign-in (7.3).** Leave launch at sign-in on in Welcome, sign out and in. Then turn Navpaky off in Task Manager's Startup apps and open Settings → General.
   Expected: Navpaky starts at sign-in; afterwards the switch is off and disabled, with the hint that it was turned off in Windows.
   Observed:
-- [ ] **Conflict with a GitHub install (7.4).** With a per-user GitHub install holding an invented Protected Word, start the Store copy and wait 30 s. Keep "Bring my settings and word lists" selected and choose "Remove the GitHub copy". After the restart change one setting. In Installed apps uninstall "Navpaky" (the GitHub copy) with its keep-data choice.
-  Expected: the window names the per-user copy; the Store copy restarts once with one tray icon and the GitHub copy's settings and the invented Word; the later change keeps the rest; Windows runs the GitHub copy's own uninstaller.
+- [ ] **Conflict with a GitHub install (7.4).** With a per-user GitHub install holding an invented Protected Word, start the Store copy and wait 30 s. Keep "Bring my settings, word lists and statistics" selected and choose "Remove the GitHub copy". After the restart change one setting. In Installed apps uninstall "Navpaky" (the GitHub copy) with its keep-data choice.
+  Expected: the window names the per-user copy; the Store copy restarts once with one tray icon and the GitHub copy's settings, the invented Word and its statistics days; the later change keeps the rest; Windows runs the GitHub copy's own uninstaller.
   Observed:
 - [ ] **Second launch across channels (7.5).** With both copies installed, start the GitHub copy, then the Store copy; quit both, then start them in the other order.
   Expected: the second one says two installed copies are present and exits; one tray icon remains each time. On its next start the GitHub copy shows its Store-copy notice once.
@@ -659,4 +659,15 @@ Written against `9ab1e14`. Each step needs an installed Navpaky running and a lo
   Observed:
 - [ ] **Not running.** Quit Navpaky, lock the root and run the wizard.
   Expected: the install fails; the page says nothing about Navpaky being started; no Navpaky starts.
+  Observed:
+
+## close-release-followups
+
+Written against the `change/close-release-followups` branch. These need the Store-signed `Navpaky.msix`, as the `add-store-package` checks above do. Use only invented Words.
+
+- [ ] **Statistics come over (2.4, "Import succeeds").** Use a per-user GitHub install with statistics on, typed with on at least two earlier days. Copy the GitHub copy's `%LOCALAPPDATA%\Navpaky\stats.json` aside, then do check 7.4.
+  Expected: after the restart the Store copy's `%LOCALAPPDATA%\Packages\<package family>\LocalState\stats.json` holds each of those dated entries with the same counters as the copy set aside; the GitHub copy's `stats.json` is byte-identical to it.
+  Observed:
+- [ ] **Days both copies counted (2.4, "Days both copies counted").** Keep the GitHub copy installed throughout. In the Store copy type a few invented Words today and choose "Not now"; quit it, and type in the GitHub copy today too. Quit the GitHub copy, delete `store-conflict.txt` from the Store copy's `LocalState`, start the Store copy and import; on the Windows page close it without uninstalling. Quit the Store copy that restarted, copy its `LocalState\stats.json` aside, delete `store-conflict.txt` again, start the Store copy and import once more.
+  Expected: in the Store copy's `stats.json` today's entry keeps the Store copy's counters, the earlier dated entries equal the GitHub copy's, and after the second import the file's entries equal the copy set aside, as long as nothing was typed in between.
   Observed:

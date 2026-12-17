@@ -9,7 +9,7 @@ namespace Navpaky.Setup {
     [STAThread]
     public static int Main(string[] args) {
       if (MachineSetup.Parse(args) is { } request) {
-        return RunMachineSetup(request.Attempt, request.SignIn);
+        return RunMachineSetup(request.Attempt, request.SignIn, request.StoreLookupFailure);
       }
 
       var app = new App();
@@ -17,7 +17,7 @@ namespace Navpaky.Setup {
       return app.Run();
     }
 
-    private static int RunMachineSetup(Guid attempt, bool? signIn) {
+    private static int RunMachineSetup(Guid attempt, bool? signIn, int? storeLookupFailure) {
       var setup = new MachineSetup(
           Environment.IsPrivilegedProcess,
           SetupPayload.Prepare,
@@ -28,7 +28,7 @@ namespace Navpaky.Setup {
           Path.GetTempPath()) {
         IsRegistered = () => MachineInstall.ForThisPc().IsRegistered(MachineInstall.MachineRoot),
       };
-      return setup.RunAsync(attempt, signIn).GetAwaiter().GetResult();
+      return setup.RunAsync(attempt, signIn, storeLookupFailure).GetAwaiter().GetResult();
     }
   }
 }
