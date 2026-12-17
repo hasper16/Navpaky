@@ -555,7 +555,7 @@ With "Keep my settings and word lists" selected, the wizard SHALL copy the Store
 - **THEN** the wizard puts the backup back first, then copies only the files it doesn't hold; when the backup can't be put back, it copies nothing and says the settings weren't kept
 
 ### Requirement: Store copy check limits
-Updates applied by an installed GitHub copy SHALL NOT look for the Store copy. When the wizard's check fails, the wizard SHALL install as before and record the error code in its log.
+Updates applied by an installed GitHub copy SHALL NOT look for the Store copy. When the wizard's check fails, the wizard SHALL install as before and record the error code in its log. For an all-users install or update, that log is the elevated step's log of the attempt; during an all-users update, which doesn't look again, the code of the wizard's own check SHALL be recorded there.
 
 #### Scenario: Update of a GitHub copy
 - **WHEN** an installed GitHub copy applies an update while the user also has the Store copy
@@ -564,6 +564,10 @@ Updates applied by an installed GitHub copy SHALL NOT look for the Store copy. W
 #### Scenario: Check fails
 - **WHEN** Windows returns an error while the wizard looks for the Store copy
 - **THEN** the wizard installs as usual and its log has the error code
+
+#### Scenario: Check fails before an all-users update
+- **WHEN** Windows returns an error while the wizard looks for the Store copy, and the user then updates the older all-users install
+- **THEN** the update runs as usual and the elevated step's log of that attempt has the error code
 
 ### Requirement: Navpaky runs again after a failed install
 When an install or update fails after the run stopped this user's Navpaky of the target install, the wizard SHALL start it again from its `current\Navpaky.App.exe`, unelevated, as this user, and the failure page SHALL say so. It counts as stopped when it ran in this session just before the run and not after it (design decision). If it can't start it, the page SHALL say how to start it. While the setup may still run or kept data isn't back, it SHALL start nothing and add nothing to that page.
