@@ -198,15 +198,19 @@ namespace Navpaky.Setup.Install {
         }
 
         if (payload is { } file) {
-          // The folder wizard's own setup stays: only a copy made for this attempt goes.
-          if (file.IsCopy) {
-            TryDelete(() => File.Delete(file.Path));
-          }
-
-          // Fails when the setup left its log, which the failure message names.
-          TryDelete(() => Directory.Delete(work));
+          DeleteWork(file, work);
         }
       }
+    }
+
+    private static void DeleteWork(SetupFile payload, string work) {
+      // The folder wizard's own setup stays: only a copy made for this attempt goes.
+      if (payload.IsCopy) {
+        TryDelete(() => File.Delete(payload.Path));
+      }
+
+      // Fails when the setup left its log, which the failure message names.
+      TryDelete(() => Directory.Delete(work));
     }
 
     private static void TryDelete(Action delete) {
