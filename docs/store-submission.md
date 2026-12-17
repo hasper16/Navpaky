@@ -1,6 +1,6 @@
 # Submitting Navpaky to the Microsoft Store
 
-Navpaky's second channel beside GitHub Releases (`add-store-package`). The release workflow builds `Navpaky.msix`, unsigned; the Store signs it when the owner submits it. Nothing in the workflow talks to Partner Center: every step below is the owner's.
+Navpaky's second channel beside GitHub Releases (`add-store-package`). The release workflow builds `Navpaky.msix`, unsigned; the Store signs it when the owner submits it. Nothing in the workflow talks to Partner Center: every step below is the owner's. Steps 1–3 are done (2026-12-17).
 
 ## Owner steps
 
@@ -26,6 +26,6 @@ Navpaky's second channel beside GitHub Releases (`add-store-package`). The relea
 
 ## What the package is
 
-- Built by [`tools/store/New-StorePackage.ps1`](../tools/store/New-StorePackage.ps1) from the release's Store publish (`Navpaky.App` built with `-p:StoreBuild=true`, the only build with the Windows SDK projection), with the manifest [`packaging/store/AppxManifest.template.xml`](../packaging/store/AppxManifest.template.xml) and the logos in `packaging/store/Assets` (rendered by `docs/design/icons/tools/build_icons.py`). GitHub copies and the install wizard recognise the Store copy by the package family name derived from `identity.json`, which every build embeds, so fill it before the first submission.
+- Built by [`tools/store/New-StorePackage.ps1`](../tools/store/New-StorePackage.ps1) from the release's Store publish (`Navpaky.App` built with `-p:StoreBuild=true`, the only build with the Windows SDK projection), with the manifest [`packaging/store/AppxManifest.template.xml`](../packaging/store/AppxManifest.template.xml) and the logos in `packaging/store/Assets` (rendered by `docs/design/icons/tools/build_icons.py`). GitHub copies and the install wizard recognise the Store copy by the package family name derived from `identity.json`, which every build embeds, so it must keep the values Partner Center shows.
 - Version `x.y.z.0`; full trust at medium integrity (`runFullTrust` is its only capability); a startup task `NavpakyStartup` for launch at sign-in, declared off in the manifest; Welcome's launch-at-sign-in choice, on by default, turns it on at first launch, and the user can turn it off in Settings or Task Manager.
 - The Store copy updates through the Store: it has no "Check for updates" item, and its data lives in its package folder (`%LOCALAPPDATA%\Packages\<package family>\RoamingState` and `LocalState`), which Windows deletes with it.

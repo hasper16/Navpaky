@@ -59,7 +59,8 @@ namespace Navpaky.Win32.Store {
 
     // appmodel.h has no all-users lookup; Get-AppxPackage -AllUsers is the documented route
     // without the projection. The name goes into a command line, so only the package name's
-    // own characters are allowed.
+    // own characters are allowed. The wizard runs it elevated, so only Windows' own modules count:
+    // PowerShell searches the user's Documents first, which unelevated programs can write to.
     internal static StorePackageLookup ForAllUsers(
         StoreIdentity identity, Func<string, AllUsersQueryResult> query) {
       if (identity.IsEmpty) {
@@ -71,7 +72,8 @@ namespace Navpaky.Win32.Store {
       }
 
       AllUsersQueryResult result = query(
-          $"(Get-AppxPackage -AllUsers -Name '{identity.Name}').PackageFamilyName");
+          @"$env:PSModulePath = ""$PSHOME\Modules""; "
+          + $"(Get-AppxPackage -AllUsers -Name '{identity.Name}').PackageFamilyName");
       if (result.ExitCode != 0) {
         return new StorePackageLookup.Failed(result.ExitCode);
       }

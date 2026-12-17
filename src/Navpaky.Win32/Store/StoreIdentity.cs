@@ -8,7 +8,7 @@ using Windows.Win32.Storage.Packaging.Appx;
 namespace Navpaky.Win32.Store {
   /// <summary>
   /// The Store package's name and publisher from <c>packaging/store/identity.json</c>, built into
-  /// every build; both are empty until the owner has them (add-store-package D4).
+  /// every build (add-store-package D4).
   /// </summary>
   /// <param name="Name">The package name.</param>
   /// <param name="Publisher">The package publisher.</param>
@@ -18,7 +18,7 @@ namespace Navpaky.Win32.Store {
       Justification = "PackageFamilyNameFromId reads PACKAGE_ID's strings through pointers.")]
   public sealed unsafe record StoreIdentity(string Name, string Publisher) {
     /// <summary>
-    /// Gets a value indicating whether the owner hasn't filled the values yet.
+    /// Gets a value indicating whether a value is missing.
     /// </summary>
     public bool IsEmpty => string.IsNullOrWhiteSpace(Name) || string.IsNullOrWhiteSpace(Publisher);
 

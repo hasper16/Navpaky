@@ -634,12 +634,12 @@ Written against the `change/add-store-package` branch, merged to `main` as `f613
 
 These come before the desktop checks above and need no package beyond a built `Navpaky.msix`. Follow `docs/store-submission.md`.
 
-- [ ] **Partner Center account and name (8.1).** Create the developer account and reserve the name "Navpaky".
+- [x] **Partner Center account and name (8.1).** Create the developer account and reserve the name "Navpaky".
   Expected: Partner Center shows the reservation.
-  Observed:
-- [ ] **Package identity (8.2).** Copy `Identity/Name`, `Identity/Publisher` and `PublisherDisplayName` into `packaging/store/identity.json`, then run a dry-run release.
+  Observed: name reserved; Partner Center shows its product identity (2026-12-17).
+- [x] **Package identity (8.2).** Copy `Identity/Name`, `Identity/Publisher` and `PublisherDisplayName` into `packaging/store/identity.json`, then run a dry-run release.
   Expected: the dry run builds `Navpaky.msix`.
-  Observed:
+  Observed: [dry run 1.0.0](https://github.com/hasper16/Navpaky/actions/runs/50155367903) at `f402f80` built `Navpaky.msix`, version 1.0.0.0 (artifact `store-1.0.0`).
 - [ ] **Submission (8.3).** Submit `Navpaky.msix` with the privacy policy URL, the listing text and the `runFullTrust` certification note.
   Expected: the certification result arrives; the private listing gives the signed package for the steps above.
   Observed:
