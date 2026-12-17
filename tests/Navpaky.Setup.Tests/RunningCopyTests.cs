@@ -66,6 +66,18 @@ namespace Navpaky.Setup.Tests {
       Assert.False(copy.Start(_root));
     }
 
+    // The real listing: no Navpaky runs from a fresh temporary folder.
+    [Fact]
+    public void NoNavpakyRunsFromAFreshFolder() {
+      Assert.False(new RunningCopy().Runs(_root));
+    }
+
+    // The real start of a file that is no program fails without starting anything.
+    [Fact]
+    public void AnAppThatIsNoProgramReportsFalse() {
+      Assert.False(new RunningCopy().Start(_root));
+    }
+
     private RunningCopy Copy(params (int Session, string Path)[] processes) {
       return new RunningCopy {
         Elevated = false,
