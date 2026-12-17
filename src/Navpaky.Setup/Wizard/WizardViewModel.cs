@@ -434,11 +434,21 @@ namespace Navpaky.Setup.Wizard {
       }
 
       Settle(choices, outcome);
-      if (ran && _outcome is not (SetupOutcome.Succeeded or SetupOutcome.MayStillRun
-          or SetupOutcome.DataNotRestored) && !_copy.Runs(root)) {
-        RestartNote = _copy.Start(root) ? "InstallRestarted" : "InstallNotRestarted";
-        Changed();
+      if (ran) {
+        StartAgainIfStopped(root);
       }
+    }
+
+    // Design D2 of fix-failed-install-restart: only after a failure that leaves no setup running
+    // and the data in place.
+    private void StartAgainIfStopped(string root) {
+      if (_outcome is SetupOutcome.Succeeded or SetupOutcome.MayStillRun
+          or SetupOutcome.DataNotRestored || _copy.Runs(root)) {
+        return;
+      }
+
+      RestartNote = _copy.Start(root) ? "InstallRestarted" : "InstallNotRestarted";
+      Changed();
     }
 
     // Design D4: the Start-fresh backup goes only after a confirmed install and comes back after
