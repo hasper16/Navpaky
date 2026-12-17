@@ -23,8 +23,10 @@ namespace Navpaky.Win32.Tests {
       }
 
       Assert.SkipWhen(output.Opens == 0, "No audio output device.");
-      long before = output.BuffersQueued;
+
+      // The clock starts first, so no buffer is counted outside the time it is measured against.
       var open = Stopwatch.StartNew();
+      long before = output.BuffersQueued;
       output.Play(new short[_sampleRate / 10]);
       await Task.Delay(1000, token);
       output.Close();

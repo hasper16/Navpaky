@@ -665,9 +665,9 @@ Written against `9ab1e14`. Each step needs an installed Navpaky running and a lo
 
 Written against the `change/close-release-followups` branch. These need the Store-signed `Navpaky.msix`, as the `add-store-package` checks above do. Use only invented Words.
 
-- [ ] **Statistics come over (2.4, "Import succeeds").** Use a per-user GitHub install with statistics on, typed with on at least two earlier days. Note the Statistics window's per-day numbers, then do check 7.4.
-  Expected: after the restart the Store copy's Statistics window shows the same numbers for those days; the GitHub copy's `%LOCALAPPDATA%\Navpaky\stats.json` is unchanged.
+- [ ] **Statistics come over (2.4, "Import succeeds").** Use a per-user GitHub install with statistics on, typed with on at least two earlier days. Copy the GitHub copy's `%LOCALAPPDATA%\Navpaky\stats.json` aside, then do check 7.4.
+  Expected: after the restart the Store copy's `%LOCALAPPDATA%\Packages\<package family>\LocalState\stats.json` holds each of those dated entries with the same counters as the copy set aside; the GitHub copy's `stats.json` is byte-identical to it.
   Observed:
-- [ ] **Days both copies counted (2.4, "Days both copies counted").** In the Store copy type a few invented Words today, choose "Not now", and type in the GitHub copy today too. Then import from the Store copy, and later import again.
-  Expected: today keeps the Store copy's numbers, the earlier days come from the GitHub copy, and the second import changes no number.
+- [ ] **Days both copies counted (2.4, "Days both copies counted").** Keep the GitHub copy installed throughout. In the Store copy type a few invented Words today and choose "Not now"; quit it, and type in the GitHub copy today too. Quit the GitHub copy, delete `store-conflict.txt` from the Store copy's `LocalState`, start the Store copy and import; on the Windows page close it without uninstalling. Copy the Store copy's `LocalState\stats.json` aside, delete `store-conflict.txt` again, start the Store copy and import once more.
+  Expected: in the Store copy's `stats.json` today's entry keeps the Store copy's counters, the earlier dated entries equal the GitHub copy's, and after the second import the file's entries equal the copy set aside, as long as nothing was typed in between.
   Observed:
