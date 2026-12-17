@@ -381,6 +381,9 @@ namespace Navpaky.App {
         _trayTimer?.Stop();
         _updates?.Dispose();
         _executableWatch?.Dispose();
+
+        // It watches for the all-users close request for the app's whole life, so a using in
+        // StartCloseForUpdate would dispose it right after Start().
         _closeForUpdate?.Dispose();
         _foregroundApps?.Dispose();
         if (!_removingData) {
