@@ -177,14 +177,7 @@ namespace Navpaky.Setup.Install {
           return NotOlderExitCode;
         }
 
-        using ISetupProcess setup = _launcher.Start(
-            payload.Value.Path,
-            ["--silent", "--log", LogOf(_tempRoot, attempt), "--installto", _machineRoot]);
-        if (!await setup.WaitForExitAsync(Timeout).ConfigureAwait(false)) {
-          return await Stop(setup).ConfigureAwait(false);
-        }
-
-        return setup.ExitCode == 0 ? Register(signInForAll) : 1;
+        return await RunSetupAsync(payload.Value, attempt, signInForAll).ConfigureAwait(false);
       } catch (Exception e) when (e is IOException or UnauthorizedAccessException
           or Win32Exception or System.Security.SecurityException
           or System.Runtime.InteropServices.COMException) {
@@ -256,6 +249,17 @@ namespace Navpaky.Setup.Install {
       }
 
       return await setup.WaitForExitAsync(KillWait).ConfigureAwait(false) ? 1 : MayStillRunExitCode;
+    }
+
+    private async Task<int> RunSetupAsync(SetupFile payload, Guid attempt, bool? signInForAll) {
+      using ISetupProcess setup = _launcher.Start(
+          payload.Path,
+          ["--silent", "--log", LogOf(_tempRoot, attempt), "--installto", _machineRoot]);
+      if (!await setup.WaitForExitAsync(Timeout).ConfigureAwait(false)) {
+        return await Stop(setup).ConfigureAwait(false);
+      }
+
+      return setup.ExitCode == 0 ? Register(signInForAll) : 1;
     }
 
     // An update keeps the all-users install that is already there, so it doesn't look; the
