@@ -48,6 +48,45 @@ namespace Navpaky.Setup.Tests {
       Assert.True(File.Exists(Path.Join(_settings, "words.json")));
     }
 
+    // Spec "Interrupted copy": a final name that is created and then filled can be left partial.
+    [Fact]
+    public async Task AFileGetsItsFinalNameOnlyOnceItIsWhole() {
+      await File.WriteAllTextAsync(
+          Path.Join(_store, "settings.json"), "{}", TestContext.Current.CancellationToken);
+      Directory.CreateDirectory(_settings);
+      var appeared = new TaskCompletionSource<WatcherChangeTypes>();
+      using var watcher = new FileSystemWatcher(_settings, "settings.json");
+      watcher.Created += (_, e) => appeared.TrySetResult(e.ChangeType);
+      watcher.Renamed += (_, e) => appeared.TrySetResult(e.ChangeType);
+      watcher.EnableRaisingEvents = true;
+
+      StoreSettingsKeep.Copy(_store, _settings);
+
+      WatcherChangeTypes how = await appeared.Task.WaitAsync(
+          TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+      Assert.Equal(WatcherChangeTypes.Renamed, how);
+    }
+
+    [Fact]
+    public void ARetryAfterACopyCutShortCopiesTheWholeFile() {
+      string source = Path.Join(_store, "words.json");
+      byte[] words = new byte[1_000_000];
+      words.AsSpan().Fill((byte)' ');
+      File.WriteAllBytes(source, words);
+      using (FileStream locked = new(source, FileMode.Open, FileAccess.Read, FileShare.Read)) {
+        locked.Lock(words.Length - 1, 1);
+        Assert.Throws<IOException>(() => StoreSettingsKeep.Copy(_store, _settings));
+        locked.Unlock(words.Length - 1, 1);
+      }
+
+      Assert.False(File.Exists(Path.Join(_settings, "words.json")));
+      File.WriteAllText(Path.Join(_settings, "words.json.tmp"), "{\"part");
+
+      Assert.Empty(StoreSettingsKeep.Copy(_store, _settings));
+      Assert.Equal(words, File.ReadAllBytes(Path.Join(_settings, "words.json")));
+      Assert.Single(Directory.GetFiles(_settings));
+    }
+
     [Fact]
     public void MissingSourceFilesAreNotAnError() {
       IReadOnlyList<string> notCopied = StoreSettingsKeep.Copy(_store, _settings);
