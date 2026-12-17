@@ -643,3 +643,20 @@ These come before the desktop checks above and need no package beyond a built `N
 - [ ] **Submission (8.3).** Submit `Navpaky.msix` with the privacy policy URL, the listing text and the `runFullTrust` certification note.
   Expected: the certification result arrives; the private listing gives the signed package for the steps above.
   Observed:
+
+## fix-failed-install-restart
+
+Written against `9ab1e14`. Each step needs an installed Navpaky running and a lock on its install root that outlasts Velopack's setup tries, for example a second program holding the root folder open without delete sharing (a PowerShell `[IO.File]::Open` on a file inside the root is not enough: the setup renames the root itself). Release the lock after each step.
+
+- [ ] **Just for me, unelevated.** With the per-user install running, lock `%LOCALAPPDATA%\navpaky-app` and run `NavpakySetup.exe` over it.
+  Expected: the install fails; the failure page says that Navpaky was started again and offers Retry; one Navpaky tray icon is back. After releasing the lock, Retry installs and Done appears.
+  Observed:
+- [ ] **Just for me, Run as administrator.** Repeat the step above with `NavpakySetup.exe` started through "Run as administrator".
+  Expected: the failure page says that Navpaky was closed and could not be started again; no Navpaky runs; Task Manager shows no elevated Navpaky.
+  Observed:
+- [ ] **All users.** With the all-users install running for this user and for a second signed-in user, lock the all-users root and run the all-users install from an unelevated wizard.
+  Expected: the failure page says that Navpaky was started again; this user's Navpaky runs unelevated as this user (Task Manager, Details, "User name" and "Elevated" columns); the second user's Navpaky stays closed until that user starts it or signs in again.
+  Observed:
+- [ ] **Not running.** Quit Navpaky, lock the root and run the wizard.
+  Expected: the install fails; the page says nothing about Navpaky being started; no Navpaky starts.
+  Observed:

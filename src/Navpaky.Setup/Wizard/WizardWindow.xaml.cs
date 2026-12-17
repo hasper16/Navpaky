@@ -219,6 +219,8 @@ namespace Navpaky.Setup.Wizard {
       Progress.Visibility = Shown(!_model.Failed);
       FailureText.Text = Text(_model.FailureText);
       FailureText.Visibility = Shown(_model.Failed);
+      RestartText.Text = _model.RestartNote is { } note ? Text(note) : string.Empty;
+      RestartText.Visibility = Shown(_model.RestartNote is not null);
       LogText.Text = _model.LogPath is { } log ? Text("InstallLog", log) : string.Empty;
       LogText.Visibility = Shown(_model.Failed && _model.HasLog);
     }

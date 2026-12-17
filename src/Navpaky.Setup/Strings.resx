@@ -268,6 +268,12 @@
   <data name="InstallMayStillRun" xml:space="preserve">
     <value>The setup did not stop and may still be running. Close the wizard and try again later.</value>
   </data>
+  <data name="InstallRestarted" xml:space="preserve">
+    <value>Navpaky was started again.</value>
+  </data>
+  <data name="InstallNotRestarted" xml:space="preserve">
+    <value>Navpaky was closed for the install and could not be started again. Start it from the Start menu.</value>
+  </data>
   <data name="InstallLog" xml:space="preserve">
     <value>Details: {0}</value>
   </data>

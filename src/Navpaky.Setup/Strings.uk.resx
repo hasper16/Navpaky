@@ -268,6 +268,12 @@
   <data name="InstallMayStillRun" xml:space="preserve">
     <value>Встановлювач не зупинився й може ще працювати. Закрийте майстер і спробуйте пізніше.</value>
   </data>
+  <data name="InstallRestarted" xml:space="preserve">
+    <value>Navpaky запущено знову.</value>
+  </data>
+  <data name="InstallNotRestarted" xml:space="preserve">
+    <value>Navpaky закрито для встановлення, і запустити його знову не вдалося. Запустіть його з меню «Пуск».</value>
+  </data>
   <data name="InstallLog" xml:space="preserve">
     <value>Подробиці: {0}</value>
   </data>

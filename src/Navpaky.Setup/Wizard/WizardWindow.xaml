@@ -252,6 +252,7 @@
                      AutomationProperties.LiveSetting="Polite" />
           <ProgressBar x:Name="Progress" IsIndeterminate="True" Height="4" />
           <TextBlock x:Name="FailureText" Style="{StaticResource Problem}" Margin="0,14,0,0" />
+          <TextBlock x:Name="RestartText" Style="{StaticResource PageHint}" Margin="0,8,0,0" />
           <TextBlock x:Name="LogText"
                      Margin="0,8,0,0"
                      FontSize="12.5"

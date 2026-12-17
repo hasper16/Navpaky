@@ -42,6 +42,7 @@ namespace Navpaky.Setup.Tests {
     private readonly string _root = Directory.CreateTempSubdirectory("navpaky-window").FullName;
     private readonly DataFolderPair _data;
     private readonly List<string> _logs = [];
+    private readonly List<(int Session, string Path)> _processes = [];
     private SetupOutcome _outcome = SetupOutcome.Succeeded;
 
     public WizardWindowTests() {
@@ -114,6 +115,25 @@ namespace Navpaky.Setup.Tests {
 
           Assert.Equal(["Retry", "CloseWizard"], Buttons(window));
           Assert.Equal(Visibility.Visible, window.LogText.Visibility);
+          Assert.Equal(Visibility.Collapsed, window.RestartText.Visibility);
+        } finally {
+          window.Close();
+        }
+      });
+    }
+
+    // Design D2 of fix-failed-install-restart: the stopped copy has no app to start here.
+    [Fact]
+    public void AFailedInstallThatStoppedNavpakySaysItIsNotBack() {
+      _outcome = SetupOutcome.Failed;
+      Sta.Run(() => {
+        (WizardWindow window, WizardViewModel model) = Open(kept: null);
+        _processes.Add((1, Path.Join(model.Folder.Folder, "current", "Navpaky.App.exe")));
+        try {
+          Walk(model, WizardPage.Installing);
+
+          Assert.Equal(Visibility.Visible, window.RestartText.Visibility);
+          Assert.Equal(Localizer.Instance["InstallNotRestarted"], window.RestartText.Text);
         } finally {
           window.Close();
         }
@@ -473,13 +493,15 @@ namespace Navpaky.Setup.Tests {
           kept,
           folders,
           (_, _, log, _) => {
-            // As a setup that ran: it leaves its log; Dispose deletes it.
+            // As a setup that ran: it stopped Navpaky and leaves its log; Dispose deletes it.
+            _processes.Clear();
             File.WriteAllText(log, string.Empty);
             _logs.Add(log);
             return Task.FromResult(_outcome);
           },
           _ => { },
-          new StartMenuShortcut(Path.Join(_root, "Navpaky.lnk")));
+          new StartMenuShortcut(Path.Join(_root, "Navpaky.lnk")),
+          new RunningCopy { Processes = () => _processes, Session = 1 });
       var window = new WizardWindow(model) {
         WindowStartupLocation = WindowStartupLocation.Manual,
         Left = -20_000,

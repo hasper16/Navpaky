@@ -21,6 +21,7 @@ namespace Navpaky.Setup.Tests {
     private readonly List<bool> _ranForAllUsers = [];
     private readonly List<InstallMode> _ranModes = [];
     private readonly List<string> _started = [];
+    private readonly FakeCopy _copy = new();
     private readonly string _defaultFolder;
     private readonly string _machineFolder;
     private readonly string _ownInstall;
@@ -631,6 +632,106 @@ namespace Navpaky.Setup.Tests {
       Assert.False(model.CanGoBack);
     }
 
+    // Design D1 and D2 of fix-failed-install-restart.
+    [Fact]
+    public async Task ANavpakyTheFailedRunStoppedRunsAgain() {
+      _outcome = SetupOutcome.Failed;
+      _copy.Running = true;
+      WizardViewModel model = Wizard(hook: _ => _copy.Running = false);
+      await ToPage(model, WizardPage.Options);
+
+      await model.Next();
+
+      Assert.Equal([_defaultFolder], _copy.Started);
+      Assert.Equal("InstallRestarted", model.RestartNote);
+      Assert.True(model.CanRetry);
+    }
+
+    [Fact]
+    public async Task ANavpakyThatCannotStartAgainIsNamedOnThePage() {
+      _outcome = SetupOutcome.Failed;
+      _copy.Running = true;
+      _copy.StartWorks = false;
+      WizardViewModel model = Wizard(hook: _ => _copy.Running = false);
+      await ToPage(model, WizardPage.Options);
+
+      await model.Next();
+
+      Assert.Single(_copy.Started);
+      Assert.False(_copy.Running);
+      Assert.Equal("InstallNotRestarted", model.RestartNote);
+    }
+
+    [Fact]
+    public async Task ANavpakyThatDidNotRunIsNotStarted() {
+      _outcome = SetupOutcome.Failed;
+      WizardViewModel model = Wizard();
+      await ToPage(model, WizardPage.Options);
+
+      await model.Next();
+
+      Assert.Empty(_copy.Started);
+      Assert.Null(model.RestartNote);
+    }
+
+    [Fact]
+    public async Task ANavpakyThatStillRunsIsNotStartedAgain() {
+      _outcome = SetupOutcome.StillRunning;
+      _copy.Running = true;
+      WizardViewModel model = Wizard();
+      await ToPage(model, WizardPage.Options);
+
+      await model.Next();
+
+      Assert.Empty(_copy.Started);
+      Assert.Null(model.RestartNote);
+    }
+
+    [Theory]
+    [InlineData(SetupOutcome.MayStillRun)]
+    [InlineData(SetupOutcome.DataNotRestored)]
+    [InlineData(SetupOutcome.Succeeded)]
+    public async Task NoStartAfterTheseOutcomes(object outcome) {
+      _outcome = (SetupOutcome)outcome;
+      _copy.Running = true;
+      WizardViewModel model = Wizard(hook: _ => _copy.Running = false);
+      await ToPage(model, WizardPage.Options);
+
+      await model.Next();
+
+      Assert.Empty(_copy.Started);
+      Assert.Null(model.RestartNote);
+    }
+
+    [Fact]
+    public async Task AFailedAllUsersInstallStartsTheAllUsersCopyAgain() {
+      _outcome = SetupOutcome.Failed;
+      _copy.Running = true;
+      WizardViewModel model = Wizard(hook: _ => _copy.Running = false);
+      await ToPage(model, WizardPage.Folder);
+      model.ForAllUsers = true;
+
+      await ToPage(model, WizardPage.Installing);
+
+      Assert.Equal([_machineFolder], _copy.Started);
+    }
+
+    [Fact]
+    public async Task ARetryForgetsTheEarlierNote() {
+      _outcome = SetupOutcome.Failed;
+      _copy.Running = true;
+      bool stops = true;
+      WizardViewModel model = Wizard(hook: _ => _copy.Running = !stops);
+      await ToPage(model, WizardPage.Options);
+      await model.Next();
+      stops = false;
+
+      await model.Retry();
+
+      Assert.Single(_copy.Started);
+      Assert.Null(model.RestartNote);
+    }
+
     [Fact]
     public async Task AFailureOffersRetryAndCloseAndKeepsTheLog() {
       _outcome = SetupOutcome.Failed;
@@ -963,6 +1064,7 @@ namespace Navpaky.Setup.Tests {
           },
           _started.Add,
           shortcut ?? new FakeShortcut(string.Empty),
+          _copy,
           storeLookupFailure);
     }
 
@@ -971,6 +1073,25 @@ namespace Navpaky.Setup.Tests {
       _folders.Install(_ownInstall);
       _folders.Install(_machineFolder);
       return Wizard(kept, _ownInstall, updatesAllUsers: true, shortcut: shortcut);
+    }
+
+    // This user's Navpaky of the install; Start makes it run when StartWorks.
+    private sealed class FakeCopy : IRunningCopy {
+      public bool Running { get; set; }
+
+      public bool StartWorks { get; set; } = true;
+
+      public List<string> Started { get; } = [];
+
+      public bool Runs(string root) {
+        return Running;
+      }
+
+      public bool Start(string root) {
+        Started.Add(root);
+        Running = StartWorks;
+        return StartWorks;
+      }
     }
 
     // The user's Start-menu shortcut; the setup run replaces it unless KeepsIt.

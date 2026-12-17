@@ -15,6 +15,7 @@ namespace Navpaky.Setup.Wizard {
     private readonly RunSetup _runSetup;
     private readonly Action<string> _startApp;
     private readonly IOwnShortcut _shortcut;
+    private readonly IRunningCopy _copy;
     private readonly int? _storeLookupFailure;
     private readonly IReadOnlyList<WizardPage> _pages;
     private readonly IReadOnlyList<WizardPage> _updatePages;
@@ -43,6 +44,7 @@ namespace Navpaky.Setup.Wizard {
         RunSetup runSetup,
         Action<string> startApp,
         IOwnShortcut shortcut,
+        IRunningCopy copy,
         int? storeLookupFailure = null) {
       Kept = kept;
       _storeLookupFailure = storeLookupFailure;
@@ -50,6 +52,7 @@ namespace Navpaky.Setup.Wizard {
       _runSetup = runSetup;
       _startApp = startApp;
       _shortcut = shortcut;
+      _copy = copy;
       _pages = kept is null
           ? [WizardPage.Language, WizardPage.Licence, WizardPage.Folder, WizardPage.Options,
               WizardPage.Installing, WizardPage.Done]
@@ -282,6 +285,10 @@ namespace Navpaky.Setup.Wizard {
       _ => "InstallFailed",
     };
 
+    // Whether the Navpaky the failed run stopped runs again (design D2 of
+    // fix-failed-install-restart); null when the run stopped none.
+    public string? RestartNote { get; private set; }
+
     public string? LogPath { get; private set; }
 
     // A declined UAC prompt runs no setup, so there may be no log to point at.
@@ -380,6 +387,7 @@ namespace Navpaky.Setup.Wizard {
           ? MachineSetup.LogOf(Path.GetTempPath(), attempt)
           : Path.Join(Path.GetTempPath(), $"NavpakySetup-{attempt:N}.log");
       _outcome = null;
+      RestartNote = null;
       _phase = SetupPhase.Copying;
       Show(WizardPage.Installing);
 
@@ -395,6 +403,8 @@ namespace Navpaky.Setup.Wizard {
       InstallMode mode = Mode;
       string? ownRoot = mode == InstallMode.AllUsersUpdate ? _folders.Existing?.Folder : null;
       bool hadShortcut = ownRoot is not null && _shortcut.Starts(ownRoot);
+      string root = Folder.Folder;
+      bool ran = _copy.Runs(root);
       SetupOutcome outcome;
       try {
         var progress = new Progress<SetupPhase>(phase => {
@@ -424,6 +434,21 @@ namespace Navpaky.Setup.Wizard {
       }
 
       Settle(choices, outcome);
+      if (ran) {
+        StartAgainIfStopped(root);
+      }
+    }
+
+    // Design D2 of fix-failed-install-restart: only after a failure that leaves no setup running
+    // and the data in place.
+    private void StartAgainIfStopped(string root) {
+      if (_outcome is SetupOutcome.Succeeded or SetupOutcome.MayStillRun
+          or SetupOutcome.DataNotRestored || _copy.Runs(root)) {
+        return;
+      }
+
+      RestartNote = _copy.Start(root) ? "InstallRestarted" : "InstallNotRestarted";
+      Changed();
     }
 
     // Design D4: the Start-fresh backup goes only after a confirmed install and comes back after

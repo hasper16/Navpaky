@@ -95,6 +95,7 @@ namespace Navpaky.Setup {
           new StartMenuShortcut(Path.Join(
               Environment.GetFolderPath(Environment.SpecialFolder.Programs),
               DesktopShortcut.FileName)),
+          new RunningCopy(),
           storeLookupFailure);
     }
 
