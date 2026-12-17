@@ -1967,7 +1967,7 @@ namespace Navpaky.App {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Bring my settings and word lists.
+        ///   Looks up a localized string similar to Bring my settings, word lists and statistics.
         /// </summary>
         public static string StoreConflictImport {
             get {
@@ -2044,6 +2044,15 @@ namespace Navpaky.App {
         public static string StoreImportSettingsNotBrought {
             get {
                 return ResourceManager.GetString("StoreImportSettingsNotBrought", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Your statistics from the GitHub copy couldn&apos;t be read, so Navpaky keeps its own..
+        /// </summary>
+        public static string StoreImportStatisticsNotBrought {
+            get {
+                return ResourceManager.GetString("StoreImportStatisticsNotBrought", resourceCulture);
             }
         }
         

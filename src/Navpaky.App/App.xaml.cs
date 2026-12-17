@@ -1066,9 +1066,11 @@ namespace Navpaky.App {
       StoreImport? import = null;
       if (imports) {
         string roaming = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-        import = StoreImport.Read(Path.Join(roaming, Product.Name));
+        string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        import = StoreImport.Read(Path.Join(roaming, Product.Name), Path.Join(local, Product.Name));
         Trace.WriteLine(
-            $"Store import: settings {import.SettingsResult}, word lists {import.WordsResult}");
+            $"Store import: settings {import.SettingsResult}, word lists {import.WordsResult}, "
+                + $"statistics {import.StatisticsResult}");
         if (StoreConflictTexts.NotImported(import) is { } problem) {
           await ShowQuietly(problem, Strings.StoreConflictTitle);
         }
@@ -1097,7 +1099,9 @@ namespace Navpaky.App {
 
       // A part that wasn't written keeps the GitHub copy; the offer comes again after the restart.
       IReadOnlyList<string> failed =
-          wordsSaved ? import.WriteTo(_data.Settings) : [Path.GetFileName(_wordsStore.FilePath)];
+          wordsSaved
+            ? import.WriteTo(_data.Settings, _localFolder)
+            : [Path.GetFileName(_wordsStore.FilePath)];
       if (failed.Count > 0) {
         await ShowQuietly(
             UiText.Format(Strings.StoreImportNotWritten, string.Join(", ", failed)),

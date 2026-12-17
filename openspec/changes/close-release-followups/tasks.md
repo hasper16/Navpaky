@@ -8,10 +8,10 @@
 
 ## 2. Statistics in the import (design D5)
 
-- [ ] 2.1 `StatsStore.Peek` returns the parsed counters or null, and leaves an unreadable file where it is; failing tests first in `tests/Navpaky.Core.Tests/Statistics/StatsStoreTests.cs`; verify `dotnet test tests/Navpaky.Core.Tests` passes
-- [ ] 2.2 `StatsDocument.WithDaysFrom` keeps every own day and adds the other document's missing days, oldest first; failing tests first (overlap day keeps own counters; repeat merge equals one merge); verify `dotnet test tests/Navpaky.Core.Tests` passes
-- [ ] 2.3 `StoreImport` reads `stats.json` from the GitHub copy's local folder and merges it into the Store copy's local folder on write, on its own like the other files; `StoreConflictTexts` names invalid statistics; App passes both folders and logs the result code; English and Ukrainian strings, check box text "Bring my settings, word lists and statistics"; failing tests first in `tests/Navpaky.App.Tests/Updates/StoreImportTests.cs` (merge, invalid file left unchanged, failed write named, missing file imports nothing) and the translation completeness tests; verify `dotnet test tests/Navpaky.App.Tests` passes
-- [ ] 2.4 Update the by-hand check 7.4 in `docs/manual-tests/deferred-by-hand.md` to include statistics and add the case under `## close-release-followups`; verify the checklist names the scenarios "Import succeeds" and "Days both copies counted" (by-hand run deferred to `deferred-by-hand.md`)
+- [x] 2.1 `StatsStore.Peek` returns the parsed counters or null, and leaves an unreadable file where it is; failing tests first in `tests/Navpaky.Core.Tests/Statistics/StatsStoreTests.cs`; verify `dotnet test tests/Navpaky.Core.Tests` passes
+- [x] 2.2 `StatsDocument.WithDaysFrom` keeps every own day and adds the other document's missing days, oldest first; failing tests first (overlap day keeps own counters; repeat merge equals one merge); verify `dotnet test tests/Navpaky.Core.Tests` passes
+- [x] 2.3 `StoreImport` reads `stats.json` from the GitHub copy's local folder and merges it into the Store copy's local folder on write, on its own like the other files; `StoreConflictTexts` names invalid statistics; App passes both folders and logs the result code; English and Ukrainian strings, check box text "Bring my settings, word lists and statistics"; failing tests first in `tests/Navpaky.App.Tests/Updates/StoreImportTests.cs` (merge, invalid file left unchanged, failed write named, missing file imports nothing) and the translation completeness tests; verify `dotnet test tests/Navpaky.App.Tests` passes
+- [x] 2.4 Update the by-hand check 7.4 in `docs/manual-tests/deferred-by-hand.md` to include statistics and add the case under `## close-release-followups`; verify the checklist names the scenarios "Import succeeds" and "Days both copies counted" (by-hand run deferred to `deferred-by-hand.md`)
 
 ## 3. Lookup failure during an all-users update (design D6)
 
