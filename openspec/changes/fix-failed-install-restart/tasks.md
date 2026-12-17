@@ -2,7 +2,7 @@
 
 ## 1. Running copy (design D1, D2)
 
-- [ ] 1.1 Add `IRunningCopy` (`Runs(root)`, `Start(root)`) and `RunningCopy` in `src/Navpaky.Setup/Install/`: `Runs` lists `Navpaky.App` processes of this session under the root through `ProcessFacts.ImagePath`; `Start` starts `<root>\current\Navpaky.App.exe` and returns `false` without starting when elevated, when the file is missing or when starting throws; failing tests first in `tests/Navpaky.Setup.Tests/RunningCopyTests.cs` (elevated starts nothing, missing file starts nothing, path-under-root check, an empty root runs nothing); verify `dotnet test tests/Navpaky.Setup.Tests` passes
+- [x] 1.1 Add `IRunningCopy` (`Runs(root)`, `Start(root)`) and `RunningCopy` in `src/Navpaky.Setup/Install/`: `Runs` lists `Navpaky.App` processes of this session under the root through `ProcessFacts.ImagePath`; `Start` starts `<root>\current\Navpaky.App.exe` and returns `false` without starting when elevated, when the file is missing or when starting throws; failing tests first in `tests/Navpaky.Setup.Tests/RunningCopyTests.cs` (elevated starts nothing, missing file starts nothing, path-under-root check, an empty root runs nothing); verify `dotnet test tests/Navpaky.Setup.Tests` passes
 
 ## 2. Wizard starts it again (design D1, D2)
 

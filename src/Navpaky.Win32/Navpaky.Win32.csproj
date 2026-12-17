@@ -19,6 +19,8 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Navpaky.Win32.Tests" />
+    <!-- RunningCopy reads process paths the way OtherSessions does. -->
+    <InternalsVisibleTo Include="NavpakySetup" />
   </ItemGroup>
 
   <ItemGroup>
