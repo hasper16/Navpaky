@@ -14,16 +14,17 @@ namespace Navpaky.Core.Tests.Diagnostics {
     }
 
     [Fact]
-    public async Task IncidentsFromManyThreadsAreAllWrittenByDispose() {
+    public async Task IncidentsFromManyThreadsAreAllWrittenByStop() {
       var log = new IncidentLog(_root.FullName);
-      using (var queued = new QueuedIncidentLog(log, _ => { })) {
-        await Task.WhenAll(Enumerable.Range(0, 4).Select(thread => Task.Run(() => {
-          for (int i = 0; i < 25; i++) {
-            queued.Record(new Incident(_monday, IncidentType.HookReinstalled, []));
-          }
-        })));
-      }
+      using var queued = new QueuedIncidentLog(log, _ => { });
+      await Task.WhenAll(Enumerable.Range(0, 4).Select(thread => Task.Run(() => {
+        for (int i = 0; i < 25; i++) {
+          queued.Record(new Incident(_monday, IncidentType.HookReinstalled, []));
+        }
+      })));
 
+      // Dispose waits only 2 seconds, which a busy machine can exceed; the count is what's tested.
+      Assert.True(queued.TryStop(TimeSpan.FromMinutes(1)));
       Assert.Equal(100, log.Read().Count);
     }
 

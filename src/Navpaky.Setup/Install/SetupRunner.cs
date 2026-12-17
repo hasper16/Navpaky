@@ -41,6 +41,9 @@ namespace Navpaky.Setup.Install {
 
     public string Self { get; init; } = Environment.ProcessPath ?? string.Empty;
 
+    // The wizard's failed Store copy lookup, which an all-users update logs.
+    public int? StoreLookupFailure { get; init; }
+
     public async Task<SetupOutcome> RunAsync(
         InstallChoices choices,
         InstallMode mode,
@@ -191,7 +194,7 @@ namespace Navpaky.Setup.Install {
       }
 
       using ISetupProcess elevated = Elevated.Start(
-          Self, MachineSetup.UpdateArguments(choices.Attempt));
+          Self, MachineSetup.UpdateArguments(choices.Attempt, StoreLookupFailure));
       if (await WaitOrStop(elevated, logPath, progress).ConfigureAwait(false) is { } stopped) {
         return stopped;
       }

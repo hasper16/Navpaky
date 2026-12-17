@@ -1066,9 +1066,11 @@ namespace Navpaky.App {
       StoreImport? import = null;
       if (imports) {
         string roaming = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
-        import = StoreImport.Read(Path.Join(roaming, Product.Name));
+        string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        import = StoreImport.Read(Path.Join(roaming, Product.Name), Path.Join(local, Product.Name));
         Trace.WriteLine(
-            $"Store import: settings {import.SettingsResult}, word lists {import.WordsResult}");
+            $"Store import: settings {import.SettingsResult}, word lists {import.WordsResult}, "
+                + $"statistics {import.StatisticsResult}");
         if (StoreConflictTexts.NotImported(import) is { } problem) {
           await ShowQuietly(problem, Strings.StoreConflictTitle);
         }
@@ -1089,15 +1091,25 @@ namespace Navpaky.App {
 
       _removingData = true;
       _hub!.Changed -= OnSettingsChanged;
-      bool wordsSaved = StopWritersForRemoval(flushWords: !import.ImportsWords).WordsSaved;
+      (_, bool wordsSaved, bool statisticsSaved) =
+          StopWritersForRemoval(flushWords: !import.ImportsWords, saveStatistics: true);
       _settingsWindow?.Close();
       _welcomeWindow?.Close();
       _statisticsWindow?.Close();
       _exportWindow?.Close();
 
       // A part that wasn't written keeps the GitHub copy; the offer comes again after the restart.
+      List<string> unsaved = [];
+      if (!wordsSaved) {
+        unsaved.Add(Path.GetFileName(_wordsStore.FilePath));
+      }
+
+      if (!statisticsSaved) {
+        unsaved.Add(Path.GetFileName(_statsStore.FilePath));
+      }
+
       IReadOnlyList<string> failed =
-          wordsSaved ? import.WriteTo(_data.Settings) : [Path.GetFileName(_wordsStore.FilePath)];
+          unsaved.Count > 0 ? unsaved : import.WriteTo(_data.Settings, _localFolder);
       if (failed.Count > 0) {
         await ShowQuietly(
             UiText.Format(Strings.StoreImportNotWritten, string.Join(", ", failed)),
@@ -1600,7 +1612,8 @@ namespace Navpaky.App {
       }
     }
 
-    private (bool WritersStopped, bool WordsSaved) StopWritersForRemoval(bool flushWords = false) {
+    private (bool WritersStopped, bool WordsSaved, bool StatisticsSaved) StopWritersForRemoval(
+        bool flushWords = false, bool saveStatistics = false) {
       _trayTimer?.Stop();
       _statsTimer?.Stop();
       _updates?.Dispose();
@@ -1612,6 +1625,9 @@ namespace Navpaky.App {
       _freezeGuard?.Dispose();
       _freezeGuard = null;
       bool workerStopped = _worker is null || _worker.TryStop();
+
+      // After the worker, so the import merges its last counts too.
+      bool statisticsSaved = !saveStatistics || SaveStatistics();
       _worker = null;
 
       // After the worker, so its last change is saved too, and before the writer goes.
@@ -1625,7 +1641,7 @@ namespace Navpaky.App {
       _telemetry = null;
       _hub?.Dispose();
       _hub = null;
-      return (workerStopped && incidentsStopped, wordsSaved);
+      return (workerStopped && incidentsStopped, wordsSaved, statisticsSaved);
     }
   }
 }
