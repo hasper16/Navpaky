@@ -71,6 +71,10 @@ git config core.hooksPath .githooks
 
 Contributors and AI agents start with [AGENTS.md](AGENTS.md) and [GLOSSARY.md](GLOSSARY.md).
 
+## Security
+
+To report a vulnerability, see [SECURITY.md](SECURITY.md).
+
 ## Licence
 
 The code is licensed under GPL-3.0-or-later (see [LICENSE](LICENSE)). Language data (the Language
