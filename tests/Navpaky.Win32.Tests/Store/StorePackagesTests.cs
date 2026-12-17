@@ -33,8 +33,9 @@ namespace Navpaky.Win32.Tests.Store {
     }
 
     [Fact]
-    public void RepositoryIdentityIsEmbedded() {
-      Assert.NotNull(StoreIdentity.Embedded());
+    public void EmbeddedIdentityHasThePartnerCenterFamilyName() {
+      Assert.Equal(
+          "PavloYeremenko.Navpaky_pn14y1f2hmyeg", StoreIdentity.Embedded().FamilyName());
     }
 
     [Fact]

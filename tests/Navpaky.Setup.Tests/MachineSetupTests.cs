@@ -333,7 +333,11 @@ namespace Navpaky.Setup.Tests {
           Register,
           Close,
           _machine,
-          _temp) { IsRegistered = () => _isRegistered, CreateWorkFolder = PlainFolder };
+          _temp) {
+        IsRegistered = () => _isRegistered,
+        CreateWorkFolder = PlainFolder,
+        FindStoreCopy = () => new StorePackageLookup.None(),
+      };
 
       Assert.Equal(1, await setup.RunAsync(_attempt, signIn: true));
       Assert.Empty(_launcher.Runs);
@@ -351,7 +355,11 @@ namespace Navpaky.Setup.Tests {
           Register,
           Close,
           _machine,
-          _temp) { IsRegistered = () => _isRegistered, CreateWorkFolder = PlainFolder };
+          _temp) {
+        IsRegistered = () => _isRegistered,
+        CreateWorkFolder = PlainFolder,
+        FindStoreCopy = () => new StorePackageLookup.None(),
+      };
 
       Assert.Equal(1, await setup.RunAsync(_attempt, signIn: true));
       Assert.Empty(_steps);
@@ -368,7 +376,11 @@ namespace Navpaky.Setup.Tests {
           Register,
           Close,
           _machine,
-          _temp) { IsRegistered = () => _isRegistered, CreateWorkFolder = _ => false };
+          _temp) {
+        IsRegistered = () => _isRegistered,
+        CreateWorkFolder = _ => false,
+        FindStoreCopy = () => new StorePackageLookup.None(),
+      };
 
       Assert.Equal(1, await refusing.RunAsync(_attempt, signIn: true));
       Assert.Empty(_steps);
