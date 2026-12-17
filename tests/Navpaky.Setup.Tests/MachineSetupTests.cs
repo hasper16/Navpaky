@@ -54,7 +54,7 @@ namespace Navpaky.Setup.Tests {
           MachineSetup.Arguments(_attempt, signIn: false));
       string[] args = MachineSetup.Arguments(_attempt, signIn: false);
 
-      Assert.Equal((_attempt, (bool?)false, (int?)null), MachineSetup.Parse(args));
+      Assert.Equal<(Guid, bool?, int?)?>((_attempt, false, null), MachineSetup.Parse(args));
     }
 
     // Design D4 of update-all-users-beside-own-install: a fixed word, no version or path.

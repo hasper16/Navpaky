@@ -136,15 +136,7 @@ namespace Navpaky.Setup.Install {
         return 1;
       }
 
-      // An update keeps the all-users install that is already there, so it doesn't look; the
-      // wizard's own failed lookup is logged instead.
-      StorePackageLookup lookup = new StorePackageLookup.None();
-      if (signIn is not null) {
-        lookup = FindStoreCopy();
-      } else if (storeLookupFailure is { } code) {
-        lookup = new StorePackageLookup.Failed(code);
-      }
-
+      StorePackageLookup lookup = LookUp(signIn, storeLookupFailure);
       if (lookup is StorePackageLookup.Found) {
         return StoreCopyExitCode;
       }
@@ -260,6 +252,18 @@ namespace Navpaky.Setup.Install {
       }
 
       return await setup.WaitForExitAsync(KillWait).ConfigureAwait(false) ? 1 : MayStillRunExitCode;
+    }
+
+    // An update keeps the all-users install that is already there, so it doesn't look; the
+    // wizard's own failed lookup is logged instead.
+    private StorePackageLookup LookUp(bool? signIn, int? storeLookupFailure) {
+      if (signIn is not null) {
+        return FindStoreCopy();
+      }
+
+      return storeLookupFailure is { } code
+          ? new StorePackageLookup.Failed(code)
+          : new StorePackageLookup.None();
     }
   }
 }
