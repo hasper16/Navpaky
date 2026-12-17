@@ -12,5 +12,5 @@
 
 ## 3. Verification
 
-- [ ] 3.1 Run `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build` at the final head and record the SHA and results in the PR body
-- [ ] 3.2 Run `/ponytail-review branch` and a `security-audit` guidance-mode review of `git diff origin/main...HEAD` (installer; process execution); record the `## Security review` block in the PR body
+- [x] 3.1 Run `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build` at the final head and record the SHA and results in the PR body
+- [x] 3.2 Run `/ponytail-review branch` and a `security-audit` guidance-mode review of `git diff origin/main...HEAD` (installer; process execution); record the `## Security review` block in the PR body
