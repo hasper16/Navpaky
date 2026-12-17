@@ -23,10 +23,23 @@ namespace Navpaky.Setup.Install {
         }
 
         Directory.CreateDirectory(settings);
-        File.Copy(source, target, overwrite: false);
+        CopyWhole(source, target);
       }
 
       return notCopied;
+    }
+
+    // A retry takes a file under the final name for the user's own and skips it, so a copy cut
+    // short must not leave one there. The flush covers a power loss.
+    private static void CopyWhole(string source, string target) {
+      string temp = target + ".tmp";
+      using (FileStream from = File.OpenRead(source))
+      using (FileStream to = File.Create(temp)) {
+        from.CopyTo(to);
+        to.Flush(flushToDisk: true);
+      }
+
+      File.Move(temp, target);
     }
   }
 }
