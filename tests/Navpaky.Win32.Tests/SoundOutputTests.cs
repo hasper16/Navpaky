@@ -9,6 +9,7 @@ namespace Navpaky.Win32.Tests {
     private const int _sampleRate = 44100;
     private const double _bufferMilliseconds = 40;
     private static readonly TimeSpan _openWait = TimeSpan.FromSeconds(3);
+    private static readonly TimeSpan _sampleSkew = TimeSpan.FromMilliseconds(20);
 
     [Fact]
     public async Task SoundPlaysInsideTheOneOpenStream() {
@@ -24,21 +25,32 @@ namespace Navpaky.Win32.Tests {
 
       Assert.SkipWhen(output.Opens == 0, "No audio output device.");
 
-      // The clock starts first, so no buffer is counted outside the time it is measured against.
-      var open = Stopwatch.StartNew();
-      long before = output.BuffersQueued;
+      var clock = Stopwatch.StartNew();
+      (TimeSpan start, long before) = Sample(clock, output);
       output.Play(new short[_sampleRate / 10]);
       await Task.Delay(1000, token);
+      (TimeSpan end, long after) = Sample(clock, output);
       output.Close();
-      double wanted = open.Elapsed.TotalMilliseconds / _bufferMilliseconds;
       await Task.Delay(300, token);
 
       Assert.Equal(1, output.Opens);
 
-      // One 40 ms buffer per 40 ms the stream was wanted. On a busy PC the audio engine falls to
-      // about half that (design D2 of close-release-followups); a stopped stream gives 3 to 6.
-      // Above: the three buffers queued as it opened.
-      Assert.InRange(output.BuffersQueued - before, wanted / 3, wanted + 4);
+      // One 40 ms buffer per 40 ms of playing. On a busy PC the audio engine falls to about half
+      // that (design D2 of close-release-followups); a stopped stream gives 3 to 6. Above: the
+      // three buffers queued ahead.
+      double wanted = (end - start).TotalMilliseconds / _bufferMilliseconds;
+      Assert.InRange(after - before, wanted / 3, wanted + 4);
+    }
+
+    // A time and a buffer count read together; a pause between the two reads takes a new pair.
+    private static (TimeSpan Time, long Buffers) Sample(Stopwatch clock, SoundOutput output) {
+      while (true) {
+        TimeSpan time = clock.Elapsed;
+        long buffers = output.BuffersQueued;
+        if (clock.Elapsed - time < _sampleSkew) {
+          return (time, buffers);
+        }
+      }
     }
   }
 }
