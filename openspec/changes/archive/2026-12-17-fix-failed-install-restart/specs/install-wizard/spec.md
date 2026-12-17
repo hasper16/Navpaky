@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Navpaky runs again after a failed install
-When an install or update fails after the run stopped this user's Navpaky of the target install, the wizard SHALL start it again from the install's `current\Navpaky.App.exe`, unelevated, as this user, and the failure page SHALL say so. It counts as stopped when it ran in this session right before the run and runs no more after it (design decision). When the wizard cannot start it safely, it SHALL NOT, and the page SHALL say how to start it.
+When an install or update fails after the run stopped this user's Navpaky of the target install, the wizard SHALL start it again from its `current\Navpaky.App.exe`, unelevated, as this user, and the failure page SHALL say so. It counts as stopped when it ran in this session just before the run and not after it (design decision). If it can't start it, the page SHALL say how to start it. While the setup may still run or kept data isn't back, it SHALL start nothing and add nothing to that page.
 
 #### Scenario: Setup fails after it stopped Navpaky
 - **WHEN** a "Just for me" install over a running Navpaky fails after Velopack's setup stopped that Navpaky
@@ -21,4 +21,4 @@ When an install or update fails after the run stopped this user's Navpaky of the
 
 #### Scenario: Setup may still run
 - **WHEN** the install fails and the setup may still be running, or the kept data could not be put back
-- **THEN** the wizard starts nothing
+- **THEN** the wizard starts nothing, and the page shows only that failure's own text
