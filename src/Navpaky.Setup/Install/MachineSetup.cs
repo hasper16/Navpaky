@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using Navpaky.Core;
 using Navpaky.Win32;
@@ -7,9 +8,10 @@ using Navpaky.Win32.Store;
 
 namespace Navpaky.Setup.Install {
   // The wizard started elevated for an all-users install (design D2 of add-machine-wide-install).
-  // Only an attempt id and a flag come from the unelevated side: the setup, its folder, its log and
-  // the target are all derived here, so a standard user whose administrator typed a password can't
-  // steer an elevated write or start.
+  // Only an attempt id, a flag and, for an update, a failed lookup code that only reaches the log
+  // come from the unelevated side: the setup, its folder, its log and the target are all derived
+  // here, so a standard user whose administrator typed a password can't steer an elevated write
+  // or start.
   internal sealed class MachineSetup {
     public const string Argument = "--all-users-setup";
 
@@ -84,18 +86,35 @@ namespace Navpaky.Setup.Install {
       return [Argument, attempt.ToString("N"), signIn ? "on" : "off"];
     }
 
-    public static string[] UpdateArguments(Guid attempt) {
-      return [Argument, attempt.ToString("N"), _update];
+    // An update doesn't look again, so the wizard's own failed lookup code goes to its log
+    // (design D6 of close-release-followups).
+    public static string[] UpdateArguments(Guid attempt, int? storeLookupFailure) {
+      string[] args = [Argument, attempt.ToString("N"), _update];
+      return storeLookupFailure is { } code
+          ? [.. args, code.ToString(CultureInfo.InvariantCulture)]
+          : args;
     }
 
     // SignIn is null when only an older all-users install may be updated.
-    public static (Guid Attempt, bool? SignIn)? Parse(IReadOnlyList<string> args) {
+    public static (Guid Attempt, bool? SignIn, int? StoreLookupFailure)? Parse(
+        IReadOnlyList<string> args) {
+      int? failure = null;
+      if (args is [Argument, _, _update, var code]) {
+        if (!int.TryParse(
+            code, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out int parsed)) {
+          return null;
+        }
+
+        failure = parsed;
+        args = args.Take(3).ToArray();
+      }
+
       if (args is not [Argument, var id, var mode] || mode is not ("on" or "off" or _update)
           || !Guid.TryParseExact(id, "N", out Guid attempt)) {
         return null;
       }
 
-      return (attempt, mode == _update ? null : mode == "on");
+      return (attempt, mode == _update ? null : mode == "on", failure);
     }
 
     // Where the elevated wizard keeps the setup and its log: the elevated account's own temp
@@ -109,7 +128,7 @@ namespace Navpaky.Setup.Install {
     }
 
     // signIn null: only update an older all-users install, with the sign-in setup as it is.
-    public async Task<int> RunAsync(Guid attempt, bool? signIn) {
+    public async Task<int> RunAsync(Guid attempt, bool? signIn, int? storeLookupFailure = null) {
       string work = WorkFolder(_tempRoot, attempt);
 
       // A folder that is already there could be someone else's.
@@ -117,9 +136,15 @@ namespace Navpaky.Setup.Install {
         return 1;
       }
 
-      // An update keeps the all-users install that is already there, so it doesn't look.
-      StorePackageLookup lookup =
-          signIn is null ? new StorePackageLookup.None() : FindStoreCopy();
+      // An update keeps the all-users install that is already there, so it doesn't look; the
+      // wizard's own failed lookup is logged instead.
+      StorePackageLookup lookup = new StorePackageLookup.None();
+      if (signIn is not null) {
+        lookup = FindStoreCopy();
+      } else if (storeLookupFailure is { } code) {
+        lookup = new StorePackageLookup.Failed(code);
+      }
+
       if (lookup is StorePackageLookup.Found) {
         return StoreCopyExitCode;
       }

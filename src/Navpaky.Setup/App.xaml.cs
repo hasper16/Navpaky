@@ -85,7 +85,9 @@ namespace Navpaky.Setup {
           machine.IsRegistered(root),
           InstallLookup.CanUpdateAllUsers(existing, allUsersVersion, SetupVersion.Own),
           AllUsersOffered: SetupPayload.Embeds());
-      var runner = new SetupRunner(SetupPayload.Prepare, new ProcessSetupLauncher());
+      var runner = new SetupRunner(SetupPayload.Prepare, new ProcessSetupLauncher()) {
+        StoreLookupFailure = storeLookupFailure,
+      };
       return new WizardViewModel(
           KeptItems.Find(data),
           folders,

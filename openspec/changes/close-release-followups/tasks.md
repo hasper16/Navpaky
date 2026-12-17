@@ -15,8 +15,8 @@
 
 ## 3. Lookup failure during an all-users update (design D6)
 
-- [ ] 3.1 `MachineSetup.UpdateArguments` takes the optional code and `Parse` accepts it only for `update` and only as an integer; failing tests first in `tests/Navpaky.Setup.Tests/MachineSetupTests.cs` (round trip, rejected non-numbers and codes with other modes); verify `dotnet test tests/Navpaky.Setup.Tests` passes
-- [ ] 3.2 The elevated update writes the passed code into the attempt's `setup.log`, `SetupRunner` passes the wizard's code, and `Program` and the wizard's start-up wire it; failing tests first in `MachineSetupTests` and `SetupRunnerTests`; verify `dotnet test tests/Navpaky.Setup.Tests` passes
+- [x] 3.1 `MachineSetup.UpdateArguments` takes the optional code and `Parse` accepts it only for `update` and only as an integer; failing tests first in `tests/Navpaky.Setup.Tests/MachineSetupTests.cs` (round trip, rejected non-numbers and codes with other modes); verify `dotnet test tests/Navpaky.Setup.Tests` passes
+- [x] 3.2 The elevated update writes the passed code into the attempt's `setup.log`, `SetupRunner` passes the wizard's code, and `Program` and the wizard's start-up wire it; failing tests first in `MachineSetupTests` and `SetupRunnerTests`; verify `dotnet test tests/Navpaky.Setup.Tests` passes
 
 ## 4. Verification
 
