@@ -479,7 +479,8 @@ namespace Navpaky.Setup.Tests {
             return Task.FromResult(_outcome);
           },
           _ => { },
-          new StartMenuShortcut(Path.Join(_root, "Navpaky.lnk")));
+          new StartMenuShortcut(Path.Join(_root, "Navpaky.lnk")),
+          new RunningCopy { Processes = () => [] });
       var window = new WizardWindow(model) {
         WindowStartupLocation = WindowStartupLocation.Manual,
         Left = -20_000,
