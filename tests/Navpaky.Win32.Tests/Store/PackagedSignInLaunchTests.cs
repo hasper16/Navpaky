@@ -62,6 +62,92 @@ namespace Navpaky.Win32.Tests.Store {
       Assert.Equal(0, task.Enables + task.Disables);
     }
 
+    [Fact]
+    public async Task TurningOnCallsEnableOnCallersSynchronizationContextAfterAsyncRead() {
+      var context = new RecordingSynchronizationContext();
+      var task = new AsyncReadTask(SignInTaskState.Off);
+      Task<SignInTaskState> pending;
+      SynchronizationContext? previous = SynchronizationContext.Current;
+      SynchronizationContext.SetSynchronizationContext(context);
+      try {
+        pending = new PackagedSignInLaunch(task).SetAsync(true);
+      } finally {
+        SynchronizationContext.SetSynchronizationContext(previous);
+      }
+
+      await Task.Run(() => task.CompleteRead(), TestContext.Current.CancellationToken);
+      SignInTaskState result = await pending;
+
+      Assert.Equal(SignInTaskState.On, result);
+      Assert.Same(context, task.EnableContext);
+    }
+
+    [Fact]
+    public async Task TurningOffCallsDisableOnCallersSynchronizationContextAfterAsyncRead() {
+      var context = new RecordingSynchronizationContext();
+      var task = new AsyncReadTask(SignInTaskState.On);
+      Task<SignInTaskState> pending;
+      SynchronizationContext? previous = SynchronizationContext.Current;
+      SynchronizationContext.SetSynchronizationContext(context);
+      try {
+        pending = new PackagedSignInLaunch(task).SetAsync(false);
+      } finally {
+        SynchronizationContext.SetSynchronizationContext(previous);
+      }
+
+      await Task.Run(() => task.CompleteRead(), TestContext.Current.CancellationToken);
+      SignInTaskState result = await pending;
+
+      Assert.Equal(SignInTaskState.Off, result);
+      Assert.Same(context, task.DisableContext);
+    }
+
+    private sealed class RecordingSynchronizationContext : SynchronizationContext {
+      public override void Post(SendOrPostCallback d, object? state) {
+        ThreadPool.QueueUserWorkItem(_ => {
+          SynchronizationContext? previous = Current;
+          SetSynchronizationContext(this);
+          try {
+            d(state);
+          } finally {
+            SetSynchronizationContext(previous);
+          }
+        });
+      }
+    }
+
+    private sealed class AsyncReadTask(SignInTaskState state) : IStartupTaskHandle {
+      private readonly TaskCompletionSource _read =
+          new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+      private SignInTaskState _state = state;
+
+      public SynchronizationContext? EnableContext { get; private set; }
+
+      public SynchronizationContext? DisableContext { get; private set; }
+
+      public async Task<SignInTaskState> ReadAsync() {
+        await _read.Task.ConfigureAwait(false);
+        return _state;
+      }
+
+      public void CompleteRead() {
+        _read.TrySetResult();
+      }
+
+      public Task<SignInTaskState> EnableAsync() {
+        EnableContext = SynchronizationContext.Current;
+        _state = SignInTaskState.On;
+        return Task.FromResult(_state);
+      }
+
+      public Task DisableAsync() {
+        DisableContext = SynchronizationContext.Current;
+        _state = SignInTaskState.Off;
+        return Task.CompletedTask;
+      }
+    }
+
     private sealed class FakeTask(SignInTaskState state) : IStartupTaskHandle {
       private SignInTaskState _state = state;
 
