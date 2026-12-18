@@ -40,15 +40,15 @@ The package identity (name, publisher, publisher display name) SHALL be the valu
 - **THEN** the package step fails and names the missing value, and the rest of the release is unaffected
 
 ### Requirement: Packaged mode
-Navpaky SHALL detect at start whether it runs from a package. In packaged mode it SHALL NOT check for, download or apply Velopack updates. Settings SHALL say that updates come from the Microsoft Store, and the tray menu SHALL have no update item. It SHALL NOT offer the per-user vs all-users removal (spec `auto-update`) or run the portable data-location prompt.
+Navpaky SHALL detect at start whether it runs from a package. In packaged mode it SHALL NOT initialize Velopack, construct a Velopack update manager, or check for, download or apply Velopack updates. Settings SHALL say that updates come from the Microsoft Store, and the tray menu SHALL have no update item. It SHALL NOT offer the per-user vs all-users removal (spec `auto-update`) or run the portable data-location prompt.
 
 #### Scenario: Install flows off
 - **WHEN** Navpaky runs in packaged mode
 - **THEN** it doesn't offer the per-user vs all-users removal or the portable data-location prompt
 
 #### Scenario: Started from the Store
-- **WHEN** Navpaky starts from the Store package
-- **THEN** it makes no update request to GitHub, and Settings shows that updates come from the Microsoft Store
+- **WHEN** Navpaky starts from the Store package without `VelopackApp` initialized
+- **THEN** it constructs no Velopack update manager, makes no update request to GitHub, and Settings shows that updates come from the Microsoft Store
 
 #### Scenario: Started from a GitHub install
 - **WHEN** Navpaky starts from a Velopack or portable copy
