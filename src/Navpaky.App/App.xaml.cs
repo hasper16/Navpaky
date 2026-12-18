@@ -293,8 +293,8 @@ namespace Navpaky.App {
 
       StartTrayFollowers();
       StartUpdates();
-      StartCloseForUpdate();
       if (!store) {
+        StartCloseForUpdate();
         StartLocationChecks();
       }
 
@@ -567,6 +567,31 @@ namespace Navpaky.App {
           locator?.RootAppDir,
           [Path.GetTempPath(), Path.Join(localAppData, "Temp")],
           KnownFolders.Downloads());
+    }
+
+    private static NavpakyUpdateManager CreateUpdateManager() {
+#if DEBUG
+      // For the by-hand update checks: a local feed folder instead of GitHub Releases, a test
+      // release key (a .pub file) instead of the built-in one, and optionally a test publisher
+      // (subject, then issuing CA thumbprint); a test CA publishes no revocation list.
+      string[] args = Environment.GetCommandLineArgs();
+      int feed = Array.IndexOf(args, _updateFeed);
+      int pin = Array.IndexOf(args, _updatePin);
+      int key = Array.IndexOf(args, _updateKey);
+      if (feed >= 0 && feed + 1 < args.Length) {
+        var publisher = pin >= 0 && pin + 2 < args.Length
+            ? new PublisherPin(args[pin + 1], [args[pin + 2]])
+            : PublisherPin.None;
+        IReadOnlyList<ReleaseKey> keys = key >= 0 && key + 1 < args.Length
+            ? NavpakyPublisher.ReadKeys(File.OpenRead(args[key + 1]))
+            : NavpakyPublisher.ReleaseKeys;
+        return new NavpakyUpdateManager(
+            new NavpakyFileSource(new DirectoryInfo(args[feed + 1])),
+            (package, version) => NavpakyPublisher.Verify(
+                package, version, keys, publisher, checkRevocation: false));
+      }
+#endif
+      return NavpakyUpdateManager.FromReleases();
     }
 
     // The type only: the message names a path inside the user profile.
@@ -868,39 +893,14 @@ namespace Navpaky.App {
     }
 
     private void StartUpdates() {
-      NavpakyUpdateManager manager = NavpakyUpdateManager.FromReleases();
-#if DEBUG
-      // For the by-hand update checks: a local feed folder instead of GitHub Releases, a test
-      // release key (a .pub file) instead of the built-in one, and optionally a test publisher
-      // (subject, then issuing CA thumbprint); a test CA publishes no revocation list.
-      string[] args = Environment.GetCommandLineArgs();
-      int feed = Array.IndexOf(args, _updateFeed);
-      int pin = Array.IndexOf(args, _updatePin);
-      int key = Array.IndexOf(args, _updateKey);
-      if (feed >= 0 && feed + 1 < args.Length) {
-        var publisher = pin >= 0 && pin + 2 < args.Length
-            ? new PublisherPin(args[pin + 1], [args[pin + 2]])
-            : PublisherPin.None;
-        IReadOnlyList<ReleaseKey> keys = key >= 0 && key + 1 < args.Length
-            ? NavpakyPublisher.ReadKeys(File.OpenRead(args[key + 1]))
-            : NavpakyPublisher.ReleaseKeys;
-        manager = new NavpakyUpdateManager(
-            new NavpakyFileSource(new DirectoryInfo(args[feed + 1])),
-            (package, version) => NavpakyPublisher.Verify(
-                package, version, keys, publisher, checkRevocation: false));
-      }
-#endif
-      IUpdateService service;
-      if (Program.Mode.IsStore) {
-        service = new UnavailableUpdates();
-      } else if (MachineInstall.IsMachineRoot(Program.InstallRoot())) {
-        service = new AllUsersUpdates(manager);
-      } else if (_isPortable && !_portableCanUpdate) {
-        service = new UnavailableUpdates();
-      } else {
-        service = new VelopackUpdates(
-            manager, () => Shutdown(), RecordIncident, TimeProvider.System);
-      }
+      IUpdateService service = StartupUpdates.Create(
+          Program.Mode.IsStore,
+          !Program.Mode.IsStore && MachineInstall.IsMachineRoot(Program.InstallRoot()),
+          _isPortable && !_portableCanUpdate,
+          CreateUpdateManager,
+          () => Shutdown(),
+          RecordIncident,
+          TimeProvider.System);
 
       _updates = new UpdateScheduler(
           service,

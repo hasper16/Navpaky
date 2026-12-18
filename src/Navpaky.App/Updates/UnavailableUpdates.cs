@@ -1,5 +1,5 @@
 namespace Navpaky.App.Updates {
-  // Used when updates are unavailable on a read-only portable folder (owner decision D-e).
+  // Used when updates are unavailable (Store package or read-only portable folder).
   internal sealed class UnavailableUpdates : IUpdateService {
     public bool IsAvailable => false;
 

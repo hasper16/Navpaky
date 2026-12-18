@@ -68,17 +68,17 @@ namespace Navpaky.Win32.Store {
     /// <param name="on">Whether Navpaky should start at sign-in.</param>
     /// <returns>The state afterwards.</returns>
     public async Task<SignInTaskState> SetAsync(bool on) {
-      SignInTaskState state = await _task.ReadAsync().ConfigureAwait(false);
+      SignInTaskState state = await _task.ReadAsync();
       if (IsLocked(state) || IsOn(state) == on) {
         return state;
       }
 
       if (on) {
-        return await _task.EnableAsync().ConfigureAwait(false);
+        return await _task.EnableAsync();
       }
 
-      await _task.DisableAsync().ConfigureAwait(false);
-      return await _task.ReadAsync().ConfigureAwait(false);
+      await _task.DisableAsync();
+      return await _task.ReadAsync();
     }
   }
 }

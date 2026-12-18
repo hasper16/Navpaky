@@ -13,15 +13,14 @@ namespace Navpaky.App.Store {
     }
 
     public async Task<SignInTaskState> EnableAsync() {
-      StartupTask? task = await Find().ConfigureAwait(false);
+      StartupTask? task = await Find();
       return task is null
           ? SignInTaskState.Off
-          : PackagedSignInLaunch.From(
-              (int)await task.RequestEnableAsync().AsTask().ConfigureAwait(false));
+          : PackagedSignInLaunch.From((int)await task.RequestEnableAsync().AsTask());
     }
 
     public async Task DisableAsync() {
-      StartupTask? task = await Find().ConfigureAwait(false);
+      StartupTask? task = await Find();
       task?.Disable();
     }
 
