@@ -2,7 +2,7 @@
 
 ## 1. Message boxes fit their labels (design D1)
 
-- [ ] 1.1 Failing test first: `tests/Navpaky.Setup.Tests/StoreCopyWindowFitTests.cs` with the shared `TextFit` helper shows the wizard's Store-copy window in en and uk and finds no clipped label; move `FittingMessageBox` to `src/Navpaky.Ui`, fitting width and height with `MaxWidth` 600 and plain text kept at 426 px; build `StoreCopyWindow` on it with a wrapping check box label. Verify: the new test, `FittingMessageBoxTests` and `StoreCopyWindowTests` pass
+- [x] 1.1 Failing test first: `tests/Navpaky.Setup.Tests/StoreCopyWindowFitTests.cs` with the shared `TextFit` helper shows the wizard's Store-copy window in en and uk and finds no clipped label; move `FittingMessageBox` to `src/Navpaky.Ui`, fitting width and height with `MaxWidth` 600 and plain text kept at 426 px; build `StoreCopyWindow` on it with a wrapping check box label. Verify: the new test, `FittingMessageBoxTests` and `StoreCopyWindowTests` pass
 - [ ] 1.2 Failing test first: `tests/Navpaky.App.Tests/Views/QuietMessageFitTests.cs` (linking `TextFit`) shows the Store conflict window (per-user and all-users) and the Store-copy notice in en and uk and finds no clipped label; build `QuietMessage` on the fitting box and give `StoreConflictWindow` a wrapping check box label. Verify: the new test, `DuplicateOfferWindowTests` and `StoreConflictWindowTests` pass
 
 ## 2. Quick panel current app (design D2)

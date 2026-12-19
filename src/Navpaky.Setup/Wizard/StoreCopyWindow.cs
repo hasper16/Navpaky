@@ -12,9 +12,13 @@ namespace Navpaky.Setup.Wizard {
   // Shown instead of the wizard while the current user has the Microsoft Store copy (spec
   // install-wizard, "No install beside the Store copy" and "Keep the Store copy's settings").
   internal static class StoreCopyWindow {
-    public static (MessageBox Box, CheckBox Keep) Create() {
+    public static (FittingMessageBox Box, CheckBox Keep) Create() {
       var keep = new CheckBox {
-        Content = Text("StoreCopyKeep"),
+        Content = new TextBlock {
+          Text = Text("StoreCopyKeep"),
+          TextWrapping = TextWrapping.Wrap,
+          MaxWidth = 430,
+        },
         IsChecked = true,
         Margin = new Thickness(0, 12, 0, 0),
       };
@@ -25,7 +29,7 @@ namespace Navpaky.Setup.Wizard {
         MaxWidth = 460,
       });
       content.Children.Add(keep);
-      var box = new MessageBox {
+      var box = new FittingMessageBox {
         Title = Text("StoreCopyTitle"),
         Content = content,
         PrimaryButtonText = Text("StoreCopyOpen"),
@@ -35,7 +39,7 @@ namespace Navpaky.Setup.Wizard {
     }
 
     public static async Task ShowAsync(string storeSettings, DataFolderPair data) {
-      (MessageBox box, CheckBox keep) = Create();
+      (FittingMessageBox box, CheckBox keep) = Create();
       if (await box.ShowDialogAsync() != MessageBoxResult.Primary) {
         return;
       }
