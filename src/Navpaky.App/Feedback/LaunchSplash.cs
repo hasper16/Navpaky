@@ -153,18 +153,17 @@ namespace Navpaky.App.Feedback {
     }
 
     private void Close() {
-      if (!SystemParameters.ClientAreaAnimation) {
-        Finish();
-        return;
+      TimeSpan fadeTime = TimeSpan.Zero;
+      if (SystemParameters.ClientAreaAnimation) {
+        var fade = new DoubleAnimation(0, _fade);
+        fade.Completed += (_, _) => Finish();
+        _window.BeginAnimation(UIElement.OpacityProperty, fade);
+        fadeTime = _fade.TimeSpan;
       }
-
-      var fade = new DoubleAnimation(0, _fade);
-      fade.Completed += (_, _) => Finish();
-      _window.BeginAnimation(UIElement.OpacityProperty, fade);
 
       // The fade ends on the render loop, which stops for a window that is no longer drawn (seen
       // after sign-in, design D4 of fix-store-ui-texts); the dispatcher's timer still runs.
-      var deadline = new DispatcherTimer { Interval = _fade.TimeSpan + _fade.TimeSpan };
+      var deadline = new DispatcherTimer { Interval = fadeTime + fadeTime };
       deadline.Tick += (_, _) => {
         deadline.Stop();
         Finish();
