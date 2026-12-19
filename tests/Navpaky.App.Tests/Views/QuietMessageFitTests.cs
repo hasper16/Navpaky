@@ -55,7 +55,8 @@ namespace Navpaky.App.Tests.Views {
       Sta.Run(() => {
         Strings.Culture = CultureInfo.GetCultureInfo(language);
 
-        // As the app does at start: windows take the brand font once loaded.
+        // As the app does at start: its resources, then the brand font on every window.
+        Sta.EnsureApplication();
         BrandFonts.Apply();
         WarmUp();
         try {
