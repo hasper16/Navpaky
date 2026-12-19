@@ -19,4 +19,4 @@
 
 ## 5. Verification
 
-- [ ] 5.1 Run `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build`; append this change's by-hand checks (Ukrainian windows in the lab, splash after sign-in and after import, quick panel row) to `docs/manual-tests/deferred-by-hand.md`. Verify: both commands pass at the head commit
+- [x] 5.1 Run `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build`; append this change's by-hand checks (Ukrainian windows in the lab, splash after sign-in and after import, quick panel row) to `docs/manual-tests/deferred-by-hand.md`. Verify: both commands pass at the head commit
