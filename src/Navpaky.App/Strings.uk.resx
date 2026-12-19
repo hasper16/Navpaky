@@ -819,28 +819,28 @@
     <value>Дві встановлені копії Navpaky</value>
   </data>
   <data name="StoreConflictPerUser" xml:space="preserve">
-    <value>Navpaky з GitHub також установлено для вас, а Navpaky не може працювати у двох установлених копіях. Видаліть копію з GitHub: відкриються «Установлені програми» в Параметрах Windows, де потрібно видалити «Navpaky».</value>
+    <value>Navpaky з інсталятора також установлено для вас, а Navpaky не може працювати у двох установлених копіях. Видаліть копію з інсталятора: відкриються «Установлені програми» в Параметрах Windows, де потрібно видалити «Navpaky».</value>
   </data>
   <data name="StoreConflictAllUsers" xml:space="preserve">
-    <value>Navpaky з GitHub також установлено для всіх користувачів цього ПК, а Navpaky не може працювати у двох установлених копіях. Видаліть копію з GitHub: відкриються «Установлені програми» в Параметрах Windows, де потрібно видалити «Navpaky».</value>
+    <value>Navpaky з інсталятора також установлено для всіх користувачів цього ПК, а Navpaky не може працювати у двох установлених копіях. Видаліть копію з інсталятора: відкриються «Установлені програми» в Параметрах Windows, де потрібно видалити «Navpaky».</value>
   </data>
   <data name="StoreConflictAdmin" xml:space="preserve">
     <value>Для її видалення потрібен адміністратор.</value>
   </data>
   <data name="StoreConflictRemove" xml:space="preserve">
-    <value>Видалити копію з GitHub</value>
+    <value>Видалити копію з інсталятора</value>
   </data>
   <data name="StoreConflictImport" xml:space="preserve">
     <value>Перенести мої параметри, списки слів і статистику</value>
   </data>
   <data name="StoreImportSettingsNotBrought" xml:space="preserve">
-    <value>Не вдалося прочитати ваші параметри з копії з GitHub, тому Navpaky залишає власні.</value>
+    <value>Не вдалося прочитати ваші параметри з копії з інсталятора, тому Navpaky залишає власні.</value>
   </data>
   <data name="StoreImportWordsNotBrought" xml:space="preserve">
-    <value>Не вдалося прочитати ваші списки слів з копії з GitHub, тому Navpaky залишає власні.</value>
+    <value>Не вдалося прочитати ваші списки слів з копії з інсталятора, тому Navpaky залишає власні.</value>
   </data>
   <data name="StoreImportStatisticsNotBrought" xml:space="preserve">
-    <value>Не вдалося прочитати вашу статистику з копії з GitHub, тому Navpaky залишає власну.</value>
+    <value>Не вдалося прочитати вашу статистику з копії з інсталятора, тому Navpaky залишає власну.</value>
   </data>
   <data name="StoreCopyNoticeText" xml:space="preserve">
     <value>У вас також є Navpaky з Microsoft Store, а дві встановлені копії Navpaky не можуть працювати поруч. Залиште одну: видаліть іншу в Параметрах Windows, розділ «Програми» &gt; «Установлені програми».</value>
@@ -849,16 +849,16 @@
     <value>Відкрити «Установлені програми»</value>
   </data>
   <data name="TwoInstalledCopies" xml:space="preserve">
-    <value>На цьому ПК дві встановлені копії Navpaky: одна з GitHub, інша з Microsoft Store. Запущена копія продовжує працювати. Щоб використовувати цю, закрийте запущений Navpaky і знову запустіть цю копію. Потім видаліть іншу копію в Параметрах Windows, розділ «Програми» &gt; «Установлені програми».</value>
+    <value>На цьому ПК дві встановлені копії Navpaky: одна з інсталятора Navpaky, інша з Microsoft Store. Запущена копія продовжує працювати. Щоб використовувати цю, закрийте запущений Navpaky і знову запустіть цю копію. Потім видаліть іншу копію в Параметрах Windows, розділ «Програми» &gt; «Установлені програми».</value>
   </data>
   <data name="StoreImportNotWritten" xml:space="preserve">
-    <value>Navpaky не вдалося зберегти {0} з копії з GitHub, тож поки залиште копію з GitHub. Після запуску Navpaky знову запропонує перенесення.</value>
+    <value>Navpaky не вдалося зберегти {0} з копії з інсталятора, тож поки залиште копію з інсталятора. Після запуску Navpaky знову запропонує перенесення.</value>
   </data>
   <data name="SignInChangeFailed" xml:space="preserve">
     <value>Navpaky не вдалося змінити запуск під час входу у Windows. Спробуйте перемикач ще раз.</value>
   </data>
   <data name="StoreImportNotSaved" xml:space="preserve">
-    <value>Navpaky не вдалося зберегти {0}, тож він ще нічого не переніс. Поки залиште копію з GitHub; під час наступного запуску Navpaky знову запропонує перенесення.</value>
+    <value>Navpaky не вдалося зберегти {0}, тож він ще нічого не переніс. Поки залиште копію з інсталятора; під час наступного запуску Navpaky знову запропонує перенесення.</value>
   </data>
   <data name="StoreRestartFailed" xml:space="preserve">
     <value>Navpaky не вдалося перезапуститися самостійно. Запустіть Navpaky з меню «Пуск».</value>

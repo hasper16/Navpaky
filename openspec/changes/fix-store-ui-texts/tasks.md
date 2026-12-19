@@ -11,7 +11,7 @@
 
 ## 3. No GitHub in user-facing texts (design D3)
 
-- [ ] 3.1 Add **Installer Copy** to `GLOSSARY.md`; failing test first: a resource test asserts that no en or uk string of the app and the wizard contains "GitHub"; reword the nine app strings in both languages and their `Strings.Designer.cs` comments. Verify: the new test passes and the 1.2 fit test still passes with the new labels
+- [x] 3.1 Add **Installer Copy** to `GLOSSARY.md`; failing test first: a resource test asserts that no en or uk string of the app and the wizard contains "GitHub"; reword the nine app strings in both languages (the build regenerates `Strings.Designer.cs`). Verify: the new test passes and the 1.2 fit test still passes with the new labels
 
 ## 4. Splash closes on time (design D4)
 

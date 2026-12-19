@@ -614,7 +614,7 @@ Written against the `change/add-store-package` branch, merged to `main` as `f613
 - [ ] **Launch at sign-in (7.3).** Leave launch at sign-in on in Welcome, sign out and in. Then turn Navpaky off in Task Manager's Startup apps and open Settings → General.
   Expected: Navpaky starts at sign-in; afterwards the switch is off and disabled, with the hint that it was turned off in Windows.
   Observed:
-- [ ] **Conflict with a GitHub install (7.4).** With a per-user GitHub install holding an invented Protected Word, start the Store copy and wait 30 s. Keep "Bring my settings, word lists and statistics" selected and choose "Remove the GitHub copy". After the restart change one setting. In Installed apps uninstall "Navpaky" (the GitHub copy) with its keep-data choice.
+- [ ] **Conflict with a GitHub install (7.4).** With a per-user GitHub install holding an invented Protected Word, start the Store copy and wait 30 s. Keep "Bring my settings, word lists and statistics" selected and choose "Remove the installer copy". After the restart change one setting. In Installed apps uninstall "Navpaky" (the GitHub copy) with its keep-data choice.
   Expected: the window names the per-user copy; the Store copy restarts once with one tray icon and the GitHub copy's settings, the invented Word and its statistics days; the later change keeps the rest; Windows runs the GitHub copy's own uninstaller.
   Observed:
 - [ ] **Second launch across channels (7.5).** With both copies installed, start the GitHub copy, then the Store copy; quit both, then start them in the other order.

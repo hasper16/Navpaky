@@ -105,6 +105,16 @@ _Avoid_: blacklisted app, ignored app
 Auto Correction turned off everywhere until a set time.
 _Avoid_: snooze, disable
 
+## Distribution
+
+**Store Copy**:
+The Navpaky installed from the Microsoft Store as an MSIX package for one Windows user.
+_Avoid_: packaged app, MSIX copy
+
+**Installer Copy**:
+The Navpaky that NavpakySetup installs, for one user or for all users of the PC. User-facing texts call it "the installer copy" («копія з інсталятора»); code and specs about the release channel may still say GitHub copy.
+_Avoid_: GitHub copy (in user-facing texts)
+
 ## Health
 
 **Incident**:
