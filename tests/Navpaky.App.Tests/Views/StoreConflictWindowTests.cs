@@ -18,7 +18,7 @@ namespace Navpaky.App.Tests.Views {
         Assert.Contains(
             ((StackPanel)window.Content).Children.OfType<TextBlock>(),
             text => text.Text == Strings.StoreConflictPerUser);
-        Assert.Equal(Strings.StoreConflictImport, import.Content);
+        Assert.Equal(Strings.StoreConflictImport, ((TextBlock)import.Content).Text);
         Assert.True(import.IsChecked);
         Assert.False(window.ShowActivated);
         Assert.False(window.Topmost);

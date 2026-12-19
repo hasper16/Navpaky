@@ -1,3 +1,4 @@
+using Navpaky.Ui;
 using Wpf.Ui.Controls;
 
 namespace Navpaky.App.Views {
@@ -6,7 +7,7 @@ namespace Navpaky.App.Views {
   internal static class QuietMessage {
     // primary is null for a message that can only be closed.
     public static MessageBox Create(string title, string text, string? primary, string close) {
-      return new MessageBox {
+      return new FittingMessageBox {
         Title = title,
         Content = text,
         PrimaryButtonText = primary ?? string.Empty,

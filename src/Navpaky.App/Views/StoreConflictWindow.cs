@@ -14,7 +14,11 @@ namespace Navpaky.App.Views {
           Strings.StoreConflictRemove,
           Strings.LocationNotNow);
       var import = new CheckBox {
-        Content = Strings.StoreConflictImport,
+        Content = new TextBlock {
+          Text = Strings.StoreConflictImport,
+          TextWrapping = TextWrapping.Wrap,
+          MaxWidth = 430,
+        },
         IsChecked = true,
         Margin = new Thickness(0, 12, 0, 0),
       };
