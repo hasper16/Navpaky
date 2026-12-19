@@ -10,11 +10,11 @@ A probe of the wizard's Store-copy window in Ukrainian showed WPF UI 4.3's messa
 
 ### D1. One fitting message box for the app and the wizard
 
-`FittingMessageBox` moves from `Navpaky.App/Views` to `Navpaky.Ui`, which both the app and the wizard reference. After WPF UI's `Loaded` handler it sets `SizeToContent = WidthAndHeight`, so WPF measures the content and the button row on every pass. Its `MaxWidth` is 600. A plain-string content is shown as a wrapping `TextBlock` no wider than 426 px, WPF UI's 450 less the content margins, so a text-only message keeps its width and only a wide button row widens the box. `QuietMessage.Create` and the wizard's `StoreCopyWindow` build this box. Check box labels in `StoreConflictWindow` and `StoreCopyWindow` become wrapping `TextBlock`s as wide as the text above them.
+`FittingMessageBox` moves from `Navpaky.App/Views` to `Navpaky.Ui`, which both the app and the wizard reference. After WPF UI's `Loaded` handler it sets `SizeToContent = WidthAndHeight`, so WPF measures the content and the button row on every pass. Its `MaxWidth` is 600. The content has a fixed width, `FittingMessageBox.TextWidth` (426 px, WPF UI's 450 less the content margins): a plain-string content becomes a wrapping `TextBlock` of that width, and the Store windows' `StackPanel` gets that width, with the check box label a wrapping `TextBlock` inside it. Wrapping text never decides the box's width, because its measured width shifts with layout rounding and then needs one more line than the height allows. Only the button row, whose labels don't wrap, can widen the box. `QuietMessage.Create` and the wizard's `StoreCopyWindow` build this box.
 
-Alternative rejected: raising `MaxWidth` on each window. WPF UI's own sizing still left the Ukrainian button 5 px short.
+Alternatives rejected: raising `MaxWidth` on each window (WPF UI's own sizing still left the Ukrainian button 5 px short), and letting wrapping text size the box (the first box of a test process came out a few pixels narrower than measured, and its last line was cut).
 
-The test `TextFit` walks a shown box's visual tree and reports every `TextBlock` narrower or shorter than its text, or cut by an ancestor's bounds. It runs for the windows in this change, in English and Ukrainian.
+The test `TextFit` walks a shown box's visual tree, measures each `TextBlock` there, and reports every one narrower or shorter than its text, or cut by an ancestor's bounds. It runs for the windows in this change, in English and Ukrainian. In a test process the very first message box keeps a check box label measured before its text settings were final, so the app's fit test shows one box first. Whether a running app's first box does the same is left to the by-hand checks.
 
 ### D2. The quick panel's current-app row is the app's name
 

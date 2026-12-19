@@ -17,16 +17,17 @@ namespace Navpaky.Setup.Wizard {
         Content = new TextBlock {
           Text = Text("StoreCopyKeep"),
           TextWrapping = TextWrapping.Wrap,
-          MaxWidth = 430,
         },
         IsChecked = true,
         Margin = new Thickness(0, 12, 0, 0),
       };
-      var content = new StackPanel();
+      var content = new StackPanel {
+        Width = FittingMessageBox.TextWidth,
+        HorizontalAlignment = HorizontalAlignment.Left,
+      };
       content.Children.Add(new TextBlock {
         Text = Text("StoreCopyText"),
         TextWrapping = TextWrapping.Wrap,
-        MaxWidth = 460,
       });
       content.Children.Add(keep);
       var box = new FittingMessageBox {

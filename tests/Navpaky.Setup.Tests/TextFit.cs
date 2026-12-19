@@ -11,19 +11,15 @@ namespace Navpaky.Setup.Tests {
           continue;
         }
 
-        var needed = new TextBlock {
-          Text = shown.Text,
-          TextWrapping = shown.TextWrapping,
-          FontFamily = shown.FontFamily,
-          FontSize = shown.FontSize,
-          FontWeight = shown.FontWeight,
-        };
+        // The shown element itself, so its style's line height and padding count too.
         double width = shown.TextWrapping == TextWrapping.NoWrap
             ? double.PositiveInfinity
             : shown.ActualWidth;
-        needed.Measure(new Size(width, double.PositiveInfinity));
-        if (needed.DesiredSize.Width > shown.ActualWidth + 0.5
-            || needed.DesiredSize.Height > shown.ActualHeight + 0.5
+        shown.Measure(new Size(width, double.PositiveInfinity));
+        Size needed = shown.DesiredSize;
+        shown.InvalidateMeasure();
+        if (needed.Width > shown.ActualWidth + 0.5
+            || needed.Height > shown.ActualHeight + 0.5
             || !InsideWindow(shown, root)) {
           yield return shown.Text;
         }

@@ -17,6 +17,9 @@ namespace Navpaky.Setup.Tests {
       var clipped = new List<string>();
       Sta.Run(() => {
         Localizer.Instance.Use(CultureInfo.GetCultureInfo(language));
+
+        // As the wizard does at start: windows take the brand font once loaded.
+        BrandFonts.Apply();
         try {
           (Wpf.Ui.Controls.MessageBox box, _) = StoreCopyWindow.Create();
           box.ShowActivated = false;
