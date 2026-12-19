@@ -88,7 +88,7 @@ On every start that becomes the running instance, including the start at sign-in
 - **THEN** the second process exits as the single-instance requirement says and shows no splash
 
 ### Requirement: Launch splash stays out of the way
-The splash SHALL NOT take focus, SHALL let clicks pass through, SHALL have no taskbar button and SHALL NOT delay the tray icon or Auto Correction. When Windows animations are turned off, it SHALL show the greeting without motion and then disappear.
+The splash SHALL NOT take focus, SHALL let clicks pass through, SHALL have no taskbar button and SHALL NOT delay the tray icon or Auto Correction. When Windows animations are turned off, it SHALL show the greeting without motion and then disappear. The splash SHALL disappear on time even when its fade never finishes on screen, so it never stays on top of other windows.
 
 #### Scenario: Typing during the splash
 - **WHEN** the user is typing in another window while the splash is shown
@@ -97,6 +97,10 @@ The splash SHALL NOT take focus, SHALL let clicks pass through, SHALL have no ta
 #### Scenario: Animations off
 - **WHEN** Windows animation effects are off and Navpaky starts
 - **THEN** the splash shows "Hello" or "Привіт" without the typing motion and disappears
+
+#### Scenario: Fade stalls
+- **WHEN** the splash has started to fade and the fade never reaches its end, as when the window stops being drawn right after sign-in
+- **THEN** the splash window still closes when the fade time is up
 
 ### Requirement: Runs from its install folder
 Navpaky SHALL run its code only from the folder it was installed or published to. At start it SHALL NOT extract code to the temporary folder (`%TEMP%`) to load or run it, and SHALL NOT load or run an executable or library from there (temporary extraction of downloaded update files solely for signature inspection without loading or executing them is permitted). Application-control policies often block `%TEMP%` (owner decision, roadmap V2).

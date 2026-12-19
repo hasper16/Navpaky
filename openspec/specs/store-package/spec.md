@@ -133,14 +133,18 @@ At each unelevated start, the Store copy SHALL check whether the current user's 
 - **THEN** no window appears
 
 ### Requirement: Conflict window in the Store copy
-After "Not now" or closing it, the window SHALL stay away for 7 days (design decision). The window SHALL say Navpaky can't run two installed copies, name the copy found, and offer "Remove the GitHub copy", with a check box "Bring my settings, word lists and statistics" selected by default, and "Not now".
+After "Not now" or closing it, the window SHALL stay away for 7 days (design decision). The window SHALL say Navpaky can't run two installed copies, name the Installer Copy found, and offer "Remove the installer copy", with a check box "Bring my settings, word lists and statistics" selected by default, and "Not now". Its texts SHALL NOT name GitHub, and every label SHALL show whole in every UI language.
 
 #### Scenario: Window content
 - **WHEN** the window appears for a per-user GitHub install
 - **THEN** it names the per-user copy and shows both buttons and the selected check box
 
+#### Scenario: Ukrainian labels fit
+- **WHEN** the UI language is Ukrainian and the window appears
+- **THEN** the check box label and both buttons show their whole text
+
 ### Requirement: Removing the GitHub copy from the Store copy
-When the user chooses "Remove the GitHub copy", the Store copy SHALL first import settings, word lists and statistics if the box is selected, then open the Windows page for uninstalling apps and name the entry to remove. Windows runs that copy's own uninstaller there, so its uninstall choices apply. The Store copy SHALL NOT delete the GitHub copy's files or registry entries itself. It SHALL check again at its next start. Typed text and Words SHALL NOT appear in any log of this flow.
+When the user chooses "Remove the installer copy", the Store copy SHALL first import settings, word lists and statistics if the box is selected, then open the Windows page for uninstalling apps and name the entry to remove. Windows runs that copy's own uninstaller there, so its uninstall choices apply. The Store copy SHALL NOT delete the GitHub copy's files or registry entries itself. It SHALL check again at its next start. Typed text and Words SHALL NOT appear in any log of this flow. Its messages about parts not brought over, not saved or not written SHALL call that copy the installer copy, not name GitHub.
 
 #### Scenario: Remove with import
 - **WHEN** the user keeps the box selected and chooses to remove the GitHub copy
@@ -153,6 +157,10 @@ When the user chooses "Remove the GitHub copy", the Store copy SHALL first impor
 #### Scenario: Removal not finished
 - **WHEN** the user closes the Windows page without uninstalling, and later starts the Store copy
 - **THEN** the window appears again at that start, unless "Not now" was chosen within 7 days
+
+#### Scenario: Part not brought over
+- **WHEN** the GitHub copy's word lists can't be read during the import
+- **THEN** the message says the word lists from the installer copy couldn't be read, without naming GitHub
 
 ### Requirement: Restart after the import
 After an import that brought anything over, the Store copy SHALL restart, so the imported settings and word lists replace the running ones and no later save overwrites them.
@@ -193,11 +201,15 @@ The import SHALL copy the GitHub copy's `settings.json` and `words.json`, replac
 - **THEN** a message asks the user to start Navpaky from the Start menu before the running copy closes
 
 ### Requirement: GitHub copy finds the Store copy
-A GitHub installed copy SHALL check at start whether the current user has the Store copy. When it does, it SHALL show a window, once per 7 days (design decision), that says two installed copies can't run side by side, and points to removing one of them in Windows Settings. It SHALL NOT remove either copy. A portable copy SHALL NOT make this check.
+A GitHub installed copy SHALL check at start whether the current user has the Store copy. When it does, it SHALL show a window, once per 7 days (design decision), that says two installed copies can't run side by side, and points to removing one of them in Windows Settings. It SHALL NOT remove either copy. A portable copy SHALL NOT make this check. The window's text and its "Open Installed apps" button SHALL show whole in every UI language.
 
 #### Scenario: Store copy installed after the GitHub copy
 - **WHEN** the user installed the Store copy while a GitHub install exists, and the GitHub copy starts
 - **THEN** the window appears and nothing is removed
+
+#### Scenario: Ukrainian button fits
+- **WHEN** the UI language is Ukrainian and the window appears
+- **THEN** the "Відкрити «Установлені програми»" button shows its whole label
 
 ### Requirement: Finding the Store copy
 Navpaky and the wizard SHALL recognise the Store copy by its package family name, derived from the package identity values built into the release, among the packages registered for the current user (or, in the wizard's elevated step, for every user). The GitHub build SHALL make these lookups without the Windows SDK projection. While the identity values are empty, the lookup SHALL report no Store copy without asking Windows: no Store copy can exist before the owner has the values.
