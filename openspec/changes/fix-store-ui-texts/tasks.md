@@ -15,7 +15,7 @@
 
 ## 4. Splash closes on time (design D4)
 
-- [ ] 4.1 Failing test first: `tests/Navpaky.App.Tests/Feedback/LaunchSplashTests.cs` shows the splash, removes its fade animation once it starts, and expects the window to close within a second; close through a `DispatcherTimer` set to the fade's length as well. Verify: the new test and `SplashScriptTests` pass
+- [x] 4.1 Close the splash through a `DispatcherTimer` at twice the fade's length as well as on the fade's end, once only. No honest unit test exists: removing the fade from the window doesn't stop its clock, so `Completed` still fires, and a stalled render can't be made in a test (design D4). Verify: `SplashScriptTests` pass; the stuck splash after sign-in and after the import restart is a by-hand check deferred to `deferred-by-hand.md`
 
 ## 5. Verification
 

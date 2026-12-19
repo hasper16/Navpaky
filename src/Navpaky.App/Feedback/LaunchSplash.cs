@@ -31,6 +31,7 @@ namespace Navpaky.App.Feedback {
     private readonly Stopwatch _elapsed = Stopwatch.StartNew();
     private readonly Brush _text;
     private int _next;
+    private bool _closed;
 
     private LaunchSplash(string greeting, string code, bool dark) {
       _frames = SplashScript.Frames(greeting, SystemParameters.ClientAreaAnimation);
@@ -160,9 +161,23 @@ namespace Navpaky.App.Feedback {
       var fade = new DoubleAnimation(0, _fade);
       fade.Completed += (_, _) => Finish();
       _window.BeginAnimation(UIElement.OpacityProperty, fade);
+
+      // The fade ends on the render loop, which stops for a window that is no longer drawn (seen
+      // after sign-in, design D4 of fix-store-ui-texts); the dispatcher's timer still runs.
+      var deadline = new DispatcherTimer { Interval = _fade.TimeSpan + _fade.TimeSpan };
+      deadline.Tick += (_, _) => {
+        deadline.Stop();
+        Finish();
+      };
+      deadline.Start();
     }
 
     private void Finish() {
+      if (_closed) {
+        return;
+      }
+
+      _closed = true;
       _window.Close();
     }
   }
