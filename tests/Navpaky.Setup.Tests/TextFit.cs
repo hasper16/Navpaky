@@ -12,11 +12,15 @@ namespace Navpaky.Setup.Tests {
         }
 
         // The shown element itself, so its style's line height and padding count too.
+        // DesiredSize includes the margin; ActualWidth and ActualHeight don't.
+        Thickness margin = shown.Margin;
         double width = shown.TextWrapping == TextWrapping.NoWrap
             ? double.PositiveInfinity
-            : shown.ActualWidth;
+            : shown.ActualWidth + margin.Left + margin.Right;
         shown.Measure(new Size(width, double.PositiveInfinity));
-        Size needed = shown.DesiredSize;
+        var needed = new Size(
+            Math.Max(0, shown.DesiredSize.Width - margin.Left - margin.Right),
+            Math.Max(0, shown.DesiredSize.Height - margin.Top - margin.Bottom));
         shown.InvalidateMeasure();
         if (needed.Width > shown.ActualWidth + 0.5
             || needed.Height > shown.ActualHeight + 0.5

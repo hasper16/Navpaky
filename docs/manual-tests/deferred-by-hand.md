@@ -676,6 +676,8 @@ Written against the `change/close-release-followups` branch. These need the Stor
 
 Written against the `change/fix-store-ui-texts` branch, for the Store package and `NavpakySetup.exe` built from it. Use only invented Words.
 
+Before each run of the notice and conflict checks, in each language: quit both copies, then delete `store-copy-notice.txt` from the installer copy's `%LOCALAPPDATA%\Navpaky` and `store-conflict.txt` from the Store copy's `%LOCALAPPDATA%\Packages\<package family>\LocalState`. Each marker keeps its window away for 7 days, so without this a repeated run shows no window. Leave settings and test data as they are.
+
 - [ ] **Wizard window in Ukrainian (1.1).** With the Store copy installed and the wizard in Ukrainian, run `NavpakySetup.exe`.
   Expected: the check box label «Зберегти мої параметри та списки слів для наступного встановлення» and the button «Відкрити «Установлені програми»» show whole; nothing is cut at the right edge.
   Observed:
