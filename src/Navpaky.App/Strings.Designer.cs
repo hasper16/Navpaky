@@ -1247,15 +1247,6 @@ namespace Navpaky.App {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to In {0}.
-        /// </summary>
-        public static string QuickCurrentApp {
-            get {
-                return ResourceManager.GetString("QuickCurrentApp", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Current app.
         /// </summary>
         public static string QuickCurrentAppTitle {

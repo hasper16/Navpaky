@@ -7,7 +7,7 @@
 
 ## 2. Quick panel current app (design D2)
 
-- [ ] 2.1 Failing test first: a `QuickPanelViewModel` test expects the current-app text to equal the app's name in en and uk; return the name and delete `QuickCurrentApp` from both resx files and `Strings.Designer.cs`. Verify: `QuickPanelViewModelTests` pass
+- [x] 2.1 Failing test first: a `QuickPanelViewModel` test expects the current-app text to equal the app's name in en and uk; return the name and delete `QuickCurrentApp` from both resx files and `Strings.Designer.cs`. Verify: `QuickPanelViewModelTests` pass
 
 ## 3. No GitHub in user-facing texts (design D3)
 

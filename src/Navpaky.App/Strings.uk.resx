@@ -610,9 +610,6 @@
   <data name="SplashGreeting" xml:space="preserve">
     <value>Привіт</value>
   </data>
-  <data name="QuickCurrentApp" xml:space="preserve">
-    <value>У {0}</value>
-  </data>
   <data name="QuickCurrentAppTitle" xml:space="preserve">
     <value>Поточна програма</value>
   </data>

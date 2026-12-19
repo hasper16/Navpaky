@@ -44,9 +44,7 @@ namespace Navpaky.App.ViewModels {
       }
     }
 
-    public string CurrentAppText => CurrentAppName is { } name
-        ? UiText.Format(Strings.QuickCurrentApp, name)
-        : string.Empty;
+    public string CurrentAppText => CurrentAppName ?? string.Empty;
 
     public string HotkeyHint =>
         UiText.Format(Strings.QuickHotkeyHint, HotkeyViewModel.Describe(_hub.Current.Hotkey));
