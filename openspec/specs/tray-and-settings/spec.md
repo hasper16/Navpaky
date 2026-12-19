@@ -169,7 +169,7 @@ A left click on the tray icon SHALL open the quick panel next to the tray; a rig
 - **THEN** the quick panel opens next to the tray and closes again
 
 ### Requirement: Quick panel controls
-The quick panel SHALL show the Language of the app the user typed in before opening the panel and the state, and SHALL offer: switching that app's Layout by clicking the Language key while the panel stays open (owner decision), Auto Correction on/off, turning Navpaky off or on in that app (owner decision), Sensitivity, Pause with the tray menu's presets (the active preset resumes when clicked again), switch sound on/off, cursor indicator on/off, Settings, First steps, Quit, and a hint naming the current Hotkey. Settings, First steps and Quit SHALL each carry the same icon as in the tray menu (owner decision). While the panel is in front, the tray icon SHALL keep showing the app's Language.
+The quick panel SHALL show the Language of the app the user typed in before opening the panel, that app's name alone with no prefix, and the state, and SHALL offer: switching that app's Layout by clicking the Language key while the panel stays open (owner decision), Auto Correction on/off, turning Navpaky off or on in that app (owner decision), Sensitivity, Pause with the tray menu's presets (the active preset resumes when clicked again), switch sound on/off, cursor indicator on/off, Settings, First steps, Quit, and a hint naming the current Hotkey. Settings, First steps and Quit SHALL each carry the same icon as in the tray menu (owner decision). While the panel is in front, the tray icon SHALL keep showing the app's Language.
 
 #### Scenario: Switch Layout from the panel
 - **WHEN** the user typed in Notepad with English (US), opens the quick panel and clicks the Language key
@@ -184,6 +184,10 @@ The quick panel SHALL show the Language of the app the user typed in before open
 #### Scenario: Pause from the panel
 - **WHEN** the user clicks 30 min in the quick panel
 - **THEN** Auto Correction pauses for 30 minutes and the panel's state line says so
+
+#### Scenario: Current app row
+- **WHEN** the user typed in Notepad and opens the quick panel
+- **THEN** the current-app row shows "Notepad" with no word before it, in every UI language
 
 ### Requirement: Quick panel statistics strip
 When statistics are on, the quick panel SHALL show today's Corrections, Undos and the share of Corrections kept, and clicking the strip SHALL open the Statistics window. When statistics are off, the strip SHALL be hidden.
