@@ -1,3 +1,4 @@
+using System.Windows.Automation;
 using System.Windows.Controls;
 using Navpaky.App.Updates;
 using Navpaky.App.Views;
@@ -19,6 +20,7 @@ namespace Navpaky.App.Tests.Views {
             ((StackPanel)window.Content).Children.OfType<TextBlock>(),
             text => text.Text == Strings.StoreConflictPerUser);
         Assert.Equal(Strings.StoreConflictImport, ((TextBlock)import.Content).Text);
+        Assert.Equal(Strings.StoreConflictImport, AutomationProperties.GetName(import));
         Assert.True(import.IsChecked);
         Assert.False(window.ShowActivated);
         Assert.False(window.Topmost);

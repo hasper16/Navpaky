@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.IO;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using Navpaky.Core;
 using Navpaky.Setup.Install;
@@ -21,6 +22,7 @@ namespace Navpaky.Setup.Wizard {
         IsChecked = true,
         Margin = new Thickness(0, 12, 0, 0),
       };
+      AutomationProperties.SetName(keep, Text("StoreCopyKeep"));
       var content = new StackPanel {
         Width = FittingMessageBox.TextWidth,
         HorizontalAlignment = HorizontalAlignment.Left,

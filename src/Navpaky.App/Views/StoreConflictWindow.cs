@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using Navpaky.App.Updates;
 using Navpaky.Ui;
@@ -22,6 +23,7 @@ namespace Navpaky.App.Views {
         IsChecked = true,
         Margin = new Thickness(0, 12, 0, 0),
       };
+      AutomationProperties.SetName(import, Strings.StoreConflictImport);
       var content = new StackPanel {
         Width = FittingMessageBox.TextWidth,
         HorizontalAlignment = HorizontalAlignment.Left,
