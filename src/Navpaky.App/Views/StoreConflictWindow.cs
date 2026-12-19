@@ -1,6 +1,8 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using Navpaky.App.Updates;
+using Navpaky.Ui;
 using MessageBox = Wpf.Ui.Controls.MessageBox;
 
 namespace Navpaky.App.Views {
@@ -14,15 +16,21 @@ namespace Navpaky.App.Views {
           Strings.StoreConflictRemove,
           Strings.LocationNotNow);
       var import = new CheckBox {
-        Content = Strings.StoreConflictImport,
+        Content = new TextBlock {
+          Text = Strings.StoreConflictImport,
+          TextWrapping = TextWrapping.Wrap,
+        },
         IsChecked = true,
         Margin = new Thickness(0, 12, 0, 0),
       };
-      var content = new StackPanel();
+      AutomationProperties.SetName(import, Strings.StoreConflictImport);
+      var content = new StackPanel {
+        Width = FittingMessageBox.TextWidth,
+        HorizontalAlignment = HorizontalAlignment.Left,
+      };
       content.Children.Add(new TextBlock {
         Text = StoreConflictTexts.For(copy),
         TextWrapping = TextWrapping.Wrap,
-        MaxWidth = 460,
       });
       content.Children.Add(import);
       window.Content = content;

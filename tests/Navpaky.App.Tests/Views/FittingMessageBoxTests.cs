@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using Navpaky.App.Views;
+using Navpaky.Ui;
 using Xunit;
 
 namespace Navpaky.App.Tests.Views {

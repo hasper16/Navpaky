@@ -14,7 +14,7 @@ namespace Navpaky.App.Tests.Updates {
         Assert.False(window.Topmost);
         Assert.True(window.ShowInTaskbar);
         Assert.Equal("Title", window.Title);
-        Assert.Equal("Text", window.Content);
+        Assert.Equal("Text", ((System.Windows.Controls.TextBlock)window.Content).Text);
         Assert.Equal("Yes", window.PrimaryButtonText);
         Assert.Equal("No", window.CloseButtonText);
       });

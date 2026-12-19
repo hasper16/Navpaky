@@ -48,7 +48,8 @@ namespace Navpaky.App.Tests.Views {
       object? text = null;
       Sta.Run(() => {
         Sta.EnsureApplication();
-        text = PortableRemovalDialog.Confirm(choice, owner: null).Content;
+        object content = PortableRemovalDialog.Confirm(choice, owner: null).Content;
+        text = ((System.Windows.Controls.TextBlock)content).Text;
       });
 
       return text;

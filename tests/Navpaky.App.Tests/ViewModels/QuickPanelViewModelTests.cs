@@ -82,6 +82,14 @@ namespace Navpaky.App.Tests.ViewModels {
       Assert.False(panel.CurrentAppEnabled);
     }
 
+    // fix-store-ui-texts: "In {app}" read badly, and "У {app}" was wrong Ukrainian.
+    [Fact]
+    public void TheCurrentAppRowIsTheAppsNameAlone() {
+      _tray.CurrentApp = _telegram;
+
+      Assert.Equal("Telegram", Panel().CurrentAppText);
+    }
+
     [Fact]
     public void TodayShowsCorrectionsUndosAndTheShareKept() {
       DayStats day = DayStats.Empty(_today);

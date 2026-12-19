@@ -614,7 +614,7 @@ Written against the `change/add-store-package` branch, merged to `main` as `f613
 - [ ] **Launch at sign-in (7.3).** Leave launch at sign-in on in Welcome, sign out and in. Then turn Navpaky off in Task Manager's Startup apps and open Settings → General.
   Expected: Navpaky starts at sign-in; afterwards the switch is off and disabled, with the hint that it was turned off in Windows.
   Observed:
-- [ ] **Conflict with a GitHub install (7.4).** With a per-user GitHub install holding an invented Protected Word, start the Store copy and wait 30 s. Keep "Bring my settings, word lists and statistics" selected and choose "Remove the GitHub copy". After the restart change one setting. In Installed apps uninstall "Navpaky" (the GitHub copy) with its keep-data choice.
+- [ ] **Conflict with a GitHub install (7.4).** With a per-user GitHub install holding an invented Protected Word, start the Store copy and wait 30 s. Keep "Bring my settings, word lists and statistics" selected and choose "Remove the installer copy". After the restart change one setting. In Installed apps uninstall "Navpaky" (the GitHub copy) with its keep-data choice.
   Expected: the window names the per-user copy; the Store copy restarts once with one tray icon and the GitHub copy's settings, the invented Word and its statistics days; the later change keeps the rest; Windows runs the GitHub copy's own uninstaller.
   Observed:
 - [ ] **Second launch across channels (7.5).** With both copies installed, start the GitHub copy, then the Store copy; quit both, then start them in the other order.
@@ -670,4 +670,29 @@ Written against the `change/close-release-followups` branch. These need the Stor
   Observed:
 - [ ] **Days both copies counted (2.4, "Days both copies counted").** Keep the GitHub copy installed throughout. In the Store copy type a few invented Words today and choose "Not now"; quit it, and type in the GitHub copy today too. Quit the GitHub copy, delete `store-conflict.txt` from the Store copy's `LocalState`, start the Store copy and import; on the Windows page close it without uninstalling. Quit the Store copy that restarted, copy its `LocalState\stats.json` aside, delete `store-conflict.txt` again, start the Store copy and import once more.
   Expected: in the Store copy's `stats.json` today's entry keeps the Store copy's counters, the earlier dated entries equal the GitHub copy's, and after the second import the file's entries equal the copy set aside, as long as nothing was typed in between.
+  Observed:
+
+## fix-store-ui-texts
+
+Written against the `change/fix-store-ui-texts` branch, for the Store package and `NavpakySetup.exe` built from it. Use only invented Words.
+
+Before each run of the notice and conflict checks, in each language: quit both copies, then delete `store-copy-notice.txt` from the installer copy's `%LOCALAPPDATA%\Navpaky` and `store-conflict.txt` from the Store copy's `%LOCALAPPDATA%\Packages\<package family>\LocalState`. Each marker keeps its window away for 7 days, so without this a repeated run shows no window. Leave settings and test data as they are.
+
+- [ ] **Wizard window in Ukrainian (1.1).** With the Store copy installed and the wizard in Ukrainian, run `NavpakySetup.exe`.
+  Expected: the check box label «Зберегти мої параметри та списки слів для наступного встановлення» and the button «Відкрити «Установлені програми»» show whole; nothing is cut at the right edge.
+  Observed:
+- [ ] **Installer copy's notice in Ukrainian (1.2).** With the Store copy installed, start the installer copy with the UI in Ukrainian, so the notice about the Store copy appears.
+  Expected: its text and the «Відкрити «Установлені програми»» button show whole.
+  Observed:
+- [ ] **Store conflict window, first box of the session (1.2).** Start the Store copy beside an installer copy in English and in Ukrainian, with no other Navpaky message shown before the conflict window.
+  Expected: the text, the check box label and both buttons show whole; the button reads "Remove the installer copy" («Видалити копію з інсталятора»).
+  Observed:
+- [ ] **Quick panel current app (2.1).** Type in Notepad, then open the quick panel in English and in Ukrainian.
+  Expected: the current-app row shows "Notepad" (or «Блокнот») with no "In" or «У» before it.
+  Observed:
+- [ ] **No GitHub in the texts (3.1).** Walk the Store conflict window, the import messages and the two-copies message.
+  Expected: none of them names GitHub; they say "the installer copy" («копія з інсталятора»).
+  Observed:
+- [ ] **Splash after sign-in and after the import (4.1).** Sign out and in with the Store copy set to start at sign-in; then repeat check 7.4 (import and restart).
+  Expected: each time the splash fades out after about three seconds and no card with the pill, the greeting or an empty caret stays on top of other windows.
   Observed:

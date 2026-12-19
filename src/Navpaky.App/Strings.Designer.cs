@@ -1247,15 +1247,6 @@ namespace Navpaky.App {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to In {0}.
-        /// </summary>
-        public static string QuickCurrentApp {
-            get {
-                return ResourceManager.GetString("QuickCurrentApp", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Current app.
         /// </summary>
         public static string QuickCurrentAppTitle {
@@ -1958,7 +1949,7 @@ namespace Navpaky.App {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Navpaky from GitHub is also installed for all users of this PC, and Navpaky can&apos;t run two installed copies. Remove the GitHub copy: Windows Settings opens at Installed apps, where you uninstall &quot;Navpaky&quot;..
+        ///   Looks up a localized string similar to Navpaky from the installer is also installed for all users of this PC, and Navpaky can&apos;t run two installed copies. Remove the installer copy: Windows Settings opens at Installed apps, where you uninstall &quot;Navpaky&quot;..
         /// </summary>
         public static string StoreConflictAllUsers {
             get {
@@ -1976,7 +1967,7 @@ namespace Navpaky.App {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Navpaky from GitHub is also installed for you, and Navpaky can&apos;t run two installed copies. Remove the GitHub copy: Windows Settings opens at Installed apps, where you uninstall &quot;Navpaky&quot;..
+        ///   Looks up a localized string similar to Navpaky from the installer is also installed for you, and Navpaky can&apos;t run two installed copies. Remove the installer copy: Windows Settings opens at Installed apps, where you uninstall &quot;Navpaky&quot;..
         /// </summary>
         public static string StoreConflictPerUser {
             get {
@@ -1985,7 +1976,7 @@ namespace Navpaky.App {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Remove the GitHub copy.
+        ///   Looks up a localized string similar to Remove the installer copy.
         /// </summary>
         public static string StoreConflictRemove {
             get {
@@ -2021,7 +2012,7 @@ namespace Navpaky.App {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Navpaky couldn&apos;t save {0}, so it didn&apos;t move anything yet. Keep the GitHub copy for now; Navpaky offers the move again the next time it starts..
+        ///   Looks up a localized string similar to Navpaky couldn&apos;t save {0}, so it didn&apos;t move anything yet. Keep the installer copy for now; Navpaky offers the move again the next time it starts..
         /// </summary>
         public static string StoreImportNotSaved {
             get {
@@ -2030,7 +2021,7 @@ namespace Navpaky.App {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Navpaky couldn&apos;t save {0} from the GitHub copy, so keep the GitHub copy for now. Navpaky offers the move again after it starts..
+        ///   Looks up a localized string similar to Navpaky couldn&apos;t save {0} from the installer copy, so keep the installer copy for now. Navpaky offers the move again after it starts..
         /// </summary>
         public static string StoreImportNotWritten {
             get {
@@ -2039,7 +2030,7 @@ namespace Navpaky.App {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Your settings from the GitHub copy couldn&apos;t be read, so Navpaky keeps its own..
+        ///   Looks up a localized string similar to Your settings from the installer copy couldn&apos;t be read, so Navpaky keeps its own..
         /// </summary>
         public static string StoreImportSettingsNotBrought {
             get {
@@ -2048,7 +2039,7 @@ namespace Navpaky.App {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Your statistics from the GitHub copy couldn&apos;t be read, so Navpaky keeps its own..
+        ///   Looks up a localized string similar to Your statistics from the installer copy couldn&apos;t be read, so Navpaky keeps its own..
         /// </summary>
         public static string StoreImportStatisticsNotBrought {
             get {
@@ -2057,7 +2048,7 @@ namespace Navpaky.App {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Your word lists from the GitHub copy couldn&apos;t be read, so Navpaky keeps its own..
+        ///   Looks up a localized string similar to Your word lists from the installer copy couldn&apos;t be read, so Navpaky keeps its own..
         /// </summary>
         public static string StoreImportWordsNotBrought {
             get {
@@ -2219,7 +2210,7 @@ namespace Navpaky.App {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Two installed copies of Navpaky are on this PC: one from GitHub and one from the Microsoft Store. The running one stays. To use this one instead, quit the running Navpaky and start this one again. Then remove the other copy in Windows Settings, under Apps &gt; Installed apps..
+        ///   Looks up a localized string similar to Two installed copies of Navpaky are on this PC: one from the Navpaky installer and one from the Microsoft Store. The running one stays. To use this one instead, quit the running Navpaky and start this one again. Then remove the other copy in Windows Settings, under Apps &gt; Installed apps..
         /// </summary>
         public static string TwoInstalledCopies {
             get {

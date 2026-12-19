@@ -1,5 +1,6 @@
 using System.Windows;
 using Navpaky.App.Updates;
+using Navpaky.Ui;
 
 namespace Navpaky.App.Views {
   // The messages of "Remove data from this PC" (design D2 of fix-v1-followups).

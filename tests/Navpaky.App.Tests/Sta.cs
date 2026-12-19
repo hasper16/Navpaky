@@ -47,6 +47,18 @@ namespace Navpaky.App.Tests {
       Dispatcher.PushFrame(frame);
     }
 
+    // Lets time pass on the UI thread, so timers and animations run. Call it from inside Run.
+    public static void Wait(TimeSpan time) {
+      var frame = new DispatcherFrame();
+      var timer = new DispatcherTimer { Interval = time };
+      timer.Tick += (_, _) => {
+        timer.Stop();
+        frame.Continue = false;
+      };
+      timer.Start();
+      Dispatcher.PushFrame(frame);
+    }
+
     private static Dispatcher StartUiThread() {
       using var ready = new ManualResetEventSlim();
       Dispatcher? dispatcher = null;

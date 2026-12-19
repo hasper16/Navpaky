@@ -19,6 +19,7 @@
     <Compile Include="..\Navpaky.Win32.Tests\InstallLayout.cs" Link="InstallLayout.cs" />
     <Compile Include="..\Navpaky.Win32.Tests\InstallEntry.cs" Link="InstallEntry.cs" />
     <Compile Include="..\Navpaky.Win32.Tests\DeniedKey.cs" Link="DeniedKey.cs" />
+    <Compile Include="..\Navpaky.Setup.Tests\TextFit.cs" Link="TextFit.cs" />
   </ItemGroup>
 
 </Project>
