@@ -584,7 +584,7 @@ Written against the `fix-v1-followups` branch. Unit tests show the removal messa
 
 ## release-without-code-signing
 
-Written against the `release-without-code-signing` branch. Unit tests cover the release signature (round trip, other key, other version, changed package, missing or garbled `.sig`, no built-in key, non-P-256 keys), the update manager through a fake feed with and without a pinned publisher, the GitHub and local-feed sources fetching the `.sig` file, and the signing tool. A dry run of `release.yml` covers signing with a throwaway key and the release notes. These steps need a person, a clean PC or a real tag.
+Written against the `release-without-code-signing` branch. Unit tests cover the release signature (round trip, other key, other version, changed package, missing or garbled `.sig`, no built-in key, keys on another curve), the update manager through a fake feed with and without a pinned publisher, the GitHub and local-feed sources fetching the `.sig` file, and the signing tool. A dry run of `release.yml` covers signing with a throwaway key and the release notes. These steps need a person, a clean PC or a real tag.
 
 From this change on, every local-feed update check (including the ones in `add-portable-zip.md` and `publish-as-folder.md`) also needs the newer package signed with a test release key and Navpaky started with `--update-key <test update-key.pub>` (`docs/release.md`, Local test build); `--update-pin` alone no longer applies an update.
 
@@ -717,4 +717,21 @@ Written against the `change/fix-store-conflict-offer` branch, for the Store pack
   Observed:
 - [ ] **Stray Enter (2.2).** When the conflict window has come to the front, press Enter.
   Expected: nothing is chosen and the window stays open.
+  Observed:
+
+## move-update-key-to-p384
+
+Written against the `move-update-key-to-p384` branch. Unit tests cover the P-384-only release key, the SHA-384 line, a P-256-only `.sig` refused, the frozen legacy check (a P-384 line before the legacy line is skipped without throwing), dual signing, both secrets missing or on the wrong curve, and `verify` needing both lines. These checks need real installs and the owner's keys.
+
+- [ ] **v0.2.2 updates to v0.2.3.** On a PC with a GitHub install of v0.2.2 (wizard or portable), once v0.2.3 is published, choose "Check for updates", then "Restart to update".
+  Expected: Navpaky restarts as v0.2.3 with settings and word lists kept, and Diagnostics shows no update-signature Incident.
+  Observed:
+- [ ] **v0.2.3 updates to the next release.** On the same PC, once the release after v0.2.3 is published, check for updates again.
+  Expected: Navpaky updates through the P-384 line and restarts as the new version.
+  Observed:
+- [ ] **v0.2.3 refuses a P-256-only package.** Follow `docs/release.md`, Local test build, on a v0.2.3 Debug build. Pack 0.2.4 into the feed, set both `NAVPAKY_UPDATE_KEY` and `NAVPAKY_UPDATE_KEY_P384` again as in Local test build step 2 (it removes them after signing 0.2.0), run `sign` for 0.2.4, then keep only the first line (the legacy P-256 line) of `navpaky-app-0.2.4-full.nupkg.sig`. Start with `--update-feed`, and with `--update-key` pointing to the P-384 test `update-key.pub`, then check for updates.
+  Expected: Navpaky reports that it could not update, keeps running, and Diagnostics shows an update-signature Incident (`BadReleaseSignature`) with no path or key text.
+  Observed:
+- [ ] **First dual-signed tag.** After the owner set `NAVPAKY_UPDATE_KEY_P384` and committed the P-384 `update-key.pub`, push the v0.2.3 tag.
+  Expected: "Sign the update package" prints `Release signature: Valid` and `Legacy signature: Valid`, and the published `.sig` has two lines.
   Observed:

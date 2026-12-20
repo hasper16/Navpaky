@@ -12,7 +12,7 @@ namespace Navpaky.App.Tests.Updates {
   // signature (design D4 of release-without-code-signing), through Velopack's download path.
   public sealed class ReleaseSignatureUpdateTests : IDisposable {
     private readonly FakeFeed _feed = new("1.2.0");
-    private readonly ECDsa _key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+    private readonly ECDsa _key = ECDsa.Create(ECCurve.NamedCurves.nistP384);
     private readonly List<Incident> _incidents = [];
     private IReadOnlyList<ReleaseKey> _keys;
     private PublisherPin _pin = PublisherPin.None;
@@ -44,7 +44,7 @@ namespace Navpaky.App.Tests.Updates {
 
     [Fact]
     public async Task SignatureByAnotherKeyIsRefused() {
-      using var other = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+      using var other = ECDsa.Create(ECCurve.NamedCurves.nistP384);
       _feed.Publish("1.3.0", Package("1.3.0", signedAs: "1.3.0", other));
 
       await AssertRefused(SignatureVerdict.BadReleaseSignature);
