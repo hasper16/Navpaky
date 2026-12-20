@@ -17,7 +17,7 @@ namespace Navpaky.App.Views {
       }
     }
 
-    private static IEnumerable<DependencyObject> Descendants(DependencyObject parent) {
+    public static IEnumerable<DependencyObject> Descendants(DependencyObject parent) {
       for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++) {
         DependencyObject child = VisualTreeHelper.GetChild(parent, i);
         yield return child;
