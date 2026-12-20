@@ -6,9 +6,9 @@
 
 ## 2. Legacy line and dual signing in the tool (design D2, D3, D4, D5)
 
-- [ ] 2.1 Failing tests first in `tests/Navpaky.ReleaseSigning.Tests/LegacySignatureTests.cs`: a legacy line verifies with the v0.2.2 algorithm; a P-384 line before it is skipped without throwing; another key fails. Add `tools/Navpaky.ReleaseSigning/LegacySignature.cs`. Verify: `LegacySignatureTests` pass
-- [ ] 2.2 Failing tests first in `SigningCommandTests`: `sign` writes legacy line then P-384 line; fails without writing when either secret is missing, unreadable or on the wrong curve, without echoing it; `sign-ephemeral` writes both public keys and `verify` passes with them; `verify` fails when either line is bad. Update `SigningCommand`. Verify: `Navpaky.ReleaseSigning.Tests` pass
-- [ ] 2.3 Move `src/Navpaky.App/Updates/update-key.pub` to `tools/Navpaky.ReleaseSigning/legacy-update-key-p256.pub`; a test checks it parses as P-256 and is not embedded. Verify: `Navpaky.ReleaseSigning.Tests` pass
+- [x] 2.1 Failing tests first in `tests/Navpaky.ReleaseSigning.Tests/LegacySignatureTests.cs`: a legacy line verifies with the v0.2.2 algorithm; a P-384 line before it is skipped without throwing; another key fails. Add `tools/Navpaky.ReleaseSigning/LegacySignature.cs`. Verify: `LegacySignatureTests` pass
+- [x] 2.2 Failing tests first in `SigningCommandTests`: `sign` writes legacy line then P-384 line; fails without writing when either secret is missing, unreadable or on the wrong curve, without echoing it; `sign-ephemeral` writes both public keys and `verify` passes with them; `verify` fails when either line is bad. Update `SigningCommand`. Verify: `Navpaky.ReleaseSigning.Tests` pass
+- [x] 2.3 Move `src/Navpaky.App/Updates/update-key.pub` to `tools/Navpaky.ReleaseSigning/legacy-update-key-p256.pub`; a test checks it parses as P-256 and is not embedded. Verify: `Navpaky.ReleaseSigning.Tests` pass
 
 ## 3. Release workflow and docs
 
