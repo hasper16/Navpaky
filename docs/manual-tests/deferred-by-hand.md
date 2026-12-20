@@ -605,27 +605,29 @@ From this change on, every local-feed update check (including the ones in `add-p
 
 Written against the `change/add-store-package` branch, merged to `main` as `f61359e` (PR #87) with tasks 7.1–7.7 and the owner's tasks 8.1–8.3 open; the change is archived as `2026-12-16-add-store-package`. Each desktop check 7.1–7.7 needs the Store-signed `Navpaky.msix` (the owner's private Store listing after tasks 8.1–8.3), or the Hyper-V lab with a lab-only test certificate; an unsigned package can't be installed. Never change Developer Mode on the owner's PC. Use only invented Words.
 
-- [ ] **Install and data (7.1).** Install the package and start Navpaky.
+Runs in the Hyper-V lab from the private Store listing, two standard test accounts: Store 0.2.1.0 on 2026-12-18/19 (results reconstructed from the run's screenshots; the defects found then were fixed by PR #101 and shipped in 0.2.2) and Store 0.2.2.0 on 2026-12-20 (stopped after the 7.2 failure below).
+
+- [x] **Install and data (7.1).** Install the package and start Navpaky.
   Expected: the tray icon appears; Task Manager's Package name column shows it; `settings.json` is in `%LOCALAPPDATA%\Packages\<package family>\RoamingState`, and no `%APPDATA%\Navpaky` was created.
-  Observed:
+  Observed: 0.2.1.0: pass.
 - [ ] **Keyboard features (7.2).** In Notepad type "ghbdtn" and a space; then type a Word in the wrong layout and use the Hotkey; then do the same in an elevated window.
   Expected: an automatic Correction with a Layout Switch, a manual Correction, and nothing in the elevated window (Incident count unchanged).
-  Observed:
-- [ ] **Launch at sign-in (7.3).** Leave launch at sign-in on in Welcome, sign out and in. Then turn Navpaky off in Task Manager's Startup apps and open Settings → General.
+  Observed: 0.2.1.0: pass, except the default double-Shift Hotkey was not confirmed (the manual Correction was done with Ctrl+Space). 0.2.2.0 (second test account, whose settings came from the installer copy's import): fail. With a wrong-layout Word for the installed Ukrainian layout ("ghbdtn" needs a Russian layout, absent there) and a space, in Notepad and in the Run box, no Correction; Statistics' analyzed Words for today stayed unchanged after each Word, also after quitting and starting Navpaky again; no error in the Application log. Double Shift after a typed Word switched the Layout but did not convert the Word; double Shift over a selected Word converted it. Settings: correction on, Notepad not excluded, the test Words not protected, Hotkey the default double Shift. Not shown to be new in 0.2.2.0: in the 0.2.1.0 run the same kind of Word was left uncorrected in this account too, while the first account corrected it. The elevated-window step was not run.
+- [x] **Launch at sign-in (7.3).** Leave launch at sign-in on in Welcome, sign out and in. Then turn Navpaky off in Task Manager's Startup apps and open Settings → General.
   Expected: Navpaky starts at sign-in; afterwards the switch is off and disabled, with the hint that it was turned off in Windows.
-  Observed:
+  Observed: 0.2.1.0: pass.
 - [ ] **Conflict with a GitHub install (7.4).** With a per-user GitHub install holding an invented Protected Word, start the Store copy and wait 30 s. Keep "Bring my settings, word lists and statistics" selected and choose "Remove the installer copy". After the restart change one setting. In Installed apps uninstall "Navpaky" (the GitHub copy) with its keep-data choice.
   Expected: the window names the per-user copy; the Store copy restarts once with one tray icon and the GitHub copy's settings, the invented Word and its statistics days; the later change keeps the rest; Windows runs the GitHub copy's own uninstaller.
-  Observed:
-- [ ] **Second launch across channels (7.5).** With both copies installed, start the GitHub copy, then the Store copy; quit both, then start them in the other order.
+  Observed: 0.2.1.0: the window, the import and the restart with the installer copy's settings, invented Word and statistics days passed; the end (uninstall of the installer copy and the state after it) was not verified. 0.2.2.0: not run; the run stopped at 7.2.
+- [x] **Second launch across channels (7.5).** With both copies installed, start the GitHub copy, then the Store copy; quit both, then start them in the other order.
   Expected: the second one says two installed copies are present and exits; one tray icon remains each time. On its next start the GitHub copy shows its Store-copy notice once.
-  Observed:
-- [ ] **Wizard refuses (7.6).** With the Store copy installed, run `NavpakySetup.exe`; then, as an administrator, run it for all users while another user has the Store copy.
+  Observed: 0.2.1.0: pass.
+- [x] **Wizard refuses (7.6).** With the Store copy installed, run `NavpakySetup.exe`; then, as an administrator, run it for all users while another user has the Store copy.
   Expected: the first shows the Store-copy window before any page and installs nothing; the second ends with the Store-copy failure text and installs nothing.
-  Observed:
-- [ ] **Uninstall (7.7).** Uninstall the Store copy.
+  Observed: 0.2.1.0: pass, the per-user run showed the Store-copy window and the all-users run ended with the Store-copy failure text; nothing was installed. In Ukrainian two lines of that window were cut at the right edge (fixed by PR #101, see fix-store-ui-texts 1.1).
+- [x] **Uninstall (7.7).** Uninstall the Store copy.
   Expected: its package data folder is gone; no `HKCU\...\Run\Navpaky` value and no Installed apps entry for the GitHub channel was left.
-  Observed:
+  Observed: 0.2.1.0: pass (first test account).
 - [ ] **Release downloads (5.3).** On the first tag release after this change, open the release page.
   Expected: the assets are `NavpakySetup.exe`, `NavpakySetup.zip`, `Navpaky-Portable.zip`, `releases.win.json`, the full package and its `.sig`, with no `navpaky-app-win-Setup.exe`; an installed copy of the previous version still updates to it.
   Observed:
@@ -665,12 +667,12 @@ Written against `9ab1e14`. Each step needs an installed Navpaky running and a lo
 
 Written against the `change/close-release-followups` branch. These need the Store-signed `Navpaky.msix`, as the `add-store-package` checks above do. Use only invented Words.
 
-- [ ] **Statistics come over (2.4, "Import succeeds").** Use a per-user GitHub install with statistics on, typed with on at least two earlier days. Copy the GitHub copy's `%LOCALAPPDATA%\Navpaky\stats.json` aside, then do check 7.4.
+- [x] **Statistics come over (2.4, "Import succeeds").** Use a per-user GitHub install with statistics on, typed with on at least two earlier days. Copy the GitHub copy's `%LOCALAPPDATA%\Navpaky\stats.json` aside, then do check 7.4.
   Expected: after the restart the Store copy's `%LOCALAPPDATA%\Packages\<package family>\LocalState\stats.json` holds each of those dated entries with the same counters as the copy set aside; the GitHub copy's `stats.json` is byte-identical to it.
-  Observed:
-- [ ] **Days both copies counted (2.4, "Days both copies counted").** Keep the GitHub copy installed throughout. In the Store copy type a few invented Words today and choose "Not now"; quit it, and type in the GitHub copy today too. Quit the GitHub copy, delete `store-conflict.txt` from the Store copy's `LocalState`, start the Store copy and import; on the Windows page close it without uninstalling. Quit the Store copy that restarted, copy its `LocalState\stats.json` aside, delete `store-conflict.txt` again, start the Store copy and import once more.
+  Observed: 0.2.1.0: pass, with a seeded GitHub-copy `stats.json`.
+- [x] **Days both copies counted (2.4, "Days both copies counted").** Keep the GitHub copy installed throughout. In the Store copy type a few invented Words today and choose "Not now"; quit it, and type in the GitHub copy today too. Quit the GitHub copy, delete `store-conflict.txt` from the Store copy's `LocalState`, start the Store copy and import; on the Windows page close it without uninstalling. Quit the Store copy that restarted, copy its `LocalState\stats.json` aside, delete `store-conflict.txt` again, start the Store copy and import once more.
   Expected: in the Store copy's `stats.json` today's entry keeps the Store copy's counters, the earlier dated entries equal the GitHub copy's, and after the second import the file's entries equal the copy set aside, as long as nothing was typed in between.
-  Observed:
+  Observed: 0.2.1.0: pass.
 
 ## fix-store-ui-texts
 
@@ -689,10 +691,10 @@ Before each run of the notice and conflict checks, in each language: quit both c
   Observed:
 - [ ] **Quick panel current app (2.1).** Type in Notepad, then open the quick panel in English and in Ukrainian.
   Expected: the current-app row shows "Notepad" (or «Блокнот») with no "In" or «У» before it.
-  Observed:
+  Observed: 0.2.2.0: Ukrainian half pass, the row showed «Блокнот» (and «Провідник Windows» for Explorer) with no «У»; in 0.2.1.0 the «У» was there. English half not run.
 - [ ] **No GitHub in the texts (3.1).** Walk the Store conflict window, the import messages and the two-copies message.
   Expected: none of them names GitHub; they say "the installer copy" («копія з інсталятора»).
   Observed:
 - [ ] **Splash after sign-in and after the import (4.1).** Sign out and in with the Store copy set to start at sign-in; then repeat check 7.4 (import and restart).
   Expected: each time the splash fades out after about three seconds and no card with the pill, the greeting or an empty caret stays on top of other windows.
-  Observed:
+  Observed: 0.2.2.0: not run (the run stopped at 7.2).
