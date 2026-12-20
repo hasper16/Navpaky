@@ -84,7 +84,7 @@ namespace Navpaky.App.Tests.Updates {
 
     [Fact]
     public void KeyFileGivesItsReleaseKey() {
-      using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+      using var key = ECDsa.Create(ECCurve.NamedCurves.nistP384);
       using var stream = new MemoryStream(Encoding.ASCII.GetBytes(
           key.ExportSubjectPublicKeyInfoPem()));
 

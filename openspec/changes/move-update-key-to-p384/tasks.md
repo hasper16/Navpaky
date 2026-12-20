@@ -2,7 +2,7 @@
 
 ## 1. App trusts P-384 only (design D1)
 
-- [ ] 1.1 Failing tests first in `tests/Navpaky.Win32.Tests/Updates/ReleaseSignatureTests.cs` and the App test fixtures: switch fixtures to P-384; `KeyOnAnotherCurveIsRefused` refuses P-256; signatures are 96 bytes; a P-256-only signature file is refused. Then accept only `nistP384` in `ReleaseKey.FromPem` and sign/verify with SHA-384 in `ReleaseSignature`. Verify: `Navpaky.Win32.Tests` and `Navpaky.App.Tests` update tests pass (except `BuildCarriesTheReleaseKey` until the owner's key is committed)
+- [x] 1.1 Failing tests first in `tests/Navpaky.Win32.Tests/Updates/ReleaseSignatureTests.cs` and the App test fixtures: switch fixtures to P-384; `KeyOnAnotherCurveIsRefused` refuses P-256; signatures are 96 bytes; a P-256-only signature file is refused. Then accept only `nistP384` in `ReleaseKey.FromPem` and sign/verify with SHA-384 in `ReleaseSignature`. Verify: `Navpaky.Win32.Tests` and `Navpaky.App.Tests` update tests pass (except `BuildCarriesTheReleaseKey` until the owner's key is committed)
 
 ## 2. Legacy line and dual signing in the tool (design D2, D3, D4, D5)
 

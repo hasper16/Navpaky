@@ -9,7 +9,7 @@ namespace Navpaky.Win32.Tests.Updates {
     private const string _version = "1.2.3";
 
     private readonly string _folder = Directory.CreateTempSubdirectory("navpaky-tests").FullName;
-    private readonly ECDsa _key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+    private readonly ECDsa _key = ECDsa.Create(ECCurve.NamedCurves.nistP384);
     private readonly string _package;
 
     public ReleaseSignatureTests() {
@@ -41,13 +41,13 @@ namespace Navpaky.Win32.Tests.Updates {
     }
 
     [Fact]
-    public void SignatureIsSixtyFourBytes() {
-      Assert.Equal(64, Convert.FromBase64String(Sign(_key, _version)).Length);
+    public void SignatureIsNinetySixBytes() {
+      Assert.Equal(96, Convert.FromBase64String(Sign(_key, _version)).Length);
     }
 
     [Fact]
     public void AnyLineMayCarryTheSignature() {
-      using var other = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+      using var other = ECDsa.Create(ECCurve.NamedCurves.nistP384);
       string sig = WriteSignature(Sign(other, _version) + "\r\n" + Sign(_key, _version) + "\n");
 
       Assert.Equal(SignatureVerdict.Valid, Verify(sig, _version, Public(_key)));
@@ -55,7 +55,7 @@ namespace Navpaky.Win32.Tests.Updates {
 
     [Fact]
     public void AnyPinnedKeyMayVerify() {
-      using var other = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+      using var other = ECDsa.Create(ECCurve.NamedCurves.nistP384);
       string sig = WriteSignature(Sign(_key, _version));
 
       Assert.Equal(SignatureVerdict.Valid, Verify(sig, _version, Public(other), Public(_key)));
@@ -63,7 +63,7 @@ namespace Navpaky.Win32.Tests.Updates {
 
     [Fact]
     public void OtherKeyFails() {
-      using var other = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+      using var other = ECDsa.Create(ECCurve.NamedCurves.nistP384);
       string sig = WriteSignature(Sign(other, _version));
 
       Assert.Equal(SignatureVerdict.BadReleaseSignature, Verify(sig, _version, Public(_key)));
@@ -116,9 +116,22 @@ namespace Navpaky.Win32.Tests.Updates {
 
     [Fact]
     public void KeyOnAnotherCurveIsRefused() {
-      using var p384 = ECDsa.Create(ECCurve.NamedCurves.nistP384);
+      using var p256 = ECDsa.Create(ECCurve.NamedCurves.nistP256);
 
-      Assert.Null(ReleaseKey.FromPem(p384.ExportSubjectPublicKeyInfoPem()));
+      Assert.Null(ReleaseKey.FromPem(p256.ExportSubjectPublicKeyInfoPem()));
+    }
+
+    // Design D1: a file signed only in the form v0.2.2 verifies is refused from v0.2.3 on.
+    [Fact]
+    public void PreviousCurveOnlySignatureFails() {
+      using var p256 = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+      byte[] message = ReleaseSignature.Message(_id, _version, SHA256.HashData(
+          File.ReadAllBytes(_package)));
+      string line = Convert.ToBase64String(p256.SignData(
+          message, HashAlgorithmName.SHA256, DSASignatureFormat.IeeeP1363FixedFieldConcatenation));
+      string sig = WriteSignature(line + "\n");
+
+      Assert.Equal(SignatureVerdict.BadReleaseSignature, Verify(sig, _version, Public(_key)));
     }
 
     [Theory]
