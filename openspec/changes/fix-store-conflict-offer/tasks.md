@@ -7,7 +7,7 @@
 
 ## 2. Window comes to the front (design D3)
 
-- [ ] 2.1 Failing tests first in `tests/Navpaky.App.Tests/Views/StoreConflictWindowTests.cs`: `StoreConflictWindow.Present` flashes only when activation is refused. Add `TaskbarButton.Flash` (`FlashWindowEx`, `FLASHW_ALL | FLASHW_TIMERNOFG`) to `src/Navpaky.Win32` and `NativeMethods.txt`, and call `Present` from `AskAsync` once the window has rendered. Verify: `StoreConflictWindowTests` and `QuietMessageFitTests` pass; the foreground and the flash are by-hand checks deferred to `deferred-by-hand.md`
+- [x] 2.1 Failing tests first in `tests/Navpaky.App.Tests/Views/StoreConflictWindowTests.cs`: `StoreConflictWindow.Present` flashes only when activation is refused. Add `TaskbarButton.Flash` (`FlashWindowEx`, `FLASHW_ALL | FLASHW_TIMERNOFG`) to `src/Navpaky.Win32` and `NativeMethods.txt`, and call `Present` from `AskAsync` once the window has rendered. Verify: `StoreConflictWindowTests` and `QuietMessageFitTests` pass; the foreground and the flash are by-hand checks deferred to `deferred-by-hand.md`
 
 ## 3. Verification
 

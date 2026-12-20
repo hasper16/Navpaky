@@ -27,5 +27,16 @@ namespace Navpaky.App.Tests.Views {
         Assert.True(window.ShowInTaskbar);
       });
     }
+
+    [Theory]
+    [InlineData(true, 0)]
+    [InlineData(false, 1)]
+    public void FlashesOnlyWhenWindowsRefusesTheForeground(bool activated, int flashes) {
+      int flashed = 0;
+
+      StoreConflictWindow.Present(() => activated, () => flashed++);
+
+      Assert.Equal(flashes, flashed);
+    }
   }
 }
