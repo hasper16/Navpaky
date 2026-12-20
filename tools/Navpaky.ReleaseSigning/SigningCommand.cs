@@ -46,10 +46,12 @@ namespace Navpaky.ReleaseSigning {
 
     private static int Sign(
         string package, string version, Func<string, string?> environment, TextWriter output) {
-      using ECDsa? legacy = ReadPrivateKey(
-          LegacyKeyVariable, environment, LegacySignature.IsLegacyKey, "P-256", output);
-      using ECDsa? key = ReadPrivateKey(KeyVariable, environment, IsReleaseKey, "P-384", output);
-      if (legacy is null || key is null) {
+      using var legacy = ECDsa.Create();
+      using var key = ECDsa.Create();
+      bool legacyRead = ReadPrivateKey(
+          legacy, LegacyKeyVariable, environment, LegacySignature.IsLegacyKey, "P-256", output);
+      bool keyRead = ReadPrivateKey(key, KeyVariable, environment, IsReleaseKey, "P-384", output);
+      if (!legacyRead || !keyRead) {
         return _failed;
       }
 
@@ -57,29 +59,27 @@ namespace Navpaky.ReleaseSigning {
       return _ok;
     }
 
-    private static ECDsa? ReadPrivateKey(
+    // Reads the key into one the caller owns, so every path disposes it.
+    private static bool ReadPrivateKey(
+        ECDsa key,
         string variable,
         Func<string, string?> environment,
         Func<ECDsa, bool> onCurve,
         string curve,
         TextWriter output) {
-      ECDsa? key = ECDsa.Create();
       try {
         key.ImportFromPem(environment(variable));
-        if (!onCurve(key)) {
-          output.WriteLine($"{variable} is not a {curve} key.");
-          return null;
-        }
-
-        ECDsa usable = key;
-        key = null;
-        return usable;
       } catch (Exception e) when (e is ArgumentException or CryptographicException) {
         output.WriteLine($"{variable} holds no readable private key ({e.GetType().Name}).");
-        return null;
-      } finally {
-        key?.Dispose();
+        return false;
       }
+
+      if (!onCurve(key)) {
+        output.WriteLine($"{variable} is not a {curve} key.");
+        return false;
+      }
+
+      return true;
     }
 
     // The tool signs with what the app would accept as its release key, and nothing else.
