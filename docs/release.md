@@ -1,6 +1,8 @@
 # Releasing Navpaky
 
-Navpaky ships as a Velopack installer on the GitHub Releases of `hasper16/Navpaky`. Installed copies check that feed and download a newer full package. They apply it only when its checksum matches the feed **and** its release signature (`<package>.sig`, an ECDSA P-256 signature over the package's SHA-256, id and version) verifies against the public key built into the app. Once a code-signing certificate exists and its publisher is pinned in `NavpakyPublisher.Pin`, every executable and library must also carry a valid Authenticode signature: Navpaky's own files from that publisher, the .NET runtime's from it or a Microsoft signer in `NavpakyPublisher.ThirdParty`. See spec `auto-update` and the designs of `add-auto-update-and-installer`, `publish-as-folder` and `release-without-code-signing`.
+Navpaky ships as a Velopack installer on the GitHub Releases of `hasper16/Navpaky`. Installed copies check that feed and download a newer full package. They apply it only when its checksum matches the feed **and** its release signature (`<package>.sig`, an ECDSA P-384 signature over the package's SHA-256, id and version) verifies against the public key built into the app. Once a code-signing certificate exists and its publisher is pinned in `NavpakyPublisher.Pin`, every executable and library must also carry a valid Authenticode signature: Navpaky's own files from that publisher, the .NET runtime's from it or a Microsoft signer in `NavpakyPublisher.ThirdParty`. See spec `auto-update` and the designs of `add-auto-update-and-installer`, `publish-as-folder`, `release-without-code-signing` and `move-update-key-to-p384`.
+
+Copies v0.1.0–v0.2.2 trust the previous P-256 key instead. Every release therefore signs twice, and its `.sig` holds two lines: first a legacy P-256 line in the form those copies check, then the P-384 line. See [Key rotation](#key-rotation).
 
 Releases ship without a certificate for now (owner decision, 2026-12-15). The downloads are unsigned, Windows SmartScreen warns about them, and the release notes explain "More info → Run anyway" and list every download's SHA-256 hash.
 
@@ -8,20 +10,31 @@ Releases ship without a certificate for now (owner decision, 2026-12-15). The do
 
 1. **Release key.** On your own PC, in PowerShell 7 (`pwsh`), in a folder outside the repository, run:
    ```powershell
-   $key = [Security.Cryptography.ECDsa]::Create([Security.Cryptography.ECCurve+NamedCurves]::nistP256)
-   Set-Content -NoNewline -Path navpaky-update-key.private.pem -Value $key.ExportPkcs8PrivateKeyPem()
+   $key = [Security.Cryptography.ECDsa]::Create([Security.Cryptography.ECCurve+NamedCurves]::nistP384)
+   Set-Content -NoNewline -Path navpaky-update-key-p384.private.pem -Value $key.ExportPkcs8PrivateKeyPem()
    Set-Content -NoNewline -Path update-key.pub -Value $key.ExportSubjectPublicKeyInfoPem()
-   Get-Content -Raw navpaky-update-key.private.pem | gh secret set NAVPAKY_UPDATE_KEY --env release --repo hasper16/Navpaky
-   # Store navpaky-update-key.private.pem in your password manager now, then:
-   Remove-Item navpaky-update-key.private.pem
+   Get-Content -Raw navpaky-update-key-p384.private.pem | gh secret set NAVPAKY_UPDATE_KEY_P384 --env release --repo hasper16/Navpaky
+   # Store navpaky-update-key-p384.private.pem in your password manager now, then:
+   Remove-Item navpaky-update-key-p384.private.pem
    ```
+   The legacy P-256 secret `NAVPAKY_UPDATE_KEY` stays as it is. Its public key is committed as `tools/Navpaky.ReleaseSigning/legacy-update-key-p256.pub`, which only `release.yml` reads; the app never embeds it.
    The `release` environment must exist first (step 2). PowerShell has no `<` input redirection, so the key goes through a pipe. The password-manager copy is the only backup: without it, no later release can be signed for the copies already installed.
 
    Hand over only `update-key.pub`. A small PR commits it as `src/Navpaky.App/Updates/update-key.pub` before the first tag; the app embeds it, and `release.yml` checks every signature against it. Until it is committed, every build refuses updates (`NoReleaseKey`) and every tag fails at "Sign the update package". Never commit the private key: `.githooks/pre-commit` blocks `.pem` files and private-key blocks.
 
    - **Lost key:** installed copies can no longer update; users reinstall from the release page. Generate a new pair and commit the new `update-key.pub`.
    - **Leaked key:** treat it as an incident. Remove the secret, generate a new pair, and publish a release signed with the old key that ships the new `update-key.pub`; later releases are signed with the new key. Tell users in the release notes.
-2. **Release environment.** In the repository settings create the environment `release`, limit its deployment tags to `v*`, and optionally require a reviewer. It holds `NAVPAKY_UPDATE_KEY` (step 1) and, later, `VPK_SIGN_PARAMS` (below). Pull-request workflows never see them: `release.yml` has no `pull_request` trigger, and only tag runs enter the environment.
+2. **Release environment.** In the repository settings create the environment `release`, limit its deployment tags to `v*`, and optionally require a reviewer. It holds `NAVPAKY_UPDATE_KEY_P384` (step 1), the legacy `NAVPAKY_UPDATE_KEY` (see Key rotation) and, later, `VPK_SIGN_PARAMS` (below). Pull-request workflows never see them: `release.yml` has no `pull_request` trigger, and only tag runs enter the environment.
+
+### Key rotation
+
+v0.2.3 moved the release key from P-256 to P-384 (`move-update-key-to-p384`, owner decision 2026-12-20). From v0.2.3 the app embeds only the P-384 key and refuses a package signed only with P-256. Copies v0.1.0–v0.2.2 embed only the P-256 key, so every release keeps a legacy P-256 line, signed with `NAVPAKY_UPDATE_KEY` and checked against `legacy-update-key-p256.pub` before publishing. Velopack updates a copy straight to the newest release, so only the newest release needs that line.
+
+**Dropping the legacy line** strands every copy still at v0.2.2 or older: its users must reinstall from the release page. It is the owner's decision, made only when both hold (design decision):
+- at least 6 months have passed since v0.2.3 was published;
+- the notes of an earlier release announced the drop.
+
+It is done in its own OpenSpec change, which removes the secret `NAVPAKY_UPDATE_KEY`, `tools/Navpaky.ReleaseSigning/legacy-update-key-p256.pub` and `LegacySignature`.
 
 ### Optional: Authenticode
 
@@ -51,7 +64,7 @@ When a code-signing certificate exists (V3, `add-code-signing`), it adds to the 
    ```
 3. `release.yml` builds, tests, publishes a self-contained `win-x64` folder with ReadyToRun, and packs it with `vpk pack` (Start-menu shortcut only: the desktop shortcut is the user's choice). The folder build runs from its install folder; the former single-file build extracted itself to `%TEMP%\.net\Navpaky.App\` at every first start, which application control often blocks (`publish-as-folder`). `vpk pack` also produces Velopack's portable zip from that folder layout, which the workflow renames to `Navpaky-Portable.zip`.
 
-   "Sign the update package" then signs `navpaky-app-<version>-full.nupkg` with `NAVPAKY_UPDATE_KEY` through `tools/Navpaky.ReleaseSigning` and checks the new `.sig` against the committed `update-key.pub`. A missing secret, a missing public key or a mismatch fails the run.
+   "Sign the update package" then signs `navpaky-app-<version>-full.nupkg` through `tools/Navpaky.ReleaseSigning`: with `NAVPAKY_UPDATE_KEY` (legacy P-256 line) and `NAVPAKY_UPDATE_KEY_P384` (P-384 line). It checks the P-384 line against the committed `update-key.pub` and the legacy line against `legacy-update-key-p256.pub`. A missing secret, a key on the wrong curve, a missing public key or a mismatch fails the run.
 
    It publishes the install wizard twice:
    - `NavpakySetup.exe`, one file with that release's `navpaky-app-win-Setup.exe` inside (`-p:EmbeddedSetupPath`). It still extracts itself to `%TEMP%` at start, because WPF's mixed-mode assemblies cannot load from inside a bundle (dotnet/wpf#11842).
@@ -66,13 +79,22 @@ When a code-signing certificate exists (V3, `add-code-signing`), it adds to the 
 
 ## Dry run
 
-From the Actions tab run **Release** with **Run workflow** and a version. It never enters the `release` environment: it signs the update package with a throwaway key and checks it, packs without Authenticode, publishes nothing, and keeps the packages with their `.sig`, the unsigned `NavpakySetup.exe`, `NavpakySetup.zip`, `Navpaky-Portable.zip` and `release-notes.md` as a run artifact. The Authenticode steps show as skipped. Use it to check the pipeline, and to see that a run outside the environment gets no secret.
+From the Actions tab run **Release** with **Run workflow** and a version. It never enters the `release` environment: it signs both lines of the update package with throwaway keys and checks them, packs without Authenticode, publishes nothing, and keeps the packages with their `.sig`, the unsigned `NavpakySetup.exe`, `NavpakySetup.zip`, `Navpaky-Portable.zip` and `release-notes.md` as a run artifact. The Authenticode steps show as skipped. Use it to check the pipeline, and to see that a run outside the environment gets no secret.
 
 ## Local test build
 
 For the by-hand checks in `docs/manual-tests/deferred-by-hand.md`. Install the packer once: `dotnet tool install vpk --version 1.2.161 --tool-path .tools`.
 
-1. Create a test release key in a folder outside the repository (here `%USERPROFILE%\NavpakyTestKey`), with the commands of One-time setup step 1 but without the `gh secret set` and `Remove-Item` lines. It signs only your test feed; never use it for a release.
+1. Create test release keys in a folder outside the repository (here `%USERPROFILE%\NavpakyTestKey`). They sign only your test feed; never use them for a release:
+   ```powershell
+   Set-Location $env:USERPROFILE\NavpakyTestKey
+   $key = [Security.Cryptography.ECDsa]::Create([Security.Cryptography.ECCurve+NamedCurves]::nistP384)
+   Set-Content -NoNewline -Path navpaky-update-key-p384.private.pem -Value $key.ExportPkcs8PrivateKeyPem()
+   Set-Content -NoNewline -Path update-key.pub -Value $key.ExportSubjectPublicKeyInfoPem()
+   $legacy = [Security.Cryptography.ECDsa]::Create([Security.Cryptography.ECCurve+NamedCurves]::nistP256)
+   Set-Content -NoNewline -Path navpaky-update-key.private.pem -Value $legacy.ExportPkcs8PrivateKeyPem()
+   Set-Content -NoNewline -Path legacy-update-key-p256.pub -Value $legacy.ExportSubjectPublicKeyInfoPem()
+   ```
 2. Publish and pack a Debug build into one feed folder (here `%USERPROFILE%\NavpakyFeed`: any folder your account can write works, but not the `C:\` root, which a standard user cannot write). Delete the `publish` folder before each version, so the second pack holds no files of the first:
    ```powershell
    dotnet publish src/Navpaky.App -c Debug -r win-x64 --self-contained -p:Version=0.1.0 -o publish
@@ -81,8 +103,9 @@ For the by-hand checks in `docs/manual-tests/deferred-by-hand.md`. Install the p
    Repeat with `0.2.0` for an update, and sign it with the test key:
    ```powershell
    $env:NAVPAKY_UPDATE_KEY = Get-Content -Raw $env:USERPROFILE\NavpakyTestKey\navpaky-update-key.private.pem
+   $env:NAVPAKY_UPDATE_KEY_P384 = Get-Content -Raw $env:USERPROFILE\NavpakyTestKey\navpaky-update-key-p384.private.pem
    dotnet run --project tools/Navpaky.ReleaseSigning -- sign $env:USERPROFILE\NavpakyFeed\navpaky-app-0.2.0-full.nupkg 0.2.0
-   Remove-Item Env:NAVPAKY_UPDATE_KEY
+   Remove-Item Env:NAVPAKY_UPDATE_KEY, Env:NAVPAKY_UPDATE_KEY_P384
    ```
 3. Publish the wizard around the 0.1.0 setup:
    ```powershell

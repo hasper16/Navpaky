@@ -12,8 +12,8 @@
 
 ## 3. Release workflow and docs
 
-- [ ] 3.1 `release.yml` "Sign the update package": pass `NAVPAKY_UPDATE_KEY_P384` through the step env only, fail when either secret is missing, sign once (both lines), verify both lines against the committed keys; dry run uses `sign-ephemeral` with two public keys. Verify: `actionlint` (if present) and a reading of the step; the dry-run path runs in the PR's release dry run if triggered
-- [ ] 3.2 `docs/release.md` (P-384 key setup, both secrets, rotation rule D6, local test build), `docs/roadmap.md` (row), `docs/manual-tests/deferred-by-hand.md` (v0.2.2 → v0.2.3 → next update; v0.2.3 refuses a P-256-only package). Verify: grep finds no stale P-256-only wording in `docs/` and `openspec/specs`
+- [x] 3.1 `release.yml` "Sign the update package": pass `NAVPAKY_UPDATE_KEY_P384` through the step env only, fail when either secret is missing, sign once (both lines), verify both lines against the committed keys; dry run uses `sign-ephemeral` with two public keys. Verify: the workflow parses as YAML; the tool's `sign-ephemeral` and `verify` with two public keys pass locally, and `verify` fails against the real legacy key (actionlint is not installed)
+- [x] 3.2 `docs/release.md` (P-384 key setup, both secrets, rotation rule D6, local test build), `docs/roadmap.md` (row), `docs/manual-tests/deferred-by-hand.md` (v0.2.2 → v0.2.3 → next update; v0.2.3 refuses a P-256-only package). Verify: grep finds no stale P-256-only wording in `docs/` and `openspec/specs`
 
 ## 4. Verification
 
