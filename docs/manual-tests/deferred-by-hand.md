@@ -696,3 +696,20 @@ Before each run of the notice and conflict checks, in each language: quit both c
 - [ ] **Splash after sign-in and after the import (4.1).** Sign out and in with the Store copy set to start at sign-in; then repeat check 7.4 (import and restart).
   Expected: each time the splash fades out after about three seconds and no card with the pill, the greeting or an empty caret stays on top of other windows.
   Observed:
+
+## fix-store-conflict-offer
+
+Written against the `change/fix-store-conflict-offer` branch, for the Store package built from it. Use only invented Words. Start each check from an installer copy (per-user) installed and used for the user, with its Welcome completed, and the Store copy either not yet installed or removed so its first start is due. Delete `store-conflict.txt` from the Store copy's `LocalState` before a repeated run.
+
+- [ ] **First Store start beside an installer copy (1.1, 1.2, 2.1).** Quit the installer copy, install Navpaky from the Store and start it from the Store page.
+  Expected: in that same session, without restarting, the conflict window is the first Navpaky window, in front of the Store page and focused; no Welcome window opens while it is open.
+  Observed:
+- [ ] **Welcome after "Not now" (1.1, 1.2).** Repeat the first start and choose "Not now".
+  Expected: the Welcome window opens right after; the conflict window doesn't come back at the next start within 7 days.
+  Observed:
+- [ ] **No Welcome after an import (1.2).** Repeat the first start, keep "Bring my settings, word lists and statistics" selected and choose "Remove the installer copy".
+  Expected: the Store copy restarts once with the installer copy's settings, and no Welcome window opens; the Windows page for uninstalling apps is open.
+  Observed:
+- [ ] **Foreground refused (2.1).** With the Store copy's Welcome completed and the installer copy still installed, start the Store copy, then type in Notepad until the conflict window appears 30 s later.
+  Expected: the keystrokes stay in Notepad; the conflict window's taskbar button flashes until you click it, and the window is not on top of Notepad.
+  Observed:

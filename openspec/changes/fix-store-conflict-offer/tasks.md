@@ -11,4 +11,4 @@
 
 ## 3. Verification
 
-- [ ] 3.1 Append this change's by-hand checks (first Store start beside an Installer Copy: window in front before Welcome in the same session, Welcome after "Not now", no Welcome after an import, flash when the foreground is refused) to `docs/manual-tests/deferred-by-hand.md`; run `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build`. Verify: both commands pass at the head commit
+- [x] 3.1 Append this change's by-hand checks (first Store start beside an Installer Copy: window in front before Welcome in the same session, Welcome after "Not now", no Welcome after an import, flash when the foreground is refused) to `docs/manual-tests/deferred-by-hand.md`; run `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build`. Verify: both commands pass at the head commit
