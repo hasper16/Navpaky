@@ -63,22 +63,23 @@ namespace Navpaky.ReleaseSigning {
         Func<ECDsa, bool> onCurve,
         string curve,
         TextWriter output) {
-      var key = ECDsa.Create();
+      ECDsa? key = ECDsa.Create();
       try {
         key.ImportFromPem(environment(variable));
+        if (!onCurve(key)) {
+          output.WriteLine($"{variable} is not a {curve} key.");
+          return null;
+        }
+
+        ECDsa usable = key;
+        key = null;
+        return usable;
       } catch (Exception e) when (e is ArgumentException or CryptographicException) {
         output.WriteLine($"{variable} holds no readable private key ({e.GetType().Name}).");
-        key.Dispose();
         return null;
+      } finally {
+        key?.Dispose();
       }
-
-      if (!onCurve(key)) {
-        output.WriteLine($"{variable} is not a {curve} key.");
-        key.Dispose();
-        return null;
-      }
-
-      return key;
     }
 
     // The tool signs with what the app would accept as its release key, and nothing else.

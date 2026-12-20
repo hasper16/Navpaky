@@ -62,4 +62,5 @@ Dropping it removes `NAVPAKY_UPDATE_KEY`, `legacy-update-key-p256.pub` and `Lega
 
 1. The owner makes the P-384 pair, sets `NAVPAKY_UPDATE_KEY_P384` in the `release` environment and commits `update-key.pub`.
 2. v0.2.3 is tagged: dual-signed, checked both ways before publishing.
-3. Rollback: revert this change; the P-256 key file moves back and releases sign one line again.
+3. Rollback before v0.2.3 is published: revert this change; the P-256 key file moves back and releases sign one line again. After v0.2.3 is published, a full revert would strand every copy that trusts only P-384, so a later fix keeps the P-384 key built in and keeps dual signing.
+4. Lost or withdrawn legacy key: `release.yml` then refuses every release, also for P-384 copies. The owner restores the key from the password-manager backup; if that is impossible, an own change drops the legacy line early (D6), and copies at v0.2.2 or older reinstall.

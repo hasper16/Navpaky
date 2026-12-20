@@ -36,6 +36,10 @@ v0.2.3 moved the release key from P-256 to P-384 (`move-update-key-to-p384`, own
 
 It is done in its own OpenSpec change, which removes the secret `NAVPAKY_UPDATE_KEY`, `tools/Navpaky.ReleaseSigning/legacy-update-key-p256.pub` and `LegacySignature`.
 
+**Lost or withdrawn legacy key.** While the legacy line ships, a tag fails without `NAVPAKY_UPDATE_KEY`, so it also blocks updates for P-384 copies. Restore it from the password-manager backup. If that is impossible (lost, or leaked and withdrawn), drop the legacy line early in its own change: P-384 copies keep updating, and copies at v0.2.2 or older reinstall from the release page; say so in the release notes.
+
+**Reverting this rotation** is safe only before v0.2.3 is published. Afterwards, copies at v0.2.3 or later trust only the P-384 key, so every later release must keep the P-384 line.
+
 ### Optional: Authenticode
 
 When a code-signing certificate exists (V3, `add-code-signing`), it adds to the release signature and replaces nothing:
