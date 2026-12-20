@@ -1035,12 +1035,17 @@ namespace Navpaky.App {
           imports => _ = RemoveThenWelcomeAsync(imports),
           TimeProvider.System,
           action => Dispatcher.BeginInvoke(action));
-      _storeConflict.Start(welcomeDue ? OpenWelcome : null);
+      _storeConflict.Start(welcomeDue ? OpenDueWelcome : null);
     }
 
     // A removal that keeps this copy running opens a Welcome the offer held back (design D2).
     private async Task RemoveThenWelcomeAsync(bool imports) {
       await RemoveGitHubCopyAsync(imports);
+      OpenDueWelcome();
+    }
+
+    // The user may have completed Welcome from the tray while the offer was open.
+    private void OpenDueWelcome() {
       if (!_removingData && WelcomeViewModel.OpensAtStart(_hub!.Current)) {
         OpenWelcome();
       }
