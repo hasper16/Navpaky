@@ -605,20 +605,20 @@ From this change on, every local-feed update check (including the ones in `add-p
 
 Written against the `change/add-store-package` branch, merged to `main` as `f61359e` (PR #87) with tasks 7.1–7.7 and the owner's tasks 8.1–8.3 open; the change is archived as `2026-12-16-add-store-package`. Each desktop check 7.1–7.7 needs the Store-signed `Navpaky.msix` (the owner's private Store listing after tasks 8.1–8.3), or the Hyper-V lab with a lab-only test certificate; an unsigned package can't be installed. Never change Developer Mode on the owner's PC. Use only invented Words.
 
-Runs in the Hyper-V lab from the private Store listing, two standard test accounts: Store 0.2.1.0 on 2026-12-18/19 (results reconstructed from the run's screenshots; the defects found then were fixed by PR #101 and shipped in 0.2.2) and Store 0.2.2.0 on 2026-12-20 (stopped after the 7.2 failure below).
+Runs in the Hyper-V lab from the private Store listing, two standard test accounts: Store 0.2.1.0 on 2026-12-18/19 (results reconstructed from the run's screenshots; the defects found then were fixed by PR #101 and shipped in 0.2.2) and Store 0.2.2.0 on 2026-12-20 with the v0.2.2 installer copy. Early on 2026-12-20 typed Words looked uncorrected; the cause was the lab's text-typing call, which sends characters rather than key presses, so the hook never saw keys of a Layout. With key presses both copies corrected (7.2).
 
 - [x] **Install and data (7.1).** Install the package and start Navpaky.
   Expected: the tray icon appears; Task Manager's Package name column shows it; `settings.json` is in `%LOCALAPPDATA%\Packages\<package family>\RoamingState`, and no `%APPDATA%\Navpaky` was created.
   Observed: 0.2.1.0: pass.
 - [ ] **Keyboard features (7.2).** In Notepad type "ghbdtn" and a space; then type a Word in the wrong layout and use the Hotkey; then do the same in an elevated window.
   Expected: an automatic Correction with a Layout Switch, a manual Correction, and nothing in the elevated window (Incident count unchanged).
-  Observed: 0.2.1.0: pass, except the default double-Shift Hotkey was not confirmed (the manual Correction was done with Ctrl+Space). 0.2.2.0 (second test account, whose settings came from the installer copy's import): fail. With a wrong-layout Word for the installed Ukrainian layout ("ghbdtn" needs a Russian layout, absent there) and a space, in Notepad and in the Run box, no Correction; Statistics' analyzed Words for today stayed unchanged after each Word, also after quitting and starting Navpaky again; no error in the Application log. Double Shift after a typed Word switched the Layout but did not convert the Word; double Shift over a selected Word converted it. Settings: correction on, Notepad not excluded, the test Words not protected, Hotkey the default double Shift. Not shown to be new in 0.2.2.0: in the 0.2.1.0 run the same kind of Word was left uncorrected in this account too, while the first account corrected it. The elevated-window step was not run.
+  Observed: 0.2.1.0: pass, except the default double-Shift Hotkey was not confirmed (the manual Correction was done with Ctrl+Space). 0.2.2.0 (first test account, Ukrainian and English (US) layouts, Words for the Ukrainian layout since "ghbdtn" needs Russian): pass for Notepad on both channels. The Store copy (after the import) and the v0.2.2 installer copy each corrected a Word typed with key presses plus a space, with a Layout Switch, and each converted an unspaced typed Word on the default double Shift; the quick panel's counter rose with each. The earlier failure report (second test account, and the installer copy's try-it field) came from typing with the lab's character-sending call, which a real keyboard never does. One key-press attempt in the second account, before the cause was found, was also left uncorrected and is not explained; it was not retried there. The elevated-window step was not run, so the box stays open.
 - [x] **Launch at sign-in (7.3).** Leave launch at sign-in on in Welcome, sign out and in. Then turn Navpaky off in Task Manager's Startup apps and open Settings → General.
   Expected: Navpaky starts at sign-in; afterwards the switch is off and disabled, with the hint that it was turned off in Windows.
   Observed: 0.2.1.0: pass.
-- [ ] **Conflict with a GitHub install (7.4).** With a per-user GitHub install holding an invented Protected Word, start the Store copy and wait 30 s. Keep "Bring my settings, word lists and statistics" selected and choose "Remove the installer copy". After the restart change one setting. In Installed apps uninstall "Navpaky" (the GitHub copy) with its keep-data choice.
+- [x] **Conflict with a GitHub install (7.4).** With a per-user GitHub install holding an invented Protected Word, start the Store copy and wait 30 s. Keep "Bring my settings, word lists and statistics" selected and choose "Remove the installer copy". After the restart change one setting. In Installed apps uninstall "Navpaky" (the GitHub copy) with its keep-data choice.
   Expected: the window names the per-user copy; the Store copy restarts once with one tray icon and the GitHub copy's settings, the invented Word and its statistics days; the later change keeps the rest; Windows runs the GitHub copy's own uninstaller.
-  Observed: 0.2.1.0: the window, the import and the restart with the installer copy's settings, invented Word and statistics days passed; the end (uninstall of the installer copy and the state after it) was not verified. 0.2.2.0: not run; the run stopped at 7.2.
+  Observed: 0.2.1.0: the window, the import and the restart with the installer copy's settings, invented Word and statistics days passed; the end (uninstall of the installer copy and the state after it) was not verified. 0.2.2.0: pass. The installer copy held an invented Protected Word, Cautious sensitivity and one Correction today. The Store copy's first start opened its own welcome, and the 30-second offer, a single check, does not come while the welcome is open; it came after the next start, behind the active window (taskbar button only). Import and "Remove the installer copy" opened Installed apps and restarted the Store copy once, with one tray icon, the Protected Word, Cautious and the count; while the installer copy stayed installed the restarted copy offered again after 30 s ("Not now"). The interface language was changed afterwards and the rest stayed. Installed apps ran the installer copy's own uninstaller, which asked about data; the answer was Yes (delete the installer copy's data). The Store copy then started with no offer, one tray icon and all imported data.
 - [x] **Second launch across channels (7.5).** With both copies installed, start the GitHub copy, then the Store copy; quit both, then start them in the other order.
   Expected: the second one says two installed copies are present and exits; one tray icon remains each time. On its next start the GitHub copy shows its Store-copy notice once.
   Observed: 0.2.1.0: pass.
@@ -680,21 +680,21 @@ Written against the `change/fix-store-ui-texts` branch, for the Store package an
 
 Before each run of the notice and conflict checks, in each language: quit both copies, then delete `store-copy-notice.txt` from the installer copy's `%LOCALAPPDATA%\Navpaky` and `store-conflict.txt` from the Store copy's `%LOCALAPPDATA%\Packages\<package family>\LocalState`. Each marker keeps its window away for 7 days, so without this a repeated run shows no window. Leave settings and test data as they are.
 
-- [ ] **Wizard window in Ukrainian (1.1).** With the Store copy installed and the wizard in Ukrainian, run `NavpakySetup.exe`.
+- [x] **Wizard window in Ukrainian (1.1).** With the Store copy installed and the wizard in Ukrainian, run `NavpakySetup.exe`.
   Expected: the check box label «Зберегти мої параметри та списки слів для наступного встановлення» and the button «Відкрити «Установлені програми»» show whole; nothing is cut at the right edge.
-  Observed:
-- [ ] **Installer copy's notice in Ukrainian (1.2).** With the Store copy installed, start the installer copy with the UI in Ukrainian, so the notice about the Store copy appears.
+  Observed: 0.2.2.0: pass, the label wraps to two whole lines and the button shows whole.
+- [x] **Installer copy's notice in Ukrainian (1.2).** With the Store copy installed, start the installer copy with the UI in Ukrainian, so the notice about the Store copy appears.
   Expected: its text and the «Відкрити «Установлені програми»» button show whole.
-  Observed:
-- [ ] **Store conflict window, first box of the session (1.2).** Start the Store copy beside an installer copy in English and in Ukrainian, with no other Navpaky message shown before the conflict window.
+  Observed: 0.2.2.0: pass, the text names Microsoft Store and both buttons show whole.
+- [x] **Store conflict window, first box of the session (1.2).** Start the Store copy beside an installer copy in English and in Ukrainian, with no other Navpaky message shown before the conflict window.
   Expected: the text, the check box label and both buttons show whole; the button reads "Remove the installer copy" («Видалити копію з інсталятора»).
-  Observed:
-- [ ] **Quick panel current app (2.1).** Type in Notepad, then open the quick panel in English and in Ukrainian.
+  Observed: 0.2.2.0: pass in Ukrainian and in English (the English run after the marker reset).
+- [x] **Quick panel current app (2.1).** Type in Notepad, then open the quick panel in English and in Ukrainian.
   Expected: the current-app row shows "Notepad" (or «Блокнот») with no "In" or «У» before it.
-  Observed: 0.2.2.0: Ukrainian half pass, the row showed «Блокнот» (and «Провідник Windows» for Explorer) with no «У»; in 0.2.1.0 the «У» was there. English half not run.
+  Observed: 0.2.2.0: pass. Ukrainian: «Блокнот», «Термінал» and «Провідник Windows» with no «У» (in 0.2.1.0 the «У» was there). English: the row showed Windows' own name «Блокнот» (the display language is Ukrainian) with no "In".
 - [ ] **No GitHub in the texts (3.1).** Walk the Store conflict window, the import messages and the two-copies message.
   Expected: none of them names GitHub; they say "the installer copy" («копія з інсталятора»).
-  Observed:
-- [ ] **Splash after sign-in and after the import (4.1).** Sign out and in with the Store copy set to start at sign-in; then repeat check 7.4 (import and restart).
+  Observed: 0.2.2.0: the Store conflict window (both languages), the installer copy's notice, the wizard's Store-copy window and the Store copy's settings pages name no GitHub. Not seen: the import messages, which appear only when a part fails (the import succeeded), and the second-launch two-copies message of 7.5, which was not rerun.
+- [x] **Splash after sign-in and after the import (4.1).** Sign out and in with the Store copy set to start at sign-in; then repeat check 7.4 (import and restart).
   Expected: each time the splash fades out after about three seconds and no card with the pill, the greeting or an empty caret stays on top of other windows.
-  Observed: 0.2.2.0: not run (the run stopped at 7.2).
+  Observed: 0.2.2.0: pass. After sign-in (the Store copy started at sign-in, one tray icon) and after the import restart, screenshots a few seconds later showed no card, pill or caret on the desktop. The fade itself was not watched.
