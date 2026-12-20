@@ -17,6 +17,8 @@ namespace Navpaky.App.Tests.Updates {
     private GitHubCopy? _found = GitHubCopy.PerUser;
     private DateTimeOffset? _after;
     private bool _welcome;
+    private int _welcomeOpened;
+    private bool _askFails;
     private StoreConflict? _conflict;
 
     public void Dispose() {
@@ -119,6 +121,82 @@ namespace Navpaky.App.Tests.Updates {
     }
 
     [Fact]
+    public void WithWelcomeDueItAsksAtOnceBeforeWelcome() {
+      StartBeforeWelcome();
+
+      RunPosted();
+
+      Assert.Equal([GitHubCopy.PerUser], _asked);
+      Assert.Equal(0, _welcomeOpened);
+    }
+
+    [Fact]
+    public void NotNowBeforeWelcomeOpensWelcome() {
+      StartBeforeWelcome();
+      RunPosted();
+
+      _answer.SetResult(StoreConflictAnswer.NotNow);
+      RunPosted();
+
+      Assert.Equal(1, _welcomeOpened);
+      Assert.Equal(_clock.GetUtcNow() + TimeSpan.FromDays(7), _after);
+    }
+
+    [Fact]
+    public void RemoveBeforeWelcomeLeavesWelcomeToTheRemoval() {
+      StartBeforeWelcome();
+      RunPosted();
+
+      _answer.SetResult(StoreConflictAnswer.RemoveWithImport);
+      RunPosted();
+
+      Assert.Equal([true], _removed);
+      Assert.Equal(0, _welcomeOpened);
+    }
+
+    [Fact]
+    public void NothingFoundOpensWelcomeAtOnce() {
+      _found = null;
+      StartBeforeWelcome();
+
+      RunPosted();
+
+      Assert.Empty(_asked);
+      Assert.Equal(1, _welcomeOpened);
+    }
+
+    [Fact]
+    public void WithinSevenDaysWelcomeOpensWithoutAsking() {
+      _after = _clock.GetUtcNow() + TimeSpan.FromDays(1);
+      StartBeforeWelcome();
+
+      RunPosted();
+
+      Assert.Empty(_asked);
+      Assert.Equal(1, _welcomeOpened);
+    }
+
+    [Fact]
+    public void AFailedOfferStillOpensWelcome() {
+      _askFails = true;
+      StartBeforeWelcome();
+
+      RunPosted();
+
+      Assert.Equal(1, _welcomeOpened);
+    }
+
+    [Fact]
+    public void BeforeWelcomeItDoesNotAskAgainAfterThirtySeconds() {
+      StartBeforeWelcome();
+      RunPosted();
+
+      Pass(StoreConflict.Delay);
+
+      Assert.Single(_asked);
+    }
+
+    [Fact]
     public void TheAllUsersCopyNeedsAnAdministrator() {
       Assert.Contains(Strings.StoreConflictAdmin, StoreConflictTexts.For(GitHubCopy.AllUsers));
       Assert.DoesNotContain(Strings.StoreConflictAdmin, StoreConflictTexts.For(GitHubCopy.PerUser));
@@ -169,6 +247,15 @@ namespace Navpaky.App.Tests.Updates {
     }
 
     private void Start() {
+      Create().Start();
+    }
+
+    private void StartBeforeWelcome() {
+      _welcome = true;
+      Create().Start(() => _welcomeOpened++);
+    }
+
+    private StoreConflict Create() {
       _conflict = new StoreConflict(
           () => _found,
           () => _welcome,
@@ -176,12 +263,14 @@ namespace Navpaky.App.Tests.Updates {
           after => _after = after,
           copy => {
             _asked.Add(copy);
-            return _answer.Task;
+            return _askFails
+                ? Task.FromException<StoreConflictAnswer>(new InvalidOperationException())
+                : _answer.Task;
           },
           _removed.Add,
           _clock,
           _posted.Enqueue);
-      _conflict.Start();
+      return _conflict;
     }
 
     private void Pass(TimeSpan time) {

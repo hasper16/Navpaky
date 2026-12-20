@@ -15,6 +15,7 @@ namespace Navpaky.App.Updates {
     private readonly TimeProvider _time;
     private readonly Action<Action> _post;
     private ITimer? _timer;
+    private Action? _openWelcome;
     private bool _stopped;
 
     // remove gets whether to import first.
@@ -46,9 +47,18 @@ namespace Navpaky.App.Updates {
       return allUsersUsable ? GitHubCopy.AllUsers : null;
     }
 
-    public void Start() {
-      _timer ??= _time.CreateTimer(
-          _ => _post(() => _ = OfferAsync()), null, Delay, Timeout.InfiniteTimeSpan);
+    // openWelcome is given when Welcome is due: the offer comes at once, before Welcome, which
+    // opens after an answer that keeps this copy running (design D1). Remove leaves it to the
+    // removal, which knows whether the copy restarts.
+    public void Start(Action? openWelcome = null) {
+      if (openWelcome is null) {
+        _timer ??= _time.CreateTimer(
+            _ => _post(() => _ = OfferAsync()), null, Delay, Timeout.InfiniteTimeSpan);
+        return;
+      }
+
+      _openWelcome = openWelcome;
+      _post(() => _ = OfferAsync());
     }
 
     public void Dispose() {
@@ -59,6 +69,7 @@ namespace Navpaky.App.Updates {
     private async Task OfferAsync() {
       try {
         if (!MayOffer() || _find() is not { } copy) {
+          OpenWelcome();
           return;
         }
 
@@ -67,13 +78,21 @@ namespace Navpaky.App.Updates {
       } catch (Exception e) {
         // Best effort: a failed offer must never stop Navpaky; both copies stay as they are.
         Trace.WriteLine($"Navpaky could not offer to remove the GitHub copy: {e.GetType().Name}");
+        OpenWelcome();
       }
     }
 
+    // Before Welcome the due Welcome is the one this offer holds back, so it doesn't stop it.
     private bool MayOffer() {
       return !_stopped
-          && !_isWelcomeDueOrOpen()
+          && (_openWelcome is not null || !_isWelcomeDueOrOpen())
           && !(_postponedUntil() > _time.GetUtcNow());
+    }
+
+    private void OpenWelcome() {
+      if (!_stopped) {
+        _openWelcome?.Invoke();
+      }
     }
 
     private void Answer(StoreConflictAnswer answer) {
@@ -83,6 +102,7 @@ namespace Navpaky.App.Updates {
 
       if (answer == StoreConflictAnswer.NotNow) {
         _postpone(_time.GetUtcNow() + DuplicateOffer.Postponed);
+        OpenWelcome();
       } else {
         _remove(answer == StoreConflictAnswer.RemoveWithImport);
       }
