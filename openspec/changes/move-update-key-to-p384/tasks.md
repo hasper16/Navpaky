@@ -17,5 +17,5 @@
 
 ## 4. Verification
 
-- [ ] 4.1 Run `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build`. Verify: both pass at the head commit, except `BuildCarriesTheReleaseKey` until the owner commits `update-key.pub`
+- [x] 4.1 Run `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build`. Verify: both pass at the head commit, except `BuildCarriesTheReleaseKey` until the owner commits `update-key.pub`
 - [ ] 4.2 The owner's P-384 public key is committed as `src/Navpaky.App/Updates/update-key.pub` (owner step). Verify: `BuildCarriesTheReleaseKey` passes
