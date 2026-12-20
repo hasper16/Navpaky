@@ -695,6 +695,6 @@ Before each run of the notice and conflict checks, in each language: quit both c
 - [ ] **No GitHub in the texts (3.1).** Walk the Store conflict window, the import messages and the two-copies message.
   Expected: none of them names GitHub; they say "the installer copy" («копія з інсталятора»).
   Observed: 0.2.2.0: the Store conflict window (both languages), the installer copy's notice, the wizard's Store-copy window and the Store copy's settings pages name no GitHub. Not seen: the import messages, which appear only when a part fails (the import succeeded), and the second-launch two-copies message of 7.5, which was not rerun.
-- [x] **Splash after sign-in and after the import (4.1).** Sign out and in with the Store copy set to start at sign-in; then repeat check 7.4 (import and restart).
+- [ ] **Splash after sign-in and after the import (4.1).** Sign out and in with the Store copy set to start at sign-in; then repeat check 7.4 (import and restart).
   Expected: each time the splash fades out after about three seconds and no card with the pill, the greeting or an empty caret stays on top of other windows.
-  Observed: 0.2.2.0: pass. After sign-in (the Store copy started at sign-in, one tray icon) and after the import restart, screenshots a few seconds later showed no card, pill or caret on the desktop. The fade itself was not watched.
+  Observed: 0.2.2.0: pass. After sign-in (the Store copy started at sign-in, one tray icon) and after the import restart, screenshots a few seconds later showed no card, pill or caret on the desktop. The fade itself was not watched, so the box stays open until it is.
