@@ -708,8 +708,11 @@ Written against the `change/fix-store-conflict-offer` branch, for the Store pack
   Expected: the Welcome window opens right after; the conflict window doesn't come back at the next start within 7 days.
   Observed:
 - [ ] **No Welcome after an import (1.2).** Repeat the first start, keep "Bring my settings, word lists and statistics" selected and choose "Remove the installer copy".
-  Expected: the Store copy restarts once with the installer copy's settings, and no Welcome window opens; the Windows page for uninstalling apps is open.
+  Expected: the Store copy restarts once with the installer copy's settings, and no Welcome window opens; the Windows page for uninstalling apps is open. If you haven't uninstalled the installer copy yet, the conflict window comes back 30 s after the restart, by design ("Removal not finished").
   Observed:
 - [ ] **Foreground refused (2.1).** With the Store copy's Welcome completed and the installer copy still installed, start the Store copy, then type in Notepad until the conflict window appears 30 s later.
   Expected: the keystrokes stay in Notepad; the conflict window's taskbar button flashes until you click it, and the window is not on top of Notepad.
+  Observed:
+- [ ] **Stray Enter (2.2).** When the conflict window has come to the front, press Enter.
+  Expected: nothing is chosen and the window stays open.
   Observed:

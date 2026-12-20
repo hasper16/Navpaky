@@ -36,6 +36,14 @@ namespace Navpaky.App.Views {
       });
       content.Children.Add(import);
       window.Content = content;
+
+      // WPF UI makes the primary button the default; the window takes focus, so a stray Enter
+      // would choose the removal.
+      window.Loaded += (_, _) => {
+        foreach (Button button in TitleBarButtons.Descendants(window).OfType<Button>()) {
+          button.IsDefault = false;
+        }
+      };
       return (window, import);
     }
 

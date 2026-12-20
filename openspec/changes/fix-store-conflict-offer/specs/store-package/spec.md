@@ -36,7 +36,7 @@ At each unelevated start, the Store copy SHALL check whether the current user's 
 - **THEN** no window appears
 
 ### Requirement: Conflict window in the Store copy
-After "Not now" or closing it, the window SHALL stay away for 7 days (design decision); the wait SHALL start only from the user's answer in a window that was shown. The window SHALL say Navpaky can't run two installed copies, name the Installer Copy found, and offer "Remove the installer copy", with a check box "Bring my settings, word lists and statistics" selected by default, and "Not now". Its texts SHALL NOT name GitHub, and every label SHALL show whole in every UI language. When it appears, the window SHALL come to the front and take focus, as Navpaky's Welcome and Settings windows do; when Windows refuses the foreground, its taskbar button SHALL flash until the user switches to it. It SHALL NOT stay on top of other windows.
+After "Not now" or closing it, the window SHALL stay away for 7 days (design decision); the wait SHALL start only from the user's answer in a window that was shown. The window SHALL say Navpaky can't run two installed copies, name the Installer Copy found, and offer "Remove the installer copy", with a check box "Bring my settings, word lists and statistics" selected by default, and "Not now". Its texts SHALL NOT name GitHub, and every label SHALL show whole in every UI language. When it appears, the window SHALL come to the front and take focus, as Navpaky's Welcome and Settings windows do; when Windows refuses the foreground, its taskbar button SHALL flash until the user switches to it. It SHALL NOT stay on top of other windows, and neither of its buttons SHALL be the default, so Enter alone chooses nothing.
 
 #### Scenario: Window content
 - **WHEN** the window appears for a per-user GitHub install
@@ -53,3 +53,7 @@ After "Not now" or closing it, the window SHALL stay away for 7 days (design dec
 #### Scenario: Foreground refused
 - **WHEN** the window appears while the user types in another app and Windows refuses the foreground
 - **THEN** every Keystroke still goes to that app, and the window's taskbar button flashes until the user switches to it
+
+#### Scenario: Stray Enter
+- **WHEN** the window has come to the front and the user presses Enter meant for another window
+- **THEN** neither "Remove the installer copy" nor "Not now" is chosen, and the window stays open

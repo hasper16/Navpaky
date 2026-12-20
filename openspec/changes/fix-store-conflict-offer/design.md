@@ -31,6 +31,8 @@ At starts where Welcome is not due, the 30-second delay stays. The rare case of 
 
 `StoreConflictWindow.AskAsync` keeps the quiet window (no topmost) and, once it has rendered, calls `Present(window.Activate, flash)`: `Activate` first; when it returns false, `TaskbarButton.Flash(handle)` in `Navpaky.Win32` calls `FlashWindowEx` with `FLASHW_ALL | FLASHW_TIMERNOFG`, which flashes the button until the window comes to the front. This is what the app does for Welcome and Settings (`BringToFront` → `Activate`), plus the fallback. Windows refuses the foreground while the user works in another app, so keystrokes typed there stay there; the flash is what they see.
 
+WPF UI makes the primary button the default, which was harmless while the window never had focus. Now a stray Enter would choose "Remove the installer copy" and, with the box selected, start an import, so the window clears `IsDefault` on its buttons once loaded.
+
 Only this window changes. `QuietMessage`, the duplicate-install offer and the result messages keep "Offer stays out of the way". The spec states the exception in store-package.
 
 ### D4. Timing

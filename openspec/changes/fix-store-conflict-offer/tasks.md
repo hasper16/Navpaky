@@ -9,6 +9,8 @@
 
 - [x] 2.1 Failing tests first in `tests/Navpaky.App.Tests/Views/StoreConflictWindowTests.cs`: `StoreConflictWindow.Present` flashes only when activation is refused. Add `TaskbarButton.Flash` (`FlashWindowEx`, `FLASHW_ALL | FLASHW_TIMERNOFG`) to `src/Navpaky.Win32` and `NativeMethods.txt`, and call `Present` from `AskAsync` once the window has rendered. Verify: `StoreConflictWindowTests` and `QuietMessageFitTests` pass; the foreground and the flash are by-hand checks deferred to `deferred-by-hand.md`
 
+- [x] 2.2 Failing test first in `StoreConflictWindowTests`: the shown window's "Remove the installer copy" button is not the default; clear `IsDefault` on the window's buttons once loaded. Verify: `StoreConflictWindowTests` pass; Enter in the real window is a by-hand check deferred to `deferred-by-hand.md`
+
 ## 3. Verification
 
 - [x] 3.1 Append this change's by-hand checks (first Store start beside an Installer Copy: window in front before Welcome in the same session, Welcome after "Not now", no Welcome after an import, flash when the foreground is refused) to `docs/manual-tests/deferred-by-hand.md`; run `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build`. Verify: both commands pass at the head commit
