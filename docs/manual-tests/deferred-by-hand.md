@@ -703,7 +703,7 @@ Before each run of the notice and conflict checks, in each language: quit both c
 
 Written against the `change/fix-store-conflict-offer` branch, for the Store package built from it. Use only invented Words. Start each check from an installer copy (per-user) installed and used for the user, with its Welcome completed, and the Store copy either not yet installed or removed so its first start is due. Delete `store-conflict.txt` from the Store copy's `LocalState` before a repeated run.
 
-Run 2026-12-21: not run, waiting for certification. The Store listed 0.2.3.0 (an installed 0.2.2.0 was offered an update), but after 0.2.2.0 was removed, Install stayed queued, "Download now" ended without installing, and later Install clicks queued nothing.
+Run 2026-12-21: not run, the new Store package was not yet installable. The Store offered the installed 0.2.2.0 an update (the version was not shown), but after 0.2.2.0 was removed, Install stayed queued, "Download now" ended without installing, and later Install clicks queued nothing.
 
 - [ ] **First Store start beside an installer copy (1.1, 1.2, 2.1).** Quit the installer copy, install Navpaky from the Store and start it from the Store page.
   Expected: in that same session, without restarting, the conflict window is the first Navpaky window, in front of the Store page and focused; no Welcome window opens while it is open.
