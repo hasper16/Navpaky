@@ -2,7 +2,7 @@
 
 ## 1. Signing tool signs one P-384 line (design D2, D3)
 
-- [ ] 1.1 Failing tests first in `tests/Navpaky.ReleaseSigning.Tests/SigningCommandTests.cs`: `sign` writes exactly one 96-byte line with only `NAVPAKY_UPDATE_KEY_P384` set; a P-256 key in it is refused; `sign-ephemeral` and `verify` take one public key; the old five-argument forms show usage. Then remove the legacy paths from `SigningCommand`, delete `LegacySignature.cs`, `LegacySignatureTests.cs`, `legacy-update-key-p256.pub` and its `.gitattributes` rule. Verify: `Navpaky.ReleaseSigning.Tests` pass
+- [x] 1.1 Failing tests first in `tests/Navpaky.ReleaseSigning.Tests/SigningCommandTests.cs`: `sign` writes exactly one 96-byte line with only `NAVPAKY_UPDATE_KEY_P384` set; a P-256 key in it is refused; `sign-ephemeral` and `verify` take one public key; the old five-argument forms show usage. Then remove the legacy paths from `SigningCommand`, delete `LegacySignature.cs`, `LegacySignatureTests.cs`, `legacy-update-key-p256.pub` and its `.gitattributes` rule. Verify: `Navpaky.ReleaseSigning.Tests` pass
 
 ## 2. Release workflow and docs
 
