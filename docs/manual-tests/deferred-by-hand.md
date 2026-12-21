@@ -703,6 +703,8 @@ Before each run of the notice and conflict checks, in each language: quit both c
 
 Written against the `change/fix-store-conflict-offer` branch, for the Store package built from it. Use only invented Words. Start each check from an installer copy (per-user) installed and used for the user, with its Welcome completed, and the Store copy either not yet installed or removed so its first start is due. Delete `store-conflict.txt` from the Store copy's `LocalState` before a repeated run.
 
+Run 2026-12-21: not run, the new Store package was not yet installable. The Store offered the installed 0.2.2.0 an update (the version was not shown), but after 0.2.2.0 was removed, Install stayed queued, "Download now" ended without installing, and later Install clicks queued nothing.
+
 - [ ] **First Store start beside an installer copy (1.1, 1.2, 2.1).** Quit the installer copy, install Navpaky from the Store and start it from the Store page.
   Expected: in that same session, without restarting, the conflict window is the first Navpaky window, in front of the Store page and focused; no Welcome window opens while it is open.
   Observed:
@@ -725,16 +727,16 @@ Written against the `move-update-key-to-p384` branch. Unit tests cover the P-384
 
 - [ ] **v0.2.2 updates to v0.2.3.** On a PC with a GitHub install of v0.2.2 (wizard or portable), once v0.2.3 is published, choose "Check for updates", then "Restart to update".
   Expected: Navpaky restarts as v0.2.3 with settings and word lists kept, and Diagnostics shows no update-signature Incident.
-  Observed:
+  Observed: 2026-12-21: the automatic update path passed with the v0.2.2 wizard (per-user), Cautious sensitivity and one invented Protected Word. The automatic check had already downloaded v0.2.3 within about two minutes, so the tray menu offered "Restart to update" in place of "Check for updates", and the manual check was never selected; the box stays open until it is. After the restart, About shows 0.2.3, the tray reports the latest version, both settings are kept, and no Incident was logged at all. A screenshot 30 s after the click still showed the splash card; 15 s later it was gone.
 - [ ] **v0.2.3 updates to the next release.** On the same PC, once the release after v0.2.3 is published, check for updates again.
   Expected: Navpaky updates through the P-384 line and restarts as the new version.
-  Observed:
+  Observed: 2026-12-21: not possible yet, no release after v0.2.3.
 - [x] **v0.2.3 refuses a P-256-only package.** Closed by owner decision (2026-12-21, `drop-legacy-update-signature`): the unit test `ReleaseSignatureTests.PreviousCurveOnlySignatureFails` covers it, and no by-hand run is needed. The steps below need the legacy test key, which `docs/release.md` no longer creates. Original steps: follow `docs/release.md`, Local test build, on a v0.2.3 Debug build. Pack 0.2.4 into the feed, set both `NAVPAKY_UPDATE_KEY` and `NAVPAKY_UPDATE_KEY_P384` again as in Local test build step 2 (it removes them after signing 0.2.0), run `sign` for 0.2.4, then keep only the first line (the legacy P-256 line) of `navpaky-app-0.2.4-full.nupkg.sig`. Start with `--update-feed`, and with `--update-key` pointing to the P-384 test `update-key.pub`, then check for updates.
   Expected: Navpaky reports that it could not update, keeps running, and Diagnostics shows an update-signature Incident (`BadReleaseSignature`) with no path or key text.
-  Observed:
-- [ ] **First dual-signed tag.** After the owner set `NAVPAKY_UPDATE_KEY_P384` and committed the P-384 `update-key.pub`, push the v0.2.3 tag. (The last dual-signed tags are v0.2.3–v0.2.x; `drop-legacy-update-signature` signs v1.0.0 with one line.)
+  Observed: 2026-12-21: not run. It needs a Debug build, test keys and a test feed on a development PC, which the lab run did not cover.
+- [x] **First dual-signed tag.** After the owner set `NAVPAKY_UPDATE_KEY_P384` and committed the P-384 `update-key.pub`, push the v0.2.3 tag.
   Expected: "Sign the update package" prints `Release signature: Valid` and `Legacy signature: Valid`, and the published `.sig` has two lines.
-  Observed:
+  Observed: 2026-12-21: pass. The v0.2.3 Release run printed both lines as Valid, and the published `navpaky-app-0.2.3-full.nupkg.sig` has two lines.
 
 ## drop-legacy-update-signature
 
