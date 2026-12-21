@@ -8,4 +8,4 @@
 ## 2. Verification
 
 - [x] 2.1 Run `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build`. Verify: 0 warnings, all tests pass at the head commit
-- [ ] 2.2 After merge, add the badge on top of the v1.0.0 release body with `gh release edit v1.0.0 --notes-file`. Verify: the saved body before and the body after differ only by the prefix (byte comparison)
+- [x] 2.2 After merge, add the badge on top of the v1.0.0 release body with `gh release edit v1.0.0 --notes-file`. Verify: the saved body before and the body after differ only by the prefix (byte comparison)
