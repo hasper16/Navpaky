@@ -32,10 +32,9 @@ namespace Navpaky.ReleaseSigning.Tests {
     [Fact]
     public void SignatureFileHoldsOnlyTheP384Line() {
       Run("sign", _package, "1.3.0");
-      string[] lines = File.ReadAllLines(_package + ".sig");
+      string line = Assert.Single(File.ReadAllLines(_package + ".sig"));
 
-      Assert.Single(lines);
-      Assert.Equal(96, Convert.FromBase64String(lines[0]).Length);
+      Assert.Equal(96, Convert.FromBase64String(line).Length);
     }
 
     [Fact]
