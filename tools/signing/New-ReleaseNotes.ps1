@@ -1,4 +1,4 @@
-# Writes the release notes: which download to pick, the SmartScreen step while the downloads
+# Writes the release notes: the Microsoft Store badge, which download to pick, the SmartScreen step while the downloads
 # carry no Authenticode signature, and the SHA-256 hash of every downloadable asset (spec
 # auto-update "Checksums and SmartScreen note in release notes"). Fails when an asset is missing.
 #
@@ -23,6 +23,9 @@ $assets = @(
 )
 
 $notes = [Collections.Generic.List[string]]::new()
+# Spec auto-update "Store badge in release notes": Microsoft's badge image, linked to the listing.
+$notes.Add('[![Get it from Microsoft](https://get.microsoft.com/images/en-us%20dark.svg)](https://apps.microsoft.com/detail/9PNPWHJKJ4CT)')
+$notes.Add('')
 $notes.Add('## Downloads')
 $notes.Add('')
 $notes.Add('- `NavpakySetup.exe`: the installer, for you or, with administrator rights, for all users of this PC.')

@@ -1,79 +1,95 @@
-# Navpaky for Windows
+<p align="center">
+  <img src="docs/design/icons/app/navpaky.svg" width="120" height="120" alt="Navpaky logo: a Q key and a Й key joined by arrows">
+</p>
 
-Navpaky (Ukrainian «навпаки», "vice versa") fixes a word typed in the wrong keyboard layout
-(`ghbdtn` becomes `привет`) and switches the layout for you. It runs in the background as a tray
-app. It is a Windows analog of the macOS app Rekey, written from scratch in C# / .NET 11 and WPF.
+<h1 align="center">Navpaky</h1>
 
-> **Status:** early development. The app starts in the notification area, keeps one instance per
-> user session and stores its settings, but it does not correct text yet. The plan is in
-> [docs/roadmap.md](docs/roadmap.md).
+<p align="center"><b>Type away, we'll fix it.</b></p>
+
+<p align="center">
+  <a href="https://apps.microsoft.com/detail/9PNPWHJKJ4CT"><img src="https://get.microsoft.com/images/en-us%20dark.svg" height="48" alt="Get it from Microsoft"></a>
+  &nbsp;&nbsp;
+  <a href="https://github.com/hasper16/Navpaky/releases/latest"><img src="https://img.shields.io/badge/Download-NavpakySetup.exe-4C86F0?style=for-the-badge&amp;logo=github" height="48" alt="Download NavpakySetup.exe"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/hasper16/Navpaky/releases/latest"><img src="https://img.shields.io/github/v/release/hasper16/Navpaky?color=4C86F0" alt="Latest release"></a>
+  <a href="https://github.com/hasper16/Navpaky/releases"><img src="https://img.shields.io/github/downloads/hasper16/Navpaky/total?color=4C86F0" alt="Downloads"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-4C86F0" alt="Licence: GPL-3.0-or-later"></a>
+</p>
+
+<p align="center"><b>English</b> | <a href="README.uk.md">Українська</a></p>
+
+Typed a whole word before noticing the wrong keyboard layout was on? Navpaky (Ukrainian «навпаки»,
+"vice versa") fixes it for you: `ghbdtn` becomes `привет`, and the layout switches so you can keep
+typing. It sits quietly in the Windows notification area and works in the background.
 
 ## Install
 
-Download `NavpakySetup.exe` from the latest
-[release](https://github.com/hasper16/Navpaky/releases/latest) and run it. It installs Navpaky
-for your account only, without administrator rights; the first start of the wizard can take a few
-seconds. The [user guide](docs/user-guide.md#installing) explains its pages. On a work PC that
-blocks programs in temporary folders, download `NavpakySetup.zip` instead, extract all, and run
-`NavpakySetup.exe` from the extracted folder; it installs just for you. All-users installs use
-`NavpakySetup.exe`. To run Navpaky without installing, download `Navpaky-Portable.zip`, extract
-all, and run `Navpaky.exe`. These are the release's only downloads; its other files are for
-automatic updates.
+Pick one:
 
-Navpaky is also coming to the Microsoft Store, the third way to get it, which signs it and keeps
-it updated ([store-submission.md](docs/store-submission.md)). Navpaky can have one installed copy per user:
-the installer refuses while you have the Store copy, and the Store copy offers to bring your
-settings over and remove a GitHub install. A portable copy can sit beside either.
+- **[Microsoft Store](https://apps.microsoft.com/detail/9PNPWHJKJ4CT):** the Store installs Navpaky
+  and keeps it updated.
 
-Navpaky is not code-signed yet, so Windows SmartScreen may say "Windows protected your PC" when
-you start the installer or the portable Navpaky. Choose **More info**, then **Run anyway**. To
-check a download first, run `Get-FileHash .\NavpakySetup.exe` in PowerShell and compare the hash
-with the one in the release notes. Updates inside Navpaky need no such step: it applies only
-updates signed with its own release key.
+- **Direct download:** get `NavpakySetup.exe` from the
+  [latest release](https://github.com/hasper16/Navpaky/releases/latest) and run it. It installs
+  Navpaky for your account, with no administrator rights.
 
-## Prerequisites
+If Windows SmartScreen says "Windows protected your PC", choose **More info**, then **Run anyway**.
+The [user guide](docs/user-guide.md#installing) walks through the installer's pages and explains
+how to check the download. The release page lists the other downloads: the installer as a zip for
+work PCs that block programs in temporary folders, and a portable copy that runs without
+installing. With administrator rights, `NavpakySetup.exe` can also install for all users.
 
-- Windows 10 or 11
-- [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0): 11.0.100 or a later 11.0
-  feature band (pinned in `global.json`)
+Use one or the other: Navpaky allows one installed copy per user. The installer refuses while the
+Store copy is installed, and uninstalling the Store copy
+[deletes its settings and word lists](docs/privacy.md#microsoft-store-copy). The Store copy offers
+to bring over the settings and word lists of a copy installed from GitHub.
 
-## Build, test, run
+## Set it up
 
-```bash
-dotnet build
-dotnet test
-dotnet run --project src/Navpaky.App
-```
+1. **Find the icon.** Navpaky shows a small key in the notification area with the language you
+   type in, such as "EN". Windows 11 may hide it under the arrow;
+   [the user guide](docs/user-guide.md#the-tray-icon) shows how to keep it in sight.
+2. **Open Settings.** Click the icon and choose **Settings**. Every change applies at once.
+3. **Choose how it corrects.** Under **Correction**, turn automatic correction on or off and pick
+   a Sensitivity: Balanced, Cautious or Aggressive.
+4. **Pick your Hotkey.** Under **Hotkey**, choose a double tap of Shift, Ctrl or Alt, Ctrl+Space,
+   Win+Space, or your own combination.
+5. **Leave some apps alone.** Under **Apps and words**, list the apps where Navpaky stays off.
 
-`dotnet build -c Release` builds the release configuration. Warnings fail the build: the
-analyzers (SonarAnalyzer.CSharp, StyleCop.Analyzers and .NET code style) run in every build.
+[Settings in the user guide](docs/user-guide.md#settings) explains every option.
 
-Navpaky shows an **R** icon in the notification area; right-click it and choose **Quit** to exit.
-Settings are stored in `%APPDATA%\Navpaky\settings.json`.
+## Everyday use
 
-After cloning, turn on the repository's Git hooks (commit message format, secrets, formatting,
-Core tests):
+- **You mistype in the wrong layout:** Navpaky corrects the word when you finish it with Space,
+  Enter or Tab (choose which under Settings → Correction).
+- **It got it wrong:** press Ctrl+Z (or the Hotkey) right after, unless Enter triggered the
+  correction: that one can't be undone. Your text comes back, and Navpaky
+  leaves that word alone from then on if it has 3 letters or more.
+- **It missed a word:** press the Hotkey to convert it. If Navpaky didn't know the word, it learns
+  it for next time.
+- **Convert a selection:** select the text and press the Hotkey.
+- **Take a break:** click the tray icon to pause Navpaky for a while, turn Auto Correction off, or
+  turn Navpaky off in the app you were just typing in.
 
-```bash
-git config core.hooksPath .githooks
-```
+[Teaching Navpaky](docs/user-guide.md#teaching-navpaky) explains how it learns, and
+[Statistics and diagnostics](docs/user-guide.md#statistics-and-diagnostics) shows what it counts.
 
-## Project layout
+## Help and privacy
 
-| Path | Contents |
-|---|---|
-| `src/Navpaky.Core` | Pure .NET logic: the engine (events in, actions out) and settings; no Windows APIs |
-| `src/Navpaky.Win32` | Windows adapters; Win32 calls are generated by CsWin32 from `NativeMethods.txt` |
-| `src/Navpaky.App` | WPF host: tray icon, start-up and shutdown |
-| `tests/` | xUnit v3 tests for `Navpaky.Core` and `Navpaky.Win32` |
-| `openspec/` | Specs and planned changes (spec-driven workflow) |
-| `docs/` | Roadmap, architecture decisions (`docs/adr/`) and conventions |
+- **How-to:** the [user guide](docs/user-guide.md).
+- **Privacy:** what you type stays on your PC and is never sent. A copy installed from GitHub
+  checks GitHub for updates (turn that off under Settings → General); anything else is sent only if you
+  agree: [what Navpaky sends](docs/privacy.md).
+- **Security:** to report a vulnerability, see [SECURITY.md](SECURITY.md).
+- **Problems and ideas:** [open an issue](https://github.com/hasper16/Navpaky/issues).
 
-Contributors and AI agents start with [AGENTS.md](AGENTS.md) and [GLOSSARY.md](GLOSSARY.md).
+## For developers
 
-## Security
-
-To report a vulnerability, see [SECURITY.md](SECURITY.md).
+Navpaky is a Windows analog of the macOS app Rekey, written from scratch in C# / .NET 11 and WPF.
+To build it and find your way around, start with [docs/development.md](docs/development.md); the
+plan is in [docs/roadmap.md](docs/roadmap.md).
 
 ## Licence
 
