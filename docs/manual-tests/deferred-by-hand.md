@@ -610,9 +610,9 @@ Runs in the Hyper-V lab from the private Store listing, two standard test accoun
 - [x] **Install and data (7.1).** Install the package and start Navpaky.
   Expected: the tray icon appears; Task Manager's Package name column shows it; `settings.json` is in `%LOCALAPPDATA%\Packages\<package family>\RoamingState`, and no `%APPDATA%\Navpaky` was created.
   Observed: 0.2.1.0: pass.
-- [ ] **Keyboard features (7.2).** In Notepad type "ghbdtn" and a space; then type a Word in the wrong layout and use the Hotkey; then do the same in an elevated window.
+- [x] **Keyboard features (7.2).** In Notepad type "ghbdtn" and a space; then type a Word in the wrong layout and use the Hotkey; then do the same in an elevated window.
   Expected: an automatic Correction with a Layout Switch, a manual Correction, and nothing in the elevated window (Incident count unchanged).
-  Observed: 0.2.1.0: pass, except the default double-Shift Hotkey was not confirmed (the manual Correction was done with Ctrl+Space). 0.2.2.0 (first test account, Ukrainian and English (US) layouts, Words for the Ukrainian layout since "ghbdtn" needs Russian): pass for Notepad on both channels. The Store copy (after the import) and the v0.2.2 installer copy each corrected a Word typed with key presses plus a space, with a Layout Switch, and each converted an unspaced typed Word on the default double Shift; the quick panel's counter rose with each. Most of the earlier failures (second test account; the Welcome try-it fields) came from typing with the lab's character-sending call, which a real keyboard never does. Two key-press attempts made before the cause was found were also left uncorrected and are not explained: one in Notepad in the second account, and one in the installer copy's Welcome try-it field right after a character-sent Word in the same field. Neither came within 2 s of a manual Layout Switch. Neither was retried. The elevated-window step was not run, so the box stays open.
+  Observed: 0.2.1.0: pass, except the default double-Shift Hotkey was not confirmed (the manual Correction was done with Ctrl+Space). 0.2.2.0 (first test account, Ukrainian and English (US) layouts, Words for the Ukrainian layout since "ghbdtn" needs Russian): pass for Notepad on both channels. The Store copy (after the import) and the v0.2.2 installer copy each corrected a Word typed with key presses plus a space, with a Layout Switch, and each converted an unspaced typed Word on the default double Shift; the quick panel's counter rose with each. Most of the earlier failures (second test account; the Welcome try-it fields) came from typing with the lab's character-sending call, which a real keyboard never does. Two key-press attempts made before the cause was found were also left uncorrected and are not explained: one in Notepad in the second account, and one in the installer copy's Welcome try-it field right after a character-sent Word in the same field. Neither came within 2 s of a manual Layout Switch. Neither was retried. The elevated-window step was not run. 0.2.3.0 (2026-12-21, first test account, Store copy after the import): pass. In Notepad a Word typed with key presses plus a space was corrected with a Layout Switch, and an unspaced Word converted on double Shift. In a Command Prompt run as administrator the same Word plus a space stayed as typed and the Layout stayed English, and an unspaced Word was left alone on double Shift three times; the Store copy logged no Incident.
 - [x] **Launch at sign-in (7.3).** Leave launch at sign-in on in Welcome, sign out and in. Then turn Navpaky off in Task Manager's Startup apps and open Settings → General.
   Expected: Navpaky starts at sign-in; afterwards the switch is off and disabled, with the hint that it was turned off in Windows.
   Observed: 0.2.1.0: pass.
@@ -694,40 +694,40 @@ Before each run of the notice and conflict checks, in each language: quit both c
   Observed: 0.2.2.0: pass. Ukrainian: «Блокнот», «Термінал» and «Провідник Windows» with no «У» (in 0.2.1.0 the «У» was there). English: the row showed Windows' own name «Блокнот» (the display language is Ukrainian) with no "In".
 - [ ] **No GitHub in the texts (3.1).** Walk the Store conflict window, the import messages and the two-copies message.
   Expected: none of them names GitHub; they say "the installer copy" («копія з інсталятора»).
-  Observed: 0.2.2.0: the Store conflict window (both languages), the installer copy's notice, the wizard's Store-copy window and the Store copy's settings pages name no GitHub. Not seen: the import messages, which appear only when a part fails (the import succeeded), and the second-launch two-copies message of 7.5, which was not rerun.
-- [ ] **Splash after sign-in and after the import (4.1).** Sign out and in with the Store copy set to start at sign-in; then repeat check 7.4 (import and restart).
+  Observed: 0.2.2.0: the Store conflict window (both languages), the installer copy's notice, the wizard's Store-copy window and the Store copy's settings pages name no GitHub. Not seen: the import messages, which appear only when a part fails (the import succeeded), and the second-launch two-copies message of 7.5, which was not rerun. 0.2.3.0 (2026-12-21): the two-copies message, with either copy started second, and the installer copy's notice name no GitHub («одна з інсталятора Navpaky, інша з Microsoft Store»). The import messages are still not seen (the import succeeded again), so the box stays open.
+- [x] **Splash after sign-in and after the import (4.1).** Sign out and in with the Store copy set to start at sign-in; then repeat check 7.4 (import and restart).
   Expected: each time the splash fades out after about three seconds and no card with the pill, the greeting or an empty caret stays on top of other windows.
-  Observed: 0.2.2.0: pass. After sign-in (the Store copy started at sign-in, one tray icon) and after the import restart, screenshots a few seconds later showed no card, pill or caret on the desktop. The fade itself was not watched, so the box stays open until it is.
+  Observed: 0.2.2.0: pass. After sign-in (the Store copy started at sign-in, one tray icon) and after the import restart, screenshots a few seconds later showed no card, pill or caret on the desktop. The fade itself was not watched. 0.2.3.0 (2026-12-21): pass. Screenshots about 2.5 s apart: after the import restart the card was up 4 s after the restart and gone 3 s later; after sign-in (the Store copy alone, started at sign-in) the card was up 5 s after the start and gone 2 s later. Nothing stayed on top in the next minute. No frame caught the card half faded.
 
 ## fix-store-conflict-offer
 
 Written against the `change/fix-store-conflict-offer` branch, for the Store package built from it. Use only invented Words. Start each check from an installer copy (per-user) installed and used for the user, with its Welcome completed, and the Store copy either not yet installed or removed so its first start is due. Delete `store-conflict.txt` from the Store copy's `LocalState` before a repeated run.
 
-Run 2026-12-21: not run, the new Store package was not yet installable. The Store offered the installed 0.2.2.0 an update (the version was not shown), but after 0.2.2.0 was removed, Install stayed queued, "Download now" ended without installing, and later Install clicks queued nothing.
+Run 2026-12-21 (Store 0.2.3.0, first test account, beside the v0.2.3 installer copy): pass. The first attempt that day failed because the lab's network gave the VM no HTTPS (the Store queued Install and later showed error 0x803FB01A); the run below came after the lab network was fixed. The Store's first Install then said a needed part was missing, and Retry on its Downloads page installed 0.2.3.0.
 
-- [ ] **First Store start beside an installer copy (1.1, 1.2, 2.1).** Quit the installer copy, install Navpaky from the Store and start it from the Store page.
+- [x] **First Store start beside an installer copy (1.1, 1.2, 2.1).** Quit the installer copy, install Navpaky from the Store and start it from the Store page.
   Expected: in that same session, without restarting, the conflict window is the first Navpaky window, in front of the Store page and focused; no Welcome window opens while it is open.
-  Observed:
-- [ ] **Welcome after "Not now" (1.1, 1.2).** Repeat the first start and choose "Not now".
+  Observed: 0.2.3.0: pass. Started from the Store page, the conflict window came about 4 s later in front of the Store page, focused (the Store's title bar went inactive), with no Welcome window.
+- [x] **Welcome after "Not now" (1.1, 1.2).** Repeat the first start and choose "Not now".
   Expected: the Welcome window opens right after; the conflict window doesn't come back at the next start within 7 days.
-  Observed:
-- [ ] **No Welcome after an import (1.2).** Repeat the first start, keep "Bring my settings, word lists and statistics" selected and choose "Remove the installer copy".
+  Observed: 0.2.3.0: pass. Welcome opened right after "Not now"; after it was completed the Store copy was restarted and no conflict window came in the next 110 s.
+- [x] **No Welcome after an import (1.2).** Repeat the first start, keep "Bring my settings, word lists and statistics" selected and choose "Remove the installer copy".
   Expected: the Store copy restarts once with the installer copy's settings, and no Welcome window opens; the Windows page for uninstalling apps is open. If you haven't uninstalled the installer copy yet, the conflict window comes back 30 s after the restart, by design ("Removal not finished").
-  Observed:
-- [ ] **Foreground refused (2.1).** With the Store copy's Welcome completed and the installer copy still installed, start the Store copy, then type in Notepad until the conflict window appears 30 s later.
+  Observed: 0.2.3.0: pass, after the Store copy was removed and installed again. The Store copy restarted once with the installer copy's settings (Cautious sensitivity, Welcome completed, word lists and statistics present), Installed apps opened and no Welcome window opened. The conflict window came back about 30 s later with its taskbar button flashing; "Not now" was chosen.
+- [x] **Foreground refused (2.1).** With the Store copy's Welcome completed and the installer copy still installed, start the Store copy, then type in Notepad until the conflict window appears 30 s later.
   Expected: the keystrokes stay in Notepad; the conflict window's taskbar button flashes until you click it, and the window is not on top of Notepad.
-  Observed:
-- [ ] **Stray Enter (2.2).** When the conflict window has come to the front, press Enter.
+  Observed: 0.2.3.0: pass. Keystrokes typed while the window appeared stayed in Notepad; the taskbar button was still flashing about 40 s later with the window not on top, and clicking the button brought it to the front.
+- [x] **Stray Enter (2.2).** When the conflict window has come to the front, press Enter.
   Expected: nothing is chosen and the window stays open.
-  Observed:
+  Observed: 0.2.3.0: pass, both on the first-start window and on the window that came 30 s after a start.
 
 ## move-update-key-to-p384
 
 Written against the `move-update-key-to-p384` branch. Unit tests cover the P-384-only release key, the SHA-384 line, a P-256-only `.sig` refused, the frozen legacy check (a P-384 line before the legacy line is skipped without throwing), dual signing, both secrets missing or on the wrong curve, and `verify` needing both lines. These checks need real installs and the owner's keys.
 
-- [ ] **v0.2.2 updates to v0.2.3.** On a PC with a GitHub install of v0.2.2 (wizard or portable), once v0.2.3 is published, choose "Check for updates", then "Restart to update".
+- [x] **v0.2.2 updates to v0.2.3.** On a PC with a GitHub install of v0.2.2 (wizard or portable), once v0.2.3 is published, choose "Check for updates", then "Restart to update".
   Expected: Navpaky restarts as v0.2.3 with settings and word lists kept, and Diagnostics shows no update-signature Incident.
-  Observed: 2026-12-21: the automatic update path passed with the v0.2.2 wizard (per-user), Cautious sensitivity and one invented Protected Word. The automatic check had already downloaded v0.2.3 within about two minutes, so the tray menu offered "Restart to update" in place of "Check for updates", and the manual check was never selected; the box stays open until it is. After the restart, About shows 0.2.3, the tray reports the latest version, both settings are kept, and no Incident was logged at all. A screenshot 30 s after the click still showed the splash card; 15 s later it was gone.
+  Observed: 2026-12-21: the automatic update path passed with the v0.2.2 wizard (per-user), Cautious sensitivity and one invented Protected Word. The automatic check had already downloaded v0.2.3 within about two minutes, so the tray menu offered "Restart to update" in place of "Check for updates", and the manual check was never selected; the box stays open until it is. After the restart, About shows 0.2.3, the tray reports the latest version, both settings are kept, and no Incident was logged at all. A screenshot 30 s after the click still showed the splash card; 15 s later it was gone. Manual path, later that day: pass. A fresh per-user v0.2.2 wizard install, with automatic checks turned off before its first start so the check could not run on its own; after Welcome, "Check for updates" turned into "Restart to update" within two minutes, and the restart left one Navpaky running as v0.2.3 with the settings kept (automatic checks still off, Welcome completed) and no Incident logged.
 - [ ] **v0.2.3 updates to the next release.** On the same PC, once the release after v0.2.3 is published, check for updates again.
   Expected: Navpaky updates through the P-384 line and restarts as the new version.
   Observed: 2026-12-21: not possible yet, no release after v0.2.3.
@@ -744,7 +744,7 @@ Written against the `drop-legacy-update-signature` branch. Unit tests cover one 
 
 - [ ] **Every old copy on v0.2.3 first.** Before the v1.0.0 tag, on each PC with Navpaky v0.1.0–v0.2.2 from GitHub, choose "Check for updates", then "Restart to update".
   Expected: each copy restarts as v0.2.3 (About shows the version).
-  Observed:
+  Observed: 2026-12-21, lab: a per-user v0.2.2 wizard copy restarted as v0.2.3 through "Check for updates" (see `move-update-key-to-p384`). Copies of v0.1.0–v0.2.1 and the owner's own PCs are not done yet.
 - [ ] **First single-line tag.** Push the v1.0.0 tag.
   Expected: "Sign the update package" prints only `Release signature: Valid` (no `Legacy signature` line), and the published `navpaky-app-1.0.0-full.nupkg.sig` has one line.
   Observed:
