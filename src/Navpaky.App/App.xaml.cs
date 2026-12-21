@@ -298,7 +298,10 @@ namespace Navpaky.App {
         StartLocationChecks();
       }
 
-      if (WelcomeViewModel.OpensAtStart(_hub.Current)) {
+      // The unelevated Store copy's conflict offer comes before a due Welcome and opens it.
+      bool storeConflict = store && !Environment.IsPrivilegedProcess;
+      bool welcomeDue = WelcomeViewModel.OpensAtStart(_hub.Current);
+      if (welcomeDue && !storeConflict) {
         OpenWelcome();
       }
 
@@ -312,8 +315,8 @@ namespace Navpaky.App {
         if (!Environment.IsPrivilegedProcess) {
           _ = ShowStoreCopyNoticeAsync();
         }
-      } else if (!Environment.IsPrivilegedProcess) {
-        StartStoreConflict();
+      } else if (storeConflict) {
+        StartStoreConflict(welcomeDue);
       }
 #if DEBUG
       if (e.Args.Contains(_checkFreeze)) {
@@ -1018,7 +1021,7 @@ namespace Navpaky.App {
     }
 
     // Design D6: only reads the Installed apps entries and folders, never writes them.
-    private void StartStoreConflict() {
+    private void StartStoreConflict(bool welcomeDue) {
       PersonalInstall personal = ThisPc.PersonalInstall();
       MachineInstall machine = MachineInstall.ForThisPc();
       var marker = new PostponeMarker(Path.Join(_localFolder, "store-conflict.txt"));
@@ -1029,10 +1032,23 @@ namespace Navpaky.App {
           marker.Until,
           marker.Set,
           StoreConflictWindow.AskAsync,
-          imports => _ = RemoveGitHubCopyAsync(imports),
+          imports => _ = RemoveThenWelcomeAsync(imports),
           TimeProvider.System,
           action => Dispatcher.BeginInvoke(action));
-      _storeConflict.Start();
+      _storeConflict.Start(welcomeDue ? OpenDueWelcome : null);
+    }
+
+    // A removal that keeps this copy running opens a Welcome the offer held back (design D2).
+    private async Task RemoveThenWelcomeAsync(bool imports) {
+      await RemoveGitHubCopyAsync(imports);
+      OpenDueWelcome();
+    }
+
+    // The user may have completed Welcome from the tray while the offer was open.
+    private void OpenDueWelcome() {
+      if (!_removingData && WelcomeViewModel.OpensAtStart(_hub!.Current)) {
+        OpenWelcome();
+      }
     }
 
     // Design D9. The package list can take a moment, so it is read off the UI thread.

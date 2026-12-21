@@ -584,7 +584,7 @@ Written against the `fix-v1-followups` branch. Unit tests show the removal messa
 
 ## release-without-code-signing
 
-Written against the `release-without-code-signing` branch. Unit tests cover the release signature (round trip, other key, other version, changed package, missing or garbled `.sig`, no built-in key, non-P-256 keys), the update manager through a fake feed with and without a pinned publisher, the GitHub and local-feed sources fetching the `.sig` file, and the signing tool. A dry run of `release.yml` covers signing with a throwaway key and the release notes. These steps need a person, a clean PC or a real tag.
+Written against the `release-without-code-signing` branch. Unit tests cover the release signature (round trip, other key, other version, changed package, missing or garbled `.sig`, no built-in key, keys on another curve), the update manager through a fake feed with and without a pinned publisher, the GitHub and local-feed sources fetching the `.sig` file, and the signing tool. A dry run of `release.yml` covers signing with a throwaway key and the release notes. These steps need a person, a clean PC or a real tag.
 
 From this change on, every local-feed update check (including the ones in `add-portable-zip.md` and `publish-as-folder.md`) also needs the newer package signed with a test release key and Navpaky started with `--update-key <test update-key.pub>` (`docs/release.md`, Local test build); `--update-pin` alone no longer applies an update.
 
@@ -605,27 +605,29 @@ From this change on, every local-feed update check (including the ones in `add-p
 
 Written against the `change/add-store-package` branch, merged to `main` as `f61359e` (PR #87) with tasks 7.1–7.7 and the owner's tasks 8.1–8.3 open; the change is archived as `2026-12-16-add-store-package`. Each desktop check 7.1–7.7 needs the Store-signed `Navpaky.msix` (the owner's private Store listing after tasks 8.1–8.3), or the Hyper-V lab with a lab-only test certificate; an unsigned package can't be installed. Never change Developer Mode on the owner's PC. Use only invented Words.
 
-- [ ] **Install and data (7.1).** Install the package and start Navpaky.
+Runs in the Hyper-V lab from the private Store listing, two standard test accounts: Store 0.2.1.0 on 2026-12-18/19 (results reconstructed from the run's screenshots; the defects found then were fixed by PR #101 and shipped in 0.2.2) and Store 0.2.2.0 on 2026-12-20 with the v0.2.2 installer copy. Early on 2026-12-20 typed Words looked uncorrected; most of that came from the lab's text-typing call, which sends characters rather than key presses, so the hook never saw keys of a Layout. With key presses both copies corrected in Notepad (7.2, which notes two unexplained misses).
+
+- [x] **Install and data (7.1).** Install the package and start Navpaky.
   Expected: the tray icon appears; Task Manager's Package name column shows it; `settings.json` is in `%LOCALAPPDATA%\Packages\<package family>\RoamingState`, and no `%APPDATA%\Navpaky` was created.
-  Observed:
+  Observed: 0.2.1.0: pass.
 - [ ] **Keyboard features (7.2).** In Notepad type "ghbdtn" and a space; then type a Word in the wrong layout and use the Hotkey; then do the same in an elevated window.
   Expected: an automatic Correction with a Layout Switch, a manual Correction, and nothing in the elevated window (Incident count unchanged).
-  Observed:
-- [ ] **Launch at sign-in (7.3).** Leave launch at sign-in on in Welcome, sign out and in. Then turn Navpaky off in Task Manager's Startup apps and open Settings → General.
+  Observed: 0.2.1.0: pass, except the default double-Shift Hotkey was not confirmed (the manual Correction was done with Ctrl+Space). 0.2.2.0 (first test account, Ukrainian and English (US) layouts, Words for the Ukrainian layout since "ghbdtn" needs Russian): pass for Notepad on both channels. The Store copy (after the import) and the v0.2.2 installer copy each corrected a Word typed with key presses plus a space, with a Layout Switch, and each converted an unspaced typed Word on the default double Shift; the quick panel's counter rose with each. Most of the earlier failures (second test account; the Welcome try-it fields) came from typing with the lab's character-sending call, which a real keyboard never does. Two key-press attempts made before the cause was found were also left uncorrected and are not explained: one in Notepad in the second account, and one in the installer copy's Welcome try-it field right after a character-sent Word in the same field. Neither came within 2 s of a manual Layout Switch. Neither was retried. The elevated-window step was not run, so the box stays open.
+- [x] **Launch at sign-in (7.3).** Leave launch at sign-in on in Welcome, sign out and in. Then turn Navpaky off in Task Manager's Startup apps and open Settings → General.
   Expected: Navpaky starts at sign-in; afterwards the switch is off and disabled, with the hint that it was turned off in Windows.
-  Observed:
-- [ ] **Conflict with a GitHub install (7.4).** With a per-user GitHub install holding an invented Protected Word, start the Store copy and wait 30 s. Keep "Bring my settings, word lists and statistics" selected and choose "Remove the installer copy". After the restart change one setting. In Installed apps uninstall "Navpaky" (the GitHub copy) with its keep-data choice.
+  Observed: 0.2.1.0: pass.
+- [x] **Conflict with a GitHub install (7.4).** With a per-user GitHub install holding an invented Protected Word, start the Store copy and wait 30 s. Keep "Bring my settings, word lists and statistics" selected and choose "Remove the installer copy". After the restart change one setting. In Installed apps uninstall "Navpaky" (the GitHub copy) with its keep-data choice.
   Expected: the window names the per-user copy; the Store copy restarts once with one tray icon and the GitHub copy's settings, the invented Word and its statistics days; the later change keeps the rest; Windows runs the GitHub copy's own uninstaller.
-  Observed:
-- [ ] **Second launch across channels (7.5).** With both copies installed, start the GitHub copy, then the Store copy; quit both, then start them in the other order.
+  Observed: 0.2.1.0: the window, the import and the restart with the installer copy's settings, invented Word and statistics days passed; the end (uninstall of the installer copy and the state after it) was not verified. 0.2.2.0: pass. The installer copy held an invented Protected Word, Cautious sensitivity and one Correction today. The Store copy's first start opened its own welcome, and the 30-second offer, a single check, does not come while the welcome is open; it came after the next start, behind the active window (taskbar button only). Import and "Remove the installer copy" opened Installed apps and restarted the Store copy once, with one tray icon, the Protected Word, Cautious and the count; while the installer copy stayed installed the restarted copy offered again after 30 s ("Not now"). The interface language was changed afterwards and the rest stayed. Installed apps ran the installer copy's own uninstaller, which asked about data; the answer was Yes (delete the installer copy's data). The Store copy then started with no offer, one tray icon and all imported data.
+- [x] **Second launch across channels (7.5).** With both copies installed, start the GitHub copy, then the Store copy; quit both, then start them in the other order.
   Expected: the second one says two installed copies are present and exits; one tray icon remains each time. On its next start the GitHub copy shows its Store-copy notice once.
-  Observed:
-- [ ] **Wizard refuses (7.6).** With the Store copy installed, run `NavpakySetup.exe`; then, as an administrator, run it for all users while another user has the Store copy.
+  Observed: 0.2.1.0: pass.
+- [x] **Wizard refuses (7.6).** With the Store copy installed, run `NavpakySetup.exe`; then, as an administrator, run it for all users while another user has the Store copy.
   Expected: the first shows the Store-copy window before any page and installs nothing; the second ends with the Store-copy failure text and installs nothing.
-  Observed:
-- [ ] **Uninstall (7.7).** Uninstall the Store copy.
+  Observed: 0.2.1.0: pass, the per-user run showed the Store-copy window and the all-users run ended with the Store-copy failure text; nothing was installed. In Ukrainian two lines of that window were cut at the right edge (fixed by PR #101, see fix-store-ui-texts 1.1).
+- [x] **Uninstall (7.7).** Uninstall the Store copy.
   Expected: its package data folder is gone; no `HKCU\...\Run\Navpaky` value and no Installed apps entry for the GitHub channel was left.
-  Observed:
+  Observed: 0.2.1.0: pass (first test account).
 - [ ] **Release downloads (5.3).** On the first tag release after this change, open the release page.
   Expected: the assets are `NavpakySetup.exe`, `NavpakySetup.zip`, `Navpaky-Portable.zip`, `releases.win.json`, the full package and its `.sig`, with no `navpaky-app-win-Setup.exe`; an installed copy of the previous version still updates to it.
   Observed:
@@ -665,12 +667,12 @@ Written against `9ab1e14`. Each step needs an installed Navpaky running and a lo
 
 Written against the `change/close-release-followups` branch. These need the Store-signed `Navpaky.msix`, as the `add-store-package` checks above do. Use only invented Words.
 
-- [ ] **Statistics come over (2.4, "Import succeeds").** Use a per-user GitHub install with statistics on, typed with on at least two earlier days. Copy the GitHub copy's `%LOCALAPPDATA%\Navpaky\stats.json` aside, then do check 7.4.
+- [x] **Statistics come over (2.4, "Import succeeds").** Use a per-user GitHub install with statistics on, typed with on at least two earlier days. Copy the GitHub copy's `%LOCALAPPDATA%\Navpaky\stats.json` aside, then do check 7.4.
   Expected: after the restart the Store copy's `%LOCALAPPDATA%\Packages\<package family>\LocalState\stats.json` holds each of those dated entries with the same counters as the copy set aside; the GitHub copy's `stats.json` is byte-identical to it.
-  Observed:
-- [ ] **Days both copies counted (2.4, "Days both copies counted").** Keep the GitHub copy installed throughout. In the Store copy type a few invented Words today and choose "Not now"; quit it, and type in the GitHub copy today too. Quit the GitHub copy, delete `store-conflict.txt` from the Store copy's `LocalState`, start the Store copy and import; on the Windows page close it without uninstalling. Quit the Store copy that restarted, copy its `LocalState\stats.json` aside, delete `store-conflict.txt` again, start the Store copy and import once more.
+  Observed: 0.2.1.0: pass, with a seeded GitHub-copy `stats.json`.
+- [x] **Days both copies counted (2.4, "Days both copies counted").** Keep the GitHub copy installed throughout. In the Store copy type a few invented Words today and choose "Not now"; quit it, and type in the GitHub copy today too. Quit the GitHub copy, delete `store-conflict.txt` from the Store copy's `LocalState`, start the Store copy and import; on the Windows page close it without uninstalling. Quit the Store copy that restarted, copy its `LocalState\stats.json` aside, delete `store-conflict.txt` again, start the Store copy and import once more.
   Expected: in the Store copy's `stats.json` today's entry keeps the Store copy's counters, the earlier dated entries equal the GitHub copy's, and after the second import the file's entries equal the copy set aside, as long as nothing was typed in between.
-  Observed:
+  Observed: 0.2.1.0: pass.
 
 ## fix-store-ui-texts
 
@@ -678,21 +680,58 @@ Written against the `change/fix-store-ui-texts` branch, for the Store package an
 
 Before each run of the notice and conflict checks, in each language: quit both copies, then delete `store-copy-notice.txt` from the installer copy's `%LOCALAPPDATA%\Navpaky` and `store-conflict.txt` from the Store copy's `%LOCALAPPDATA%\Packages\<package family>\LocalState`. Each marker keeps its window away for 7 days, so without this a repeated run shows no window. Leave settings and test data as they are.
 
-- [ ] **Wizard window in Ukrainian (1.1).** With the Store copy installed and the wizard in Ukrainian, run `NavpakySetup.exe`.
+- [x] **Wizard window in Ukrainian (1.1).** With the Store copy installed and the wizard in Ukrainian, run `NavpakySetup.exe`.
   Expected: the check box label «Зберегти мої параметри та списки слів для наступного встановлення» and the button «Відкрити «Установлені програми»» show whole; nothing is cut at the right edge.
-  Observed:
-- [ ] **Installer copy's notice in Ukrainian (1.2).** With the Store copy installed, start the installer copy with the UI in Ukrainian, so the notice about the Store copy appears.
+  Observed: 0.2.2.0: pass, the label wraps to two whole lines and the button shows whole.
+- [x] **Installer copy's notice in Ukrainian (1.2).** With the Store copy installed, start the installer copy with the UI in Ukrainian, so the notice about the Store copy appears.
   Expected: its text and the «Відкрити «Установлені програми»» button show whole.
-  Observed:
-- [ ] **Store conflict window, first box of the session (1.2).** Start the Store copy beside an installer copy in English and in Ukrainian, with no other Navpaky message shown before the conflict window.
+  Observed: 0.2.2.0: pass, the text names Microsoft Store and both buttons show whole.
+- [x] **Store conflict window, first box of the session (1.2).** Start the Store copy beside an installer copy in English and in Ukrainian, with no other Navpaky message shown before the conflict window.
   Expected: the text, the check box label and both buttons show whole; the button reads "Remove the installer copy" («Видалити копію з інсталятора»).
-  Observed:
-- [ ] **Quick panel current app (2.1).** Type in Notepad, then open the quick panel in English and in Ukrainian.
+  Observed: 0.2.2.0: pass in Ukrainian and in English (the English run after the marker reset).
+- [x] **Quick panel current app (2.1).** Type in Notepad, then open the quick panel in English and in Ukrainian.
   Expected: the current-app row shows "Notepad" (or «Блокнот») with no "In" or «У» before it.
-  Observed:
+  Observed: 0.2.2.0: pass. Ukrainian: «Блокнот», «Термінал» and «Провідник Windows» with no «У» (in 0.2.1.0 the «У» was there). English: the row showed Windows' own name «Блокнот» (the display language is Ukrainian) with no "In".
 - [ ] **No GitHub in the texts (3.1).** Walk the Store conflict window, the import messages and the two-copies message.
   Expected: none of them names GitHub; they say "the installer copy" («копія з інсталятора»).
-  Observed:
+  Observed: 0.2.2.0: the Store conflict window (both languages), the installer copy's notice, the wizard's Store-copy window and the Store copy's settings pages name no GitHub. Not seen: the import messages, which appear only when a part fails (the import succeeded), and the second-launch two-copies message of 7.5, which was not rerun.
 - [ ] **Splash after sign-in and after the import (4.1).** Sign out and in with the Store copy set to start at sign-in; then repeat check 7.4 (import and restart).
   Expected: each time the splash fades out after about three seconds and no card with the pill, the greeting or an empty caret stays on top of other windows.
+  Observed: 0.2.2.0: pass. After sign-in (the Store copy started at sign-in, one tray icon) and after the import restart, screenshots a few seconds later showed no card, pill or caret on the desktop. The fade itself was not watched, so the box stays open until it is.
+
+## fix-store-conflict-offer
+
+Written against the `change/fix-store-conflict-offer` branch, for the Store package built from it. Use only invented Words. Start each check from an installer copy (per-user) installed and used for the user, with its Welcome completed, and the Store copy either not yet installed or removed so its first start is due. Delete `store-conflict.txt` from the Store copy's `LocalState` before a repeated run.
+
+- [ ] **First Store start beside an installer copy (1.1, 1.2, 2.1).** Quit the installer copy, install Navpaky from the Store and start it from the Store page.
+  Expected: in that same session, without restarting, the conflict window is the first Navpaky window, in front of the Store page and focused; no Welcome window opens while it is open.
+  Observed:
+- [ ] **Welcome after "Not now" (1.1, 1.2).** Repeat the first start and choose "Not now".
+  Expected: the Welcome window opens right after; the conflict window doesn't come back at the next start within 7 days.
+  Observed:
+- [ ] **No Welcome after an import (1.2).** Repeat the first start, keep "Bring my settings, word lists and statistics" selected and choose "Remove the installer copy".
+  Expected: the Store copy restarts once with the installer copy's settings, and no Welcome window opens; the Windows page for uninstalling apps is open. If you haven't uninstalled the installer copy yet, the conflict window comes back 30 s after the restart, by design ("Removal not finished").
+  Observed:
+- [ ] **Foreground refused (2.1).** With the Store copy's Welcome completed and the installer copy still installed, start the Store copy, then type in Notepad until the conflict window appears 30 s later.
+  Expected: the keystrokes stay in Notepad; the conflict window's taskbar button flashes until you click it, and the window is not on top of Notepad.
+  Observed:
+- [ ] **Stray Enter (2.2).** When the conflict window has come to the front, press Enter.
+  Expected: nothing is chosen and the window stays open.
+  Observed:
+
+## move-update-key-to-p384
+
+Written against the `move-update-key-to-p384` branch. Unit tests cover the P-384-only release key, the SHA-384 line, a P-256-only `.sig` refused, the frozen legacy check (a P-384 line before the legacy line is skipped without throwing), dual signing, both secrets missing or on the wrong curve, and `verify` needing both lines. These checks need real installs and the owner's keys.
+
+- [ ] **v0.2.2 updates to v0.2.3.** On a PC with a GitHub install of v0.2.2 (wizard or portable), once v0.2.3 is published, choose "Check for updates", then "Restart to update".
+  Expected: Navpaky restarts as v0.2.3 with settings and word lists kept, and Diagnostics shows no update-signature Incident.
+  Observed:
+- [ ] **v0.2.3 updates to the next release.** On the same PC, once the release after v0.2.3 is published, check for updates again.
+  Expected: Navpaky updates through the P-384 line and restarts as the new version.
+  Observed:
+- [ ] **v0.2.3 refuses a P-256-only package.** Follow `docs/release.md`, Local test build, on a v0.2.3 Debug build. Pack 0.2.4 into the feed, set both `NAVPAKY_UPDATE_KEY` and `NAVPAKY_UPDATE_KEY_P384` again as in Local test build step 2 (it removes them after signing 0.2.0), run `sign` for 0.2.4, then keep only the first line (the legacy P-256 line) of `navpaky-app-0.2.4-full.nupkg.sig`. Start with `--update-feed`, and with `--update-key` pointing to the P-384 test `update-key.pub`, then check for updates.
+  Expected: Navpaky reports that it could not update, keeps running, and Diagnostics shows an update-signature Incident (`BadReleaseSignature`) with no path or key text.
+  Observed:
+- [ ] **First dual-signed tag.** After the owner set `NAVPAKY_UPDATE_KEY_P384` and committed the P-384 `update-key.pub`, push the v0.2.3 tag.
+  Expected: "Sign the update package" prints `Release signature: Valid` and `Legacy signature: Valid`, and the published `.sig` has two lines.
   Observed:

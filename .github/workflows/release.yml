@@ -107,34 +107,42 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       # The release signature every update needs (spec auto-update "Release signature"). A tag
-      # signs with the release key and checks the result against the committed public key, the
-      # one the app embeds, so a secret that does not match never publishes. A dry run uses a
-      # throwaway key. The key reaches only this step's environment, never a command line.
+      # signs twice (design D4 of move-update-key-to-p384): a legacy P-256 line for v0.1.0-v0.2.2
+      # copies, then the P-384 line. Each is checked against its committed public key, the P-384
+      # one being the key the app embeds, so a secret that does not match never publishes. A dry
+      # run uses throwaway keys. The keys reach only this step's environment, never a command line.
       - name: Sign the update package
         shell: pwsh
         env:
           VERSION: ${{ steps.version.outputs.value }}
           EVENT_NAME: ${{ github.event_name }}
           NAVPAKY_UPDATE_KEY: ${{ github.event_name == 'push' && secrets.NAVPAKY_UPDATE_KEY || '' }}
+          NAVPAKY_UPDATE_KEY_P384: ${{ github.event_name == 'push' && secrets.NAVPAKY_UPDATE_KEY_P384 || '' }}
         run: |
           $ErrorActionPreference = 'Stop'
           $package = "releases/navpaky-app-$env:VERSION-full.nupkg"
           $tool = @('run', '--project', 'tools/Navpaky.ReleaseSigning', '-c', 'Release', '--no-build', '--')
           if ($env:EVENT_NAME -eq 'push') {
-            if (-not $env:NAVPAKY_UPDATE_KEY) {
-              throw 'NAVPAKY_UPDATE_KEY is not set in the release environment.'
+            foreach ($name in 'NAVPAKY_UPDATE_KEY', 'NAVPAKY_UPDATE_KEY_P384') {
+              if (-not [Environment]::GetEnvironmentVariable($name)) {
+                throw "$name is not set in the release environment."
+              }
             }
             $publicKey = 'src/Navpaky.App/Updates/update-key.pub'
-            if (-not (Test-Path $publicKey -PathType Leaf)) {
-              throw "$publicKey is not committed, so the app could verify no update."
+            $legacyKey = 'tools/Navpaky.ReleaseSigning/legacy-update-key-p256.pub'
+            foreach ($path in $publicKey, $legacyKey) {
+              if (-not (Test-Path $path -PathType Leaf)) {
+                throw "$path is not committed, so a signature line could not be checked."
+              }
             }
             dotnet @tool sign $package $env:VERSION
           } else {
             $publicKey = 'ephemeral-update-key.pub'
-            dotnet @tool sign-ephemeral $package $env:VERSION $publicKey
+            $legacyKey = 'ephemeral-legacy-update-key.pub'
+            dotnet @tool sign-ephemeral $package $env:VERSION $publicKey $legacyKey
           }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet @tool verify $package $env:VERSION $publicKey
+          dotnet @tool verify $package $env:VERSION $publicKey $legacyKey
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       # Navpaky refuses an update with an unsigned file or an unlisted signer once a publisher is

@@ -16,6 +16,10 @@ namespace Navpaky.Win32.Updates {
     private const DSASignatureFormat _format =
         DSASignatureFormat.IeeeP1363FixedFieldConcatenation;
 
+    // Design D1 of move-update-key-to-p384: SHA-384 to match the P-384 key. The message keeps
+    // its SHA-256 package hash, which the legacy line signs too.
+    private static readonly HashAlgorithmName _hash = HashAlgorithmName.SHA384;
+
     /// <summary>
     /// Returns the bytes a release signature covers.
     /// </summary>
@@ -34,11 +38,11 @@ namespace Navpaky.Win32.Updates {
     /// <param name="package">The path of the package file.</param>
     /// <param name="packageId">The package id.</param>
     /// <param name="version">The version the package is released under.</param>
-    /// <param name="privateKey">The release key with its private part.</param>
+    /// <param name="privateKey">The P-384 release key with its private part.</param>
     /// <returns>One line of the signature file: the Base64 signature.</returns>
     public static string Sign(string package, string packageId, string version, ECDsa privateKey) {
       byte[] message = Message(packageId, version, Hash(package));
-      byte[] signature = privateKey.SignData(message, HashAlgorithmName.SHA256, _format);
+      byte[] signature = privateKey.SignData(message, _hash, _format);
       return Convert.ToBase64String(signature);
     }
 
@@ -93,7 +97,7 @@ namespace Navpaky.Win32.Updates {
       return Convert.TryFromBase64String(line.Trim(), signature, out int length)
           && length > 0
           && key.VerifyData(
-              message, signature.AsSpan(0, length), HashAlgorithmName.SHA256, _format);
+              message, signature.AsSpan(0, length), _hash, _format);
     }
 
     private static byte[] Hash(string package) {
