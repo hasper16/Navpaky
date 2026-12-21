@@ -10,4 +10,3 @@ tests/fixtures/** text eol=lf
 data/accuracy/** text eol=lf
 # The release public key is embedded byte for byte (release-without-code-signing D7).
 src/Navpaky.App/Updates/update-key.pub text eol=lf
-tools/Navpaky.ReleaseSigning/legacy-update-key-p256.pub text eol=lf
