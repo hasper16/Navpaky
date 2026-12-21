@@ -11,4 +11,4 @@
 
 ## 3. Verification
 
-- [ ] 3.1 Run `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build`. Verify: 0 warnings, all tests pass at the head commit
+- [x] 3.1 Run `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build`. Verify: 0 warnings, all tests pass at the head commit
