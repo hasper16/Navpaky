@@ -17,7 +17,7 @@ namespace Navpaky.Win32.Updates {
         DSASignatureFormat.IeeeP1363FixedFieldConcatenation;
 
     // Design D1 of move-update-key-to-p384: SHA-384 to match the P-384 key. The message keeps
-    // its SHA-256 package hash, which the legacy line signs too.
+    // its SHA-256 package hash, so every published v0.2.3+ copy checks the same bytes.
     private static readonly HashAlgorithmName _hash = HashAlgorithmName.SHA384;
 
     /// <summary>
