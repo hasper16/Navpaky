@@ -1,16 +1,35 @@
-# Navpaky for Windows
+<p align="center">
+  <img src="docs/design/icons/app/navpaky.svg" width="120" height="120" alt="Navpaky logo: a Q key and a Й key joined by arrows">
+</p>
+
+<h1 align="center">Navpaky</h1>
+
+<p align="center"><b>Type away, we'll fix it.</b></p>
+
+<p align="center">
+  <a href="https://apps.microsoft.com/detail/9PNPWHJKJ4CT"><img src="https://get.microsoft.com/images/en-us%20dark.svg" height="48" alt="Get it from Microsoft"></a>
+  &nbsp;&nbsp;
+  <a href="https://github.com/hasper16/Navpaky/releases/latest"><img src="https://img.shields.io/badge/Download-NavpakySetup.exe-4C86F0?style=for-the-badge&amp;logo=github" height="48" alt="Download NavpakySetup.exe"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/hasper16/Navpaky/releases/latest"><img src="https://img.shields.io/github/v/release/hasper16/Navpaky?color=4C86F0" alt="Latest release"></a>
+  <a href="https://github.com/hasper16/Navpaky/releases"><img src="https://img.shields.io/github/downloads/hasper16/Navpaky/total?color=4C86F0" alt="Downloads"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0--or--later-4C86F0" alt="Licence: GPL-3.0-or-later"></a>
+</p>
+
+<p align="center"><b>English</b> | <a href="README.uk.md">Українська</a></p>
 
 Typed a whole word before noticing the wrong keyboard layout was on? Navpaky (Ukrainian «навпаки»,
 "vice versa") fixes it for you: `ghbdtn` becomes `привет`, and the layout switches so you can keep
-typing. It sits quietly in the notification area and works in the background.
+typing. It sits quietly in the Windows notification area and works in the background.
 
 ## Install
 
 Pick one:
 
-- **Microsoft Store:** the Store installs Navpaky and keeps it updated.
-
-  [![Get it from Microsoft](https://get.microsoft.com/images/en-us%20dark.svg)](https://apps.microsoft.com/detail/9PNPWHJKJ4CT)
+- **[Microsoft Store](https://apps.microsoft.com/detail/9PNPWHJKJ4CT):** the Store installs Navpaky
+  and keeps it updated.
 
 - **Direct download:** get `NavpakySetup.exe` from the
   [latest release](https://github.com/hasper16/Navpaky/releases/latest) and run it. It installs
