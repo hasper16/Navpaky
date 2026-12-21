@@ -725,9 +725,9 @@ Run 2026-12-21: not run, the new Store package was not yet installable. The Stor
 
 Written against the `move-update-key-to-p384` branch. Unit tests cover the P-384-only release key, the SHA-384 line, a P-256-only `.sig` refused, the frozen legacy check (a P-384 line before the legacy line is skipped without throwing), dual signing, both secrets missing or on the wrong curve, and `verify` needing both lines. These checks need real installs and the owner's keys.
 
-- [x] **v0.2.2 updates to v0.2.3.** On a PC with a GitHub install of v0.2.2 (wizard or portable), once v0.2.3 is published, choose "Check for updates", then "Restart to update".
+- [ ] **v0.2.2 updates to v0.2.3.** On a PC with a GitHub install of v0.2.2 (wizard or portable), once v0.2.3 is published, choose "Check for updates", then "Restart to update".
   Expected: Navpaky restarts as v0.2.3 with settings and word lists kept, and Diagnostics shows no update-signature Incident.
-  Observed: 2026-12-21: pass with the v0.2.2 wizard (per-user), Cautious sensitivity and one invented Protected Word. The automatic check had already downloaded v0.2.3 within about two minutes, so the tray menu offered "Restart to update" in place of "Check for updates". After the restart, About shows 0.2.3, the tray reports the latest version, both settings are kept, and no Incident was logged at all. A screenshot 30 s after the click still showed the splash card; 15 s later it was gone.
+  Observed: 2026-12-21: the automatic update path passed with the v0.2.2 wizard (per-user), Cautious sensitivity and one invented Protected Word. The automatic check had already downloaded v0.2.3 within about two minutes, so the tray menu offered "Restart to update" in place of "Check for updates", and the manual check was never selected; the box stays open until it is. After the restart, About shows 0.2.3, the tray reports the latest version, both settings are kept, and no Incident was logged at all. A screenshot 30 s after the click still showed the splash card; 15 s later it was gone.
 - [ ] **v0.2.3 updates to the next release.** On the same PC, once the release after v0.2.3 is published, check for updates again.
   Expected: Navpaky updates through the P-384 line and restarts as the new version.
   Observed: 2026-12-21: not possible yet, no release after v0.2.3.
