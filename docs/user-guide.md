@@ -19,6 +19,28 @@ The wizard asks everything before it copies anything:
 
 Your choices take effect even if you don't start Navpaky right away. Installed from the Microsoft Store instead, Navpaky asks the language and sign-in questions in its Welcome.
 
+## First start: the Welcome window
+
+The first time Navpaky starts for you, it opens the Welcome window. It opens again after an install that chose **Start fresh**, but not after one that chose **Use previous settings**. Move between its three steps with **Back** and **Next**; the last step has **Done**:
+
+1. **What Navpaky does:** an example of a corrected word and how to undo a Correction.
+2. **Try it:** a field where you type a word in the wrong layout and press Space to see Navpaky correct it; this works while Auto Correction is on. What you type there is sent nowhere. If Windows has only one keyboard layout, this step says Navpaky needs at least two layouts in different languages and offers **Open language settings**.
+3. **Your choices:** the Hotkey (the same options as in Settings), the switch "Send anonymous usage counters and crash reports" (off by default), and how to keep the tray icon in sight.
+
+Installed from the Microsoft Store, Navpaky also asks the interface language on step 1 and whether to start when you sign in to Windows on step 3.
+
+Closing the window at any step counts as finishing it, so it does not open again on its own. To see it again, choose **First steps** in the tray menu or the quick panel: it opens at step 1 with your current settings.
+
+## Languages and keyboard layouts
+
+Navpaky knows English, Russian and Ukrainian. It works with the keyboard layouts you have installed in Windows, so there is no list of languages to tick in Navpaky: a language counts while at least one of its layouts is installed. Add or remove layouts in Windows language settings; Navpaky notices without a restart. Layouts of other languages, such as German, are left out of automatic correction: Navpaky never corrects a word from or to them on its own. The Hotkey still converts to or from them when you ask.
+
+- Navpaky needs at least two layouts in different languages, such as English (US) and Ukrainian.
+- With three or more, such as English, Russian and Ukrainian, the Hotkey always moves the word to another layout, the one it reads best in: "ghbdsn" typed in English (US) becomes "привіт" in Ukrainian.
+- When there is nothing to correct, the Hotkey switches to the next installed layout, as Windows does. With Win+Space as the Hotkey, Navpaky's switch replaces the one Windows would make.
+
+The language of Navpaky's own windows is a separate choice: Settings → General → **Interface language**, with **Same as Windows**, **English** and **Українська**. Same as Windows means Ukrainian when the Windows display language is Ukrainian or Russian, and English otherwise.
+
 ## The tray icon
 
 Navpaky lives in the notification area as a small key showing the language you type in now, such as "EN" or "RU". Windows 11 may hide it under the arrow; to keep it in sight, turn it on under Settings → Personalization → Taskbar → Other system tray icons.
@@ -31,7 +53,7 @@ Navpaky lives in the notification area as a small key showing the language you t
 
 Settings opens from the tray menu; choosing it again brings the open window forward. Every change applies at once, with no Save button.
 
-- **General**: start Navpaky when you sign in to Windows (Task Manager → Startup apps can turn this off too, and Settings shows it), the cursor badge, and the correction sound with a choice of three sounds you can play.
+- **General**: the interface language, start Navpaky when you sign in to Windows (Task Manager → Startup apps can turn this off too, and Settings shows it), the cursor badge, and the correction sound with a choice of twelve sounds you can play first.
 - **Correction**: automatic correction, Sensitivity (Balanced, Cautious, Aggressive), the keys that end a word and trigger a correction (Space, Enter, Tab), leaving a word alone after you switch the layout yourself, and checking the text before replacing it.
 - **Hotkey**: Shift ×2, Ctrl ×2, Alt ×2 (a double tap), Ctrl+Space, Win+Space, or your own combination ("Custom…"). Screen readers read the options as "Double Shift", "Double Ctrl" and so on. When a combination is already Windows' layout shortcut or used by another app, Navpaky says so and keeps the old Hotkey until you choose "Use it anyway" or pick another.
 - **Apps and words**: apps where Navpaky stays off (pick a running app or choose a program), and the Protected and Learned Words described below.
