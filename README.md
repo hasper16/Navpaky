@@ -41,6 +41,11 @@ how to check the download. The release page lists the other downloads: the insta
 work PCs that block programs in temporary folders, and a portable copy that runs without
 installing. With administrator rights, `NavpakySetup.exe` can also install for all users.
 
+Use one or the other: Navpaky allows one installed copy per user. The installer refuses while the
+Store copy is installed, and uninstalling the Store copy
+[deletes its settings and word lists](docs/privacy.md#microsoft-store-copy). The Store copy offers
+to bring over the settings and word lists of a copy installed from GitHub.
+
 ## Set it up
 
 1. **Find the icon.** Navpaky shows a small key in the notification area with the language you
@@ -59,7 +64,8 @@ installing. With administrator rights, `NavpakySetup.exe` can also install for a
 
 - **You mistype in the wrong layout:** Navpaky corrects the word when you finish it with Space,
   Enter or Tab (choose which under Settings → Correction).
-- **It got it wrong:** press Ctrl+Z (or the Hotkey) right after. Your text comes back, and Navpaky
+- **It got it wrong:** press Ctrl+Z (or the Hotkey) right after, unless Enter triggered the
+  correction: that one can't be undone. Your text comes back, and Navpaky
   leaves that word alone from then on if it has 3 letters or more.
 - **It missed a word:** press the Hotkey to convert it. If Navpaky didn't know the word, it learns
   it for next time.
@@ -73,8 +79,9 @@ installing. With administrator rights, `NavpakySetup.exe` can also install for a
 ## Help and privacy
 
 - **How-to:** the [user guide](docs/user-guide.md).
-- **Privacy:** what you type stays on your PC. Nothing is sent unless you agree, and typed text is
-  never sent: [what Navpaky sends](docs/privacy.md).
+- **Privacy:** what you type stays on your PC and is never sent. A copy installed from GitHub
+  checks GitHub for updates (turn that off under Settings → General); anything else is sent only if you
+  agree: [what Navpaky sends](docs/privacy.md).
 - **Security:** to report a vulnerability, see [SECURITY.md](SECURITY.md).
 - **Problems and ideas:** [open an issue](https://github.com/hasper16/Navpaky/issues).
 

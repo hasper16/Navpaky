@@ -3,8 +3,8 @@
 ## Prerequisites
 
 - Windows 10 or 11
-- [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0): 11.0.100 or a later 11.0
-  feature band (pinned in `global.json`)
+- [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0): 11.0.101 or a later 11.0 SDK
+  (pinned in `global.json`)
 
 ## Build, test, run
 
