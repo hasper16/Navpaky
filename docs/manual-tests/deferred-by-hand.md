@@ -733,7 +733,7 @@ Written against the `move-update-key-to-p384` branch. Unit tests cover the P-384
   Observed: 2026-12-21: not possible yet, no release after v0.2.3.
 - [x] **v0.2.3 refuses a P-256-only package.** Closed by owner decision (2026-12-21, `drop-legacy-update-signature`): the unit test `ReleaseSignatureTests.PreviousCurveOnlySignatureFails` covers it, and no by-hand run is needed. The steps below need the legacy test key, which `docs/release.md` no longer creates. Original steps: follow `docs/release.md`, Local test build, on a v0.2.3 Debug build. Pack 0.2.4 into the feed, set both `NAVPAKY_UPDATE_KEY` and `NAVPAKY_UPDATE_KEY_P384` again as in Local test build step 2 (it removes them after signing 0.2.0), run `sign` for 0.2.4, then keep only the first line (the legacy P-256 line) of `navpaky-app-0.2.4-full.nupkg.sig`. Start with `--update-feed`, and with `--update-key` pointing to the P-384 test `update-key.pub`, then check for updates.
   Expected: Navpaky reports that it could not update, keeps running, and Diagnostics shows an update-signature Incident (`BadReleaseSignature`) with no path or key text.
-  Observed: 2026-12-21: not run. It needs a Debug build, test keys and a test feed on a development PC, which the lab run did not cover.
+  Observed: 2026-12-21: not run by hand; closed by owner decision (see above).
 - [x] **First dual-signed tag.** After the owner set `NAVPAKY_UPDATE_KEY_P384` and committed the P-384 `update-key.pub`, push the v0.2.3 tag.
   Expected: "Sign the update package" prints `Release signature: Valid` and `Legacy signature: Valid`, and the published `.sig` has two lines.
   Observed: 2026-12-21: pass. The v0.2.3 Release run printed both lines as Valid, and the published `navpaky-app-0.2.3-full.nupkg.sig` has two lines.
