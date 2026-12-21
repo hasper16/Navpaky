@@ -48,15 +48,21 @@ to bring over the settings and word lists of a copy installed from GitHub.
 
 ## Set it up
 
-1. **Find the icon.** Navpaky shows a small key in the notification area with the language you
+1. **Go through the Welcome.** The first start opens a short Welcome window: what Navpaky does, a
+   field to try it, and your first choices. [More about it](docs/user-guide.md#first-start-the-welcome-window);
+   reopen it any time with **First steps** in the tray menu.
+2. **Check your layouts.** Navpaky corrects between the English, Russian and Ukrainian keyboard
+   layouts installed in Windows and needs at least two of them;
+   [languages and layouts](docs/user-guide.md#languages-and-keyboard-layouts) explains how.
+3. **Find the icon.** Navpaky shows a small key in the notification area with the language you
    type in, such as "EN". Windows 11 may hide it under the arrow;
    [the user guide](docs/user-guide.md#the-tray-icon) shows how to keep it in sight.
-2. **Open Settings.** Click the icon and choose **Settings**. Every change applies at once.
-3. **Choose how it corrects.** Under **Correction**, turn automatic correction on or off and pick
+4. **Open Settings.** Click the icon and choose **Settings**. Every change applies at once.
+5. **Choose how it corrects.** Under **Correction**, turn automatic correction on or off and pick
    a Sensitivity: Balanced, Cautious or Aggressive.
-4. **Pick your Hotkey.** Under **Hotkey**, choose a double tap of Shift, Ctrl or Alt, Ctrl+Space,
+6. **Pick your Hotkey.** Under **Hotkey**, choose a double tap of Shift, Ctrl or Alt, Ctrl+Space,
    Win+Space, or your own combination.
-5. **Leave some apps alone.** Under **Apps and words**, list the apps where Navpaky stays off.
+7. **Leave some apps alone.** Under **Apps and words**, list the apps where Navpaky stays off.
 
 [Settings in the user guide](docs/user-guide.md#settings) explains every option.
 
@@ -94,5 +100,5 @@ plan is in [docs/roadmap.md](docs/roadmap.md).
 ## Licence
 
 The code is licensed under GPL-3.0-or-later (see [LICENSE](LICENSE)). Language data (the Language
-Profiles that a later change adds) is licensed under CC BY-SA 4.0, with its sources and
-attribution recorded next to the data.
+Profiles in `src/Navpaky.Core/Profiles`, built from `data/sources`) is licensed under CC BY-SA 4.0, with its sources and attribution in
+[data/sources/SOURCES.md](data/sources/SOURCES.md).
