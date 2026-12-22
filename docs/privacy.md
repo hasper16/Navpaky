@@ -8,7 +8,7 @@ The endpoints are fixed in `src/Navpaky.App/Telemetry/TelemetryEndpoints.cs`, HT
 
 ## Words that stay on the PC
 
-- The last Word typed is kept in memory for at most 2 minutes, so that the quick panel can offer to never correct it again (spec `keyboard-capture`). It is dropped at once in a Password Field or an elevated window, is never written to disk or a log, and is shown only after the user chose the offer.
+- The last Word typed is kept in memory for at most 2 minutes, so that the quick panel can offer to never correct it again (spec `keyboard-capture`). It is dropped at once in a Password Field or an elevated window, is not written to disk or a log for this, and is shown only after the user chose the offer; choosing it makes the Word a Protected Word.
 - **Export…** in Settings → Apps and words writes the Protected and Learned Words as readable text to a file the user picks. Nothing else writes such a file, and Navpaky sends it nowhere.
 
 ## Microsoft Store copy
