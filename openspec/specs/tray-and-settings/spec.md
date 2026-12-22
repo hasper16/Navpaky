@@ -253,7 +253,7 @@ In a portable run, Settings → General SHALL include a "Remove data from this P
 - **THEN** the confirmation does not mention an installed copy, since its data is not touched
 
 #### Scenario: Confirmation text is never cut off
-- **WHEN** the confirmation, or the message about folders that could not be deleted, is shown in English or Ukrainian at any display scale
+- **WHEN** the confirmation, or the message about folders that could not be deleted, is shown in any interface language (spec localization) at any display scale
 - **THEN** every line of its text is fully visible
 
 ### Requirement: Launch at sign-in in the Store copy
