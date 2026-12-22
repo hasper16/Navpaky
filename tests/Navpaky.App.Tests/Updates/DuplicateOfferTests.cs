@@ -89,26 +89,73 @@ namespace Navpaky.App.Tests.Updates {
     }
 
     [Fact]
-    public void WaitsForALaterStartWhileTheWelcomeIsDueOrOpen() {
+    public void AppearsOnceAfterTheWelcomeClosesInTheSameSession() {
       _welcome = true;
       _found.SetResult(_pair);
-
       StartAndWait();
+      Pass(TimeSpan.FromHours(1));
+      Assert.Equal(0, _finds);
+
+      _welcome = false;
+      Pass(DuplicateOffer.Delay);
+      Pass(TimeSpan.FromHours(1));
+
+      Assert.Equal(1, _asks);
+    }
+
+    [Fact]
+    public void ChecksAgainWhenTheWelcomeOpensDuringTheCheck() {
+      StartAndWait();
+      _welcome = true;
+      _found.SetResult(_pair);
+      Assert.Equal(0, _asks);
+
+      _welcome = false;
+      Pass(DuplicateOffer.Delay);
+
+      Assert.Equal(2, _finds);
+      Assert.Equal(1, _asks);
+    }
+
+    [Fact]
+    public void AnExitWhileTheWelcomeIsOpenEndsTheWait() {
+      _welcome = true;
+      _found.SetResult(_pair);
+      StartAndWait();
+
+      _offer.Dispose();
       _welcome = false;
       Pass(TimeSpan.FromHours(1));
 
       Assert.Equal(0, _finds);
-      Assert.Equal(0, _asks);
+      Assert.Null(_after);
+    }
+
+    // The timer fired while the Welcome window was open, but its check had not run yet.
+    [Fact]
+    public void ACheckPostedBeforeAnExitDoesNotWaitForTheWelcome() {
+      _welcome = true;
+      _offer.Start();
+      _clock.Advance(DuplicateOffer.Delay);
+      _offer.Dispose();
+      RunPosted();
+
+      _welcome = false;
+      Pass(TimeSpan.FromHours(1));
+
+      Assert.Equal(0, _finds);
     }
 
     [Fact]
-    public void WaitsWhenTheWelcomeOpensDuringTheCheck() {
-      StartAndWait();
+    public void TheOlderInstallWindowWaitsForTheWelcomeToo() {
       _welcome = true;
+      _found.SetResult(_older);
+      StartAndWait();
 
-      _found.SetResult(_pair);
+      _welcome = false;
+      Pass(DuplicateOffer.Delay);
 
-      Assert.Equal(0, _asks);
+      Assert.Equal(1, _explains);
     }
 
     [Fact]

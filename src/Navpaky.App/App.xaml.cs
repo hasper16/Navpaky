@@ -1100,8 +1100,7 @@ namespace Navpaky.App {
       // Nothing has stopped yet, so a failed save leaves the app running with the change pending,
       // and the offer comes again at the next start.
       if (NotSavedBeforeImport(import) is { } notSaved) {
-        await ShowQuietly(
-            UiText.Format(Strings.StoreImportNotSaved, notSaved), Strings.StoreConflictTitle);
+        await ShowQuietly(StoreConflictTexts.NotSaved(notSaved), Strings.StoreConflictTitle);
         return;
       }
 
@@ -1125,11 +1124,9 @@ namespace Navpaky.App {
       }
 
       IReadOnlyList<string> failed =
-          unsaved.Count > 0 ? unsaved : import.WriteTo(_data.Settings, _localFolder);
-      if (failed.Count > 0) {
-        await ShowQuietly(
-            UiText.Format(Strings.StoreImportNotWritten, string.Join(", ", failed)),
-            Strings.StoreConflictTitle);
+          unsaved.Count > 0 ? [] : import.WriteTo(_data.Settings, _localFolder);
+      if (StoreConflictTexts.NotWritten(unsaved, failed) is { } notWritten) {
+        await ShowQuietly(notWritten, Strings.StoreConflictTitle);
       } else {
         OpenWithShell(_installedApps);
       }

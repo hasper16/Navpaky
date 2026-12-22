@@ -67,6 +67,17 @@ Initiative after I2 (owner, 2026-11-24): **Portable and use without admin rights
 
 Out of scope: any workaround that bypasses application control (AppLocker/WDAC), removable-media blocking or EDR/antivirus, and IT deployment tooling (Intune/SCCM/GPO, ADMX policies, silent IT installs).
 
+Version 1.1.0 (owner decision, 2026-12-22) follows the v1.0.0 release. Its changes run in order, one at a time. There will be no Russian or Belarusian interface.
+
+| # | Change | Capability | Depends on |
+|---|---|---|---|
+| N1 | `close-1-0-followups` | auto-update, store-package: the offer to remove a second install waits for Welcome to close instead of for the next start; every kind of partly failed import into the Store copy has a tested message | V6 |
+| N2 | `add-interface-languages` | localization, install-wizard: the interface in German, Polish, Spanish, French, Kazakh, Czech, Italian, Portuguese, Turkish, Greek and Bulgarian, with a README translation for each | N1 |
+| N3 | `improve-quick-panel-and-word-lists` | tray-and-settings, word-learning, statistics-and-diagnostics: the word lists can be exported, imported and searched; the quick panel can leave the current Word alone from now on, switch straight to a chosen Layout, show the week's total and the time saved, and pause Navpaky for a day | N2 |
+| N4 | `fix-earlier-words-by-hotkey` | manual-correction: pressing the Hotkey again goes on to the Words typed before the last one | N3 |
+| N5 | `add-typing-languages` | language-profiles, wrong-layout-detection: the first batch of further languages that Navpaky corrects while typing; its proposal names them | N4 |
+| N6 | `fix-swapped-letters` | auto-correction, tray-and-settings: Navpaky can also correct two swapped neighbouring letters in a Word, without a Layout Switch. Off until the user turns it on; decisions use only the word data shipped with Navpaky, and typed Words are never stored | N5 |
+
 T1 can run in parallel with changes 12–15: it touches no file under `src/`, `tests/` or `tools/Navpaky.DesktopChecks/`. Its global installs reach only sessions started after them, so implementers already at work keep their tools until their change ends.
 
 By-hand checks are not a merge gate for changes 1–14: each change appends them to `docs/manual-tests/deferred-by-hand.md`, and change 15 is the owner's single pass over that file plus the fixes for what fails (owner decision, 2026-11-14).

@@ -59,7 +59,7 @@ namespace Navpaky.App.Updates {
     // can name a path inside the user profile.
     private async Task OfferAsync() {
       try {
-        if (!MayOffer() || await _find() is not { } pair || !MayOffer()) {
+        if (!MayOfferNow() || await _find() is not { } pair || !MayOfferNow()) {
           return;
         }
 
@@ -82,10 +82,18 @@ namespace Navpaky.App.Updates {
       }
     }
 
-    private bool MayOffer() {
-      return !_stopped
-          && !_isWelcomeDueOrOpen()
-          && !(_postponedUntil() > _time.GetUtcNow());
+    // Welcome only holds the offer back: the check runs again until Welcome has closed.
+    private bool MayOfferNow() {
+      if (_stopped || _postponedUntil() > _time.GetUtcNow()) {
+        return false;
+      }
+
+      if (!_isWelcomeDueOrOpen()) {
+        return true;
+      }
+
+      _timer?.Change(Delay, Timeout.InfiniteTimeSpan);
+      return false;
     }
 
     private void Answer(InstallPair pair, bool agreed) {
