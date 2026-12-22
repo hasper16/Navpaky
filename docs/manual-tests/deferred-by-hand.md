@@ -769,3 +769,23 @@ Written against the `change/close-1-0-followups` branch. Use only invented Words
 - [ ] **Import message for a file that can't be written (2.1; `fix-store-ui-texts` 3.1).** Same setup with undamaged files. While the conflict window is open, make the Store copy's `RoamingState\words.json` read-only (create an empty one if it isn't there), then choose "Remove the installer copy" with the import. Clear the read-only attribute afterwards.
   Expected: a message names `words.json` and asks to keep the installer copy for now; Installed apps doesn't open; the Store copy restarts and offers the move again.
   Observed:
+
+## add-interface-languages
+
+Written against the `change/add-interface-languages` branch. Unit tests check every language for missing texts, placeholders, access keys, plural forms, missing letters and cut-off text; the build checks each package for every language. Use only invented Words. None of these was run by hand yet.
+
+- [ ] **Review by native speakers.** For each of German, Polish, Spanish, French, Kazakh, Czech, Italian, Portuguese (one from Brazil and one from Portugal), Turkish, Greek and Bulgarian, a native speaker reads the interface, the wizard and `README.<code>.md` beside the English texts. Start with privacy, removing data, uninstalling and administrator rights, then the names of Windows pages ("Installed apps", "Startup") on a Windows in that language.
+  Expected: every text means what the English one says and sounds natural. Corrections follow `docs/translation.md`; its note at the top names each language once it is reviewed.
+  Observed:
+- [ ] **One-file wizard in a new language (5.1).** On a test account run the release's `NavpakySetup.exe` and choose Deutsch, then Ελληνικά, on the first page. Finish the install with Ελληνικά and start Navpaky.
+  Expected: the wizard switches at once on each choice; Navpaky starts in Greek, and Settings → General shows Ελληνικά.
+  Observed:
+- [ ] **Uninstall prompts in a new language.** With that copy, uninstall Navpaky from Windows' list of installed apps.
+  Expected: the question about keeping the data is in Greek, with whole text and buttons.
+  Observed:
+- [ ] **Same as Windows.** On a PC whose Windows display language is one of the eleven new languages, install Navpaky with "Same as Windows".
+  Expected: the wizard and Navpaky use that language. On a Russian Windows they use Ukrainian, on another language English.
+  Observed:
+- [ ] **Older version with a new choice.** Choose Deutsch in Navpaky 1.1.0, quit it, and start a portable v1.0.0 on the same account.
+  Expected: v1.0.0 starts in English with every other setting kept.
+  Observed:

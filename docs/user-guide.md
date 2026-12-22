@@ -8,7 +8,7 @@ Navpaky is not code-signed yet, so Windows SmartScreen may say "Windows protecte
 
 The wizard asks everything before it copies anything:
 
-1. **Language:** Same as Windows, English or Українська. The wizard switches at once, and Navpaky uses the same language.
+1. **Language:** Same as Windows, English, Українська, Čeština, Deutsch, Español, Français, Italiano, Polski, Português, Türkçe, Ελληνικά, Български or Қазақ тілі. The wizard switches at once, and Navpaky uses the same language.
 2. **Licence:** accept it to continue.
 3. **Welcome back** appears only when an earlier install left Navpaky's data on this computer:
    - **Use previous settings** keeps the Hotkey, learned words, the app list and statistics. Navpaky then starts without the Welcome.
@@ -39,7 +39,7 @@ Navpaky knows English, Russian and Ukrainian. It works with the keyboard layouts
 - With three or more, such as English, Russian and Ukrainian, the Hotkey always moves the word to another layout, the one it reads best in: "ghbdsn" typed in English (US) becomes "привіт" in Ukrainian.
 - When there is nothing to correct, the Hotkey switches to the next installed layout, as Windows does. With Win+Space as the Hotkey, Navpaky's switch replaces the one Windows would make.
 
-The language of Navpaky's own windows is a separate choice: Settings → General → **Interface language**, with **Same as Windows**, **English** and **Українська**. Same as Windows means Ukrainian when the Windows display language is Ukrainian or Russian, and English otherwise.
+The language of Navpaky's own windows is a separate choice: Settings → General → **Interface language**, with **Same as Windows** and 13 languages under their own names: English, Українська, Čeština, Deutsch, Español, Français, Italiano, Polski, Português, Türkçe, Ελληνικά, Български and Қазақ тілі. A choice applies at once. Same as Windows means the Windows display language when it is one of the 13, Ukrainian when Windows is in Russian, and English otherwise.
 
 ## The tray icon
 

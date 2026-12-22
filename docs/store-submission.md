@@ -8,7 +8,7 @@ Navpaky's second channel beside GitHub Releases (`add-store-package`). The relea
 2. **Name.** Reserve the app name "Navpaky" in Partner Center.
 3. **Identity values.** In Partner Center, Product management → Product identity, copy `Package/Identity/Name`, `Package/Identity/Publisher` and `Package/Properties/PublisherDisplayName` into [`packaging/store/identity.json`](../packaging/store/identity.json) as `name`, `publisher` and `publisherDisplayName`. They are public values, not secrets. While any of them is empty, the workflow's "Store package" step fails on its own and the rest of the release goes on.
 4. **Privacy policy URL.** Give the GitHub URL of [`docs/privacy.md`](privacy.md) on `main`.
-5. **Listing.** Use the listing text below.
+5. **Listing.** Use the listing text below. The package declares the 13 interface languages (Portuguese for Brazil and for Portugal), so Partner Center offers a listing for each. One listing is enough: keep English and Ukrainian, and remove the other languages from the submission or write a listing for them.
 6. **Package.** Run a tag release, or a dry run of **Release** with the same version, and download the `store-<version>` run artifact; it holds `Navpaky.msix`. A pre-release version (`0.5.0-rc.1`) builds no Store package: the Store takes numeric versions only. Upload `Navpaky.msix` to the submission.
 7. **Certification note.** Paste the note below into "Notes for certification".
 

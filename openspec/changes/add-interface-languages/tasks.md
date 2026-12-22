@@ -33,8 +33,8 @@ Failing test first in every group. Tests use invented words.
 
 ## 6. Documents
 
-- [ ] 6.1 Correct out-of-date facts in `README.md`, then write `README.<code>.md` for each language and link all from every README. Verify: a script finds the same headings, links and code spans in each
-- [ ] 6.2 Update the English user guide's facts, `EXPERIENCE.md`, `DESIGN.md`, `store-submission.md`; add by-hand checks, native-speaker review included, to `deferred-by-hand.md`. Verify: no document still says the interface is only English and Ukrainian
+- [x] 6.1 Correct out-of-date facts in `README.md`, then write `README.<code>.md` for each language and link all from every README. Verify: a script finds the same headings, links and code spans in each
+- [x] 6.2 Update the English user guide's facts, `EXPERIENCE.md`, `DESIGN.md`, `store-submission.md`; add by-hand checks, native-speaker review included, to `deferred-by-hand.md`. Verify: no document still says the interface is only English and Ukrainian
 
 ## 7. Verification
 
