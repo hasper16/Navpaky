@@ -61,7 +61,7 @@ An Excluded App SHALL be matched by its executable path, or for packaged Windows
 - **THEN** Auto Correction is off in every window of that app and on in other apps hosted by the same frame process
 
 ### Requirement: Pause
-The user SHALL be able to pause Auto Correction for a chosen period. While paused, no Auto Correction happens. When the period ends, Auto Correction resumes on its own. A pause SHALL survive a restart of Navpaky.
+The user SHALL be able to pause Auto Correction for a chosen period. While paused, no Auto Correction happens. When the period ends, Auto Correction resumes on its own. A pause SHALL survive a restart of Navpaky. A pause for a day SHALL last 24 hours (design decision). The user SHALL be able to end any pause early.
 
 #### Scenario: Pause for 30 minutes
 - **WHEN** the user pauses Auto Correction for 30 minutes
@@ -71,6 +71,10 @@ The user SHALL be able to pause Auto Correction for a chosen period. While pause
 #### Scenario: Restart during pause
 - **WHEN** Navpaky is restarted 10 minutes into a 30-minute pause
 - **THEN** Auto Correction stays paused for the remaining 20 minutes
+
+#### Scenario: Early resume after a restart
+- **WHEN** a pause for a day is running, Navpaky was restarted, and the user chooses Resume
+- **THEN** Auto Correction works again at once
 
 ### Requirement: No correction right after the user switches Layout
 When the setting "Don't correct after I switch Layout" is on (default), a Word during which the user switched Layout themselves SHALL NOT be auto-corrected. A switch made before the Word's first Keystroke counts for that Word, unless the Word ends first, as by a click, a focus change or a pause of more than 2 seconds after the switch (design decision). A Layout Switch made by Navpaky is not the user's.
@@ -97,3 +101,18 @@ Auto Correction MUST NOT happen in a Password Field, in a window with higher pri
 #### Scenario: Self-paused
 - **WHEN** Navpaky has paused itself after repeated keyboard failures
 - **THEN** no Auto Correction happens until it resumes
+
+### Requirement: A pause ends at its set time
+A pause SHALL also survive a sign-out and a restart of Windows, and SHALL end at the time set when it began, however long the PC was off. The one exception is a pause until Navpaky restarts, which ends with that restart.
+
+#### Scenario: A day with a sign-out in between
+- **WHEN** the user pauses Auto Correction for a day at 14:30, signs out in the evening and signs in the next morning
+- **THEN** Auto Correction is still paused and resumes at 14:30
+
+#### Scenario: The PC was off when the pause ended
+- **WHEN** a pause ended while the PC was off and Navpaky starts again
+- **THEN** Auto Correction works
+
+#### Scenario: Until restart
+- **WHEN** the user pauses Auto Correction until Navpaky restarts and Navpaky is restarted
+- **THEN** Auto Correction works

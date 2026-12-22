@@ -17,6 +17,13 @@ The user SHALL be able to view, search, add and remove Protected Words and Learn
 - **WHEN** there are 10,000 Protected Words and the user opens Settings
 - **THEN** 100 of them are shown with a note that 9,900 more can be found with the search
 
+### Requirement: Lists persist and stay bounded
+Protected Words and Learned Words SHALL persist across restarts. Each list SHALL hold up to 10,000 entries (design decision). When a word is added to a full list, the least recently used automatic entry is dropped first and user-added entries are never dropped; an import drops nothing (requirement "Import word lists").
+
+#### Scenario: Restart
+- **WHEN** Navpaky restarts
+- **THEN** all Protected Words and Learned Words are still present
+
 ## ADDED Requirements
 
 ### Requirement: Protect the last Word on request
