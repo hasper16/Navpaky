@@ -243,6 +243,18 @@
   <data name="HotkeyPickAnother" xml:space="preserve">
     <value>Escolher outra</value>
   </data>
+  <data name="HotkeyAgain" xml:space="preserve">
+    <value>Quando pressiono a tecla de atalho de novo</value>
+  </data>
+  <data name="HotkeyAgainUndo" xml:space="preserve">
+    <value>Desfazer a correção</value>
+  </data>
+  <data name="HotkeyAgainPrevious" xml:space="preserve">
+    <value>Corrigir a palavra anterior</value>
+  </data>
+  <data name="HotkeyAgainHint" xml:space="preserve">
+    <value>Ctrl+Z desfaz com qualquer uma das opções e, após uma correção automática, a tecla de atalho também. O Navpaky só volta às palavras anteriores nos aplicativos que permitem ler seu texto.</value>
+  </data>
   <data name="ExcludedApps" xml:space="preserve">
     <value>Aplicativos em que o Navpaky fica desligado</value>
   </data>

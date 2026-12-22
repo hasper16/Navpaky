@@ -20,8 +20,8 @@ Every task starts with its failing test. Commit per group.
 
 ## 4. Settings page
 
-- [ ] 4.1 View model and Hotkey section: two options, hint, not in the welcome window (D7). Verify: view-model, page and automation tests.
-- [ ] 4.2 Texts in 13 languages. Verify: completeness and fit tests; renders looked at in English, Ukrainian, German, Greek and Kazakh.
+- [x] 4.1 View model and Hotkey section: two options, hint, not in the welcome window (D7). Verify: view-model, page and automation tests.
+- [x] 4.2 Texts in 13 languages. Verify: completeness and fit tests; renders looked at in English, Ukrainian, German, Greek and Kazakh.
 
 ## 5. Documents and checks
 

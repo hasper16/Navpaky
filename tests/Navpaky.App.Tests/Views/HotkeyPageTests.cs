@@ -41,6 +41,76 @@ namespace Navpaky.App.Tests.Views {
       Assert.Equal(Strings.HotkeyDoubleShift, options[0].Name);
     }
 
+    // Spec tray-and-settings, "Choice of what a repeated Hotkey does".
+    [Fact]
+    public void ChoiceOfARepeatedHotkeyFollowsAndChangesTheSetting() {
+      Sta.Run(() => {
+        using var hub = new SettingsHub(new Settings(), _ => { }, new ManualClock());
+        using var model = new HotkeyViewModel(hub, _ => HotkeyConflict.None);
+        var page = new HotkeyPage(model);
+        var undo = (RadioButton)page.FindName("AgainUndo");
+        var previous = (RadioButton)page.FindName("AgainPrevious");
+        Sta.Flush();
+        Assert.Equal((true, false), (undo.IsChecked, previous.IsChecked));
+
+        previous.IsChecked = true;
+        Assert.True(hub.Current.RepeatedHotkeyFixesPreviousWord);
+        Assert.False(undo.IsChecked);
+
+        undo.IsChecked = true;
+        Assert.False(hub.Current.RepeatedHotkeyFixesPreviousWord);
+        Assert.False(previous.IsChecked);
+      });
+    }
+
+    // WPF groups buttons of the same GroupName in all windows that aren't open, so First steps
+    // could change the choice through the page of a closed Settings window.
+    [Fact]
+    public void PageThatIsNotOpenKeepsTheChoiceWhenAnotherOneAppears() {
+      Sta.Run(() => {
+        using var hub = new SettingsHub(new Settings(), _ => { }, new ManualClock());
+        using var model = new HotkeyViewModel(hub, _ => HotkeyConflict.None);
+        var closed = new HotkeyPage(model);
+        Sta.Flush();
+
+        var another = new HotkeyPage(model);
+        Sta.Flush();
+
+        Assert.False(hub.Current.RepeatedHotkeyFixesPreviousWord);
+        GC.KeepAlive(closed);
+        GC.KeepAlive(another);
+      });
+    }
+
+    [Fact]
+    public void OptionsOfARepeatedHotkeySayWhatTheyAreAbout() {
+      Sta.Run(() => {
+        using var hub = new SettingsHub(new Settings(), _ => { }, new ManualClock());
+        using var model = new HotkeyViewModel(hub, _ => HotkeyConflict.None);
+        var page = new HotkeyPage(model);
+        string label = ((Panel)page.FindName("Again")).Children.OfType<TextBlock>().First().Text;
+        Assert.All<string>(["AgainUndo", "AgainPrevious"], name => {
+          var option = (RadioButton)page.FindName(name);
+          Assert.NotEmpty((string)option.Content);
+          Assert.Equal(label, AutomationProperties.GetHelpText(option));
+          Assert.True(option.Focusable && option.IsTabStop);
+        });
+      });
+    }
+
+    [Fact]
+    public void WelcomeLeavesTheRepeatedHotkeyOut() {
+      Sta.Run(() => {
+        using var hub = new SettingsHub(new Settings(), _ => { }, new ManualClock());
+        using var model = new HotkeyViewModel(hub, _ => HotkeyConflict.None);
+        var page = new HotkeyPage(model, inCard: false);
+
+        Assert.DoesNotContain(
+            (UIElement)page.FindName("Again"),
+            ((Panel)page.FindName("Body")).Children.OfType<UIElement>());
+      });
+    }
+
     [Fact]
     public void ClickOnTheCheckedCustomOptionStartsRecording() {
       Sta.Run(() => {

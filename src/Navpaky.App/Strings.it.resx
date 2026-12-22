@@ -243,6 +243,18 @@
   <data name="HotkeyPickAnother" xml:space="preserve">
     <value>Scegline un altro</value>
   </data>
+  <data name="HotkeyAgain" xml:space="preserve">
+    <value>Quando premo di nuovo il tasto di scelta rapida</value>
+  </data>
+  <data name="HotkeyAgainUndo" xml:space="preserve">
+    <value>Annulla la correzione</value>
+  </data>
+  <data name="HotkeyAgainPrevious" xml:space="preserve">
+    <value>Correggi la parola precedente</value>
+  </data>
+  <data name="HotkeyAgainHint" xml:space="preserve">
+    <value>Ctrl+Z annulla con entrambe le scelte e, dopo una correzione automatica, lo fa anche il tasto di scelta rapida. Navpaky torna alle parole precedenti solo nelle app che gli permettono di leggere il loro testo.</value>
+  </data>
   <data name="ExcludedApps" xml:space="preserve">
     <value>App in cui Navpaky resta disattivato</value>
   </data>

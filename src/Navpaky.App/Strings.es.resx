@@ -243,6 +243,18 @@
   <data name="HotkeyPickAnother" xml:space="preserve">
     <value>Elegir otra</value>
   </data>
+  <data name="HotkeyAgain" xml:space="preserve">
+    <value>Cuando vuelvo a pulsar la tecla de acceso rápido</value>
+  </data>
+  <data name="HotkeyAgainUndo" xml:space="preserve">
+    <value>Deshacer la corrección</value>
+  </data>
+  <data name="HotkeyAgainPrevious" xml:space="preserve">
+    <value>Corregir la palabra anterior</value>
+  </data>
+  <data name="HotkeyAgainHint" xml:space="preserve">
+    <value>Ctrl+Z deshace con cualquiera de las dos opciones y, tras una corrección automática, también la tecla de acceso rápido. Navpaky solo vuelve a las palabras anteriores en las aplicaciones que le permiten leer su texto.</value>
+  </data>
   <data name="ExcludedApps" xml:space="preserve">
     <value>Aplicaciones donde Navpaky permanece desactivado</value>
   </data>

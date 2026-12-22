@@ -418,6 +418,42 @@ namespace Navpaky.App {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to When I press the Hotkey again.
+        /// </summary>
+        public static string HotkeyAgain {
+            get {
+                return ResourceManager.GetString("HotkeyAgain", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ctrl+Z undoes with either choice, and after an automatic correction the Hotkey does too. Navpaky goes back to previous words only in apps that let it read their text..
+        /// </summary>
+        public static string HotkeyAgainHint {
+            get {
+                return ResourceManager.GetString("HotkeyAgainHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fix the previous word.
+        /// </summary>
+        public static string HotkeyAgainPrevious {
+            get {
+                return ResourceManager.GetString("HotkeyAgainPrevious", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Undo the correction.
+        /// </summary>
+        public static string HotkeyAgainUndo {
+            get {
+                return ResourceManager.GetString("HotkeyAgainUndo", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to {0} is already used by another app. Use it anyway or pick another..
         /// </summary>
         public static string HotkeyConflictTaken {

@@ -29,10 +29,12 @@ namespace Navpaky.App.Views {
         Card.Style = null;
         Body.Margin = new Thickness(0);
         Intro.Visibility = Visibility.Collapsed;
+        Body.Children.Remove(Again);
       }
 
       _model = model;
       _chords = chords;
+      Again.DataContext = model;
       foreach (Hotkey preset in HotkeyViewModel.Presets) {
         var option = new RadioButton {
           GroupName = "Hotkey",
