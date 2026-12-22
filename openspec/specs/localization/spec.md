@@ -73,7 +73,7 @@ Text with numbers SHALL use the CLDR plural rule of the interface language.
 - **THEN** the tooltip says "1 minuta", "2 minuty", "5 minut" and "22 minut" respectively
 
 ### Requirement: Complete translations
-Every interface string of the app and of the install wizard SHALL exist in every interface language, with the same placeholders, number formats and access keys as in English, and a text that quotes a button or option SHALL quote its label in the same language. The build check MUST fail and name the language and the key when a string is missing or its placeholders, number formats or access keys differ, and MUST fail when a known pair of quoting text and label disagrees. A new text that quotes a label SHALL be added to those pairs.
+Every interface string of the app and the install wizard SHALL exist in every interface language, with the placeholders, number formats and access keys of the English one. A text that quotes a button or option SHALL quote its label in the same language. The build check MUST fail and name the language and key when a string is missing or those parts differ, and MUST fail when a listed pair of quoting text and label disagrees. A new text that quotes a label SHALL join that list.
 
 #### Scenario: Missing string
 - **WHEN** a new English string is added without a Polish version
