@@ -113,21 +113,6 @@ namespace Navpaky.Setup.Wizard {
       }
     }
 
-    public bool UsesSystemLanguage {
-      get => Language == UiLanguage.System;
-      set => Pick(value, UiLanguage.System);
-    }
-
-    public bool UsesEnglish {
-      get => Language == UiLanguage.English;
-      set => Pick(value, UiLanguage.English);
-    }
-
-    public bool UsesUkrainian {
-      get => Language == UiLanguage.Ukrainian;
-      set => Pick(value, UiLanguage.Ukrainian);
-    }
-
     public bool LicenceAccepted {
       get => _licenceAccepted;
       set => Set(ref _licenceAccepted, value);
@@ -532,12 +517,6 @@ namespace Navpaky.Setup.Wizard {
 
     private Settings? Previous() {
       return KeepsData ? Kept?.Settings : null;
-    }
-
-    private void Pick(bool chosen, UiLanguage language) {
-      if (chosen) {
-        Language = language;
-      }
     }
 
     private void Show(WizardPage page) {

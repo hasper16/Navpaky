@@ -553,12 +553,6 @@
   <data name="UiLanguageSystem" xml:space="preserve">
     <value>Same as Windows</value>
   </data>
-  <data name="UiLanguageEnglish" xml:space="preserve">
-    <value>English</value>
-  </data>
-  <data name="UiLanguageUkrainian" xml:space="preserve">
-    <value>Українська</value>
-  </data>
   <data name="SoundBandura" xml:space="preserve">
     <value>Bandura</value>
   </data>

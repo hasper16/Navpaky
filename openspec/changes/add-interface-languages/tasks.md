@@ -4,9 +4,9 @@ Failing test first in every group. Tests use invented words.
 
 ## 1. Languages and settings (design D1, D3)
 
-- [ ] 1.1 Add the eleven `UiLanguage` values; keep `uiLanguage` readable by 1.0.0 and add `interfaceLanguage`. Verify: `SettingsTests` cover an old file, a new choice as 1.0.0 reads it, an unknown later language, and a round trip of every value; `InstallChoicesTests` pass
-- [ ] 1.2 One list in `UiCulture` with own names and the Windows default. Verify: `UiCultureTests` cover all 13, `de-AT`, `pt-BR`, `ru`, `be` and `nl`
-- [ ] 1.3 `LanguageBox` in Settings, Welcome and the wizard in place of the fixed choices. Verify: tests pick a language in each of the three and see the texts switch at once; "Same as Windows" itself follows the language
+- [x] 1.1 Add the eleven `UiLanguage` values; keep `uiLanguage` readable by 1.0.0 and add `interfaceLanguage`. Verify: `SettingsTests` cover an old file, a new choice as 1.0.0 reads it, an unknown later language, and a round trip of every value; `InstallChoicesTests` pass
+- [x] 1.2 One list in `UiCulture` with own names and the Windows default. Verify: `UiCultureTests` cover all 13, `de-AT`, `pt-BR`, `ru`, `be` and `nl`
+- [x] 1.3 `LanguageBox` in Settings, Welcome and the wizard in place of the fixed choices. Verify: tests pick a language in each of the three and see the texts switch at once; "Same as Windows" itself follows the language
 
 ## 2. Language rules (design D4, D6)
 

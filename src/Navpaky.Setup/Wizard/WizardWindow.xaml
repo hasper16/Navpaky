@@ -80,20 +80,11 @@
         <StackPanel x:Name="LanguagePage">
           <TextBlock Text="{u:Loc LanguageTitle}" Style="{StaticResource PageTitle}" />
           <TextBlock Text="{u:Loc LanguageHint}" Style="{StaticResource PageHint}" />
-          <WrapPanel>
-            <RadioButton GroupName="Language"
-                         Style="{StaticResource PillRadio}"
-                         Content="{u:Loc LanguageSystem}"
-                         IsChecked="{Binding UsesSystemLanguage}" />
-            <RadioButton GroupName="Language"
-                         Style="{StaticResource PillRadio}"
-                         Content="{u:Loc LanguageEnglish}"
-                         IsChecked="{Binding UsesEnglish}" />
-            <RadioButton GroupName="Language"
-                         Style="{StaticResource PillRadio}"
-                         Content="{u:Loc LanguageUkrainian}"
-                         IsChecked="{Binding UsesUkrainian}" />
-          </WrapPanel>
+          <u:LanguageBox x:Name="Languages"
+                         MinWidth="220"
+                         HorizontalAlignment="Left"
+                         AutomationProperties.Name="{u:Loc LanguageHint}"
+                         SelectedValue="{Binding Language}" />
         </StackPanel>
 
         <StackPanel x:Name="LicencePage">

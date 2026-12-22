@@ -25,13 +25,10 @@
                            AutomationProperties.Name="{u:Loc AutoCheckForUpdates}" />
         </u:SettingRow>
         <u:SettingRow Label="{u:Loc UiLanguageChoice}">
-          <ComboBox x:Name="Languages"
-                    MinWidth="150"
-                    AutomationProperties.Name="{u:Loc UiLanguageChoice}"
-                    ItemTemplate="{StaticResource LocalizedChoice}"
-                    ItemContainerStyle="{StaticResource LocalizedChoiceItem}"
-                    SelectedValue="{Binding UiLanguage}"
-                    SelectedValuePath="Value" />
+          <u:LanguageBox x:Name="Languages"
+                         MinWidth="150"
+                         AutomationProperties.Name="{u:Loc UiLanguageChoice}"
+                         SelectedValue="{Binding UiLanguage}" />
         </u:SettingRow>
       </StackPanel>
     </Border>

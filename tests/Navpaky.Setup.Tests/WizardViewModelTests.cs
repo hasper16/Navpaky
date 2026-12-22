@@ -57,18 +57,17 @@ namespace Navpaky.Setup.Tests {
 
     [Fact]
     public void SameAsWindowsIsTheDefaultLanguage() {
-      Assert.True(Wizard().UsesSystemLanguage);
+      Assert.Equal(UiLanguage.System, Wizard().Language);
     }
 
     [Fact]
     public void PickingALanguageSwitchesEveryTextAtOnce() {
       WizardViewModel model = Wizard();
-      model.UsesEnglish = true;
+      model.Language = UiLanguage.English;
       string english = Localizer.Instance["SetupNext"];
 
-      model.UsesUkrainian = true;
+      model.Language = UiLanguage.Ukrainian;
 
-      Assert.Equal(UiLanguage.Ukrainian, model.Language);
       Assert.Equal("uk", Localizer.Instance.Culture.Name);
       Assert.NotEqual(english, Localizer.Instance["SetupNext"]);
     }

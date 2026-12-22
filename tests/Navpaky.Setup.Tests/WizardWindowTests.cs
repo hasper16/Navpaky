@@ -87,6 +87,24 @@ namespace Navpaky.Setup.Tests {
     }
 
     [Fact]
+    public void PickingALanguageInTheListSwitchesTheWindowAtOnce() {
+      Sta.Run(() => {
+        (WizardWindow window, WizardViewModel model) = Open(kept: null);
+        try {
+          Assert.Equal(model.Language, window.Languages.SelectedValue);
+
+          window.Languages.SelectedValue = UiLanguage.Ukrainian;
+          Sta.Flush();
+
+          Assert.Equal(UiLanguage.Ukrainian, model.Language);
+          Assert.Equal("Крок 1 з 6", window.StepText.Text);
+        } finally {
+          window.Close();
+        }
+      });
+    }
+
+    [Fact]
     public void EachPageShowsItsOwnButtons() {
       Sta.Run(() => {
         (WizardWindow window, WizardViewModel model) = Open(kept: null);

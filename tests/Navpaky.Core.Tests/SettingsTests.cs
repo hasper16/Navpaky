@@ -20,6 +20,65 @@ namespace Navpaky.Core.Tests {
       Assert.True(settings.WelcomeCompleted);
     }
 
+    [Theory]
+    [InlineData("system", UiLanguage.System)]
+    [InlineData("en", UiLanguage.English)]
+    [InlineData("uk", UiLanguage.Ukrainian)]
+    public void TheLanguageSavedByVersion1Stays(string saved, UiLanguage expected) {
+      Assert.Equal(expected, Read($$"""{ "uiLanguage": "{{saved}}" }""").UiLanguage);
+    }
+
+    [Fact]
+    public void EveryInterfaceLanguageRoundTripsThroughJson() {
+      Assert.All(Enum.GetValues<UiLanguage>(), language => {
+        var settings = new Settings(UiLanguage: language);
+
+        Assert.Equal(settings, Read(Write(settings)));
+      });
+    }
+
+    // Version 1.0.0 throws the whole file away over an "uiLanguage" it doesn't know, and skips a
+    // field it doesn't know (design D3 of add-interface-languages).
+    [Fact]
+    public void Version1CanReadEveryInterfaceLanguage() {
+      Assert.All(Enum.GetValues<UiLanguage>(), language => {
+        using var document = JsonDocument.Parse(Write(new Settings(UiLanguage: language)));
+
+        Assert.Contains(
+            document.RootElement.GetProperty("uiLanguage").GetString(),
+            (string[])["system", "en", "uk"]);
+      });
+    }
+
+    [Fact]
+    public void Version1ShowsEnglishForANewLanguage() {
+      using var document = JsonDocument.Parse(Write(new Settings(UiLanguage: UiLanguage.German)));
+
+      Assert.Equal("en", document.RootElement.GetProperty("uiLanguage").GetString());
+      Assert.Equal("de", document.RootElement.GetProperty("interfaceLanguage").GetString());
+    }
+
+    [Fact]
+    public void ALanguageVersion1KnowsNeedsNoNewField() {
+      Assert.DoesNotContain(
+          "interfaceLanguage",
+          Write(new Settings(UiLanguage: UiLanguage.Ukrainian)),
+          StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("""{ "uiLanguage": "uk", "interfaceLanguage": "xx" }""", UiLanguage.Ukrainian)]
+    [InlineData("""{ "uiLanguage": "uk", "interfaceLanguage": null }""", UiLanguage.Ukrainian)]
+    [InlineData("""{ "uiLanguage": "uk", "interfaceLanguage": {"a": 1} }""", UiLanguage.Ukrainian)]
+    [InlineData("""{ "uiLanguage": "xx" }""", UiLanguage.System)]
+    [InlineData("""{ "interfaceLanguage": "de", "uiLanguage": "en" }""", UiLanguage.German)]
+    public void ALanguageFromALaterVersionCostsNoOtherSetting(string json, UiLanguage expected) {
+      Settings settings = Read(json.Insert(1, "\"sensitivity\": \"cautious\","));
+
+      Assert.Equal(expected, settings.UiLanguage);
+      Assert.Equal(Sensitivity.Cautious, settings.Sensitivity);
+    }
+
     [Fact]
     public void InstallFieldsRoundTripThroughJson() {
       var settings = new Settings(
@@ -301,6 +360,14 @@ namespace Navpaky.Core.Tests {
 
       Assert.True(restored!.WelcomeCompleted);
       Assert.True(restored.CorrectionTipShown);
+    }
+
+    private static string Write(Settings settings) {
+      return JsonSerializer.Serialize(settings, SettingsJsonContext.Default.Settings);
+    }
+
+    private static Settings Read(string json) {
+      return JsonSerializer.Deserialize(json, SettingsJsonContext.Default.Settings)!;
     }
   }
 }

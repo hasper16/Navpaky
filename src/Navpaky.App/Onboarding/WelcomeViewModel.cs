@@ -55,25 +55,10 @@ namespace Navpaky.App.Onboarding {
     // A shortcut to the Store copy's versioned install folder would break at its next update.
     public bool AsksDesktopShortcut => AsksAutostartAndShortcut && !_fromStore;
 
+    // Picking one switches the window at once.
     public UiLanguage Language {
       get => _hub.Current.UiLanguage;
       set => _hub.Update(settings => settings with { UiLanguage = value });
-    }
-
-    // The three language chips; picking one switches the window at once.
-    public bool UsesSystemLanguage {
-      get => Language == UiLanguage.System;
-      set => Pick(UiLanguage.System, value);
-    }
-
-    public bool UsesEnglish {
-      get => Language == UiLanguage.English;
-      set => Pick(UiLanguage.English, value);
-    }
-
-    public bool UsesUkrainian {
-      get => Language == UiLanguage.Ukrainian;
-      set => Pick(UiLanguage.Ukrainian, value);
     }
 
     public bool LaunchAtSignIn {
@@ -174,21 +159,12 @@ namespace Navpaky.App.Onboarding {
       }
     }
 
-    private void Pick(UiLanguage language, bool picked) {
-      if (picked) {
-        Language = language;
-      }
-    }
-
     private void OnHubChanged(Settings settings) {
       OnPropertyChanged(nameof(TelemetryAgreed));
       OnPropertyChanged(nameof(AsksInstallQuestions));
       OnPropertyChanged(nameof(AsksAutostartAndShortcut));
       OnPropertyChanged(nameof(AsksDesktopShortcut));
       OnPropertyChanged(nameof(Language));
-      OnPropertyChanged(nameof(UsesSystemLanguage));
-      OnPropertyChanged(nameof(UsesEnglish));
-      OnPropertyChanged(nameof(UsesUkrainian));
       OnPropertyChanged(nameof(LaunchAtSignIn));
       OnPropertyChanged(nameof(DesktopShortcut));
     }

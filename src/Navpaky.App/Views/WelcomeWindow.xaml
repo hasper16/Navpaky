@@ -79,18 +79,10 @@
                          Margin="0,0,12,0"
                          FontSize="13"
                          Foreground="{DynamicResource BrandTextSecondary}" />
-              <RadioButton GroupName="Language"
-                           Style="{StaticResource PillRadio}"
-                           Content="{u:Loc UiLanguageSystem}"
-                           IsChecked="{Binding UsesSystemLanguage}" />
-              <RadioButton GroupName="Language"
-                           Style="{StaticResource PillRadio}"
-                           Content="{u:Loc UiLanguageEnglish}"
-                           IsChecked="{Binding UsesEnglish}" />
-              <RadioButton GroupName="Language"
-                           Style="{StaticResource PillRadio}"
-                           Content="{u:Loc UiLanguageUkrainian}"
-                           IsChecked="{Binding UsesUkrainian}" />
+              <u:LanguageBox x:Name="Languages"
+                             MinWidth="180"
+                             AutomationProperties.Name="{u:Loc UiLanguageChoice}"
+                             SelectedValue="{Binding Language}" />
             </WrapPanel>
           </Border>
           <TextBlock Text="{u:Loc WelcomeWhatTitle}"

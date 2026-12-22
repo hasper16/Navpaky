@@ -2228,29 +2228,11 @@ namespace Navpaky.App {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to English.
-        /// </summary>
-        public static string UiLanguageEnglish {
-            get {
-                return ResourceManager.GetString("UiLanguageEnglish", resourceCulture);
-            }
-        }
-        
-        /// <summary>
         ///   Looks up a localized string similar to Same as Windows.
         /// </summary>
         public static string UiLanguageSystem {
             get {
                 return ResourceManager.GetString("UiLanguageSystem", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Українська.
-        /// </summary>
-        public static string UiLanguageUkrainian {
-            get {
-                return ResourceManager.GetString("UiLanguageUkrainian", resourceCulture);
             }
         }
         
