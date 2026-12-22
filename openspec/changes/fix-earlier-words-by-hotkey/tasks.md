@@ -4,14 +4,14 @@ Every task starts with its failing test. Commit per group.
 
 ## 1. Setting and data shape
 
-- [ ] 1.1 `Settings.RepeatedHotkeyFixesPreviousWord`, off by default (D1). Verify: tests for the default, a round trip, and the saved name that 1.0.0 doesn't know.
-- [ ] 1.2 `EarlierWords`: add, spaces, limit of 10, clear, the text after a Word (D2). Verify: covered through the engine's tests in 2.
+- [x] 1.1 `Settings.RepeatedHotkeyFixesPreviousWord`, off by default (D1). Verify: tests for the default, a round trip, and the saved name that 1.0.0 doesn't know.
+- [x] 1.2 `EarlierWords`: add, spaces, limit of 10, clear, the text after a Word (D2). Verify: covered through the engine's tests in 2.
 
 ## 2. Engine
 
-- [ ] 2.1 Fill and clear the earlier Words while the setting is on; expire them (D2). Verify: engine tests for every row of D2's table, the default mode keeping none, and the expiry.
-- [ ] 2.2 Going back: next Word, texts after it, passed-over Words, nothing left, selection in between (D3). Verify: engine tests from the specs' scenarios; existing Hotkey and Undo tests unchanged.
-- [ ] 2.3 Layout, Undo of the latest step, statistics and learning (D4, D5). Verify: engine tests, incl. a second press before `LayoutChanged` arrives.
+- [x] 2.1 Fill and clear the earlier Words while the setting is on; expire them (D2). Verify: engine tests for every row of D2's table, the default mode keeping none, and the expiry.
+- [x] 2.2 Going back: next Word, texts after it, passed-over Words, nothing left, selection in between (D3). Verify: engine tests from the specs' scenarios; existing Hotkey and Undo tests unchanged.
+- [x] 2.3 Layout, Undo of the latest step, statistics and learning (D4, D5). Verify: engine tests, incl. a second press before `LayoutChanged` arrives.
 
 ## 3. Replacement
 

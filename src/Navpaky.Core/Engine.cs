@@ -20,16 +20,20 @@ namespace Navpaky.Core {
       Selection,
     }
 
-    // A Correction as typed and as replaced, kept for its Undo.
+    // A Correction as typed and as replaced, kept for its Undo. TextAfter is what stands between
+    // it and the caret. Words are the EarlierWords it covers, if known. StaysIn is set when the
+    // Hotkey went back to an earlier Word: the Layout to go on typing in, whatever the Word's.
     private sealed record CorrectionRecord(
         string Typed,
         string Rendering,
-        string TriggerText,
+        string TextAfter,
         LayoutId Source,
         LayoutId Target,
         TimeSpan Time,
         bool Undoable,
-        CorrectionKind Kind);
+        CorrectionKind Kind,
+        IReadOnlyList<EarlierWord> Words,
+        LayoutId? StaysIn = null);
 
     private sealed record PendingReplacement(CorrectionRecord Correction, bool IsUndo);
 
@@ -63,7 +67,13 @@ namespace Navpaky.Core {
     // Spec keyboard-capture: how long the last Word is remembered (design decision).
     private static readonly TimeSpan _lastWordLife = TimeSpan.FromMinutes(2);
 
+    // Spec keyboard-capture: how long the earlier Words are remembered (design decision).
+    private static readonly TimeSpan _earlierWordsLife = TimeSpan.FromSeconds(10);
+
     private readonly WordTracker _word = new();
+
+    // Empty unless the user chose that a repeated Hotkey fixes the previous Word.
+    private readonly EarlierWords _earlier = new();
     private readonly LanguageSet _languages;
     private readonly WordEvaluator? _evaluate;
     private readonly TimeProvider _time;
@@ -84,6 +94,13 @@ namespace Navpaky.Core {
     // Unlike _recent, it outlives a click and a focus change, which open the quick panel; nothing
     // but OnLeaveLastWordAlone reads it.
     private LastWord? _lastWord;
+
+    // Set while the next Hotkey goes back to an earlier Word: the Layout the user goes on typing
+    // in. CurrentLayout can't tell, as it follows a Layout Switch only later.
+    private LayoutId? _goingBackIn;
+
+    // When a key or a Correction last renewed the life of the earlier Words.
+    private TimeSpan _earlierSince;
 
     // The Layout in which the current Word began.
     private LayoutId? _wordLayout;
@@ -201,6 +218,14 @@ namespace Navpaky.Core {
     public TimeSpan? LastWordExpiry => _lastWord?.Time + _lastWordLife;
 
     /// <summary>
+    /// Gets the time, measured from system start, at which the engine needs a
+    /// <see cref="TimePassed" /> to forget the Words a repeated Hotkey can go back to, or
+    /// <see langword="null" /> when it remembers none.
+    /// </summary>
+    public TimeSpan? EarlierWordsExpiry =>
+        _earlier.IsEmpty && _goingBackIn is null ? null : _earlierSince + _earlierWordsLife;
+
+    /// <summary>
     /// Gets the counts of the Words ended by a Trigger Key so far.
     /// </summary>
     public WordCounts WordCounts { get; private set; }
@@ -211,6 +236,10 @@ namespace Navpaky.Core {
     /// <param name="inputEvent">The input to respond to.</param>
     /// <returns>The actions to execute in order; empty when nothing should happen.</returns>
     public IReadOnlyList<EngineAction> Handle(InputEvent inputEvent) {
+      if (inputEvent.Timestamp >= EarlierWordsExpiry) {
+        ForgetEarlierWords();
+      }
+
       IReadOnlyList<EngineAction> actions = Respond(inputEvent);
 
       // An input can end a Word typed long before it.
@@ -225,6 +254,11 @@ namespace Navpaky.Core {
         KeyKind.Tab => TriggerKeys.Tab,
         _ => TriggerKeys.None,
       };
+    }
+
+    private static bool IsShortcut(KeyDown keyDown) {
+      const KeyModifiers shortcut = KeyModifiers.Control | KeyModifiers.Alt | KeyModifiers.Windows;
+      return (keyDown.Modifiers & shortcut) != 0;
     }
 
     private static string TypedBy(KeyKind trigger) {
@@ -293,6 +327,10 @@ namespace Navpaky.Core {
           break;
         case SettingsChanged changed:
           _settings = changed.Settings;
+          if (!_settings.RepeatedHotkeyFixesPreviousWord) {
+            ForgetEarlierWords();
+          }
+
           break;
         case SelfPauseChanged pause:
           _selfPaused = pause.Paused;
@@ -335,9 +373,12 @@ namespace Navpaky.Core {
         if (keyDown.Timestamp - _lastKeyDown > _typingGap) {
           EndWord();
           EndRun();
+          _earlier.Clear();
         }
 
         _lastKeyDown = keyDown.Timestamp;
+        _earlierSince = keyDown.Timestamp;
+        _goingBackIn = null;
         _lastCorrection = null;
         _recent = RecentAfter(keyDown);
       }
@@ -350,6 +391,7 @@ namespace Navpaky.Core {
         ForgetWordBefore(keyDown);
         _word.Drop(keyDown);
         _recent = null;
+        ForgetEarlierWords();
         EndRun();
         return [];
       }
@@ -358,10 +400,12 @@ namespace Navpaky.Core {
       if (!CanReadFocus()) {
         ForgetWordBefore(keyDown);
         _recent = null;
+        ForgetEarlierWords();
         EndRun();
         return [];
       }
 
+      FollowEarlierWords(keyDown);
       if (WordTracker.EndsWord(keyDown)) {
         RememberWord();
       } else if (_word.Keystrokes.Count == 0) {
@@ -389,9 +433,8 @@ namespace Navpaky.Core {
     // A configured Trigger Key while Auto Correction applies; a shortcut such as Ctrl+Space is
     // not a Trigger Key. The hook's snapshot of what to hold can lag, so the gate is asked here.
     private bool EndsWordForEvaluation(KeyDown keyDown) {
-      const KeyModifiers shortcut = KeyModifiers.Control | KeyModifiers.Alt | KeyModifiers.Windows;
       return (_settings.TriggerKeys & TriggerOf(keyDown.Kind)) != 0
-          && (keyDown.Modifiers & shortcut) == 0
+          && !IsShortcut(keyDown)
           && Gate == GateResult.Applies;
     }
 
@@ -464,7 +507,8 @@ namespace Navpaky.Core {
           correction.Target,
           trigger.Timestamp,
           Undoable: trigger.Kind != KeyKind.Enter,
-          CorrectionKind.Auto);
+          CorrectionKind.Auto,
+          _earlier.Last(typedWords.Length));
       _pending = new PendingReplacement(record, IsUndo: false);
       return [.. counts, new ReplaceText(record.Typed, record.Rendering), .. analysis];
     }
@@ -495,8 +539,10 @@ namespace Navpaky.Core {
       CorrectionRecord last = _lastCorrection!;
       ClearForUndo();
       _pending = new PendingReplacement(last, IsUndo: true);
-      return [
-          new ReplaceText(last.Rendering + last.TriggerText, last.Typed + last.TriggerText)];
+      return [new ReplaceText(
+          last.Rendering + last.TextAfter,
+          last.Typed + last.TextAfter,
+          MustMatch: last.StaysIn is not null)];
     }
 
     private IReadOnlyList<EngineAction> ClearForUndo() {
@@ -520,14 +566,62 @@ namespace Navpaky.Core {
         return;
       }
 
-      _lastWord = CurrentLayout is { } layout
+      _lastWord = TextOfWord() is { } text && text.Any(char.IsLetter)
+          ? new LastWord(text, _lastKeyDown ?? TimeSpan.Zero)
+          : null;
+    }
+
+    // The current Word on screen, or null when it can't be read in a single Layout.
+    private string? TextOfWord() {
+      return _word.Keystrokes.Count > 0
+          && CurrentLayout is { } layout
           && layout == _wordLayout
           && !_word.LayoutSwitchedInside
           && _keyMaps.TryGetValue(layout, out KeyMap? map)
-          && map.Render(_word.Keystrokes) is { } text
-          && text.Any(char.IsLetter)
-              ? new LastWord(text, _lastKeyDown ?? TimeSpan.Zero)
+              ? map.Render(_word.Keystrokes)
               : null;
+    }
+
+    // Keeps the earlier Words the exact text before the current Word, or forgets them (design D2
+    // of fix-earlier-words-by-hotkey).
+    private void FollowEarlierWords(KeyDown keyDown) {
+      if (keyDown.Kind == KeyKind.Space && !IsShortcut(keyDown)) {
+        if (_word.IsUnderway) {
+          AddEarlierWord(" ");
+        } else {
+          _earlier.AddSpace();
+        }
+      } else if (WordTracker.EndsWord(keyDown)
+          || keyDown.Kind == KeyKind.Other
+          || (keyDown.Kind == KeyKind.Backspace && _word.Keystrokes.Count == 0)) {
+        _earlier.Clear();
+      } else {
+        // The key only changes the current Word.
+      }
+    }
+
+    // Takes the current Word, about to end, as the last of the earlier Words.
+    private void AddEarlierWord(string spaces) {
+      if (!_settings.RepeatedHotkeyFixesPreviousWord) {
+        return;
+      }
+
+      if (TextOfWord() is not { } text) {
+        _earlier.Clear();
+        return;
+      }
+
+      _earlier.Add(new EarlierWord {
+        Keystrokes = [.. _word.Keystrokes],
+        Layout = _wordLayout!.Value,
+        Text = text,
+        Spaces = spaces,
+      });
+    }
+
+    private void ForgetEarlierWords() {
+      _earlier.Clear();
+      _goingBackIn = null;
     }
 
     // A key Navpaky does not keep may begin a newer Word, or ends one it did not see whole.
@@ -558,18 +652,26 @@ namespace Navpaky.Core {
       return [new WordListsChanged(), new LastWordLeftAlone(word)];
     }
 
-    // Spec manual-correction: revert the last Correction, else correct the selection, the
-    // current Word or the RecentWord, else switch to the next Layout.
+    // Spec manual-correction: go back to an earlier Word or revert the last Correction, else
+    // correct the selection, the current Word or the RecentWord, else switch to the next Layout.
     private IReadOnlyList<EngineAction> OnManualCorrection(ManualCorrectionRequested request) {
       if (!CanReadFocus() || CurrentLayout is not { } layout) {
         return [];
       }
 
-      if (CanUndo(request.Timestamp)) {
+      if (_goingBackIn is { } staysIn && request.Selection is null or { Length: 0 }) {
+        return request.SelectionUnreadable ? [] : GoBack(staysIn, request.Timestamp);
+      }
+
+      if (CanUndo(request.Timestamp) && !FixesPreviousWordAfter(_lastCorrection!)) {
         return Undo();
       }
 
       RecentWord? typed = WordOnScreen();
+      if (_word.IsUnderway) {
+        AddEarlierWord(string.Empty);
+      }
+
       ClearForUndo();
 
       // Spec: a selection the control does not expose is left as it is.
@@ -591,9 +693,38 @@ namespace Navpaky.Core {
 
       var record = new CorrectionRecord(
           text, best.Text, typed.Trailer, typed.Layout, best.Layout, request.Timestamp,
-          Undoable: true, CorrectionKind.Manual);
+          Undoable: true, CorrectionKind.Manual, _earlier.Last(1));
+      return CorrectByHand(record);
+    }
+
+    private IReadOnlyList<EngineAction> CorrectByHand(CorrectionRecord record) {
       _pending = new PendingReplacement(record, IsUndo: false);
-      return [new ReplaceText(text + typed.Trailer, best.Text + typed.Trailer)];
+      return [new ReplaceText(
+          record.Typed + record.TextAfter,
+          record.Rendering + record.TextAfter,
+          MustMatch: record.StaysIn is not null)];
+    }
+
+    // Corrects the nearest earlier Word that still needs it; with none left, a press too many
+    // does nothing (design D3 of fix-earlier-words-by-hotkey).
+    private IReadOnlyList<EngineAction> GoBack(LayoutId staysIn, TimeSpan now) {
+      ClearForUndo();
+      foreach (EarlierWord word in _earlier.Unsettled) {
+        if (!Words.IsProtected(word.Text)
+            && ManualTarget.Best(word.Keystrokes, word.Layout, _keyMapsInOrder,
+                _languages.ProfileFor) is { } best
+            && best.Text != word.Text) {
+          return CorrectByHand(new CorrectionRecord(
+              word.Text, best.Text, _earlier.TextAfter(word), word.Layout, best.Layout, now,
+              Undoable: true, CorrectionKind.Manual, [word], staysIn));
+        }
+      }
+
+      return [];
+    }
+
+    private bool FixesPreviousWordAfter(CorrectionRecord last) {
+      return _settings.RepeatedHotkeyFixesPreviousWord && last.Kind == CorrectionKind.Manual;
     }
 
     // An unknown focus may be a Password Field.
@@ -603,6 +734,7 @@ namespace Navpaky.Core {
 
     private IReadOnlyList<EngineAction> ConvertSelection(
         string selection, LayoutId layout, TimeSpan now) {
+      ForgetEarlierWords();
       if (selection.Length > _maxSelection
           || selection.AsSpan().ContainsAny(_lineBreaks)
           || !_keyMaps.TryGetValue(layout, out KeyMap? source)
@@ -619,7 +751,8 @@ namespace Navpaky.Core {
           best.Layout,
           now,
           Undoable: true,
-          CorrectionKind.Selection);
+          CorrectionKind.Selection,
+          Words: []);
       _pending = new PendingReplacement(record, IsUndo: false);
       return [new TypeOverSelection(selection, best.Text)];
     }
@@ -635,15 +768,14 @@ namespace Navpaky.Core {
     }
 
     private IReadOnlyList<EngineAction> NextLayout(LayoutId current) {
+      ForgetEarlierWords();
       LayoutId[] next = [.. ManualTarget.AfterCurrent(_layoutOrder, id => id, current).Take(1)];
       return next.Length == 0 ? [] : [new SwitchLayout(next[0])];
     }
 
     // Design D2 of add-manual-correction: only a Space or Tab right after a Word keeps it.
     private RecentWord? RecentAfter(KeyDown keyDown) {
-      const KeyModifiers shortcut = KeyModifiers.Control | KeyModifiers.Alt | KeyModifiers.Windows;
-      bool endsWithBlank = keyDown.Kind is KeyKind.Space or KeyKind.Tab
-          && (keyDown.Modifiers & shortcut) == 0;
+      bool endsWithBlank = keyDown.Kind is KeyKind.Space or KeyKind.Tab && !IsShortcut(keyDown);
       if (!endsWithBlank || _word.Keystrokes.Count == 0 || _word.LayoutSwitchedInside
           || CurrentLayout is not { } layout) {
         return null;
@@ -655,14 +787,21 @@ namespace Navpaky.Core {
     private IReadOnlyList<EngineAction> OnReplacementFinished(ReplacementFinished finished) {
       PendingReplacement? pending = _pending;
       _pending = null;
-      if (pending is null || !finished.Applied) {
+      if (pending is null) {
+        return [];
+      }
+
+      // It may have stopped half-way, so the text before the caret is no longer known.
+      if (!finished.Applied) {
+        _earlier.Clear();
         return [];
       }
 
       CorrectionRecord record = pending.Correction;
       if (pending.IsUndo) {
+        _earlier.Settle(record.Words, record.Typed);
         return [
-            new SwitchLayout(record.Source),
+            SwitchAfter(record, record.Source, finished.Timestamp),
             new UndoPerformed(record.Typed, record.Rendering),
             .. Changed(LearnFromUndo(record)),
             .. Count(StatCounter.Undos),
@@ -672,14 +811,27 @@ namespace Navpaky.Core {
       _lastCorrection = record;
       _recent = null;
       _word.Clear();
+      _earlier.Settle(record.Words, record.Rendering);
       StatCounter counter = record.Kind == CorrectionKind.Auto
           ? StatCounter.AutoCorrections
           : StatCounter.ManualCorrections;
       return [
-          new SwitchLayout(record.Target),
+          SwitchAfter(record, record.Target, finished.Timestamp),
           .. Changed(LearnFromCorrection(record)),
           .. Count(counter, finished.Timestamp - record.Time),
       ];
+    }
+
+    // The Layout Switch after a Correction or its Undo; from then on the Hotkey goes back, when
+    // the user chose so.
+    private SwitchLayout SwitchAfter(CorrectionRecord record, LayoutId layout, TimeSpan now) {
+      LayoutId typingIn = record.StaysIn ?? layout;
+      if (FixesPreviousWordAfter(record)) {
+        _goingBackIn = typingIn;
+        _earlierSince = now;
+      }
+
+      return new SwitchLayout(typingIn);
     }
 
     // Spec word-learning: an Undo protects the Words as typed and forgets the Learned Words the
@@ -772,6 +924,7 @@ namespace Navpaky.Core {
 
       // The user chose the Layout, so the Deferred Words stay as typed in the old one.
       EndRun();
+      ForgetEarlierWords();
       _recent = null;
       _word.MarkLayoutSwitchedByUser();
 
@@ -817,6 +970,7 @@ namespace Navpaky.Core {
     // The caret may have moved away from the corrected text.
     private void Interrupt() {
       EndRun();
+      ForgetEarlierWords();
       _lastCorrection = null;
       _recent = null;
     }

@@ -78,6 +78,18 @@ namespace Navpaky.Core.Tests {
       Assert.Equal(Sensitivity.Cautious, settings.Sensitivity);
     }
 
+    // Version 1.0.0 skips a field it doesn't know, and an on/off value has none it could reject.
+    [Fact]
+    public void RepeatedHotkeyChoiceIsSavedInAFieldOfItsOwn() {
+      Assert.False(Read("{ }").RepeatedHotkeyFixesPreviousWord);
+
+      string json = Write(new Settings(RepeatedHotkeyFixesPreviousWord: true));
+
+      using var document = JsonDocument.Parse(json);
+      Assert.True(document.RootElement.GetProperty("repeatedHotkeyFixesPreviousWord").GetBoolean());
+      Assert.True(Read(json).RepeatedHotkeyFixesPreviousWord);
+    }
+
     [Fact]
     public void InstallFieldsRoundTripThroughJson() {
       var settings = new Settings(
