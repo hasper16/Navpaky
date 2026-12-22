@@ -121,7 +121,7 @@ namespace Navpaky.Core.Tests.Words {
       byte[] json = [.. Encoding.UTF8.Preamble,
           .. Encoding.UTF8.GetBytes("""{"version":1,"protected":[],"learned":[]}""")];
 
-      Assert.NotNull(WordListFile.Read(new MemoryStream(json), _now));
+      Assert.NotNull(ReadBytes(json));
     }
 
     [Fact]
@@ -152,8 +152,7 @@ namespace Navpaky.Core.Tests.Words {
           word => new LearnedWord(word, Language.Ukrainian, WordSource.Auto, _now))];
       var lists = new WordListsDocument(protectedWords, learnedWords);
 
-      WordListFile? file =
-          WordListFile.Read(new MemoryStream(WordListFile.Write(lists, _now)), _now);
+      WordListFile? file = ReadBytes(WordListFile.Write(lists, _now));
 
       Assert.Equal(0, file?.Rejected);
       Assert.Equal(lists.Protected, file!.Lists.Protected);
@@ -174,7 +173,12 @@ namespace Navpaky.Core.Tests.Words {
     }
 
     private static WordListFile? ReadText(string json) {
-      return WordListFile.Read(new MemoryStream(Encoding.UTF8.GetBytes(json)), _now);
+      return ReadBytes(Encoding.UTF8.GetBytes(json));
+    }
+
+    private static WordListFile? ReadBytes(byte[] json) {
+      using var stream = new MemoryStream(json);
+      return WordListFile.Read(stream, _now);
     }
 
     private sealed class EndlessSpaces : Stream {
