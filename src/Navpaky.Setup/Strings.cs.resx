@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="SetupTitle" xml:space="preserve">
+    <value>Instalace Navpaky</value>
+  </data>
+  <data name="SetupHeading" xml:space="preserve">
+    <value>Nainstalovat Navpaky</value>
+  </data>
+  <data name="SetupTagline" xml:space="preserve">
+    <value>Opravuje slova napsaná v nesprávném rozložení.</value>
+  </data>
+  <data name="SetupStep" xml:space="preserve">
+    <value>Krok {0} z {1}</value>
+  </data>
+  <data name="SetupBack" xml:space="preserve">
+    <value>Zpět</value>
+  </data>
+  <data name="SetupNext" xml:space="preserve">
+    <value>Další</value>
+  </data>
+  <data name="SetupInstall" xml:space="preserve">
+    <value>Nainstalovat</value>
+  </data>
+  <data name="SetupFinish" xml:space="preserve">
+    <value>Dokončit</value>
+  </data>
+  <data name="SetupRetry" xml:space="preserve">
+    <value>Zkusit znovu</value>
+  </data>
+  <data name="SetupClose" xml:space="preserve">
+    <value>Zavřít</value>
+  </data>
+  <data name="LanguageTitle" xml:space="preserve">
+    <value>Vítejte v Navpaky</value>
+  </data>
+  <data name="LanguageHint" xml:space="preserve">
+    <value>Vyberte jazyk instalace a aplikace.</value>
+  </data>
+  <data name="UiLanguageSystem" xml:space="preserve">
+    <value>Stejný jako ve Windows</value>
+  </data>
+  <data name="LicenceTitle" xml:space="preserve">
+    <value>Licence</value>
+  </data>
+  <data name="LicenceHint" xml:space="preserve">
+    <value>Chcete-li pokračovat, přečtěte si ji a přijměte ji.</value>
+  </data>
+  <data name="LicenceAccept" xml:space="preserve">
+    <value>Přijímám licenci</value>
+  </data>
+  <data name="WelcomeBackTitle" xml:space="preserve">
+    <value>Vítejte zpět</value>
+  </data>
+  <data name="WelcomeBackHint" xml:space="preserve">
+    <value>Navpaky našlo nastavení z dřívější instalace.</value>
+  </data>
+  <data name="KeepPrevious" xml:space="preserve">
+    <value>Použít předchozí nastavení</value>
+  </data>
+  <data name="KeepHint" xml:space="preserve">
+    <value>Vše zůstane, jak jste to nechali:</value>
+  </data>
+  <data name="KeptHotkey" xml:space="preserve">
+    <value>Klávesová zkratka: {0}</value>
+  </data>
+  <data name="KeptWords" xml:space="preserve">
+    <value>Naučená slova: {0}</value>
+  </data>
+  <data name="KeptApps" xml:space="preserve">
+    <value>Aplikace s vlastními pravidly: {0}</value>
+  </data>
+  <data name="KeptStatistics" xml:space="preserve">
+    <value>Statistika</value>
+  </data>
+  <data name="KeptNoDetails" xml:space="preserve">
+    <value>Soubor nastavení nelze přečíst. Zůstává zachován beze změny.</value>
+  </data>
+  <data name="HotkeyDoubleShift" xml:space="preserve">
+    <value>Dvakrát Shift</value>
+  </data>
+  <data name="HotkeyDoubleCtrl" xml:space="preserve">
+    <value>Dvakrát Ctrl</value>
+  </data>
+  <data name="HotkeyDoubleAlt" xml:space="preserve">
+    <value>Dvakrát Alt</value>
+  </data>
+  <data name="HotkeyCtrlSpace" xml:space="preserve">
+    <value>Ctrl + mezerník</value>
+  </data>
+  <data name="HotkeyWinSpace" xml:space="preserve">
+    <value>Win + mezerník</value>
+  </data>
+  <data name="HotkeyCustom" xml:space="preserve">
+    <value>vlastní</value>
+  </data>
+  <data name="StartFresh" xml:space="preserve">
+    <value>Začít od začátku</value>
+  </data>
+  <data name="StartFreshHint" xml:space="preserve">
+    <value>Odstraní všechna zachovaná data jako při první instalaci. Po instalaci se otevře uvítání.</value>
+  </data>
+  <data name="FreshConfirmTitle" xml:space="preserve">
+    <value>Odstranit všechna zachovaná data?</value>
+  </data>
+  <data name="FreshConfirmText" xml:space="preserve">
+    <value>Navpaky odstraní vše, co zbylo z dřívější instalace:</value>
+  </data>
+  <data name="FreshConfirmItems" xml:space="preserve">
+    <value>• Nastavení
+• Naučená a chráněná slova
+• Seznam aplikací
+• Statistika
+• Protokoly</value>
+  </data>
+  <data name="FreshConfirmWarn" xml:space="preserve">
+    <value>Tuto akci nelze vrátit zpět. Data se odstraní až po úspěšné instalaci.</value>
+  </data>
+  <data name="FreshCancel" xml:space="preserve">
+    <value>Zrušit</value>
+  </data>
+  <data name="FreshDelete" xml:space="preserve">
+    <value>Odstranit a pokračovat</value>
+  </data>
+  <data name="FolderTitle" xml:space="preserve">
+    <value>Složka instalace</value>
+  </data>
+  <data name="FolderHint" xml:space="preserve">
+    <value>Navpaky se nainstaluje jen pro váš účet.</value>
+  </data>
+  <data name="FolderQuiet" xml:space="preserve">
+    <value>Práva správce nejsou potřeba. Aktualizace se instalují tiše na pozadí.</value>
+  </data>
+  <data name="FolderRule" xml:space="preserve">
+    <value>Navpaky se vždy nainstaluje do vlastní složky Navpaky uvnitř té, kterou vyberete.</value>
+  </data>
+  <data name="FolderBrowse" xml:space="preserve">
+    <value>Změnit…</value>
+  </data>
+  <data name="FolderSpace" xml:space="preserve">
+    <value>Potřebuje přibližně {0}. Volné místo na této jednotce: {1}.</value>
+  </data>
+  <data name="FolderLocked" xml:space="preserve">
+    <value>Navpaky už je zde nainstalované. Chcete-li ho přesunout, nejprve ho odinstalujte.</value>
+  </data>
+  <data name="FolderNotEmpty" xml:space="preserve">
+    <value>Tato složka není prázdná. Vyberte prázdnou nebo novou složku.</value>
+  </data>
+  <data name="FolderExtras" xml:space="preserve">
+    <value>V této složce jsou také soubory a složky, které k Navpaky nepatří. Přeinstalování je odstraní:</value>
+  </data>
+  <data name="FolderExtrasConfirm" xml:space="preserve">
+    <value>Odstranit je a přeinstalovat</value>
+  </data>
+  <data name="FolderExtrasMore" xml:space="preserve">
+    <value>a další: {0}</value>
+  </data>
+  <data name="FolderOverlapsData" xml:space="preserve">
+    <value>Toto je složka dat Navpaky. Vyberte jinou složku.</value>
+  </data>
+  <data name="FolderNotWritable" xml:space="preserve">
+    <value>Tato složka vyžaduje práva správce. Vyberte složku ve svém profilu.</value>
+  </data>
+  <data name="FolderNotEnoughSpace" xml:space="preserve">
+    <value>Na této jednotce není dost volného místa.</value>
+  </data>
+  <data name="FolderModeJustMe" xml:space="preserve">
+    <value>Jen pro mě</value>
+  </data>
+  <data name="FolderModeAllUsers" xml:space="preserve">
+    <value>Pro všechny uživatele</value>
+  </data>
+  <data name="FolderAllUsers" xml:space="preserve">
+    <value>Vyžaduje práva správce. Po zahájení instalace požádají Windows o souhlas správce; pokud váš účet není účtem správce, zadá správce své heslo. Chcete-li aktualizovat, stáhněte a spusťte nového průvodce; o souhlas požádá znovu. Výzva se sama zavře asi po 2 minutách a v poli pro heslo platí právě zapnuté rozložení klávesnice. Navpaky se nainstaluje do složky Program Files pro všechny účty v tomto počítači a každý uživatel si ponechá vlastní nastavení.</value>
+  </data>
+  <data name="FolderModeMine" xml:space="preserve">
+    <value>Navpaky už je nainstalované pro váš účet, takže ho lze přeinstalovat jen pro vás.</value>
+  </data>
+  <data name="FolderModeOneFile" xml:space="preserve">
+    <value>Tento stažený soubor nainstaluje Navpaky jen pro vás. Chcete-li ho nainstalovat pro všechny uživatele tohoto počítače, použijte NavpakySetup.exe.</value>
+  </data>
+  <data name="FolderModeAll" xml:space="preserve">
+    <value>Navpaky je nainstalované pro všechny uživatele tohoto počítače, takže ho lze přeinstalovat jen pro všechny uživatele.</value>
+  </data>
+  <data name="OptionSignInAllUsers" xml:space="preserve">
+    <value>Pro všechny uživatele: zapne se při prvním přihlášení každého uživatele a každý ho může vypnout.</value>
+  </data>
+  <data name="SizeMegabytes" xml:space="preserve">
+    <value>{0:0} MB</value>
+  </data>
+  <data name="SizeGigabytes" xml:space="preserve">
+    <value>{0:0.#} GB</value>
+  </data>
+  <data name="OptionsTitle" xml:space="preserve">
+    <value>Možnosti</value>
+  </data>
+  <data name="OptionsHint" xml:space="preserve">
+    <value>Později je můžete změnit v Nastavení.</value>
+  </data>
+  <data name="OptionSignInOnlyMe" xml:space="preserve">
+    <value>Jen pro váš účet. Pro ostatní uživatele se nic nemění.</value>
+  </data>
+  <data name="OptionSignIn" xml:space="preserve">
+    <value>Spouštět Navpaky po přihlášení do Windows</value>
+  </data>
+  <data name="OptionShortcut" xml:space="preserve">
+    <value>Vytvořit zástupce na ploše</value>
+  </data>
+  <data name="OptionShortcutHint" xml:space="preserve">
+    <value>Navpaky najdete vždy v nabídce Start a v oznamovací oblasti.</value>
+  </data>
+  <data name="WasOn" xml:space="preserve">
+    <value>Dříve bylo zapnuto.</value>
+  </data>
+  <data name="WasOff" xml:space="preserve">
+    <value>Dříve bylo vypnuto.</value>
+  </data>
+  <data name="InstallingTitle" xml:space="preserve">
+    <value>Probíhá instalace</value>
+  </data>
+  <data name="InstallingHint" xml:space="preserve">
+    <value>Potrvá to několik sekund.</value>
+  </data>
+  <data name="PhaseCopying" xml:space="preserve">
+    <value>Kopírování souborů…</value>
+  </data>
+  <data name="PhaseApplying" xml:space="preserve">
+    <value>Použití vašich voleb…</value>
+  </data>
+  <data name="PhaseFinishing" xml:space="preserve">
+    <value>Registrace Navpaky v „Nainstalovaných aplikacích“…</value>
+  </data>
+  <data name="InstallFailed" xml:space="preserve">
+    <value>Instalace se nezdařila. Vše je jako předtím.</value>
+  </data>
+  <data name="InstallStillRunning" xml:space="preserve">
+    <value>Navpaky stále běží a nepodařilo se ho zavřít. Nic nebylo změněno.</value>
+  </data>
+  <data name="InstallNotStarted" xml:space="preserve">
+    <value>Instalaci se nepodařilo spustit. Nic nebylo změněno.</value>
+  </data>
+  <data name="InstallNotRegistered" xml:space="preserve">
+    <value>Soubory Navpaky byly nainstalovány, ale instalace nebyla dokončena. Zkuste to znovu.</value>
+  </data>
+  <data name="InstallDataNotRestored" xml:space="preserve">
+    <value>Instalace nebyla dokončena a soubory Navpaky už mohou být na místě. Vaše dřívější data ještě nejsou plně obnovena. Dokud nebudou, Navpaky nepoužívejte. Zavřete tohoto průvodce, restartujte Windows, ukončete Navpaky, pokud se spustí, a spusťte průvodce znovu.</value>
+  </data>
+  <data name="InstallBackupLeft" xml:space="preserve">
+    <value>Instalaci se nepodařilo spustit, protože je ještě potřeba vyřešit data z dřívějšího pokusu. Tento pokus nic nezměnil. Restartujte Windows, ukončete Navpaky, pokud se spustí, a spusťte průvodce znovu.</value>
+  </data>
+  <data name="InstallMayStillRun" xml:space="preserve">
+    <value>Instalační program se nezastavil a možná ještě běží. Zavřete průvodce a zkuste to později.</value>
+  </data>
+  <data name="InstallRestarted" xml:space="preserve">
+    <value>Navpaky bylo znovu spuštěno.</value>
+  </data>
+  <data name="InstallNotRestarted" xml:space="preserve">
+    <value>Navpaky bylo kvůli instalaci zavřeno a nepodařilo se ho znovu spustit. Spusťte ho z nabídky Start.</value>
+  </data>
+  <data name="InstallLog" xml:space="preserve">
+    <value>Podrobnosti: {0}</value>
+  </data>
+  <data name="DoneTitle" xml:space="preserve">
+    <value>Navpaky je nainstalované</value>
+  </data>
+  <data name="DoneText" xml:space="preserve">
+    <value>Najdete ho v oznamovací oblasti a v nabídce Start.</value>
+  </data>
+  <data name="DoneKeep" xml:space="preserve">
+    <value>Vaše předchozí nastavení jsou zpět. Uvítání se už nezobrazí.</value>
+  </data>
+  <data name="DoneNew" xml:space="preserve">
+    <value>Otevře se uvítání a ukáže, jak Navpaky funguje.</value>
+  </data>
+  <data name="DoneStartNow" xml:space="preserve">
+    <value>Spustit Navpaky</value>
+  </data>
+  <data name="FolderModeBoth" xml:space="preserve">
+    <value>Navpaky je nainstalované pro všechny uživatele a také jen pro vás. „Jen pro mě“ přeinstaluje vaši kopii. „Pro všechny uživatele“ aktualizuje pouze kopii pro všechny uživatele; je k tomu potřeba souhlas správce. Vaše kopie, data a volba spouštění po přihlášení se nezmění.</value>
+  </data>
+  <data name="FolderModeFresh" xml:space="preserve">
+    <value>Zvolili jste „Začít od začátku“, takže lze přeinstalovat jen vaši kopii. Chcete-li aktualizovat kopii pro všechny uživatele, vraťte se a zvolte „Použít předchozí nastavení“.</value>
+  </data>
+  <data name="DoneAllUsersUpdated" xml:space="preserve">
+    <value>Kopie pro všechny uživatele byla aktualizována. Vaše kopie, data a volba spouštění po přihlášení se nezměnily.</value>
+  </data>
+  <data name="DoneShortcutNotBack" xml:space="preserve">
+    <value>Kopie pro všechny uživatele byla aktualizována, ale vašeho zástupce v nabídce Start se nepodařilo vrátit. Vaše kopie, data a volba spouštění po přihlášení se nezměnily.</value>
+  </data>
+  <data name="InstallStoreCopyFound" xml:space="preserve">
+    <value>Některý uživatel tohoto počítače má Navpaky z Microsoft Storu. Navpaky může mít jen jednu nainstalovanou kopii, proto nebylo nic nainstalováno. Nejprve odeberte kopii z Microsoft Storu v Nastavení Windows tohoto uživatele v části Aplikace &gt; Nainstalované aplikace.</value>
+  </data>
+  <data name="StoreCopyTitle" xml:space="preserve">
+    <value>Je nainstalované Navpaky z Microsoft Storu</value>
+  </data>
+  <data name="StoreCopyText" xml:space="preserve">
+    <value>Navpaky může mít jen jednu nainstalovanou kopii, proto ho tento instalační program nenainstaluje. Nejprve odeberte kopii z Microsoft Storu v Nastavení Windows v části Aplikace &gt; Nainstalované aplikace a potom tento instalační program spusťte znovu. Odebráním se odstraní její nastavení, seznamy slov a statistika.</value>
+  </data>
+  <data name="StoreCopyKeep" xml:space="preserve">
+    <value>Zachovat moje nastavení a seznamy slov pro další instalaci</value>
+  </data>
+  <data name="StoreCopyOpen" xml:space="preserve">
+    <value>Otevřít „Nainstalované aplikace“</value>
+  </data>
+  <data name="StoreCopyClose" xml:space="preserve">
+    <value>Zavřít</value>
+  </data>
+  <data name="StoreCopyNotKept" xml:space="preserve">
+    <value>Tyto soubory už existovaly a zůstaly beze změny: {0}</value>
+  </data>
+  <data name="StoreCopyKeepFailed" xml:space="preserve">
+    <value>Vaše nastavení a seznamy slov se nepodařilo zachovat.</value>
+  </data>
+</root>

@@ -1,0 +1,860 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="TrayOn" xml:space="preserve">
+    <value>Navpaky est activé</value>
+  </data>
+  <data name="TrayPausedMinutes_One" xml:space="preserve">
+    <value>Navpaky est en pause : {0} minute restante</value>
+  </data>
+  <data name="TrayPausedMinutes_Few" xml:space="preserve">
+    <value>Navpaky est en pause : {0} minutes restantes</value>
+  </data>
+  <data name="TrayPausedMinutes_Many" xml:space="preserve">
+    <value>Navpaky est en pause : {0} minutes restantes</value>
+  </data>
+  <data name="TrayPausedMinutes_Other" xml:space="preserve">
+    <value>Navpaky est en pause : {0} minutes restantes</value>
+  </data>
+  <data name="TrayPausedUntilRestart" xml:space="preserve">
+    <value>Navpaky est en pause jusqu’à son redémarrage</value>
+  </data>
+  <data name="TrayOff" xml:space="preserve">
+    <value>La correction automatique est désactivée</value>
+  </data>
+  <data name="TraySelfPaused" xml:space="preserve">
+    <value>Navpaky s’est mis en pause : il a perdu le clavier deux fois. Nouvel essai dans 10 minutes.</value>
+  </data>
+  <data name="TurnOffIn" xml:space="preserve">
+    <value>Désactiver dans {0}</value>
+  </data>
+  <data name="TurnOnIn" xml:space="preserve">
+    <value>Activer dans {0}</value>
+  </data>
+  <data name="MenuAutoCorrection" xml:space="preserve">
+    <value>Correction automatique</value>
+  </data>
+  <data name="MenuPause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="MenuPause15" xml:space="preserve">
+    <value>Pendant 15 minutes</value>
+  </data>
+  <data name="MenuPause30" xml:space="preserve">
+    <value>Pendant 30 minutes</value>
+  </data>
+  <data name="MenuPause60" xml:space="preserve">
+    <value>Pendant 1 heure</value>
+  </data>
+  <data name="MenuPause180" xml:space="preserve">
+    <value>Pendant 3 heures</value>
+  </data>
+  <data name="MenuPauseUntilRestart" xml:space="preserve">
+    <value>Jusqu’au redémarrage de Navpaky</value>
+  </data>
+  <data name="MenuResume" xml:space="preserve">
+    <value>Reprendre</value>
+  </data>
+  <data name="MenuSettings" xml:space="preserve">
+    <value>Paramètres</value>
+  </data>
+  <data name="MenuStatistics" xml:space="preserve">
+    <value>Statistiques</value>
+  </data>
+  <data name="MenuCheckForUpdates" xml:space="preserve">
+    <value>Rechercher des mises à jour</value>
+  </data>
+  <data name="MenuCheckingForUpdates" xml:space="preserve">
+    <value>Recherche de mises à jour…</value>
+  </data>
+  <data name="MenuUpToDate" xml:space="preserve">
+    <value>Navpaky est à jour</value>
+  </data>
+  <data name="MenuGetNewVersion" xml:space="preserve">
+    <value>Obtenir la nouvelle version</value>
+  </data>
+  <data name="MenuRestartToUpdate" xml:space="preserve">
+    <value>Redémarrer pour mettre à jour</value>
+  </data>
+  <data name="MenuUpdateCheckFailed" xml:space="preserve">
+    <value>Impossible de rechercher les mises à jour</value>
+  </data>
+  <data name="MenuAbout" xml:space="preserve">
+    <value>À propos de Navpaky</value>
+  </data>
+  <data name="MenuQuit" xml:space="preserve">
+    <value>Quitter</value>
+  </data>
+  <data name="HotkeyConflictWindows" xml:space="preserve">
+    <value>{0} change la disposition du clavier dans Windows. Comme raccourci, c’est Navpaky qui le prendra en charge. Vous pouvez l’utiliser quand même ou en choisir un autre.</value>
+  </data>
+  <data name="HotkeyConflictTaken" xml:space="preserve">
+    <value>{0} est déjà utilisé par une autre application. Vous pouvez l’utiliser quand même ou en choisir un autre.</value>
+  </data>
+  <data name="HotkeyDoubleShift" xml:space="preserve">
+    <value>Maj deux fois</value>
+  </data>
+  <data name="HotkeyDoubleCtrl" xml:space="preserve">
+    <value>Ctrl deux fois</value>
+  </data>
+  <data name="HotkeyDoubleAlt" xml:space="preserve">
+    <value>Alt deux fois</value>
+  </data>
+  <data name="KeyCtrl" xml:space="preserve">
+    <value>Ctrl</value>
+  </data>
+  <data name="KeyShift" xml:space="preserve">
+    <value>Maj</value>
+  </data>
+  <data name="KeyAlt" xml:space="preserve">
+    <value>Alt</value>
+  </data>
+  <data name="KeyWin" xml:space="preserve">
+    <value>Win</value>
+  </data>
+  <data name="KeySpace" xml:space="preserve">
+    <value>Espace</value>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Paramètres de Navpaky</value>
+  </data>
+  <data name="PageGeneral" xml:space="preserve">
+    <value>Général</value>
+  </data>
+  <data name="PageCorrection" xml:space="preserve">
+    <value>Correction</value>
+  </data>
+  <data name="PageHotkey" xml:space="preserve">
+    <value>Raccourci</value>
+  </data>
+  <data name="PageAppsAndWords" xml:space="preserve">
+    <value>Applications et mots</value>
+  </data>
+  <data name="PageDiagnostics" xml:space="preserve">
+    <value>Diagnostic et confidentialité</value>
+  </data>
+  <data name="PageAbout" xml:space="preserve">
+    <value>À propos</value>
+  </data>
+  <data name="AutoCheckForUpdates" xml:space="preserve">
+    <value>Rechercher automatiquement les mises à jour</value>
+  </data>
+  <data name="LaunchAtSignIn" xml:space="preserve">
+    <value>Démarrer Navpaky quand j’ouvre ma session Windows</value>
+  </data>
+  <data name="ShowCursorIndicator" xml:space="preserve">
+    <value>Afficher la nouvelle langue à côté du curseur</value>
+  </data>
+  <data name="ShowCursorIndicatorHint" xml:space="preserve">
+    <value>Une petite touche apparaît un instant après que Navpaky a changé la disposition.</value>
+  </data>
+  <data name="PlaySwitchSound" xml:space="preserve">
+    <value>Émettre un son après une correction</value>
+  </data>
+  <data name="SwitchSoundChoice" xml:space="preserve">
+    <value>Son</value>
+  </data>
+  <data name="SoundKeyClick" xml:space="preserve">
+    <value>Clic de touche</value>
+  </data>
+  <data name="SoundSoftTick" xml:space="preserve">
+    <value>Tic léger</value>
+  </data>
+  <data name="SoundChime" xml:space="preserve">
+    <value>Carillon</value>
+  </data>
+  <data name="PreviewSound" xml:space="preserve">
+    <value>Écouter</value>
+  </data>
+  <data name="AutoCorrection" xml:space="preserve">
+    <value>Corriger automatiquement les mots tapés avec la mauvaise disposition</value>
+  </data>
+  <data name="Sensitivity" xml:space="preserve">
+    <value>Sensibilité</value>
+  </data>
+  <data name="SensitivityBalanced" xml:space="preserve">
+    <value>Équilibrée</value>
+  </data>
+  <data name="SensitivityBalancedHint" xml:space="preserve">
+    <value>Corrige les mots clairement tapés avec la mauvaise disposition.</value>
+  </data>
+  <data name="SensitivityCautious" xml:space="preserve">
+    <value>Prudente</value>
+  </data>
+  <data name="SensitivityCautiousHint" xml:space="preserve">
+    <value>Corrige seulement en cas de forte certitude : moins de surprises, plus d’oublis.</value>
+  </data>
+  <data name="SensitivityAggressive" xml:space="preserve">
+    <value>Audacieuse</value>
+  </data>
+  <data name="SensitivityAggressiveHint" xml:space="preserve">
+    <value>Corrige plus de mots, même courts ; peut corriger par erreur.</value>
+  </data>
+  <data name="CorrectWhenIPress" xml:space="preserve">
+    <value>Corriger quand j’appuie sur</value>
+  </data>
+  <data name="TriggerSpace" xml:space="preserve">
+    <value>Espace</value>
+  </data>
+  <data name="TriggerEnter" xml:space="preserve">
+    <value>Entrée</value>
+  </data>
+  <data name="TriggerTab" xml:space="preserve">
+    <value>Tab</value>
+  </data>
+  <data name="SkipAfterManualSwitch" xml:space="preserve">
+    <value>Ignorer le mot que je commence juste après avoir changé moi-même de disposition</value>
+  </data>
+  <data name="SkipAfterManualSwitchHint" xml:space="preserve">
+    <value>Navpaky ne touche pas au mot suivant si vous le commencez dans les 2 secondes après votre propre changement de disposition.</value>
+  </data>
+  <data name="VerifiedReplacement" xml:space="preserve">
+    <value>Vérifier le texte avant de le remplacer</value>
+  </data>
+  <data name="VerifiedReplacementHint" xml:space="preserve">
+    <value>Navpaky relit d’abord le mot lorsque l’application le permet.</value>
+  </data>
+  <data name="HotkeyIntro" xml:space="preserve">
+    <value>Appuyez sur le raccourci pour corriger le dernier mot ou le texte sélectionné, ou pour changer de disposition.</value>
+  </data>
+  <data name="HotkeyCustom" xml:space="preserve">
+    <value>Ma propre combinaison</value>
+  </data>
+  <data name="HotkeyRecord" xml:space="preserve">
+    <value>Enregistrer</value>
+  </data>
+  <data name="HotkeyRecording" xml:space="preserve">
+    <value>Appuyez sur la combinaison…</value>
+  </data>
+  <data name="HotkeyUseAnyway" xml:space="preserve">
+    <value>L’utiliser quand même</value>
+  </data>
+  <data name="HotkeyPickAnother" xml:space="preserve">
+    <value>En choisir un autre</value>
+  </data>
+  <data name="ExcludedApps" xml:space="preserve">
+    <value>Applications où Navpaky reste désactivé</value>
+  </data>
+  <data name="AddRunningApp" xml:space="preserve">
+    <value>Ajouter une application ouverte</value>
+  </data>
+  <data name="BrowseForApp" xml:space="preserve">
+    <value>Choisir un programme…</value>
+  </data>
+  <data name="ProgramFilter" xml:space="preserve">
+    <value>Programmes</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Ajouter</value>
+  </data>
+  <data name="ProtectedWords" xml:space="preserve">
+    <value>Mots que Navpaky ne corrige jamais</value>
+  </data>
+  <data name="LearnedWords" xml:space="preserve">
+    <value>Mots que Navpaky a appris</value>
+  </data>
+  <data name="NewWord" xml:space="preserve">
+    <value>Nouveau mot</value>
+  </data>
+  <data name="WordLanguage" xml:space="preserve">
+    <value>Langue</value>
+  </data>
+  <data name="LanguageEnglish" xml:space="preserve">
+    <value>Anglais</value>
+  </data>
+  <data name="LanguageRussian" xml:space="preserve">
+    <value>Russe</value>
+  </data>
+  <data name="LanguageUkrainian" xml:space="preserve">
+    <value>Ukrainien</value>
+  </data>
+  <data name="KeyboardWatchdog" xml:space="preserve">
+    <value>Se reconnecter au clavier quand Windows cesse d’envoyer les touches</value>
+  </data>
+  <data name="RestartAfterFreeze" xml:space="preserve">
+    <value>Redémarrer Navpaky s’il cesse deux fois de répondre</value>
+  </data>
+  <data name="PrivacyNote" xml:space="preserve">
+    <value>Ce que vous tapez reste dans la mémoire de Navpaky et n’est jamais envoyé où que ce soit. Navpaky conserve sur ce PC ses paramètres, vos listes de mots, des compteurs et un journal des problèmes de clavier. Il n’enregistre les mots tapés que dans le journal d’analyse des mots, et seulement si vous l’activez.</value>
+  </data>
+  <data name="AboutTagline" xml:space="preserve">
+    <value>Corrige les mots tapés avec la mauvaise disposition de clavier.</value>
+  </data>
+  <data name="AboutVersion" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="RemoveItem" xml:space="preserve">
+    <value>Supprimer {0}</value>
+  </data>
+  <data name="WindowMinimize" xml:space="preserve">
+    <value>Réduire</value>
+  </data>
+  <data name="WindowMaximize" xml:space="preserve">
+    <value>Agrandir</value>
+  </data>
+  <data name="WindowClose" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+  <data name="StatWordsAnalysed" xml:space="preserve">
+    <value>Mots analysés</value>
+  </data>
+  <data name="StatCorrections" xml:space="preserve">
+    <value>Corrections</value>
+  </data>
+  <data name="StatAutoCorrections" xml:space="preserve">
+    <value>Corrections automatiques</value>
+  </data>
+  <data name="StatManualCorrections" xml:space="preserve">
+    <value>Corrections manuelles</value>
+  </data>
+  <data name="StatUndos" xml:space="preserve">
+    <value>Annulations</value>
+  </data>
+  <data name="StatUndoShare" xml:space="preserve">
+    <value>Part des corrections annulées</value>
+  </data>
+  <data name="StatCorrectDecisions" xml:space="preserve">
+    <value>Mots corrigés</value>
+  </data>
+  <data name="StatDeferDecisions" xml:space="preserve">
+    <value>Mots ayant attendu le mot suivant</value>
+  </data>
+  <data name="StatKeepDecisions" xml:space="preserve">
+    <value>Mots laissés tels quels</value>
+  </data>
+  <data name="StatProtectedWordDecisions" xml:space="preserve">
+    <value>Mots protégés laissés tels quels</value>
+  </data>
+  <data name="StatMinDuration" xml:space="preserve">
+    <value>Correction la plus rapide</value>
+  </data>
+  <data name="StatMedianDuration" xml:space="preserve">
+    <value>Correction typique (médiane)</value>
+  </data>
+  <data name="StatMaxDuration" xml:space="preserve">
+    <value>Correction la plus lente</value>
+  </data>
+  <data name="StatAverageDuration" xml:space="preserve">
+    <value>Correction moyenne</value>
+  </data>
+  <data name="StatMilliseconds" xml:space="preserve">
+    <value>{0} ms</value>
+  </data>
+  <data name="StatToday" xml:space="preserve">
+    <value>Aujourd’hui</value>
+  </data>
+  <data name="StatMonth" xml:space="preserve">
+    <value>30 derniers jours</value>
+  </data>
+  <data name="StatisticsTitle" xml:space="preserve">
+    <value>Statistiques de Navpaky</value>
+  </data>
+  <data name="StatisticsNote" xml:space="preserve">
+    <value>Uniquement des nombres : Navpaky ne conserve jamais les mots qui se cachent derrière.</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Actualiser</value>
+  </data>
+  <data name="StatisticsEnabled" xml:space="preserve">
+    <value>Tenir des statistiques (uniquement des nombres, jamais de mots)</value>
+  </data>
+  <data name="AnalysisLogEnabled" xml:space="preserve">
+    <value>Tenir un journal d’analyse des mots pour le dépannage</value>
+  </data>
+  <data name="AnalysisLogNote" xml:space="preserve">
+    <value>Le journal enregistre les mots que vous tapez et la façon dont Navpaky les a évalués. Il reste sur ce PC, seul votre compte Windows peut l’ouvrir et il conserve 7 jours. Le désactiver le supprime.</value>
+  </data>
+  <data name="OpenStatistics" xml:space="preserve">
+    <value>Afficher les statistiques</value>
+  </data>
+  <data name="OpenExport" xml:space="preserve">
+    <value>Exporter le diagnostic…</value>
+  </data>
+  <data name="ExportTitle" xml:space="preserve">
+    <value>Exporter le diagnostic</value>
+  </data>
+  <data name="ExportNote" xml:space="preserve">
+    <value>C’est exactement le texte qui sera enregistré ou copié. Il ne contient aucun mot tapé, sauf si vous incluez le journal d’analyse des mots.</value>
+  </data>
+  <data name="ExportIncludeLog" xml:space="preserve">
+    <value>Inclure le journal d’analyse des mots (contient les mots que vous avez tapés)</value>
+  </data>
+  <data name="ExportSave" xml:space="preserve">
+    <value>Enregistrer dans un fichier…</value>
+  </data>
+  <data name="ExportCopy" xml:space="preserve">
+    <value>Copier</value>
+  </data>
+  <data name="ExportSaved" xml:space="preserve">
+    <value>Enregistré.</value>
+  </data>
+  <data name="ExportCopied" xml:space="preserve">
+    <value>Copié dans le Presse-papiers.</value>
+  </data>
+  <data name="ExportCopyFailed" xml:space="preserve">
+    <value>Impossible de copier : une autre application utilise le Presse-papiers. Réessayez.</value>
+  </data>
+  <data name="ExportFailed" xml:space="preserve">
+    <value>Impossible d’enregistrer le fichier.</value>
+  </data>
+  <data name="UninstallTitle" xml:space="preserve">
+    <value>Désinstaller Navpaky</value>
+  </data>
+  <data name="UninstallDeleteData" xml:space="preserve">
+    <value>Supprimer aussi vos paramètres Navpaky, vos listes de mots, vos statistiques et vos journaux ? Choisissez « Non » pour les conserver en vue d’une installation ultérieure.</value>
+  </data>
+  <data name="UninstallDataNotDeleted" xml:space="preserve">
+    <value>Certaines données de Navpaky n’ont pas pu être supprimées, car un autre programme les utilise. Supprimez-les vous-même :
+{0}</value>
+  </data>
+  <data name="AlreadyRunning" xml:space="preserve">
+    <value>Navpaky est déjà en cours d’exécution. Pour le démarrer avec ces options, quittez-le d’abord depuis la zone de notification.</value>
+  </data>
+  <data name="UninstallStillRunning" xml:space="preserve">
+    <value>Navpaky est toujours en cours d’exécution et n’a pas pu être fermé. Rien n’a été supprimé.</value>
+  </data>
+  <data name="UninstallNotStarted" xml:space="preserve">
+    <value>La désinstallation n’a pas pu démarrer. Rien n’a été supprimé.</value>
+  </data>
+  <data name="UninstallDataKept" xml:space="preserve">
+    <value>Navpaky a été réinstallé, ses paramètres et ses listes de mots ont donc été conservés.</value>
+  </data>
+  <data name="WelcomeTitle" xml:space="preserve">
+    <value>Bienvenue dans Navpaky</value>
+  </data>
+  <data name="WelcomeTryItTitle" xml:space="preserve">
+    <value>Essayez</value>
+  </data>
+  <data name="WelcomeTryIt" xml:space="preserve">
+    <value>Tapez un mot avec la mauvaise disposition, puis appuyez sur Espace. Par exemple, avec English (US) activée, tapez ghbdtn pour le mot russe « привет ». Vos langues : {0}.</value>
+  </data>
+  <data name="WelcomeTryItField" xml:space="preserve">
+    <value>Champ d’essai</value>
+  </data>
+  <data name="WelcomeTryItWorked" xml:space="preserve">
+    <value>Ça marche : Navpaky a corrigé le mot et changé la disposition.</value>
+  </data>
+  <data name="WelcomeOneLayout" xml:space="preserve">
+    <value>Navpaky a besoin d’au moins deux dispositions de clavier dans des langues différentes. Ajoutez-en une autre dans les paramètres de langue de Windows.</value>
+  </data>
+  <data name="WelcomeLanguageSettings" xml:space="preserve">
+    <value>Ouvrir les paramètres de langue</value>
+  </data>
+  <data name="WelcomeChoicesTitle" xml:space="preserve">
+    <value>Vos choix</value>
+  </data>
+  <data name="WelcomeTrayTitle" xml:space="preserve">
+    <value>Épinglez l’icône dans la zone de notification</value>
+  </data>
+  <data name="WelcomeTelemetry" xml:space="preserve">
+    <value>Envoyer des compteurs d’utilisation et des rapports d’incident anonymes</value>
+  </data>
+  <data name="WelcomeTelemetryHint" xml:space="preserve">
+    <value>Des nombres, des types d’erreur et des versions. Jamais ce que vous tapez, les titres des fenêtres, votre nom ni les chemins de fichiers.</value>
+  </data>
+  <data name="WelcomeShortcut" xml:space="preserve">
+    <value>Créer un raccourci sur le bureau</value>
+  </data>
+  <data name="WelcomeShortcutHint" xml:space="preserve">
+    <value>Navpaky est toujours dans le menu Démarrer et dans la zone de notification.</value>
+  </data>
+  <data name="WelcomeTrayTip" xml:space="preserve">
+    <value>Windows peut la masquer sous « ^ ». Faites glisser l’icône sur la barre des tâches.</value>
+  </data>
+  <data name="WelcomeDone" xml:space="preserve">
+    <value>Terminé</value>
+  </data>
+  <data name="CorrectionTipTitle" xml:space="preserve">
+    <value>Navpaky a corrigé un mot</value>
+  </data>
+  <data name="CorrectionTip" xml:space="preserve">
+    <value>Appuyez sur Ctrl+Z pour annuler.</value>
+  </data>
+  <data name="LocationTitle" xml:space="preserve">
+    <value>Navpaky n’est pas installé</value>
+  </data>
+  <data name="LocationWarning" xml:space="preserve">
+    <value>Navpaky s’exécute depuis un dossier temporaire, un fichier ZIP ou Téléchargements. Il cessera de fonctionner quand cette copie sera supprimée. Installez Navpaky pour qu’il continue de fonctionner et reste à jour.</value>
+  </data>
+  <data name="LocationInstall" xml:space="preserve">
+    <value>Installer</value>
+  </data>
+  <data name="LocationNotNow" xml:space="preserve">
+    <value>Pas maintenant</value>
+  </data>
+  <data name="MovedTitle" xml:space="preserve">
+    <value>Les fichiers de Navpaky ont été déplacés ou supprimés</value>
+  </data>
+  <data name="MovedNotice" xml:space="preserve">
+    <value>Navpaky continue de fonctionner jusqu’à ce que vous le quittiez ou redémarriez l’ordinateur, mais il ne démarrera plus ensuite. Pour continuer à l’utiliser, réinstallez Navpaky.</value>
+  </data>
+  <data name="MovedClose" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+  <data name="CrashReportsEnabled" xml:space="preserve">
+    <value>Envoyer des rapports d’incident et de blocage</value>
+  </data>
+  <data name="UsageDigestEnabled" xml:space="preserve">
+    <value>Envoyer des compteurs d’utilisation quotidiens</value>
+  </data>
+  <data name="TelemetryNote" xml:space="preserve">
+    <value>Les rapports contiennent des types d’erreur, des nombres, des versions et l’état activé ou désactivé des paramètres. Ils ne contiennent jamais ce que vous tapez, les titres des fenêtres, votre nom d’utilisateur ni les chemins de fichiers. Désactiver une option supprime ce qui n’a pas encore été envoyé.</value>
+  </data>
+  <data name="ShowWhatWasSent" xml:space="preserve">
+    <value>Afficher ce qui a été envoyé</value>
+  </data>
+  <data name="NothingSentYet" xml:space="preserve">
+    <value>Rien n’a encore été envoyé.</value>
+  </data>
+  <data name="SignUpTitle" xml:space="preserve">
+    <value>Restons en contact</value>
+  </data>
+  <data name="SignUpEmail" xml:space="preserve">
+    <value>Adresse e-mail</value>
+  </data>
+  <data name="SignUpNewVersions" xml:space="preserve">
+    <value>M’informer des nouvelles versions</value>
+  </data>
+  <data name="SignUpReportedProblems" xml:space="preserve">
+    <value>M’informer sur les problèmes que j’ai signalés</value>
+  </data>
+  <data name="SignUpSubmit" xml:space="preserve">
+    <value>S’inscrire</value>
+  </data>
+  <data name="SignUpInvalid" xml:space="preserve">
+    <value>Saisissez une adresse e-mail et cochez au moins une option.</value>
+  </data>
+  <data name="SignUpSending" xml:space="preserve">
+    <value>Envoi…</value>
+  </data>
+  <data name="SignUpSent" xml:space="preserve">
+    <value>Merci ! Navpaky ne conserve pas votre adresse sur ce PC.</value>
+  </data>
+  <data name="SignUpFailed" xml:space="preserve">
+    <value>Envoi impossible. Vérifiez la connexion et réessayez.</value>
+  </data>
+  <data name="UiLanguageChoice" xml:space="preserve">
+    <value>Langue de l’interface</value>
+  </data>
+  <data name="UiLanguageSystem" xml:space="preserve">
+    <value>Comme Windows</value>
+  </data>
+  <data name="SoundBandura" xml:space="preserve">
+    <value>Bandoura</value>
+  </data>
+  <data name="SoundWoodenSpoons" xml:space="preserve">
+    <value>Cuillères en bois</value>
+  </data>
+  <data name="SoundDrop" xml:space="preserve">
+    <value>Goutte</value>
+  </data>
+  <data name="SoundGlass" xml:space="preserve">
+    <value>Verre</value>
+  </data>
+  <data name="SoundCymbals" xml:space="preserve">
+    <value>Cymbalum</value>
+  </data>
+  <data name="SoundSopilka" xml:space="preserve">
+    <value>Sopilka</value>
+  </data>
+  <data name="SoundJawHarp" xml:space="preserve">
+    <value>Guimbarde</value>
+  </data>
+  <data name="SoundFrameDrum" xml:space="preserve">
+    <value>Tambour sur cadre</value>
+  </data>
+  <data name="CursorIndicatorStyleChoice" xml:space="preserve">
+    <value>Style du repère</value>
+  </data>
+  <data name="IndicatorStylePill" xml:space="preserve">
+    <value>Pastille</value>
+  </data>
+  <data name="IndicatorStyleTag" xml:space="preserve">
+    <value>Étiquette</value>
+  </data>
+  <data name="IndicatorStyleUnderline" xml:space="preserve">
+    <value>Soulignement</value>
+  </data>
+  <data name="WelcomeBack" xml:space="preserve">
+    <value>Retour</value>
+  </data>
+  <data name="WelcomeNext" xml:space="preserve">
+    <value>Suivant</value>
+  </data>
+  <data name="WelcomeStep" xml:space="preserve">
+    <value>Étape {0} sur {1}</value>
+  </data>
+  <data name="MenuWelcome" xml:space="preserve">
+    <value>Premiers pas</value>
+  </data>
+  <data name="SplashGreeting" xml:space="preserve">
+    <value>Bonjour</value>
+  </data>
+  <data name="QuickCurrentAppTitle" xml:space="preserve">
+    <value>Application active</value>
+  </data>
+  <data name="QuickPause15" xml:space="preserve">
+    <value>15 min</value>
+  </data>
+  <data name="QuickPause30" xml:space="preserve">
+    <value>30 min</value>
+  </data>
+  <data name="QuickPause60" xml:space="preserve">
+    <value>1 h</value>
+  </data>
+  <data name="QuickPause180" xml:space="preserve">
+    <value>3 h</value>
+  </data>
+  <data name="QuickCorrectedToday" xml:space="preserve">
+    <value>corrigés aujourd’hui</value>
+  </data>
+  <data name="QuickUndoneToday" xml:space="preserve">
+    <value>annulés</value>
+  </data>
+  <data name="QuickKept" xml:space="preserve">
+    <value>conservés</value>
+  </data>
+  <data name="QuickHotkeyHint" xml:space="preserve">
+    <value>{0} : corriger le dernier mot</value>
+  </data>
+  <data name="QuickSwitchLayout" xml:space="preserve">
+    <value>Changer de disposition</value>
+  </data>
+  <data name="QuickPanelTitle" xml:space="preserve">
+    <value>Panneau rapide de Navpaky</value>
+  </data>
+  <data name="SoundNavpaky" xml:space="preserve">
+    <value>Navpaky</value>
+  </data>
+  <data name="WelcomeHeading" xml:space="preserve">
+    <value>Bienvenue dans Navpaky</value>
+  </data>
+  <data name="WelcomeTagline" xml:space="preserve">
+    <value>Écrivez, nous corrigeons.</value>
+  </data>
+  <data name="WelcomeWhatTitle" xml:space="preserve">
+    <value>Ce que fait Navpaky</value>
+  </data>
+  <data name="WelcomeWhatText" xml:space="preserve">
+    <value>Un mot tapé avec la mauvaise disposition ? Navpaky le remarque quand vous appuyez sur Espace, corrige le mot et change la disposition.</value>
+  </data>
+  <data name="WelcomeUndoBefore" xml:space="preserve">
+    <value>Ce n’est pas ça ? Appuyez aussitôt sur</value>
+  </data>
+  <data name="WelcomeUndoAfter" xml:space="preserve">
+    <value>et le mot revient.</value>
+  </data>
+  <data name="WelcomePrivacyField" xml:space="preserve">
+    <value>Ce que vous tapez ici n’est envoyé nulle part.</value>
+  </data>
+  <data name="QuickStateOn" xml:space="preserve">
+    <value>En marche</value>
+  </data>
+  <data name="QuickStateOff" xml:space="preserve">
+    <value>Désactivé</value>
+  </data>
+  <data name="QuickAutoCorrection" xml:space="preserve">
+    <value>Corriger automatiquement</value>
+  </data>
+  <data name="QuickSound" xml:space="preserve">
+    <value>Son au changement</value>
+  </data>
+  <data name="QuickIndicator" xml:space="preserve">
+    <value>Repère près du curseur</value>
+  </data>
+  <data name="QuickCaptionApp" xml:space="preserve">
+    <value>APPLICATION ACTIVE</value>
+  </data>
+  <data name="QuickCaptionSensitivity" xml:space="preserve">
+    <value>SENSIBILITÉ</value>
+  </data>
+  <data name="QuickCaptionPause" xml:space="preserve">
+    <value>PAUSE</value>
+  </data>
+  <data name="QuickSettings" xml:space="preserve">
+    <value>Paramètres…</value>
+  </data>
+  <data name="WelcomeHotkeyHint" xml:space="preserve">
+    <value>Corriger le dernier mot à la main</value>
+  </data>
+  <data name="HotkeyCustomShort" xml:space="preserve">
+    <value>Autre…</value>
+  </data>
+  <data name="HotkeyTwice" xml:space="preserve">
+    <value>×2</value>
+  </data>
+  <data name="DuplicateTitle" xml:space="preserve">
+    <value>Navpaky est installé deux fois</value>
+  </data>
+  <data name="DuplicateOffer" xml:space="preserve">
+    <value>Ce PC a une copie de Navpaky pour tous les utilisateurs et une autre rien que pour vous. Une seule suffit. Supprimer la copie installée uniquement pour vous ? Navpaky s’exécutera alors depuis la copie pour tous les utilisateurs. Vos paramètres, vos listes de mots, vos statistiques et votre choix de démarrage à l’ouverture de session ne changeront pas. Pour mettre à jour la copie pour tous les utilisateurs, vous devrez exécuter l’assistant d’installation et obtenir l’accord d’un administrateur.</value>
+  </data>
+  <data name="DuplicateRemove" xml:space="preserve">
+    <value>Supprimer ma copie</value>
+  </data>
+  <data name="DuplicateRemoved" xml:space="preserve">
+    <value>La copie installée uniquement pour vous a été supprimée. Vos paramètres et vos données ont été conservés.</value>
+  </data>
+  <data name="DuplicateChanged" xml:space="preserve">
+    <value>Navpaky n’a pas pu lancer la suppression. Les copies installées ont peut-être changé. Rien n’a été supprimé.</value>
+  </data>
+  <data name="DuplicateNotStarted" xml:space="preserve">
+    <value>Navpaky n’a pas pu démarrer la copie pour tous les utilisateurs. Rien n’a été supprimé et Navpaky est toujours en cours d’exécution.</value>
+  </data>
+  <data name="DuplicateNotSwitched" xml:space="preserve">
+    <value>Navpaky n’a pas pu passer à la copie pour tous les utilisateurs. Rien n’a été supprimé. Si Navpaky ne s’exécute pas, démarrez-le depuis le menu Démarrer.</value>
+  </data>
+  <data name="DuplicateStillRunning" xml:space="preserve">
+    <value>La copie installée uniquement pour vous est toujours en cours d’exécution, rien n’a donc été supprimé. Fermez cette copie. Navpaky pourra de nouveau proposer de la supprimer après son prochain démarrage.</value>
+  </data>
+  <data name="DuplicateNotRemoved" xml:space="preserve">
+    <value>La copie installée uniquement pour vous n’a pas pu être supprimée et est toujours installée. Navpaky pourra de nouveau proposer de la supprimer après son prochain démarrage.</value>
+  </data>
+  <data name="DuplicateUnconfirmed" xml:space="preserve">
+    <value>Navpaky n’a pas pu confirmer que la copie installée uniquement pour vous a été supprimée. Il reste peut-être certains de ses fichiers, ou la suppression est peut-être encore en cours. Continuez à utiliser la copie pour tous les utilisateurs. Cette suppression n’efface ni vos paramètres ni vos données.</value>
+  </data>
+  <data name="DuplicateOlder" xml:space="preserve">
+    <value>Ce PC a une copie de Navpaky pour tous les utilisateurs et une autre rien que pour vous. La copie pour tous les utilisateurs est plus ancienne, Navpaky ne peut donc pas encore proposer de supprimer la vôtre. Pour la mettre à jour, obtenez la nouvelle version, exécutez l’assistant d’installation et choisissez « Pour tous les utilisateurs ». S’il propose « Utiliser les paramètres précédents », choisissez cette option. Il vous faudra l’accord d’un administrateur. Après la mise à jour et le prochain démarrage, Navpaky pourra proposer de supprimer votre copie.</value>
+  </data>
+  <data name="DuplicateGetNew" xml:space="preserve">
+    <value>Obtenir la nouvelle version</value>
+  </data>
+  <data name="PortableLocationTitle" xml:space="preserve">
+    <value>Où Navpaky doit-il conserver vos données ?</value>
+  </data>
+  <data name="PortableLocationIntro" xml:space="preserve">
+    <value>Vous utilisez Navpaky en mode portable. Choisissez où conserver vos paramètres, vos listes de mots et vos statistiques :</value>
+  </data>
+  <data name="PortableLocationProfile" xml:space="preserve">
+    <value>Dans mon profil</value>
+  </data>
+  <data name="PortableLocationProfileHint" xml:space="preserve">
+    <value>Conserve les données dans le profil utilisateur de ce PC, comme un Navpaky installé.</value>
+  </data>
+  <data name="PortableLocationBeside" xml:space="preserve">
+    <value>À côté de Navpaky</value>
+  </data>
+  <data name="PortableLocationBesideHint" xml:space="preserve">
+    <value>Conserve les données dans un dossier à côté de Navpaky, pour que vos paramètres voyagent avec lui.</value>
+  </data>
+  <data name="PortableLocationContinue" xml:space="preserve">
+    <value>Continuer</value>
+  </data>
+  <data name="PortableReadOnlyTitle" xml:space="preserve">
+    <value>Le dossier portable est en lecture seule</value>
+  </data>
+  <data name="PortableReadOnlyNotice" xml:space="preserve">
+    <value>Navpaky ne peut pas écrire dans son dossier portable, vos paramètres et vos données sont donc conservés dans votre profil utilisateur Windows. Les mises à jour sont désactivées tant que Navpaky s’exécute depuis un dossier en lecture seule.</value>
+  </data>
+  <data name="PortableDataReadOnlyTitle" xml:space="preserve">
+    <value>Le dossier de données est en lecture seule</value>
+  </data>
+  <data name="PortableDataReadOnlyNotice" xml:space="preserve">
+    <value>Navpaky ne peut pas écrire dans le dossier de données situé à côté de lui, vos paramètres et vos données sont donc conservés dans votre profil utilisateur Windows.</value>
+  </data>
+  <data name="PortableUpdatesDisabledHint" xml:space="preserve">
+    <value>Les mises à jour ne sont pas disponibles, car il est impossible d’écrire dans le dossier portable.</value>
+  </data>
+  <data name="PortableDataTitle" xml:space="preserve">
+    <value>Données portables</value>
+  </data>
+  <data name="PortableRemoveData" xml:space="preserve">
+    <value>Supprimer les données de ce PC</value>
+  </data>
+  <data name="PortableRemoveDataHintProfile" xml:space="preserve">
+    <value>Supprime de ce PC vos paramètres, vos listes de mots, vos statistiques, vos journaux et l’entrée de démarrage de cette copie, puis quitte. Le dossier portable reste.</value>
+  </data>
+  <data name="PortableRemoveDataHintBeside" xml:space="preserve">
+    <value>Supprime le dossier de données à côté de Navpaky et l’entrée de démarrage de cette copie, puis quitte. Le dossier portable et Navpaky lui-même restent.</value>
+  </data>
+  <data name="PortableRemoveDataConfirm" xml:space="preserve">
+    <value>Supprimer vos paramètres Navpaky, vos listes de mots, les applications exclues, vos statistiques, vos journaux et l’entrée de démarrage de cette copie ? Le dossier portable reste, et Navpaky se fermera.</value>
+  </data>
+  <data name="PortableRemoveDataConfirmProfile" xml:space="preserve">
+    <value>Supprimer vos paramètres Navpaky, vos listes de mots, les applications exclues, vos statistiques, vos journaux et l’entrée de démarrage de cette copie ? Le Navpaky installé sur ce PC conserve ses données au même endroit et les perdra donc aussi. Le dossier portable reste, et Navpaky se fermera.</value>
+  </data>
+  <data name="PortableRemoveDataConfirmButton" xml:space="preserve">
+    <value>Supprimer les données</value>
+  </data>
+  <data name="PortableRemoveDataNotDeleted" xml:space="preserve">
+    <value>Certaines données de Navpaky n’ont pas pu être supprimées, car un autre programme les utilise. Supprimez-les vous-même :
+{0}</value>
+  </data>
+  <data name="PortableRemoveDataStartupFailed" xml:space="preserve">
+    <value>Navpaky n’a pas pu supprimer son entrée de démarrage à l’ouverture de session Windows. Vous pouvez la désactiver dans Gestionnaire des tâches → Applications de démarrage.</value>
+  </data>
+  <data name="PortableChoiceSaveFailed" xml:space="preserve">
+    <value>Navpaky n’a pas pu enregistrer votre choix d’emplacement des données. Fermez tout programme qui bloque le dossier portable et réessayez.</value>
+  </data>
+  <data name="StoreUpdatesHint" xml:space="preserve">
+    <value>Les mises à jour viennent du Microsoft Store.</value>
+  </data>
+  <data name="SignInLockedByUserHint" xml:space="preserve">
+    <value>Désactivé dans Windows. Activez-le dans les Paramètres Windows, sous Applications &gt; Démarrage.</value>
+  </data>
+  <data name="SignInLockedByPolicyHint" xml:space="preserve">
+    <value>L’administrateur de votre PC contrôle ce paramètre.</value>
+  </data>
+  <data name="StoreConflictTitle" xml:space="preserve">
+    <value>Deux copies installées de Navpaky</value>
+  </data>
+  <data name="StoreConflictPerUser" xml:space="preserve">
+    <value>Le Navpaky du programme d’installation est aussi installé pour vous, et Navpaky ne peut pas exécuter deux copies installées. Supprimez la copie du programme d’installation : les Paramètres Windows s’ouvrent sur « Applications installées », où vous désinstallez « Navpaky ».</value>
+  </data>
+  <data name="StoreConflictAllUsers" xml:space="preserve">
+    <value>Le Navpaky du programme d’installation est aussi installé pour tous les utilisateurs de ce PC, et Navpaky ne peut pas exécuter deux copies installées. Supprimez la copie du programme d’installation : les Paramètres Windows s’ouvrent sur « Applications installées », où vous désinstallez « Navpaky ».</value>
+  </data>
+  <data name="StoreConflictAdmin" xml:space="preserve">
+    <value>Sa suppression nécessite un administrateur.</value>
+  </data>
+  <data name="StoreConflictRemove" xml:space="preserve">
+    <value>Supprimer la copie du programme d’installation</value>
+  </data>
+  <data name="StoreConflictImport" xml:space="preserve">
+    <value>Reprendre mes paramètres, mes listes de mots et mes statistiques</value>
+  </data>
+  <data name="StoreImportSettingsNotBrought" xml:space="preserve">
+    <value>Impossible de lire vos paramètres dans la copie du programme d’installation, Navpaky garde donc les siens.</value>
+  </data>
+  <data name="StoreImportWordsNotBrought" xml:space="preserve">
+    <value>Impossible de lire vos listes de mots dans la copie du programme d’installation, Navpaky garde donc les siennes.</value>
+  </data>
+  <data name="StoreImportStatisticsNotBrought" xml:space="preserve">
+    <value>Impossible de lire vos statistiques dans la copie du programme d’installation, Navpaky garde donc les siennes.</value>
+  </data>
+  <data name="StoreCopyNoticeText" xml:space="preserve">
+    <value>Vous avez aussi Navpaky du Microsoft Store, et deux copies installées de Navpaky ne peuvent pas fonctionner côte à côte. Gardez-en une : supprimez l’autre dans les Paramètres Windows, sous Applications &gt; Applications installées.</value>
+  </data>
+  <data name="StoreCopyNoticeOpen" xml:space="preserve">
+    <value>Ouvrir « Applications installées »</value>
+  </data>
+  <data name="TwoInstalledCopies" xml:space="preserve">
+    <value>Il y a deux copies installées de Navpaky sur ce PC : l’une du programme d’installation de Navpaky et l’autre du Microsoft Store. Celle qui est en cours d’exécution reste active. Pour utiliser celle-ci à la place, quittez le Navpaky en cours d’exécution et redémarrez celle-ci. Supprimez ensuite l’autre copie dans les Paramètres Windows, sous Applications &gt; Applications installées.</value>
+  </data>
+  <data name="StoreImportNotWritten" xml:space="preserve">
+    <value>Navpaky n’a pas pu enregistrer {0} depuis la copie du programme d’installation, gardez donc cette copie pour le moment. Navpaky proposera de nouveau le transfert après son démarrage.</value>
+  </data>
+  <data name="SignInChangeFailed" xml:space="preserve">
+    <value>Navpaky n’a pas pu modifier le démarrage à l’ouverture de session dans Windows. Essayez de nouveau l’interrupteur.</value>
+  </data>
+  <data name="StoreImportNotSaved" xml:space="preserve">
+    <value>Navpaky n’a pas pu enregistrer {0}, il n’a donc encore rien transféré. Gardez la copie du programme d’installation pour le moment ; Navpaky proposera de nouveau le transfert à son prochain démarrage.</value>
+  </data>
+  <data name="StoreRestartFailed" xml:space="preserve">
+    <value>Navpaky n’a pas pu redémarrer tout seul. Démarrez Navpaky depuis le menu Démarrer.</value>
+  </data>
+</root>

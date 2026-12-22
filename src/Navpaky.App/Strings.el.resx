@@ -1,0 +1,860 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="TrayOn" xml:space="preserve">
+    <value>Το Navpaky είναι ενεργό</value>
+  </data>
+  <data name="TrayPausedMinutes_One" xml:space="preserve">
+    <value>Το Navpaky είναι σε παύση: απομένει {0} λεπτό</value>
+  </data>
+  <data name="TrayPausedMinutes_Few" xml:space="preserve">
+    <value>Το Navpaky είναι σε παύση: απομένουν {0} λεπτά</value>
+  </data>
+  <data name="TrayPausedMinutes_Many" xml:space="preserve">
+    <value>Το Navpaky είναι σε παύση: απομένουν {0} λεπτά</value>
+  </data>
+  <data name="TrayPausedMinutes_Other" xml:space="preserve">
+    <value>Το Navpaky είναι σε παύση: απομένουν {0} λεπτά</value>
+  </data>
+  <data name="TrayPausedUntilRestart" xml:space="preserve">
+    <value>Το Navpaky είναι σε παύση μέχρι να επανεκκινηθεί</value>
+  </data>
+  <data name="TrayOff" xml:space="preserve">
+    <value>Η αυτόματη διόρθωση είναι ανενεργή</value>
+  </data>
+  <data name="TraySelfPaused" xml:space="preserve">
+    <value>Το Navpaky μπήκε μόνο του σε παύση: έχασε το πληκτρολόγιο δύο φορές. Θα δοκιμάσει ξανά σε 10 λεπτά.</value>
+  </data>
+  <data name="TurnOffIn" xml:space="preserve">
+    <value>Απενεργοποίηση σε: {0}</value>
+  </data>
+  <data name="TurnOnIn" xml:space="preserve">
+    <value>Ενεργοποίηση σε: {0}</value>
+  </data>
+  <data name="MenuAutoCorrection" xml:space="preserve">
+    <value>Αυτόματη διόρθωση</value>
+  </data>
+  <data name="MenuPause" xml:space="preserve">
+    <value>Παύση</value>
+  </data>
+  <data name="MenuPause15" xml:space="preserve">
+    <value>Για 15 λεπτά</value>
+  </data>
+  <data name="MenuPause30" xml:space="preserve">
+    <value>Για 30 λεπτά</value>
+  </data>
+  <data name="MenuPause60" xml:space="preserve">
+    <value>Για 1 ώρα</value>
+  </data>
+  <data name="MenuPause180" xml:space="preserve">
+    <value>Για 3 ώρες</value>
+  </data>
+  <data name="MenuPauseUntilRestart" xml:space="preserve">
+    <value>Μέχρι την επανεκκίνηση του Navpaky</value>
+  </data>
+  <data name="MenuResume" xml:space="preserve">
+    <value>Συνέχιση</value>
+  </data>
+  <data name="MenuSettings" xml:space="preserve">
+    <value>Ρυθμίσεις</value>
+  </data>
+  <data name="MenuStatistics" xml:space="preserve">
+    <value>Στατιστικά</value>
+  </data>
+  <data name="MenuCheckForUpdates" xml:space="preserve">
+    <value>Έλεγχος για ενημερώσεις</value>
+  </data>
+  <data name="MenuCheckingForUpdates" xml:space="preserve">
+    <value>Γίνεται έλεγχος για ενημερώσεις…</value>
+  </data>
+  <data name="MenuUpToDate" xml:space="preserve">
+    <value>Το Navpaky είναι ενημερωμένο</value>
+  </data>
+  <data name="MenuGetNewVersion" xml:space="preserve">
+    <value>Λήψη της νέας έκδοσης</value>
+  </data>
+  <data name="MenuRestartToUpdate" xml:space="preserve">
+    <value>Επανεκκίνηση για ενημέρωση</value>
+  </data>
+  <data name="MenuUpdateCheckFailed" xml:space="preserve">
+    <value>Δεν ήταν δυνατός ο έλεγχος για ενημερώσεις</value>
+  </data>
+  <data name="MenuAbout" xml:space="preserve">
+    <value>Πληροφορίες για το Navpaky</value>
+  </data>
+  <data name="MenuQuit" xml:space="preserve">
+    <value>Έξοδος</value>
+  </data>
+  <data name="HotkeyConflictWindows" xml:space="preserve">
+    <value>Το {0} αλλάζει τη διάταξη πληκτρολογίου στα Windows. Ως πλήκτρο πρόσβασης θα το αναλάβει το Navpaky. Χρησιμοποιήστε το ούτως ή άλλως ή επιλέξτε άλλο.</value>
+  </data>
+  <data name="HotkeyConflictTaken" xml:space="preserve">
+    <value>Το {0} χρησιμοποιείται ήδη από άλλη εφαρμογή. Χρησιμοποιήστε το ούτως ή άλλως ή επιλέξτε άλλο.</value>
+  </data>
+  <data name="HotkeyDoubleShift" xml:space="preserve">
+    <value>Shift δύο φορές</value>
+  </data>
+  <data name="HotkeyDoubleCtrl" xml:space="preserve">
+    <value>Ctrl δύο φορές</value>
+  </data>
+  <data name="HotkeyDoubleAlt" xml:space="preserve">
+    <value>Alt δύο φορές</value>
+  </data>
+  <data name="KeyCtrl" xml:space="preserve">
+    <value>Ctrl</value>
+  </data>
+  <data name="KeyShift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="KeyAlt" xml:space="preserve">
+    <value>Alt</value>
+  </data>
+  <data name="KeyWin" xml:space="preserve">
+    <value>Win</value>
+  </data>
+  <data name="KeySpace" xml:space="preserve">
+    <value>Διάστημα</value>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Ρυθμίσεις του Navpaky</value>
+  </data>
+  <data name="PageGeneral" xml:space="preserve">
+    <value>Γενικά</value>
+  </data>
+  <data name="PageCorrection" xml:space="preserve">
+    <value>Διόρθωση</value>
+  </data>
+  <data name="PageHotkey" xml:space="preserve">
+    <value>Πλήκτρο πρόσβασης</value>
+  </data>
+  <data name="PageAppsAndWords" xml:space="preserve">
+    <value>Εφαρμογές και λέξεις</value>
+  </data>
+  <data name="PageDiagnostics" xml:space="preserve">
+    <value>Διαγνωστικά και απόρρητο</value>
+  </data>
+  <data name="PageAbout" xml:space="preserve">
+    <value>Πληροφορίες</value>
+  </data>
+  <data name="AutoCheckForUpdates" xml:space="preserve">
+    <value>Αυτόματος έλεγχος για ενημερώσεις</value>
+  </data>
+  <data name="LaunchAtSignIn" xml:space="preserve">
+    <value>Εκκίνηση του Navpaky όταν συνδέομαι στα Windows</value>
+  </data>
+  <data name="ShowCursorIndicator" xml:space="preserve">
+    <value>Εμφάνιση της νέας γλώσσας δίπλα στον δρομέα</value>
+  </data>
+  <data name="ShowCursorIndicatorHint" xml:space="preserve">
+    <value>Ένα μικρό πλήκτρο εμφανίζεται για μια στιγμή αφού το Navpaky αλλάξει τη διάταξη.</value>
+  </data>
+  <data name="PlaySwitchSound" xml:space="preserve">
+    <value>Αναπαραγωγή ήχου μετά από διόρθωση</value>
+  </data>
+  <data name="SwitchSoundChoice" xml:space="preserve">
+    <value>Ήχος</value>
+  </data>
+  <data name="SoundKeyClick" xml:space="preserve">
+    <value>Κλικ πλήκτρου</value>
+  </data>
+  <data name="SoundSoftTick" xml:space="preserve">
+    <value>Απαλό τικ</value>
+  </data>
+  <data name="SoundChime" xml:space="preserve">
+    <value>Καμπανάκι</value>
+  </data>
+  <data name="PreviewSound" xml:space="preserve">
+    <value>Αναπαραγωγή</value>
+  </data>
+  <data name="AutoCorrection" xml:space="preserve">
+    <value>Αυτόματη διόρθωση λέξεων που γράφτηκαν με λάθος διάταξη</value>
+  </data>
+  <data name="Sensitivity" xml:space="preserve">
+    <value>Ευαισθησία</value>
+  </data>
+  <data name="SensitivityBalanced" xml:space="preserve">
+    <value>Ισορροπημένη</value>
+  </data>
+  <data name="SensitivityBalancedHint" xml:space="preserve">
+    <value>Διορθώνει λέξεις που έχουν γραφτεί ξεκάθαρα με λάθος διάταξη.</value>
+  </data>
+  <data name="SensitivityCautious" xml:space="preserve">
+    <value>Προσεκτική</value>
+  </data>
+  <data name="SensitivityCautiousHint" xml:space="preserve">
+    <value>Διορθώνει μόνο όταν είναι πολύ βέβαιο: λιγότερες εκπλήξεις, περισσότερες παραλείψεις.</value>
+  </data>
+  <data name="SensitivityAggressive" xml:space="preserve">
+    <value>Τολμηρή</value>
+  </data>
+  <data name="SensitivityAggressiveHint" xml:space="preserve">
+    <value>Διορθώνει περισσότερες λέξεις, ακόμη και σύντομες· μπορεί να διορθώσει κατά λάθος.</value>
+  </data>
+  <data name="CorrectWhenIPress" xml:space="preserve">
+    <value>Διόρθωση όταν πατάω</value>
+  </data>
+  <data name="TriggerSpace" xml:space="preserve">
+    <value>Διάστημα</value>
+  </data>
+  <data name="TriggerEnter" xml:space="preserve">
+    <value>Enter</value>
+  </data>
+  <data name="TriggerTab" xml:space="preserve">
+    <value>Tab</value>
+  </data>
+  <data name="SkipAfterManualSwitch" xml:space="preserve">
+    <value>Παράλειψη της λέξης που ξεκινώ αμέσως αφού αλλάξω ο ίδιος τη διάταξη</value>
+  </data>
+  <data name="SkipAfterManualSwitchHint" xml:space="preserve">
+    <value>Το Navpaky δεν πειράζει την επόμενη λέξη, αν την ξεκινήσετε μέσα σε 2 δευτερόλεπτα από τη δική σας αλλαγή διάταξης.</value>
+  </data>
+  <data name="VerifiedReplacement" xml:space="preserve">
+    <value>Έλεγχος του κειμένου πριν από την αντικατάσταση</value>
+  </data>
+  <data name="VerifiedReplacementHint" xml:space="preserve">
+    <value>Το Navpaky ξαναδιαβάζει πρώτα τη λέξη, όπου το επιτρέπει η εφαρμογή.</value>
+  </data>
+  <data name="HotkeyIntro" xml:space="preserve">
+    <value>Πατήστε το πλήκτρο πρόσβασης για να διορθώσετε την τελευταία λέξη ή το επιλεγμένο κείμενο ή για να αλλάξετε διάταξη.</value>
+  </data>
+  <data name="HotkeyCustom" xml:space="preserve">
+    <value>Δικός μου συνδυασμός</value>
+  </data>
+  <data name="HotkeyRecord" xml:space="preserve">
+    <value>Καταγραφή</value>
+  </data>
+  <data name="HotkeyRecording" xml:space="preserve">
+    <value>Πατήστε τον συνδυασμό…</value>
+  </data>
+  <data name="HotkeyUseAnyway" xml:space="preserve">
+    <value>Χρήση ούτως ή άλλως</value>
+  </data>
+  <data name="HotkeyPickAnother" xml:space="preserve">
+    <value>Επιλογή άλλου</value>
+  </data>
+  <data name="ExcludedApps" xml:space="preserve">
+    <value>Εφαρμογές όπου το Navpaky μένει ανενεργό</value>
+  </data>
+  <data name="AddRunningApp" xml:space="preserve">
+    <value>Προσθήκη εφαρμογής που εκτελείται</value>
+  </data>
+  <data name="BrowseForApp" xml:space="preserve">
+    <value>Επιλογή προγράμματος…</value>
+  </data>
+  <data name="ProgramFilter" xml:space="preserve">
+    <value>Προγράμματα</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Κατάργηση</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Προσθήκη</value>
+  </data>
+  <data name="ProtectedWords" xml:space="preserve">
+    <value>Λέξεις που το Navpaky δεν διορθώνει ποτέ</value>
+  </data>
+  <data name="LearnedWords" xml:space="preserve">
+    <value>Λέξεις που έχει μάθει το Navpaky</value>
+  </data>
+  <data name="NewWord" xml:space="preserve">
+    <value>Νέα λέξη</value>
+  </data>
+  <data name="WordLanguage" xml:space="preserve">
+    <value>Γλώσσα</value>
+  </data>
+  <data name="LanguageEnglish" xml:space="preserve">
+    <value>Αγγλικά</value>
+  </data>
+  <data name="LanguageRussian" xml:space="preserve">
+    <value>Ρωσικά</value>
+  </data>
+  <data name="LanguageUkrainian" xml:space="preserve">
+    <value>Ουκρανικά</value>
+  </data>
+  <data name="KeyboardWatchdog" xml:space="preserve">
+    <value>Επανασύνδεση με το πληκτρολόγιο όταν τα Windows σταματούν να στέλνουν τα πλήκτρα</value>
+  </data>
+  <data name="RestartAfterFreeze" xml:space="preserve">
+    <value>Επανεκκίνηση του Navpaky αν σταματήσει να αποκρίνεται δύο φορές</value>
+  </data>
+  <data name="PrivacyNote" xml:space="preserve">
+    <value>Ό,τι πληκτρολογείτε μένει στη μνήμη του Navpaky και δεν αποστέλλεται ποτέ πουθενά. Το Navpaky αποθηκεύει σε αυτόν τον υπολογιστή τις ρυθμίσεις του, τις λίστες λέξεών σας, μετρήσεις και ένα αρχείο καταγραφής προβλημάτων του πληκτρολογίου. Αποθηκεύει λέξεις που πληκτρολογήσατε μόνο στο αρχείο ανάλυσης λέξεων και μόνο αν το ενεργοποιήσετε.</value>
+  </data>
+  <data name="AboutTagline" xml:space="preserve">
+    <value>Διορθώνει λέξεις που γράφτηκαν με λάθος διάταξη πληκτρολογίου.</value>
+  </data>
+  <data name="AboutVersion" xml:space="preserve">
+    <value>Έκδοση {0}</value>
+  </data>
+  <data name="RemoveItem" xml:space="preserve">
+    <value>Κατάργηση: {0}</value>
+  </data>
+  <data name="WindowMinimize" xml:space="preserve">
+    <value>Ελαχιστοποίηση</value>
+  </data>
+  <data name="WindowMaximize" xml:space="preserve">
+    <value>Μεγιστοποίηση</value>
+  </data>
+  <data name="WindowClose" xml:space="preserve">
+    <value>Κλείσιμο</value>
+  </data>
+  <data name="StatWordsAnalysed" xml:space="preserve">
+    <value>Λέξεις που αναλύθηκαν</value>
+  </data>
+  <data name="StatCorrections" xml:space="preserve">
+    <value>Διορθώσεις</value>
+  </data>
+  <data name="StatAutoCorrections" xml:space="preserve">
+    <value>Αυτόματες διορθώσεις</value>
+  </data>
+  <data name="StatManualCorrections" xml:space="preserve">
+    <value>Μη αυτόματες διορθώσεις</value>
+  </data>
+  <data name="StatUndos" xml:space="preserve">
+    <value>Αναιρέσεις</value>
+  </data>
+  <data name="StatUndoShare" xml:space="preserve">
+    <value>Ποσοστό διορθώσεων που αναιρέθηκαν</value>
+  </data>
+  <data name="StatCorrectDecisions" xml:space="preserve">
+    <value>Λέξεις που διορθώθηκαν</value>
+  </data>
+  <data name="StatDeferDecisions" xml:space="preserve">
+    <value>Λέξεις που περίμεναν την επόμενη λέξη</value>
+  </data>
+  <data name="StatKeepDecisions" xml:space="preserve">
+    <value>Λέξεις που έμειναν ως είχαν</value>
+  </data>
+  <data name="StatProtectedWordDecisions" xml:space="preserve">
+    <value>Προστατευμένες λέξεις που έμειναν ως είχαν</value>
+  </data>
+  <data name="StatMinDuration" xml:space="preserve">
+    <value>Ταχύτερη διόρθωση</value>
+  </data>
+  <data name="StatMedianDuration" xml:space="preserve">
+    <value>Τυπική διόρθωση (διάμεσος)</value>
+  </data>
+  <data name="StatMaxDuration" xml:space="preserve">
+    <value>Πιο αργή διόρθωση</value>
+  </data>
+  <data name="StatAverageDuration" xml:space="preserve">
+    <value>Μέση διόρθωση</value>
+  </data>
+  <data name="StatMilliseconds" xml:space="preserve">
+    <value>{0} ms</value>
+  </data>
+  <data name="StatToday" xml:space="preserve">
+    <value>Σήμερα</value>
+  </data>
+  <data name="StatMonth" xml:space="preserve">
+    <value>Τελευταίες 30 ημέρες</value>
+  </data>
+  <data name="StatisticsTitle" xml:space="preserve">
+    <value>Στατιστικά του Navpaky</value>
+  </data>
+  <data name="StatisticsNote" xml:space="preserve">
+    <value>Μόνο μετρήσεις: το Navpaky δεν αποθηκεύει ποτέ τις λέξεις πίσω από αυτούς τους αριθμούς.</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Ανανέωση</value>
+  </data>
+  <data name="StatisticsEnabled" xml:space="preserve">
+    <value>Τήρηση στατιστικών (μόνο μετρήσεις, ποτέ λέξεις)</value>
+  </data>
+  <data name="AnalysisLogEnabled" xml:space="preserve">
+    <value>Τήρηση αρχείου ανάλυσης λέξεων για την αντιμετώπιση προβλημάτων</value>
+  </data>
+  <data name="AnalysisLogNote" xml:space="preserve">
+    <value>Το αρχείο καταγράφει τις λέξεις που πληκτρολογείτε και πώς τις έκρινε το Navpaky. Μένει σε αυτόν τον υπολογιστή, μόνο ο λογαριασμός σας Windows μπορεί να το ανοίξει και διατηρεί 7 ημέρες. Η απενεργοποίησή του το διαγράφει.</value>
+  </data>
+  <data name="OpenStatistics" xml:space="preserve">
+    <value>Εμφάνιση στατιστικών</value>
+  </data>
+  <data name="OpenExport" xml:space="preserve">
+    <value>Εξαγωγή διαγνωστικών…</value>
+  </data>
+  <data name="ExportTitle" xml:space="preserve">
+    <value>Εξαγωγή διαγνωστικών</value>
+  </data>
+  <data name="ExportNote" xml:space="preserve">
+    <value>Αυτό ακριβώς το κείμενο θα αποθηκευτεί ή θα αντιγραφεί. Δεν περιέχει λέξεις που πληκτρολογήσατε, εκτός αν συμπεριλάβετε το αρχείο ανάλυσης λέξεων.</value>
+  </data>
+  <data name="ExportIncludeLog" xml:space="preserve">
+    <value>Να συμπεριληφθεί το αρχείο ανάλυσης λέξεων (περιέχει τις λέξεις που πληκτρολογήσατε)</value>
+  </data>
+  <data name="ExportSave" xml:space="preserve">
+    <value>Αποθήκευση σε αρχείο…</value>
+  </data>
+  <data name="ExportCopy" xml:space="preserve">
+    <value>Αντιγραφή</value>
+  </data>
+  <data name="ExportSaved" xml:space="preserve">
+    <value>Αποθηκεύτηκε.</value>
+  </data>
+  <data name="ExportCopied" xml:space="preserve">
+    <value>Αντιγράφηκε στο Πρόχειρο.</value>
+  </data>
+  <data name="ExportCopyFailed" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η αντιγραφή: μια άλλη εφαρμογή χρησιμοποιεί το Πρόχειρο. Δοκιμάστε ξανά.</value>
+  </data>
+  <data name="ExportFailed" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η αποθήκευση του αρχείου.</value>
+  </data>
+  <data name="UninstallTitle" xml:space="preserve">
+    <value>Κατάργηση εγκατάστασης του Navpaky</value>
+  </data>
+  <data name="UninstallDeleteData" xml:space="preserve">
+    <value>Να διαγραφούν επίσης οι ρυθμίσεις σας για το Navpaky, οι λίστες λέξεων, τα στατιστικά και τα αρχεία καταγραφής; Επιλέξτε «Όχι» για να τα κρατήσετε για μια μελλοντική εγκατάσταση.</value>
+  </data>
+  <data name="UninstallDataNotDeleted" xml:space="preserve">
+    <value>Ορισμένα δεδομένα του Navpaky δεν ήταν δυνατό να διαγραφούν, επειδή τα χρησιμοποιεί άλλο πρόγραμμα. Διαγράψτε τα εσείς:
+{0}</value>
+  </data>
+  <data name="AlreadyRunning" xml:space="preserve">
+    <value>Το Navpaky εκτελείται ήδη. Για να το ξεκινήσετε με αυτές τις επιλογές, κλείστε το πρώτα από την περιοχή ειδοποιήσεων.</value>
+  </data>
+  <data name="UninstallStillRunning" xml:space="preserve">
+    <value>Το Navpaky εκτελείται ακόμη και δεν ήταν δυνατό να κλείσει. Δεν καταργήθηκε τίποτα.</value>
+  </data>
+  <data name="UninstallNotStarted" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η έναρξη της κατάργησης εγκατάστασης. Δεν καταργήθηκε τίποτα.</value>
+  </data>
+  <data name="UninstallDataKept" xml:space="preserve">
+    <value>Το Navpaky εγκαταστάθηκε ξανά, επομένως οι ρυθμίσεις και οι λίστες λέξεών του διατηρήθηκαν.</value>
+  </data>
+  <data name="WelcomeTitle" xml:space="preserve">
+    <value>Καλώς ορίσατε στο Navpaky</value>
+  </data>
+  <data name="WelcomeTryItTitle" xml:space="preserve">
+    <value>Δοκιμάστε το</value>
+  </data>
+  <data name="WelcomeTryIt" xml:space="preserve">
+    <value>Πληκτρολογήστε μια λέξη με λάθος διάταξη και μετά πατήστε το πλήκτρο διαστήματος. Για παράδειγμα, με ενεργή τη διάταξη English (US), πληκτρολογήστε ghbdtn για το ρωσικό «привет». Οι γλώσσες σας: {0}.</value>
+  </data>
+  <data name="WelcomeTryItField" xml:space="preserve">
+    <value>Πεδίο δοκιμής</value>
+  </data>
+  <data name="WelcomeTryItWorked" xml:space="preserve">
+    <value>Λειτουργεί: το Navpaky διόρθωσε τη λέξη και άλλαξε τη διάταξη.</value>
+  </data>
+  <data name="WelcomeOneLayout" xml:space="preserve">
+    <value>Το Navpaky χρειάζεται τουλάχιστον δύο διατάξεις πληκτρολογίου σε διαφορετικές γλώσσες. Προσθέστε άλλη μία στις ρυθμίσεις γλώσσας των Windows.</value>
+  </data>
+  <data name="WelcomeLanguageSettings" xml:space="preserve">
+    <value>Άνοιγμα ρυθμίσεων γλώσσας</value>
+  </data>
+  <data name="WelcomeChoicesTitle" xml:space="preserve">
+    <value>Οι επιλογές σας</value>
+  </data>
+  <data name="WelcomeTrayTitle" xml:space="preserve">
+    <value>Καρφιτσώστε το εικονίδιο στην περιοχή ειδοποιήσεων</value>
+  </data>
+  <data name="WelcomeTelemetry" xml:space="preserve">
+    <value>Αποστολή ανώνυμων μετρήσεων χρήσης και αναφορών σφαλμάτων</value>
+  </data>
+  <data name="WelcomeTelemetryHint" xml:space="preserve">
+    <value>Μετρήσεις, τύποι σφαλμάτων και εκδόσεις. Ποτέ όσα πληκτρολογείτε, τίτλοι παραθύρων, το όνομά σας ή διαδρομές αρχείων.</value>
+  </data>
+  <data name="WelcomeShortcut" xml:space="preserve">
+    <value>Δημιουργία συντόμευσης στην επιφάνεια εργασίας</value>
+  </data>
+  <data name="WelcomeShortcutHint" xml:space="preserve">
+    <value>Το Navpaky βρίσκεται πάντα στο μενού «Έναρξη» και στην περιοχή ειδοποιήσεων.</value>
+  </data>
+  <data name="WelcomeTrayTip" xml:space="preserve">
+    <value>Τα Windows μπορεί να το κρύψουν κάτω από το «^». Σύρετε το εικονίδιο στη γραμμή εργασιών.</value>
+  </data>
+  <data name="WelcomeDone" xml:space="preserve">
+    <value>Τέλος</value>
+  </data>
+  <data name="CorrectionTipTitle" xml:space="preserve">
+    <value>Το Navpaky διόρθωσε μια λέξη</value>
+  </data>
+  <data name="CorrectionTip" xml:space="preserve">
+    <value>Πατήστε Ctrl+Z για αναίρεση.</value>
+  </data>
+  <data name="LocationTitle" xml:space="preserve">
+    <value>Το Navpaky δεν είναι εγκατεστημένο</value>
+  </data>
+  <data name="LocationWarning" xml:space="preserve">
+    <value>Το Navpaky εκτελείται από προσωρινό φάκελο, αρχείο ZIP ή τις Λήψεις. Θα σταματήσει να λειτουργεί όταν αφαιρεθεί αυτό το αντίγραφο. Εγκαταστήστε το Navpaky για να συνεχίσει να λειτουργεί και να ενημερώνεται.</value>
+  </data>
+  <data name="LocationInstall" xml:space="preserve">
+    <value>Εγκατάσταση</value>
+  </data>
+  <data name="LocationNotNow" xml:space="preserve">
+    <value>Όχι τώρα</value>
+  </data>
+  <data name="MovedTitle" xml:space="preserve">
+    <value>Τα αρχεία του Navpaky μετακινήθηκαν ή διαγράφηκαν</value>
+  </data>
+  <data name="MovedNotice" xml:space="preserve">
+    <value>Το Navpaky συνεχίζει να λειτουργεί μέχρι να το κλείσετε ή να επανεκκινήσετε τον υπολογιστή, αλλά δεν θα ξεκινήσει ξανά. Για να συνεχίσετε να το χρησιμοποιείτε, εγκαταστήστε ξανά το Navpaky.</value>
+  </data>
+  <data name="MovedClose" xml:space="preserve">
+    <value>Κλείσιμο</value>
+  </data>
+  <data name="CrashReportsEnabled" xml:space="preserve">
+    <value>Αποστολή αναφορών για σφάλματα και παγώματα</value>
+  </data>
+  <data name="UsageDigestEnabled" xml:space="preserve">
+    <value>Αποστολή ημερήσιων μετρήσεων χρήσης</value>
+  </data>
+  <data name="TelemetryNote" xml:space="preserve">
+    <value>Οι αναφορές περιέχουν τύπους σφαλμάτων, μετρήσεις, εκδόσεις και ενεργές ή ανενεργές ρυθμίσεις. Δεν περιέχουν ποτέ όσα πληκτρολογείτε, τίτλους παραθύρων, το όνομα χρήστη σας ή διαδρομές αρχείων. Η απενεργοποίηση ενός διακόπτη διαγράφει όσα δεν έχουν σταλεί ακόμη.</value>
+  </data>
+  <data name="ShowWhatWasSent" xml:space="preserve">
+    <value>Εμφάνιση όσων έχουν σταλεί</value>
+  </data>
+  <data name="NothingSentYet" xml:space="preserve">
+    <value>Δεν έχει σταλεί τίποτα ακόμη.</value>
+  </data>
+  <data name="SignUpTitle" xml:space="preserve">
+    <value>Μείνετε σε επαφή</value>
+  </data>
+  <data name="SignUpEmail" xml:space="preserve">
+    <value>Διεύθυνση email</value>
+  </data>
+  <data name="SignUpNewVersions" xml:space="preserve">
+    <value>Να ενημερώνομαι για νέες εκδόσεις</value>
+  </data>
+  <data name="SignUpReportedProblems" xml:space="preserve">
+    <value>Να ενημερώνομαι για προβλήματα που ανέφερα</value>
+  </data>
+  <data name="SignUpSubmit" xml:space="preserve">
+    <value>Εγγραφή</value>
+  </data>
+  <data name="SignUpInvalid" xml:space="preserve">
+    <value>Εισαγάγετε μια διεύθυνση email και επιλέξτε τουλάχιστον ένα πεδίο.</value>
+  </data>
+  <data name="SignUpSending" xml:space="preserve">
+    <value>Αποστολή…</value>
+  </data>
+  <data name="SignUpSent" xml:space="preserve">
+    <value>Ευχαριστούμε! Το Navpaky δεν κρατά τη διεύθυνσή σας σε αυτόν τον υπολογιστή.</value>
+  </data>
+  <data name="SignUpFailed" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η αποστολή. Ελέγξτε τη σύνδεση και δοκιμάστε ξανά.</value>
+  </data>
+  <data name="UiLanguageChoice" xml:space="preserve">
+    <value>Γλώσσα περιβάλλοντος</value>
+  </data>
+  <data name="UiLanguageSystem" xml:space="preserve">
+    <value>Ίδια με των Windows</value>
+  </data>
+  <data name="SoundBandura" xml:space="preserve">
+    <value>Μπαντούρα</value>
+  </data>
+  <data name="SoundWoodenSpoons" xml:space="preserve">
+    <value>Ξύλινα κουτάλια</value>
+  </data>
+  <data name="SoundDrop" xml:space="preserve">
+    <value>Σταγόνα</value>
+  </data>
+  <data name="SoundGlass" xml:space="preserve">
+    <value>Γυαλί</value>
+  </data>
+  <data name="SoundCymbals" xml:space="preserve">
+    <value>Τσίμπαλο</value>
+  </data>
+  <data name="SoundSopilka" xml:space="preserve">
+    <value>Σοπίλκα</value>
+  </data>
+  <data name="SoundJawHarp" xml:space="preserve">
+    <value>Στοματική άρπα</value>
+  </data>
+  <data name="SoundFrameDrum" xml:space="preserve">
+    <value>Ντέφι</value>
+  </data>
+  <data name="CursorIndicatorStyleChoice" xml:space="preserve">
+    <value>Στιλ ένδειξης</value>
+  </data>
+  <data name="IndicatorStylePill" xml:space="preserve">
+    <value>Χάπι</value>
+  </data>
+  <data name="IndicatorStyleTag" xml:space="preserve">
+    <value>Ετικέτα</value>
+  </data>
+  <data name="IndicatorStyleUnderline" xml:space="preserve">
+    <value>Υπογράμμιση</value>
+  </data>
+  <data name="WelcomeBack" xml:space="preserve">
+    <value>Πίσω</value>
+  </data>
+  <data name="WelcomeNext" xml:space="preserve">
+    <value>Επόμενο</value>
+  </data>
+  <data name="WelcomeStep" xml:space="preserve">
+    <value>Βήμα {0} από {1}</value>
+  </data>
+  <data name="MenuWelcome" xml:space="preserve">
+    <value>Πρώτα βήματα</value>
+  </data>
+  <data name="SplashGreeting" xml:space="preserve">
+    <value>Γεια σας</value>
+  </data>
+  <data name="QuickCurrentAppTitle" xml:space="preserve">
+    <value>Τρέχουσα εφαρμογή</value>
+  </data>
+  <data name="QuickPause15" xml:space="preserve">
+    <value>15 λεπ.</value>
+  </data>
+  <data name="QuickPause30" xml:space="preserve">
+    <value>30 λεπ.</value>
+  </data>
+  <data name="QuickPause60" xml:space="preserve">
+    <value>1 ώρα</value>
+  </data>
+  <data name="QuickPause180" xml:space="preserve">
+    <value>3 ώρες</value>
+  </data>
+  <data name="QuickCorrectedToday" xml:space="preserve">
+    <value>διορθώσεις σήμερα</value>
+  </data>
+  <data name="QuickUndoneToday" xml:space="preserve">
+    <value>αναιρέσεις</value>
+  </data>
+  <data name="QuickKept" xml:space="preserve">
+    <value>σωστές</value>
+  </data>
+  <data name="QuickHotkeyHint" xml:space="preserve">
+    <value>{0}: διόρθωση της τελευταίας λέξης</value>
+  </data>
+  <data name="QuickSwitchLayout" xml:space="preserve">
+    <value>Αλλαγή διάταξης</value>
+  </data>
+  <data name="QuickPanelTitle" xml:space="preserve">
+    <value>Γρήγορος πίνακας του Navpaky</value>
+  </data>
+  <data name="SoundNavpaky" xml:space="preserve">
+    <value>Navpaky</value>
+  </data>
+  <data name="WelcomeHeading" xml:space="preserve">
+    <value>Καλώς ορίσατε στο Navpaky</value>
+  </data>
+  <data name="WelcomeTagline" xml:space="preserve">
+    <value>Εσείς γράφετε, εμείς διορθώνουμε.</value>
+  </data>
+  <data name="WelcomeWhatTitle" xml:space="preserve">
+    <value>Τι κάνει το Navpaky</value>
+  </data>
+  <data name="WelcomeWhatText" xml:space="preserve">
+    <value>Γράψατε μια λέξη με λάθος διάταξη; Το Navpaky το καταλαβαίνει όταν πατάτε το πλήκτρο διαστήματος, διορθώνει τη λέξη και αλλάζει τη διάταξη.</value>
+  </data>
+  <data name="WelcomeUndoBefore" xml:space="preserve">
+    <value>Δεν ήταν αυτό; Πατήστε αμέσως</value>
+  </data>
+  <data name="WelcomeUndoAfter" xml:space="preserve">
+    <value>και η λέξη επιστρέφει.</value>
+  </data>
+  <data name="WelcomePrivacyField" xml:space="preserve">
+    <value>Όσα γράφετε εδώ δεν στέλνονται πουθενά.</value>
+  </data>
+  <data name="QuickStateOn" xml:space="preserve">
+    <value>Σε λειτουργία</value>
+  </data>
+  <data name="QuickStateOff" xml:space="preserve">
+    <value>Ανενεργό</value>
+  </data>
+  <data name="QuickAutoCorrection" xml:space="preserve">
+    <value>Αυτόματη διόρθωση</value>
+  </data>
+  <data name="QuickSound" xml:space="preserve">
+    <value>Ήχος αλλαγής</value>
+  </data>
+  <data name="QuickIndicator" xml:space="preserve">
+    <value>Ένδειξη στον δρομέα</value>
+  </data>
+  <data name="QuickCaptionApp" xml:space="preserve">
+    <value>ΤΡΕΧΟΥΣΑ ΕΦΑΡΜΟΓΗ</value>
+  </data>
+  <data name="QuickCaptionSensitivity" xml:space="preserve">
+    <value>ΕΥΑΙΣΘΗΣΙΑ</value>
+  </data>
+  <data name="QuickCaptionPause" xml:space="preserve">
+    <value>ΠΑΥΣΗ</value>
+  </data>
+  <data name="QuickSettings" xml:space="preserve">
+    <value>Ρυθμίσεις…</value>
+  </data>
+  <data name="WelcomeHotkeyHint" xml:space="preserve">
+    <value>Διόρθωση της τελευταίας λέξης με το χέρι</value>
+  </data>
+  <data name="HotkeyCustomShort" xml:space="preserve">
+    <value>Άλλο…</value>
+  </data>
+  <data name="HotkeyTwice" xml:space="preserve">
+    <value>×2</value>
+  </data>
+  <data name="DuplicateTitle" xml:space="preserve">
+    <value>Το Navpaky είναι εγκατεστημένο δύο φορές</value>
+  </data>
+  <data name="DuplicateOffer" xml:space="preserve">
+    <value>Αυτός ο υπολογιστής έχει ένα αντίγραφο του Navpaky για όλους τους χρήστες και ένα άλλο μόνο για εσάς. Χρειάζεστε μόνο ένα. Να καταργηθεί το αντίγραφο που είναι εγκατεστημένο μόνο για εσάς; Το Navpaky θα εκτελείται τότε από το αντίγραφο για όλους τους χρήστες. Οι ρυθμίσεις σας, οι λίστες λέξεων, τα στατιστικά και η επιλογή εκκίνησης κατά τη σύνδεση θα μείνουν ίδια. Για να ενημερώσετε το αντίγραφο για όλους τους χρήστες, θα πρέπει να εκτελέσετε τον οδηγό εγκατάστασης και να έχετε την έγκριση ενός διαχειριστή.</value>
+  </data>
+  <data name="DuplicateRemove" xml:space="preserve">
+    <value>Κατάργηση του δικού μου αντιγράφου</value>
+  </data>
+  <data name="DuplicateRemoved" xml:space="preserve">
+    <value>Το αντίγραφο που ήταν εγκατεστημένο μόνο για εσάς καταργήθηκε. Οι ρυθμίσεις και τα δεδομένα σας διατηρήθηκαν.</value>
+  </data>
+  <data name="DuplicateChanged" xml:space="preserve">
+    <value>Το Navpaky δεν μπόρεσε να ξεκινήσει την κατάργηση. Τα εγκατεστημένα αντίγραφα ίσως άλλαξαν. Δεν καταργήθηκε τίποτα.</value>
+  </data>
+  <data name="DuplicateNotStarted" xml:space="preserve">
+    <value>Το Navpaky δεν μπόρεσε να ξεκινήσει το αντίγραφο για όλους τους χρήστες. Δεν καταργήθηκε τίποτα και το Navpaky εκτελείται ακόμη.</value>
+  </data>
+  <data name="DuplicateNotSwitched" xml:space="preserve">
+    <value>Το Navpaky δεν μπόρεσε να περάσει στο αντίγραφο για όλους τους χρήστες. Δεν καταργήθηκε τίποτα. Αν το Navpaky δεν εκτελείται, ξεκινήστε το από το μενού «Έναρξη».</value>
+  </data>
+  <data name="DuplicateStillRunning" xml:space="preserve">
+    <value>Το αντίγραφο που είναι εγκατεστημένο μόνο για εσάς εκτελείται ακόμη, επομένως δεν καταργήθηκε τίποτα. Κλείστε αυτό το αντίγραφο. Το Navpaky μπορεί να προτείνει ξανά την κατάργησή του μετά την επόμενη εκκίνησή του.</value>
+  </data>
+  <data name="DuplicateNotRemoved" xml:space="preserve">
+    <value>Το αντίγραφο που είναι εγκατεστημένο μόνο για εσάς δεν ήταν δυνατό να καταργηθεί και παραμένει εγκατεστημένο. Το Navpaky μπορεί να προτείνει ξανά την κατάργησή του μετά την επόμενη εκκίνησή του.</value>
+  </data>
+  <data name="DuplicateUnconfirmed" xml:space="preserve">
+    <value>Το Navpaky δεν μπόρεσε να επιβεβαιώσει ότι το αντίγραφο που είναι εγκατεστημένο μόνο για εσάς καταργήθηκε. Ίσως έμειναν ορισμένα αρχεία του ή η κατάργηση συνεχίζεται ακόμη. Συνεχίστε να χρησιμοποιείτε το αντίγραφο για όλους τους χρήστες. Αυτή η κατάργηση δεν διαγράφει τις ρυθμίσεις ή τα δεδομένα σας.</value>
+  </data>
+  <data name="DuplicateOlder" xml:space="preserve">
+    <value>Αυτός ο υπολογιστής έχει ένα αντίγραφο του Navpaky για όλους τους χρήστες και ένα άλλο μόνο για εσάς. Το αντίγραφο για όλους τους χρήστες είναι παλαιότερο, επομένως το Navpaky δεν μπορεί ακόμη να προτείνει την κατάργηση του δικού σας. Για να το ενημερώσετε, κατεβάστε τη νέα έκδοση, εκτελέστε τον οδηγό εγκατάστασης και επιλέξτε «Για όλους τους χρήστες». Αν προτείνει «Χρήση των προηγούμενων ρυθμίσεων», επιλέξτε το. Θα χρειαστείτε την έγκριση ενός διαχειριστή. Μετά την ενημέρωση και την επόμενη εκκίνηση, το Navpaky μπορεί να προτείνει την κατάργηση του αντιγράφου σας.</value>
+  </data>
+  <data name="DuplicateGetNew" xml:space="preserve">
+    <value>Λήψη της νέας έκδοσης</value>
+  </data>
+  <data name="PortableLocationTitle" xml:space="preserve">
+    <value>Πού να κρατά το Navpaky τα δεδομένα σας;</value>
+  </data>
+  <data name="PortableLocationIntro" xml:space="preserve">
+    <value>Εκτελείτε το Navpaky σε φορητή λειτουργία. Επιλέξτε πού θα αποθηκεύονται οι ρυθμίσεις, οι λίστες λέξεων και τα στατιστικά σας:</value>
+  </data>
+  <data name="PortableLocationProfile" xml:space="preserve">
+    <value>Στο προφίλ μου</value>
+  </data>
+  <data name="PortableLocationProfileHint" xml:space="preserve">
+    <value>Αποθηκεύει τα δεδομένα στο προφίλ χρήστη αυτού του υπολογιστή, όπως ένα εγκατεστημένο Navpaky.</value>
+  </data>
+  <data name="PortableLocationBeside" xml:space="preserve">
+    <value>Δίπλα στο Navpaky</value>
+  </data>
+  <data name="PortableLocationBesideHint" xml:space="preserve">
+    <value>Αποθηκεύει τα δεδομένα σε φάκελο δίπλα στο Navpaky, ώστε οι ρυθμίσεις σας να ταξιδεύουν μαζί του.</value>
+  </data>
+  <data name="PortableLocationContinue" xml:space="preserve">
+    <value>Συνέχεια</value>
+  </data>
+  <data name="PortableReadOnlyTitle" xml:space="preserve">
+    <value>Ο φορητός φάκελος είναι μόνο για ανάγνωση</value>
+  </data>
+  <data name="PortableReadOnlyNotice" xml:space="preserve">
+    <value>Το Navpaky δεν μπορεί να γράψει στον φορητό του φάκελο, επομένως οι ρυθμίσεις και τα δεδομένα σας αποθηκεύονται στο προφίλ χρήστη σας στα Windows. Οι ενημερώσεις είναι απενεργοποιημένες όσο εκτελείται από φάκελο μόνο για ανάγνωση.</value>
+  </data>
+  <data name="PortableDataReadOnlyTitle" xml:space="preserve">
+    <value>Ο φάκελος δεδομένων είναι μόνο για ανάγνωση</value>
+  </data>
+  <data name="PortableDataReadOnlyNotice" xml:space="preserve">
+    <value>Το Navpaky δεν μπορεί να γράψει στον φάκελο δεδομένων δίπλα του, επομένως οι ρυθμίσεις και τα δεδομένα σας αποθηκεύονται στο προφίλ χρήστη σας στα Windows.</value>
+  </data>
+  <data name="PortableUpdatesDisabledHint" xml:space="preserve">
+    <value>Οι ενημερώσεις δεν είναι διαθέσιμες, επειδή δεν είναι δυνατή η εγγραφή στον φορητό φάκελο.</value>
+  </data>
+  <data name="PortableDataTitle" xml:space="preserve">
+    <value>Φορητά δεδομένα</value>
+  </data>
+  <data name="PortableRemoveData" xml:space="preserve">
+    <value>Κατάργηση δεδομένων από αυτόν τον υπολογιστή</value>
+  </data>
+  <data name="PortableRemoveDataHintProfile" xml:space="preserve">
+    <value>Διαγράφει από αυτόν τον υπολογιστή τις ρυθμίσεις, τις λίστες λέξεων, τα στατιστικά, τα αρχεία καταγραφής σας και την καταχώριση εκκίνησης αυτού του αντιγράφου και μετά κλείνει. Ο φορητός φάκελος παραμένει.</value>
+  </data>
+  <data name="PortableRemoveDataHintBeside" xml:space="preserve">
+    <value>Διαγράφει τον φάκελο δεδομένων δίπλα στο Navpaky και την καταχώριση εκκίνησης αυτού του αντιγράφου και μετά κλείνει. Ο φορητός φάκελος και το ίδιο το Navpaky παραμένουν.</value>
+  </data>
+  <data name="PortableRemoveDataConfirm" xml:space="preserve">
+    <value>Να διαγραφούν οι ρυθμίσεις σας για το Navpaky, οι λίστες λέξεων, οι εξαιρεμένες εφαρμογές, τα στατιστικά, τα αρχεία καταγραφής και η καταχώριση εκκίνησης αυτού του αντιγράφου; Ο ίδιος ο φορητός φάκελος παραμένει και το Navpaky θα κλείσει.</value>
+  </data>
+  <data name="PortableRemoveDataConfirmProfile" xml:space="preserve">
+    <value>Να διαγραφούν οι ρυθμίσεις σας για το Navpaky, οι λίστες λέξεων, οι εξαιρεμένες εφαρμογές, τα στατιστικά, τα αρχεία καταγραφής και η καταχώριση εκκίνησης αυτού του αντιγράφου; Το Navpaky που είναι εγκατεστημένο σε αυτόν τον υπολογιστή κρατά τα δεδομένα του στο ίδιο σημείο, επομένως θα τα χάσει κι αυτό. Ο ίδιος ο φορητός φάκελος παραμένει και το Navpaky θα κλείσει.</value>
+  </data>
+  <data name="PortableRemoveDataConfirmButton" xml:space="preserve">
+    <value>Κατάργηση δεδομένων</value>
+  </data>
+  <data name="PortableRemoveDataNotDeleted" xml:space="preserve">
+    <value>Ορισμένα δεδομένα του Navpaky δεν ήταν δυνατό να διαγραφούν, επειδή τα χρησιμοποιεί άλλο πρόγραμμα. Διαγράψτε τα εσείς:
+{0}</value>
+  </data>
+  <data name="PortableRemoveDataStartupFailed" xml:space="preserve">
+    <value>Το Navpaky δεν μπόρεσε να καταργήσει την καταχώριση εκκίνησής του κατά τη σύνδεση στα Windows. Μπορείτε να την απενεργοποιήσετε στη Διαχείριση Εργασιών → Εφαρμογές εκκίνησης.</value>
+  </data>
+  <data name="PortableChoiceSaveFailed" xml:space="preserve">
+    <value>Το Navpaky δεν μπόρεσε να αποθηκεύσει την επιλογή σας για τη θέση των δεδομένων. Κλείστε όποιο πρόγραμμα κλειδώνει τον φορητό φάκελο και δοκιμάστε ξανά.</value>
+  </data>
+  <data name="StoreUpdatesHint" xml:space="preserve">
+    <value>Οι ενημερώσεις έρχονται από το Microsoft Store.</value>
+  </data>
+  <data name="SignInLockedByUserHint" xml:space="preserve">
+    <value>Απενεργοποιημένο στα Windows. Ενεργοποιήστε το στις Ρυθμίσεις των Windows, στην ενότητα Εφαρμογές &gt; Εκκίνηση.</value>
+  </data>
+  <data name="SignInLockedByPolicyHint" xml:space="preserve">
+    <value>Αυτήν τη ρύθμιση την ελέγχει ο διαχειριστής του υπολογιστή σας.</value>
+  </data>
+  <data name="StoreConflictTitle" xml:space="preserve">
+    <value>Δύο εγκατεστημένα αντίγραφα του Navpaky</value>
+  </data>
+  <data name="StoreConflictPerUser" xml:space="preserve">
+    <value>Το Navpaky από το πρόγραμμα εγκατάστασης είναι επίσης εγκατεστημένο για εσάς και δύο εγκατεστημένα αντίγραφα του Navpaky δεν μπορούν να εκτελούνται μαζί. Καταργήστε το αντίγραφο του προγράμματος εγκατάστασης: οι Ρυθμίσεις των Windows ανοίγουν στις «Εγκατεστημένες εφαρμογές», όπου καταργείτε την εγκατάσταση του «Navpaky».</value>
+  </data>
+  <data name="StoreConflictAllUsers" xml:space="preserve">
+    <value>Το Navpaky από το πρόγραμμα εγκατάστασης είναι επίσης εγκατεστημένο για όλους τους χρήστες αυτού του υπολογιστή και δύο εγκατεστημένα αντίγραφα του Navpaky δεν μπορούν να εκτελούνται μαζί. Καταργήστε το αντίγραφο του προγράμματος εγκατάστασης: οι Ρυθμίσεις των Windows ανοίγουν στις «Εγκατεστημένες εφαρμογές», όπου καταργείτε την εγκατάσταση του «Navpaky».</value>
+  </data>
+  <data name="StoreConflictAdmin" xml:space="preserve">
+    <value>Για την κατάργησή του χρειάζεται διαχειριστής.</value>
+  </data>
+  <data name="StoreConflictRemove" xml:space="preserve">
+    <value>Κατάργηση του άλλου αντιγράφου</value>
+  </data>
+  <data name="StoreConflictImport" xml:space="preserve">
+    <value>Μεταφορά των ρυθμίσεων, των λιστών λέξεων και των στατιστικών μου</value>
+  </data>
+  <data name="StoreImportSettingsNotBrought" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η ανάγνωση των ρυθμίσεών σας από το αντίγραφο του προγράμματος εγκατάστασης, επομένως το Navpaky κρατά τις δικές του.</value>
+  </data>
+  <data name="StoreImportWordsNotBrought" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η ανάγνωση των λιστών λέξεών σας από το αντίγραφο του προγράμματος εγκατάστασης, επομένως το Navpaky κρατά τις δικές του.</value>
+  </data>
+  <data name="StoreImportStatisticsNotBrought" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η ανάγνωση των στατιστικών σας από το αντίγραφο του προγράμματος εγκατάστασης, επομένως το Navpaky κρατά τα δικά του.</value>
+  </data>
+  <data name="StoreCopyNoticeText" xml:space="preserve">
+    <value>Έχετε επίσης το Navpaky από το Microsoft Store και δύο εγκατεστημένα αντίγραφα του Navpaky δεν μπορούν να εκτελούνται παράλληλα. Κρατήστε ένα: καταργήστε το άλλο στις Ρυθμίσεις των Windows, στην ενότητα Εφαρμογές &gt; Εγκατεστημένες εφαρμογές.</value>
+  </data>
+  <data name="StoreCopyNoticeOpen" xml:space="preserve">
+    <value>Άνοιγμα «Εγκατεστημένες εφαρμογές»</value>
+  </data>
+  <data name="TwoInstalledCopies" xml:space="preserve">
+    <value>Σε αυτόν τον υπολογιστή υπάρχουν δύο εγκατεστημένα αντίγραφα του Navpaky: ένα από το πρόγραμμα εγκατάστασης του Navpaky και ένα από το Microsoft Store. Αυτό που εκτελείται παραμένει ενεργό. Για να χρησιμοποιήσετε αυτό εδώ, κλείστε το Navpaky που εκτελείται και ξεκινήστε ξανά αυτό εδώ. Έπειτα καταργήστε το άλλο αντίγραφο στις Ρυθμίσεις των Windows, στην ενότητα Εφαρμογές &gt; Εγκατεστημένες εφαρμογές.</value>
+  </data>
+  <data name="StoreImportNotWritten" xml:space="preserve">
+    <value>Το Navpaky δεν μπόρεσε να αποθηκεύσει {0} από το αντίγραφο του προγράμματος εγκατάστασης, επομένως κρατήστε προς το παρόν αυτό το αντίγραφο. Το Navpaky θα προτείνει ξανά τη μεταφορά μετά την εκκίνησή του.</value>
+  </data>
+  <data name="SignInChangeFailed" xml:space="preserve">
+    <value>Το Navpaky δεν μπόρεσε να αλλάξει την εκκίνηση κατά τη σύνδεση στα Windows. Δοκιμάστε ξανά τον διακόπτη.</value>
+  </data>
+  <data name="StoreImportNotSaved" xml:space="preserve">
+    <value>Το Navpaky δεν μπόρεσε να αποθηκεύσει {0}, επομένως δεν μετέφερε ακόμη τίποτα. Κρατήστε προς το παρόν το αντίγραφο του προγράμματος εγκατάστασης· το Navpaky θα προτείνει ξανά τη μεταφορά στην επόμενη εκκίνησή του.</value>
+  </data>
+  <data name="StoreRestartFailed" xml:space="preserve">
+    <value>Το Navpaky δεν μπόρεσε να επανεκκινηθεί μόνο του. Ξεκινήστε το Navpaky από το μενού «Έναρξη».</value>
+  </data>
+</root>

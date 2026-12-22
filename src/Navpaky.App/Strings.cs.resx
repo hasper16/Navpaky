@@ -1,0 +1,860 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="TrayOn" xml:space="preserve">
+    <value>Navpaky je zapnuté</value>
+  </data>
+  <data name="TrayPausedMinutes_One" xml:space="preserve">
+    <value>Navpaky je pozastavené: zbývá {0} minuta</value>
+  </data>
+  <data name="TrayPausedMinutes_Few" xml:space="preserve">
+    <value>Navpaky je pozastavené: zbývají {0} minuty</value>
+  </data>
+  <data name="TrayPausedMinutes_Many" xml:space="preserve">
+    <value>Navpaky je pozastavené: zbývá {0} minuty</value>
+  </data>
+  <data name="TrayPausedMinutes_Other" xml:space="preserve">
+    <value>Navpaky je pozastavené: zbývá {0} minut</value>
+  </data>
+  <data name="TrayPausedUntilRestart" xml:space="preserve">
+    <value>Navpaky je pozastavené do svého restartování</value>
+  </data>
+  <data name="TrayOff" xml:space="preserve">
+    <value>Automatické opravy jsou vypnuté</value>
+  </data>
+  <data name="TraySelfPaused" xml:space="preserve">
+    <value>Navpaky se samo pozastavilo: dvakrát ztratilo spojení s klávesnicí. Další pokus za 10 minut.</value>
+  </data>
+  <data name="TurnOffIn" xml:space="preserve">
+    <value>Vypnout v aplikaci {0}</value>
+  </data>
+  <data name="TurnOnIn" xml:space="preserve">
+    <value>Zapnout v aplikaci {0}</value>
+  </data>
+  <data name="MenuAutoCorrection" xml:space="preserve">
+    <value>Automatické opravy</value>
+  </data>
+  <data name="MenuPause" xml:space="preserve">
+    <value>Pozastavit</value>
+  </data>
+  <data name="MenuPause15" xml:space="preserve">
+    <value>Na 15 minut</value>
+  </data>
+  <data name="MenuPause30" xml:space="preserve">
+    <value>Na 30 minut</value>
+  </data>
+  <data name="MenuPause60" xml:space="preserve">
+    <value>Na 1 hodinu</value>
+  </data>
+  <data name="MenuPause180" xml:space="preserve">
+    <value>Na 3 hodiny</value>
+  </data>
+  <data name="MenuPauseUntilRestart" xml:space="preserve">
+    <value>Do restartování Navpaky</value>
+  </data>
+  <data name="MenuResume" xml:space="preserve">
+    <value>Pokračovat</value>
+  </data>
+  <data name="MenuSettings" xml:space="preserve">
+    <value>Nastavení</value>
+  </data>
+  <data name="MenuStatistics" xml:space="preserve">
+    <value>Statistika</value>
+  </data>
+  <data name="MenuCheckForUpdates" xml:space="preserve">
+    <value>Vyhledat aktualizace</value>
+  </data>
+  <data name="MenuCheckingForUpdates" xml:space="preserve">
+    <value>Vyhledávání aktualizací…</value>
+  </data>
+  <data name="MenuUpToDate" xml:space="preserve">
+    <value>Máte nejnovější verzi Navpaky</value>
+  </data>
+  <data name="MenuGetNewVersion" xml:space="preserve">
+    <value>Získat novou verzi</value>
+  </data>
+  <data name="MenuRestartToUpdate" xml:space="preserve">
+    <value>Restartovat a aktualizovat</value>
+  </data>
+  <data name="MenuUpdateCheckFailed" xml:space="preserve">
+    <value>Aktualizace se nepodařilo vyhledat</value>
+  </data>
+  <data name="MenuAbout" xml:space="preserve">
+    <value>O aplikaci Navpaky</value>
+  </data>
+  <data name="MenuQuit" xml:space="preserve">
+    <value>Ukončit</value>
+  </data>
+  <data name="HotkeyConflictWindows" xml:space="preserve">
+    <value>{0} přepíná ve Windows rozložení klávesnice. Jako klávesovou zkratku ji převezme Navpaky. Můžete ji přesto použít, nebo vybrat jinou.</value>
+  </data>
+  <data name="HotkeyConflictTaken" xml:space="preserve">
+    <value>{0} už používá jiná aplikace. Můžete ji přesto použít, nebo vybrat jinou.</value>
+  </data>
+  <data name="HotkeyDoubleShift" xml:space="preserve">
+    <value>Dvakrát Shift</value>
+  </data>
+  <data name="HotkeyDoubleCtrl" xml:space="preserve">
+    <value>Dvakrát Ctrl</value>
+  </data>
+  <data name="HotkeyDoubleAlt" xml:space="preserve">
+    <value>Dvakrát Alt</value>
+  </data>
+  <data name="KeyCtrl" xml:space="preserve">
+    <value>Ctrl</value>
+  </data>
+  <data name="KeyShift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="KeyAlt" xml:space="preserve">
+    <value>Alt</value>
+  </data>
+  <data name="KeyWin" xml:space="preserve">
+    <value>Win</value>
+  </data>
+  <data name="KeySpace" xml:space="preserve">
+    <value>Mezerník</value>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Nastavení Navpaky</value>
+  </data>
+  <data name="PageGeneral" xml:space="preserve">
+    <value>Obecné</value>
+  </data>
+  <data name="PageCorrection" xml:space="preserve">
+    <value>Opravy</value>
+  </data>
+  <data name="PageHotkey" xml:space="preserve">
+    <value>Klávesová zkratka</value>
+  </data>
+  <data name="PageAppsAndWords" xml:space="preserve">
+    <value>Aplikace a slova</value>
+  </data>
+  <data name="PageDiagnostics" xml:space="preserve">
+    <value>Diagnostika a soukromí</value>
+  </data>
+  <data name="PageAbout" xml:space="preserve">
+    <value>O aplikaci</value>
+  </data>
+  <data name="AutoCheckForUpdates" xml:space="preserve">
+    <value>Automaticky vyhledávat aktualizace</value>
+  </data>
+  <data name="LaunchAtSignIn" xml:space="preserve">
+    <value>Spouštět Navpaky po přihlášení do Windows</value>
+  </data>
+  <data name="ShowCursorIndicator" xml:space="preserve">
+    <value>Zobrazovat nový jazyk vedle kurzoru</value>
+  </data>
+  <data name="ShowCursorIndicatorHint" xml:space="preserve">
+    <value>Když Navpaky přepne rozložení, na okamžik se objeví malá klávesa.</value>
+  </data>
+  <data name="PlaySwitchSound" xml:space="preserve">
+    <value>Přehrát po opravě zvuk</value>
+  </data>
+  <data name="SwitchSoundChoice" xml:space="preserve">
+    <value>Zvuk</value>
+  </data>
+  <data name="SoundKeyClick" xml:space="preserve">
+    <value>Cvaknutí klávesy</value>
+  </data>
+  <data name="SoundSoftTick" xml:space="preserve">
+    <value>Tiché tiknutí</value>
+  </data>
+  <data name="SoundChime" xml:space="preserve">
+    <value>Zvonkohra</value>
+  </data>
+  <data name="PreviewSound" xml:space="preserve">
+    <value>Přehrát</value>
+  </data>
+  <data name="AutoCorrection" xml:space="preserve">
+    <value>Automaticky opravovat slova napsaná v nesprávném rozložení</value>
+  </data>
+  <data name="Sensitivity" xml:space="preserve">
+    <value>Citlivost</value>
+  </data>
+  <data name="SensitivityBalanced" xml:space="preserve">
+    <value>Vyvážená</value>
+  </data>
+  <data name="SensitivityBalancedHint" xml:space="preserve">
+    <value>Opravuje slova, která jsou zjevně napsaná v nesprávném rozložení.</value>
+  </data>
+  <data name="SensitivityCautious" xml:space="preserve">
+    <value>Opatrná</value>
+  </data>
+  <data name="SensitivityCautiousHint" xml:space="preserve">
+    <value>Opravuje, jen když si je velmi jisté: méně překvapení, více přehlédnutí.</value>
+  </data>
+  <data name="SensitivityAggressive" xml:space="preserve">
+    <value>Odvážná</value>
+  </data>
+  <data name="SensitivityAggressiveHint" xml:space="preserve">
+    <value>Opravuje více slov, i krátká; může opravit něco omylem.</value>
+  </data>
+  <data name="CorrectWhenIPress" xml:space="preserve">
+    <value>Opravovat, když stisknu</value>
+  </data>
+  <data name="TriggerSpace" xml:space="preserve">
+    <value>Mezerník</value>
+  </data>
+  <data name="TriggerEnter" xml:space="preserve">
+    <value>Enter</value>
+  </data>
+  <data name="TriggerTab" xml:space="preserve">
+    <value>Tab</value>
+  </data>
+  <data name="SkipAfterManualSwitch" xml:space="preserve">
+    <value>Vynechat slovo, které začnu psát hned po vlastním přepnutí rozložení</value>
+  </data>
+  <data name="SkipAfterManualSwitchHint" xml:space="preserve">
+    <value>Navpaky nechá další slovo být, pokud ho začnete psát do 2 sekund po vlastním přepnutí rozložení.</value>
+  </data>
+  <data name="VerifiedReplacement" xml:space="preserve">
+    <value>Před nahrazením zkontrolovat text</value>
+  </data>
+  <data name="VerifiedReplacementHint" xml:space="preserve">
+    <value>Navpaky si slovo nejprve znovu přečte, pokud to aplikace dovolí.</value>
+  </data>
+  <data name="HotkeyIntro" xml:space="preserve">
+    <value>Klávesovou zkratkou opravíte poslední slovo nebo vybraný text, případně přepnete rozložení.</value>
+  </data>
+  <data name="HotkeyCustom" xml:space="preserve">
+    <value>Vlastní kombinace</value>
+  </data>
+  <data name="HotkeyRecord" xml:space="preserve">
+    <value>Zaznamenat</value>
+  </data>
+  <data name="HotkeyRecording" xml:space="preserve">
+    <value>Stiskněte kombinaci…</value>
+  </data>
+  <data name="HotkeyUseAnyway" xml:space="preserve">
+    <value>Přesto použít</value>
+  </data>
+  <data name="HotkeyPickAnother" xml:space="preserve">
+    <value>Vybrat jinou</value>
+  </data>
+  <data name="ExcludedApps" xml:space="preserve">
+    <value>Aplikace, ve kterých zůstává Navpaky vypnuté</value>
+  </data>
+  <data name="AddRunningApp" xml:space="preserve">
+    <value>Přidat spuštěnou aplikaci</value>
+  </data>
+  <data name="BrowseForApp" xml:space="preserve">
+    <value>Vybrat program…</value>
+  </data>
+  <data name="ProgramFilter" xml:space="preserve">
+    <value>Programy</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Odebrat</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Přidat</value>
+  </data>
+  <data name="ProtectedWords" xml:space="preserve">
+    <value>Slova, která Navpaky nikdy neopravuje</value>
+  </data>
+  <data name="LearnedWords" xml:space="preserve">
+    <value>Slova, která se Navpaky naučilo</value>
+  </data>
+  <data name="NewWord" xml:space="preserve">
+    <value>Nové slovo</value>
+  </data>
+  <data name="WordLanguage" xml:space="preserve">
+    <value>Jazyk</value>
+  </data>
+  <data name="LanguageEnglish" xml:space="preserve">
+    <value>Angličtina</value>
+  </data>
+  <data name="LanguageRussian" xml:space="preserve">
+    <value>Ruština</value>
+  </data>
+  <data name="LanguageUkrainian" xml:space="preserve">
+    <value>Ukrajinština</value>
+  </data>
+  <data name="KeyboardWatchdog" xml:space="preserve">
+    <value>Znovu se připojit ke klávesnici, když Windows přestanou předávat stisky kláves</value>
+  </data>
+  <data name="RestartAfterFreeze" xml:space="preserve">
+    <value>Restartovat Navpaky, když dvakrát přestane reagovat</value>
+  </data>
+  <data name="PrivacyNote" xml:space="preserve">
+    <value>To, co píšete, zůstává v paměti Navpaky a nikdy se nikam neodesílá. Navpaky ukládá do tohoto počítače svá nastavení, vaše seznamy slov, počty a protokol problémů s klávesnicí. Napsaná slova ukládá jen do protokolu analýzy slov, a to pouze pokud ho zapnete.</value>
+  </data>
+  <data name="AboutTagline" xml:space="preserve">
+    <value>Opravuje slova napsaná v nesprávném rozložení klávesnice.</value>
+  </data>
+  <data name="AboutVersion" xml:space="preserve">
+    <value>Verze {0}</value>
+  </data>
+  <data name="RemoveItem" xml:space="preserve">
+    <value>Odebrat {0}</value>
+  </data>
+  <data name="WindowMinimize" xml:space="preserve">
+    <value>Minimalizovat</value>
+  </data>
+  <data name="WindowMaximize" xml:space="preserve">
+    <value>Maximalizovat</value>
+  </data>
+  <data name="WindowClose" xml:space="preserve">
+    <value>Zavřít</value>
+  </data>
+  <data name="StatWordsAnalysed" xml:space="preserve">
+    <value>Analyzovaná slova</value>
+  </data>
+  <data name="StatCorrections" xml:space="preserve">
+    <value>Opravy</value>
+  </data>
+  <data name="StatAutoCorrections" xml:space="preserve">
+    <value>Automatické opravy</value>
+  </data>
+  <data name="StatManualCorrections" xml:space="preserve">
+    <value>Ruční opravy</value>
+  </data>
+  <data name="StatUndos" xml:space="preserve">
+    <value>Vrácení zpět</value>
+  </data>
+  <data name="StatUndoShare" xml:space="preserve">
+    <value>Podíl vrácených oprav</value>
+  </data>
+  <data name="StatCorrectDecisions" xml:space="preserve">
+    <value>Opravená slova</value>
+  </data>
+  <data name="StatDeferDecisions" xml:space="preserve">
+    <value>Slova, která čekala na další slovo</value>
+  </data>
+  <data name="StatKeepDecisions" xml:space="preserve">
+    <value>Slova ponechaná beze změny</value>
+  </data>
+  <data name="StatProtectedWordDecisions" xml:space="preserve">
+    <value>Chráněná slova ponechaná beze změny</value>
+  </data>
+  <data name="StatMinDuration" xml:space="preserve">
+    <value>Nejrychlejší oprava</value>
+  </data>
+  <data name="StatMedianDuration" xml:space="preserve">
+    <value>Typická oprava (medián)</value>
+  </data>
+  <data name="StatMaxDuration" xml:space="preserve">
+    <value>Nejpomalejší oprava</value>
+  </data>
+  <data name="StatAverageDuration" xml:space="preserve">
+    <value>Průměrná oprava</value>
+  </data>
+  <data name="StatMilliseconds" xml:space="preserve">
+    <value>{0} ms</value>
+  </data>
+  <data name="StatToday" xml:space="preserve">
+    <value>Dnes</value>
+  </data>
+  <data name="StatMonth" xml:space="preserve">
+    <value>Posledních 30 dní</value>
+  </data>
+  <data name="StatisticsTitle" xml:space="preserve">
+    <value>Statistika Navpaky</value>
+  </data>
+  <data name="StatisticsNote" xml:space="preserve">
+    <value>Jen počty: Navpaky nikdy neukládá slova, která za těmito čísly stojí.</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Obnovit</value>
+  </data>
+  <data name="StatisticsEnabled" xml:space="preserve">
+    <value>Vést statistiku (jen počty, nikdy slova)</value>
+  </data>
+  <data name="AnalysisLogEnabled" xml:space="preserve">
+    <value>Vést protokol analýzy slov pro řešení potíží</value>
+  </data>
+  <data name="AnalysisLogNote" xml:space="preserve">
+    <value>Protokol zaznamenává slova, která píšete, a to, jak je Navpaky vyhodnotilo. Zůstává v tomto počítači, otevřít ho může jen váš účet Windows a uchovává 7 dní. Vypnutím se odstraní.</value>
+  </data>
+  <data name="OpenStatistics" xml:space="preserve">
+    <value>Zobrazit statistiku</value>
+  </data>
+  <data name="OpenExport" xml:space="preserve">
+    <value>Exportovat diagnostiku…</value>
+  </data>
+  <data name="ExportTitle" xml:space="preserve">
+    <value>Export diagnostiky</value>
+  </data>
+  <data name="ExportNote" xml:space="preserve">
+    <value>Přesně tento text se uloží nebo zkopíruje. Neobsahuje žádná napsaná slova, pokud nepřidáte protokol analýzy slov.</value>
+  </data>
+  <data name="ExportIncludeLog" xml:space="preserve">
+    <value>Přidat protokol analýzy slov (obsahuje slova, která jste napsali)</value>
+  </data>
+  <data name="ExportSave" xml:space="preserve">
+    <value>Uložit do souboru…</value>
+  </data>
+  <data name="ExportCopy" xml:space="preserve">
+    <value>Kopírovat</value>
+  </data>
+  <data name="ExportSaved" xml:space="preserve">
+    <value>Uloženo.</value>
+  </data>
+  <data name="ExportCopied" xml:space="preserve">
+    <value>Zkopírováno do schránky.</value>
+  </data>
+  <data name="ExportCopyFailed" xml:space="preserve">
+    <value>Kopírování se nezdařilo: schránku používá jiná aplikace. Zkuste to znovu.</value>
+  </data>
+  <data name="ExportFailed" xml:space="preserve">
+    <value>Soubor se nepodařilo uložit.</value>
+  </data>
+  <data name="UninstallTitle" xml:space="preserve">
+    <value>Odinstalace Navpaky</value>
+  </data>
+  <data name="UninstallDeleteData" xml:space="preserve">
+    <value>Odstranit také vaše nastavení Navpaky, seznamy slov, statistiku a protokoly? Pokud je chcete zachovat pro pozdější instalaci, zvolte „Ne“.</value>
+  </data>
+  <data name="UninstallDataNotDeleted" xml:space="preserve">
+    <value>Některá data Navpaky se nepodařilo odstranit, protože je používá jiný program. Odstraňte je sami:
+{0}</value>
+  </data>
+  <data name="AlreadyRunning" xml:space="preserve">
+    <value>Navpaky už běží. Chcete-li ho spustit s těmito možnostmi, nejprve ho ukončete z oznamovací oblasti.</value>
+  </data>
+  <data name="UninstallStillRunning" xml:space="preserve">
+    <value>Navpaky stále běží a nepodařilo se ho zavřít. Nic nebylo odebráno.</value>
+  </data>
+  <data name="UninstallNotStarted" xml:space="preserve">
+    <value>Odinstalaci se nepodařilo spustit. Nic nebylo odebráno.</value>
+  </data>
+  <data name="UninstallDataKept" xml:space="preserve">
+    <value>Navpaky bylo znovu nainstalováno, proto zůstala jeho nastavení a seznamy slov zachovány.</value>
+  </data>
+  <data name="WelcomeTitle" xml:space="preserve">
+    <value>Vítejte v Navpaky</value>
+  </data>
+  <data name="WelcomeTryItTitle" xml:space="preserve">
+    <value>Vyzkoušejte si to</value>
+  </data>
+  <data name="WelcomeTryIt" xml:space="preserve">
+    <value>Napište slovo v nesprávném rozložení a stiskněte mezerník. Se zapnutým rozložením English (US) napište například ghbdtn místo ruského „привет“. Vaše jazyky: {0}.</value>
+  </data>
+  <data name="WelcomeTryItField" xml:space="preserve">
+    <value>Pole na vyzkoušení</value>
+  </data>
+  <data name="WelcomeTryItWorked" xml:space="preserve">
+    <value>Funguje to: Navpaky opravilo slovo a přepnulo rozložení.</value>
+  </data>
+  <data name="WelcomeOneLayout" xml:space="preserve">
+    <value>Navpaky potřebuje alespoň dvě rozložení klávesnice v různých jazycích. Další přidejte v nastavení jazyka ve Windows.</value>
+  </data>
+  <data name="WelcomeLanguageSettings" xml:space="preserve">
+    <value>Otevřít nastavení jazyka</value>
+  </data>
+  <data name="WelcomeChoicesTitle" xml:space="preserve">
+    <value>Vaše volby</value>
+  </data>
+  <data name="WelcomeTrayTitle" xml:space="preserve">
+    <value>Připněte ikonu do oznamovací oblasti</value>
+  </data>
+  <data name="WelcomeTelemetry" xml:space="preserve">
+    <value>Odesílat anonymní počty použití a hlášení o pádech</value>
+  </data>
+  <data name="WelcomeTelemetryHint" xml:space="preserve">
+    <value>Počty, typy chyb a verze. Nikdy to, co píšete, názvy oken, vaše jméno ani cesty k souborům.</value>
+  </data>
+  <data name="WelcomeShortcut" xml:space="preserve">
+    <value>Vytvořit zástupce na ploše</value>
+  </data>
+  <data name="WelcomeShortcutHint" xml:space="preserve">
+    <value>Navpaky najdete vždy v nabídce Start a v oznamovací oblasti.</value>
+  </data>
+  <data name="WelcomeTrayTip" xml:space="preserve">
+    <value>Windows ji mohou skrýt pod „^“. Přetáhněte ikonu na hlavní panel.</value>
+  </data>
+  <data name="WelcomeDone" xml:space="preserve">
+    <value>Hotovo</value>
+  </data>
+  <data name="CorrectionTipTitle" xml:space="preserve">
+    <value>Navpaky opravilo slovo</value>
+  </data>
+  <data name="CorrectionTip" xml:space="preserve">
+    <value>Stisknutím Ctrl+Z opravu vrátíte.</value>
+  </data>
+  <data name="LocationTitle" xml:space="preserve">
+    <value>Navpaky není nainstalované</value>
+  </data>
+  <data name="LocationWarning" xml:space="preserve">
+    <value>Navpaky běží z dočasné složky, souboru ZIP nebo složky Stažené soubory. Až bude tato kopie odebrána, přestane fungovat. Nainstalujte Navpaky, aby fungovalo dál a zůstalo aktuální.</value>
+  </data>
+  <data name="LocationInstall" xml:space="preserve">
+    <value>Nainstalovat</value>
+  </data>
+  <data name="LocationNotNow" xml:space="preserve">
+    <value>Teď ne</value>
+  </data>
+  <data name="MovedTitle" xml:space="preserve">
+    <value>Soubory Navpaky byly přesunuty nebo odstraněny</value>
+  </data>
+  <data name="MovedNotice" xml:space="preserve">
+    <value>Navpaky bude fungovat, dokud ho neukončíte nebo nerestartujete počítač, ale potom už se nespustí. Chcete-li ho používat dál, nainstalujte Navpaky znovu.</value>
+  </data>
+  <data name="MovedClose" xml:space="preserve">
+    <value>Zavřít</value>
+  </data>
+  <data name="CrashReportsEnabled" xml:space="preserve">
+    <value>Odesílat hlášení o pádech a zamrznutích</value>
+  </data>
+  <data name="UsageDigestEnabled" xml:space="preserve">
+    <value>Odesílat denní počty použití</value>
+  </data>
+  <data name="TelemetryNote" xml:space="preserve">
+    <value>Hlášení obsahují typy chyb, počty, verze a zapnutá či vypnutá nastavení. Nikdy neobsahují to, co píšete, názvy oken, vaše uživatelské jméno ani cesty k souborům. Vypnutím přepínače se odstraní to, co ještě nebylo odesláno.</value>
+  </data>
+  <data name="ShowWhatWasSent" xml:space="preserve">
+    <value>Zobrazit, co bylo odesláno</value>
+  </data>
+  <data name="NothingSentYet" xml:space="preserve">
+    <value>Zatím nebylo nic odesláno.</value>
+  </data>
+  <data name="SignUpTitle" xml:space="preserve">
+    <value>Zůstaňme v kontaktu</value>
+  </data>
+  <data name="SignUpEmail" xml:space="preserve">
+    <value>E-mailová adresa</value>
+  </data>
+  <data name="SignUpNewVersions" xml:space="preserve">
+    <value>Informovat mě o nových verzích</value>
+  </data>
+  <data name="SignUpReportedProblems" xml:space="preserve">
+    <value>Informovat mě o problémech, které nahlásím</value>
+  </data>
+  <data name="SignUpSubmit" xml:space="preserve">
+    <value>Přihlásit se k odběru</value>
+  </data>
+  <data name="SignUpInvalid" xml:space="preserve">
+    <value>Zadejte e-mailovou adresu a zaškrtněte alespoň jednu možnost.</value>
+  </data>
+  <data name="SignUpSending" xml:space="preserve">
+    <value>Odesílání…</value>
+  </data>
+  <data name="SignUpSent" xml:space="preserve">
+    <value>Děkujeme! Navpaky vaši adresu do tohoto počítače neukládá.</value>
+  </data>
+  <data name="SignUpFailed" xml:space="preserve">
+    <value>Odeslání se nezdařilo. Zkontrolujte připojení a zkuste to znovu.</value>
+  </data>
+  <data name="UiLanguageChoice" xml:space="preserve">
+    <value>Jazyk rozhraní</value>
+  </data>
+  <data name="UiLanguageSystem" xml:space="preserve">
+    <value>Stejný jako ve Windows</value>
+  </data>
+  <data name="SoundBandura" xml:space="preserve">
+    <value>Bandura</value>
+  </data>
+  <data name="SoundWoodenSpoons" xml:space="preserve">
+    <value>Dřevěné lžíce</value>
+  </data>
+  <data name="SoundDrop" xml:space="preserve">
+    <value>Kapka</value>
+  </data>
+  <data name="SoundGlass" xml:space="preserve">
+    <value>Sklo</value>
+  </data>
+  <data name="SoundCymbals" xml:space="preserve">
+    <value>Cimbál</value>
+  </data>
+  <data name="SoundSopilka" xml:space="preserve">
+    <value>Sopilka</value>
+  </data>
+  <data name="SoundJawHarp" xml:space="preserve">
+    <value>Brumle</value>
+  </data>
+  <data name="SoundFrameDrum" xml:space="preserve">
+    <value>Rámový buben</value>
+  </data>
+  <data name="CursorIndicatorStyleChoice" xml:space="preserve">
+    <value>Styl značky</value>
+  </data>
+  <data name="IndicatorStylePill" xml:space="preserve">
+    <value>Pilulka</value>
+  </data>
+  <data name="IndicatorStyleTag" xml:space="preserve">
+    <value>Štítek</value>
+  </data>
+  <data name="IndicatorStyleUnderline" xml:space="preserve">
+    <value>Podtržení</value>
+  </data>
+  <data name="WelcomeBack" xml:space="preserve">
+    <value>Zpět</value>
+  </data>
+  <data name="WelcomeNext" xml:space="preserve">
+    <value>Další</value>
+  </data>
+  <data name="WelcomeStep" xml:space="preserve">
+    <value>Krok {0} z {1}</value>
+  </data>
+  <data name="MenuWelcome" xml:space="preserve">
+    <value>První kroky</value>
+  </data>
+  <data name="SplashGreeting" xml:space="preserve">
+    <value>Dobrý den</value>
+  </data>
+  <data name="QuickCurrentAppTitle" xml:space="preserve">
+    <value>Aktuální aplikace</value>
+  </data>
+  <data name="QuickPause15" xml:space="preserve">
+    <value>15 min</value>
+  </data>
+  <data name="QuickPause30" xml:space="preserve">
+    <value>30 min</value>
+  </data>
+  <data name="QuickPause60" xml:space="preserve">
+    <value>1 h</value>
+  </data>
+  <data name="QuickPause180" xml:space="preserve">
+    <value>3 h</value>
+  </data>
+  <data name="QuickCorrectedToday" xml:space="preserve">
+    <value>opraveno dnes</value>
+  </data>
+  <data name="QuickUndoneToday" xml:space="preserve">
+    <value>vráceno</value>
+  </data>
+  <data name="QuickKept" xml:space="preserve">
+    <value>zachováno</value>
+  </data>
+  <data name="QuickHotkeyHint" xml:space="preserve">
+    <value>{0}: opravit poslední slovo</value>
+  </data>
+  <data name="QuickSwitchLayout" xml:space="preserve">
+    <value>Přepnout rozložení</value>
+  </data>
+  <data name="QuickPanelTitle" xml:space="preserve">
+    <value>Rychlý panel Navpaky</value>
+  </data>
+  <data name="SoundNavpaky" xml:space="preserve">
+    <value>Navpaky</value>
+  </data>
+  <data name="WelcomeHeading" xml:space="preserve">
+    <value>Vítejte v Navpaky</value>
+  </data>
+  <data name="WelcomeTagline" xml:space="preserve">
+    <value>Vy pište, my to opravíme.</value>
+  </data>
+  <data name="WelcomeWhatTitle" xml:space="preserve">
+    <value>Co Navpaky dělá</value>
+  </data>
+  <data name="WelcomeWhatText" xml:space="preserve">
+    <value>Napsali jste slovo v nesprávném rozložení? Navpaky si toho všimne, když stisknete mezerník, opraví slovo a přepne rozložení.</value>
+  </data>
+  <data name="WelcomeUndoBefore" xml:space="preserve">
+    <value>Není to ono? Hned stiskněte</value>
+  </data>
+  <data name="WelcomeUndoAfter" xml:space="preserve">
+    <value>a slovo se vrátí.</value>
+  </data>
+  <data name="WelcomePrivacyField" xml:space="preserve">
+    <value>Co napíšete sem, nikam se neodesílá.</value>
+  </data>
+  <data name="QuickStateOn" xml:space="preserve">
+    <value>Funguje</value>
+  </data>
+  <data name="QuickStateOff" xml:space="preserve">
+    <value>Vypnuté</value>
+  </data>
+  <data name="QuickAutoCorrection" xml:space="preserve">
+    <value>Opravovat automaticky</value>
+  </data>
+  <data name="QuickSound" xml:space="preserve">
+    <value>Zvuk přepnutí</value>
+  </data>
+  <data name="QuickIndicator" xml:space="preserve">
+    <value>Značka u kurzoru</value>
+  </data>
+  <data name="QuickCaptionApp" xml:space="preserve">
+    <value>AKTUÁLNÍ APLIKACE</value>
+  </data>
+  <data name="QuickCaptionSensitivity" xml:space="preserve">
+    <value>CITLIVOST</value>
+  </data>
+  <data name="QuickCaptionPause" xml:space="preserve">
+    <value>POZASTAVENÍ</value>
+  </data>
+  <data name="QuickSettings" xml:space="preserve">
+    <value>Nastavení…</value>
+  </data>
+  <data name="WelcomeHotkeyHint" xml:space="preserve">
+    <value>Opravit poslední slovo ručně</value>
+  </data>
+  <data name="HotkeyCustomShort" xml:space="preserve">
+    <value>Vlastní…</value>
+  </data>
+  <data name="HotkeyTwice" xml:space="preserve">
+    <value>×2</value>
+  </data>
+  <data name="DuplicateTitle" xml:space="preserve">
+    <value>Navpaky je nainstalované dvakrát</value>
+  </data>
+  <data name="DuplicateOffer" xml:space="preserve">
+    <value>V tomto počítači je jedna kopie Navpaky pro všechny uživatele a druhá jen pro vás. Stačí jedna. Odebrat kopii nainstalovanou jen pro vás? Navpaky pak poběží z kopie pro všechny uživatele. Vaše nastavení, seznamy slov, statistika a volba spouštění po přihlášení se nezmění. K aktualizaci kopie pro všechny uživatele budete muset spustit průvodce instalací a získat souhlas správce.</value>
+  </data>
+  <data name="DuplicateRemove" xml:space="preserve">
+    <value>Odebrat moji kopii</value>
+  </data>
+  <data name="DuplicateRemoved" xml:space="preserve">
+    <value>Kopie nainstalovaná jen pro vás byla odebrána. Vaše nastavení a data zůstaly zachovány.</value>
+  </data>
+  <data name="DuplicateChanged" xml:space="preserve">
+    <value>Navpaky nemohlo odebrání spustit. Nainstalované kopie se možná změnily. Nic nebylo odebráno.</value>
+  </data>
+  <data name="DuplicateNotStarted" xml:space="preserve">
+    <value>Navpaky nemohlo spustit kopii pro všechny uživatele. Nic nebylo odebráno a Navpaky běží dál.</value>
+  </data>
+  <data name="DuplicateNotSwitched" xml:space="preserve">
+    <value>Navpaky nemohlo přejít na kopii pro všechny uživatele. Nic nebylo odebráno. Pokud Navpaky neběží, spusťte ho z nabídky Start.</value>
+  </data>
+  <data name="DuplicateStillRunning" xml:space="preserve">
+    <value>Kopie nainstalovaná jen pro vás stále běží, proto nebylo nic odebráno. Zavřete ji. Navpaky může po svém dalším spuštění její odebrání znovu nabídnout.</value>
+  </data>
+  <data name="DuplicateNotRemoved" xml:space="preserve">
+    <value>Kopii nainstalovanou jen pro vás se nepodařilo odebrat a je stále nainstalovaná. Navpaky může po svém dalším spuštění její odebrání znovu nabídnout.</value>
+  </data>
+  <data name="DuplicateUnconfirmed" xml:space="preserve">
+    <value>Navpaky nemohlo ověřit, že kopie nainstalovaná jen pro vás byla odebrána. Možná zbyly některé její soubory nebo odebírání ještě probíhá. Používejte dál kopii pro všechny uživatele. Toto odebrání nemaže vaše nastavení ani data.</value>
+  </data>
+  <data name="DuplicateOlder" xml:space="preserve">
+    <value>V tomto počítači je jedna kopie Navpaky pro všechny uživatele a druhá jen pro vás. Kopie pro všechny uživatele je starší, proto Navpaky zatím nemůže nabídnout odebrání té vaší. Chcete-li ji aktualizovat, získejte novou verzi, spusťte průvodce instalací a zvolte „Pro všechny uživatele“. Pokud nabídne „Použít předchozí nastavení“, zvolte to. Budete potřebovat souhlas správce. Po aktualizaci a dalším spuštění může Navpaky nabídnout odebrání vaší kopie.</value>
+  </data>
+  <data name="DuplicateGetNew" xml:space="preserve">
+    <value>Získat novou verzi</value>
+  </data>
+  <data name="PortableLocationTitle" xml:space="preserve">
+    <value>Kam má Navpaky ukládat vaše data?</value>
+  </data>
+  <data name="PortableLocationIntro" xml:space="preserve">
+    <value>Používáte Navpaky v přenosném režimu. Vyberte, kam ukládat nastavení, seznamy slov a statistiku:</value>
+  </data>
+  <data name="PortableLocationProfile" xml:space="preserve">
+    <value>Do mého profilu</value>
+  </data>
+  <data name="PortableLocationProfileHint" xml:space="preserve">
+    <value>Ukládá data do uživatelského profilu v tomto počítači, stejně jako nainstalované Navpaky.</value>
+  </data>
+  <data name="PortableLocationBeside" xml:space="preserve">
+    <value>Vedle Navpaky</value>
+  </data>
+  <data name="PortableLocationBesideHint" xml:space="preserve">
+    <value>Ukládá data do složky vedle Navpaky, takže vaše nastavení cestují s ním.</value>
+  </data>
+  <data name="PortableLocationContinue" xml:space="preserve">
+    <value>Pokračovat</value>
+  </data>
+  <data name="PortableReadOnlyTitle" xml:space="preserve">
+    <value>Přenosná složka je jen pro čtení</value>
+  </data>
+  <data name="PortableReadOnlyNotice" xml:space="preserve">
+    <value>Navpaky nemůže zapisovat do své přenosné složky, proto se vaše nastavení a data ukládají do vašeho uživatelského profilu Windows. Dokud běží ze složky jen pro čtení, jsou aktualizace vypnuté.</value>
+  </data>
+  <data name="PortableDataReadOnlyTitle" xml:space="preserve">
+    <value>Složka dat je jen pro čtení</value>
+  </data>
+  <data name="PortableDataReadOnlyNotice" xml:space="preserve">
+    <value>Navpaky nemůže zapisovat do složky dat vedle sebe, proto se vaše nastavení a data ukládají do vašeho uživatelského profilu Windows.</value>
+  </data>
+  <data name="PortableUpdatesDisabledHint" xml:space="preserve">
+    <value>Aktualizace nejsou dostupné, protože do přenosné složky nelze zapisovat.</value>
+  </data>
+  <data name="PortableDataTitle" xml:space="preserve">
+    <value>Přenosná data</value>
+  </data>
+  <data name="PortableRemoveData" xml:space="preserve">
+    <value>Odebrat data z tohoto počítače</value>
+  </data>
+  <data name="PortableRemoveDataHintProfile" xml:space="preserve">
+    <value>Odstraní z tohoto počítače vaše nastavení, seznamy slov, statistiku, protokoly a položku této kopie po spuštění a potom Navpaky ukončí. Přenosná složka zůstane.</value>
+  </data>
+  <data name="PortableRemoveDataHintBeside" xml:space="preserve">
+    <value>Odstraní složku dat vedle Navpaky a položku této kopie po spuštění a potom Navpaky ukončí. Přenosná složka i samotné Navpaky zůstanou.</value>
+  </data>
+  <data name="PortableRemoveDataConfirm" xml:space="preserve">
+    <value>Odstranit vaše nastavení Navpaky, seznamy slov, vyloučené aplikace, statistiku, protokoly a položku této kopie po spuštění? Samotná přenosná složka zůstane a Navpaky se zavře.</value>
+  </data>
+  <data name="PortableRemoveDataConfirmProfile" xml:space="preserve">
+    <value>Odstranit vaše nastavení Navpaky, seznamy slov, vyloučené aplikace, statistiku, protokoly a položku této kopie po spuštění? Navpaky nainstalované v tomto počítači ukládá data na stejné místo, takže o ně přijde také. Samotná přenosná složka zůstane a Navpaky se zavře.</value>
+  </data>
+  <data name="PortableRemoveDataConfirmButton" xml:space="preserve">
+    <value>Odebrat data</value>
+  </data>
+  <data name="PortableRemoveDataNotDeleted" xml:space="preserve">
+    <value>Některá data Navpaky se nepodařilo odstranit, protože je používá jiný program. Odstraňte je sami:
+{0}</value>
+  </data>
+  <data name="PortableRemoveDataStartupFailed" xml:space="preserve">
+    <value>Navpaky nemohlo odebrat svou položku spouštěnou po přihlášení do Windows. Můžete ji vypnout ve Správci úloh → Aplikace po spuštění.</value>
+  </data>
+  <data name="PortableChoiceSaveFailed" xml:space="preserve">
+    <value>Navpaky nemohlo uložit vaši volbu umístění dat. Zavřete programy, které přenosnou složku blokují, a zkuste to znovu.</value>
+  </data>
+  <data name="StoreUpdatesHint" xml:space="preserve">
+    <value>Aktualizace přicházejí z Microsoft Storu.</value>
+  </data>
+  <data name="SignInLockedByUserHint" xml:space="preserve">
+    <value>Vypnuto ve Windows. Zapněte to v Nastavení Windows v části Aplikace &gt; Po spuštění.</value>
+  </data>
+  <data name="SignInLockedByPolicyHint" xml:space="preserve">
+    <value>Toto nastavení řídí správce vašeho počítače.</value>
+  </data>
+  <data name="StoreConflictTitle" xml:space="preserve">
+    <value>Dvě nainstalované kopie Navpaky</value>
+  </data>
+  <data name="StoreConflictPerUser" xml:space="preserve">
+    <value>Máte nainstalované také Navpaky z instalačního programu a dvě nainstalované kopie Navpaky nemohou běžet současně. Odeberte kopii z instalačního programu: v Nastavení Windows se otevřou „Nainstalované aplikace“, kde „Navpaky“ odinstalujete.</value>
+  </data>
+  <data name="StoreConflictAllUsers" xml:space="preserve">
+    <value>Pro všechny uživatele tohoto počítače je nainstalované také Navpaky z instalačního programu a dvě nainstalované kopie Navpaky nemohou běžet současně. Odeberte kopii z instalačního programu: v Nastavení Windows se otevřou „Nainstalované aplikace“, kde „Navpaky“ odinstalujete.</value>
+  </data>
+  <data name="StoreConflictAdmin" xml:space="preserve">
+    <value>K jejímu odebrání je potřeba správce.</value>
+  </data>
+  <data name="StoreConflictRemove" xml:space="preserve">
+    <value>Odebrat kopii z instalačního programu</value>
+  </data>
+  <data name="StoreConflictImport" xml:space="preserve">
+    <value>Převést moje nastavení, seznamy slov a statistiku</value>
+  </data>
+  <data name="StoreImportSettingsNotBrought" xml:space="preserve">
+    <value>Vaše nastavení z kopie z instalačního programu se nepodařilo přečíst, proto si Navpaky ponechá vlastní.</value>
+  </data>
+  <data name="StoreImportWordsNotBrought" xml:space="preserve">
+    <value>Vaše seznamy slov z kopie z instalačního programu se nepodařilo přečíst, proto si Navpaky ponechá vlastní.</value>
+  </data>
+  <data name="StoreImportStatisticsNotBrought" xml:space="preserve">
+    <value>Vaši statistiku z kopie z instalačního programu se nepodařilo přečíst, proto si Navpaky ponechá vlastní.</value>
+  </data>
+  <data name="StoreCopyNoticeText" xml:space="preserve">
+    <value>Máte také Navpaky z Microsoft Storu a dvě nainstalované kopie Navpaky nemohou běžet vedle sebe. Ponechte si jednu: druhou odeberte v Nastavení Windows v části Aplikace &gt; Nainstalované aplikace.</value>
+  </data>
+  <data name="StoreCopyNoticeOpen" xml:space="preserve">
+    <value>Otevřít „Nainstalované aplikace“</value>
+  </data>
+  <data name="TwoInstalledCopies" xml:space="preserve">
+    <value>V tomto počítači jsou dvě nainstalované kopie Navpaky: jedna z instalačního programu Navpaky a druhá z Microsoft Storu. Spuštěná kopie poběží dál. Chcete-li místo ní používat tuto, ukončete běžící Navpaky a spusťte tuto kopii znovu. Potom druhou kopii odeberte v Nastavení Windows v části Aplikace &gt; Nainstalované aplikace.</value>
+  </data>
+  <data name="StoreImportNotWritten" xml:space="preserve">
+    <value>Navpaky nemohlo uložit {0} z kopie z instalačního programu, proto si ji zatím ponechte. Po spuštění Navpaky převod nabídne znovu.</value>
+  </data>
+  <data name="SignInChangeFailed" xml:space="preserve">
+    <value>Navpaky nemohlo ve Windows změnit spouštění po přihlášení. Zkuste přepínač znovu.</value>
+  </data>
+  <data name="StoreImportNotSaved" xml:space="preserve">
+    <value>Navpaky nemohlo uložit {0}, a proto zatím nic nepřevedlo. Kopii z instalačního programu si zatím ponechte; při dalším spuštění Navpaky převod nabídne znovu.</value>
+  </data>
+  <data name="StoreRestartFailed" xml:space="preserve">
+    <value>Navpaky se nemohlo samo znovu spustit. Spusťte Navpaky z nabídky Start.</value>
+  </data>
+</root>

@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="SetupTitle" xml:space="preserve">
+    <value>Εγκατάσταση του Navpaky</value>
+  </data>
+  <data name="SetupHeading" xml:space="preserve">
+    <value>Εγκατάσταση του Navpaky</value>
+  </data>
+  <data name="SetupTagline" xml:space="preserve">
+    <value>Διορθώνει λέξεις που γράφτηκαν με λάθος διάταξη.</value>
+  </data>
+  <data name="SetupStep" xml:space="preserve">
+    <value>Βήμα {0} από {1}</value>
+  </data>
+  <data name="SetupBack" xml:space="preserve">
+    <value>Πίσω</value>
+  </data>
+  <data name="SetupNext" xml:space="preserve">
+    <value>Επόμενο</value>
+  </data>
+  <data name="SetupInstall" xml:space="preserve">
+    <value>Εγκατάσταση</value>
+  </data>
+  <data name="SetupFinish" xml:space="preserve">
+    <value>Τέλος</value>
+  </data>
+  <data name="SetupRetry" xml:space="preserve">
+    <value>Επανάληψη</value>
+  </data>
+  <data name="SetupClose" xml:space="preserve">
+    <value>Κλείσιμο</value>
+  </data>
+  <data name="LanguageTitle" xml:space="preserve">
+    <value>Καλώς ορίσατε στο Navpaky</value>
+  </data>
+  <data name="LanguageHint" xml:space="preserve">
+    <value>Επιλέξτε τη γλώσσα της εγκατάστασης και της εφαρμογής.</value>
+  </data>
+  <data name="UiLanguageSystem" xml:space="preserve">
+    <value>Ίδια με των Windows</value>
+  </data>
+  <data name="LicenceTitle" xml:space="preserve">
+    <value>Άδεια χρήσης</value>
+  </data>
+  <data name="LicenceHint" xml:space="preserve">
+    <value>Διαβάστε και αποδεχτείτε για να συνεχίσετε.</value>
+  </data>
+  <data name="LicenceAccept" xml:space="preserve">
+    <value>Αποδέχομαι την άδεια χρήσης</value>
+  </data>
+  <data name="WelcomeBackTitle" xml:space="preserve">
+    <value>Καλώς ήρθατε ξανά</value>
+  </data>
+  <data name="WelcomeBackHint" xml:space="preserve">
+    <value>Το Navpaky βρήκε ρυθμίσεις από προηγούμενη εγκατάσταση.</value>
+  </data>
+  <data name="KeepPrevious" xml:space="preserve">
+    <value>Χρήση των προηγούμενων ρυθμίσεων</value>
+  </data>
+  <data name="KeepHint" xml:space="preserve">
+    <value>Όλα μένουν όπως τα αφήσατε:</value>
+  </data>
+  <data name="KeptHotkey" xml:space="preserve">
+    <value>Πλήκτρο πρόσβασης: {0}</value>
+  </data>
+  <data name="KeptWords" xml:space="preserve">
+    <value>Λέξεις που έμαθε: {0}</value>
+  </data>
+  <data name="KeptApps" xml:space="preserve">
+    <value>Εφαρμογές με δικούς τους κανόνες: {0}</value>
+  </data>
+  <data name="KeptStatistics" xml:space="preserve">
+    <value>Στατιστικά</value>
+  </data>
+  <data name="KeptNoDetails" xml:space="preserve">
+    <value>Δεν είναι δυνατή η ανάγνωση του αρχείου ρυθμίσεων. Διατηρείται όπως είναι.</value>
+  </data>
+  <data name="HotkeyDoubleShift" xml:space="preserve">
+    <value>Shift δύο φορές</value>
+  </data>
+  <data name="HotkeyDoubleCtrl" xml:space="preserve">
+    <value>Ctrl δύο φορές</value>
+  </data>
+  <data name="HotkeyDoubleAlt" xml:space="preserve">
+    <value>Alt δύο φορές</value>
+  </data>
+  <data name="HotkeyCtrlSpace" xml:space="preserve">
+    <value>Ctrl + Διάστημα</value>
+  </data>
+  <data name="HotkeyWinSpace" xml:space="preserve">
+    <value>Win + Διάστημα</value>
+  </data>
+  <data name="HotkeyCustom" xml:space="preserve">
+    <value>δικό σας</value>
+  </data>
+  <data name="StartFresh" xml:space="preserve">
+    <value>Νέα αρχή</value>
+  </data>
+  <data name="StartFreshHint" xml:space="preserve">
+    <value>Διαγράφει όλα τα δεδομένα που διατηρήθηκαν, όπως σε μια πρώτη εγκατάσταση. Η οθόνη υποδοχής ανοίγει μετά την εγκατάσταση.</value>
+  </data>
+  <data name="FreshConfirmTitle" xml:space="preserve">
+    <value>Διαγραφή όλων των δεδομένων που διατηρήθηκαν;</value>
+  </data>
+  <data name="FreshConfirmText" xml:space="preserve">
+    <value>Το Navpaky διαγράφει ό,τι έμεινε από την προηγούμενη εγκατάσταση:</value>
+  </data>
+  <data name="FreshConfirmItems" xml:space="preserve">
+    <value>• Ρυθμίσεις
+• Λέξεις που έμαθε και προστατευμένες λέξεις
+• Λίστα εφαρμογών
+• Στατιστικά
+• Αρχεία καταγραφής</value>
+  </data>
+  <data name="FreshConfirmWarn" xml:space="preserve">
+    <value>Αυτό δεν μπορεί να αναιρεθεί. Τα δεδομένα διαγράφονται μόνο αφού ολοκληρωθεί με επιτυχία η εγκατάσταση.</value>
+  </data>
+  <data name="FreshCancel" xml:space="preserve">
+    <value>Άκυρο</value>
+  </data>
+  <data name="FreshDelete" xml:space="preserve">
+    <value>Διαγραφή και συνέχεια</value>
+  </data>
+  <data name="FolderTitle" xml:space="preserve">
+    <value>Φάκελος εγκατάστασης</value>
+  </data>
+  <data name="FolderHint" xml:space="preserve">
+    <value>Το Navpaky εγκαθίσταται μόνο για τον λογαριασμό σας.</value>
+  </data>
+  <data name="FolderQuiet" xml:space="preserve">
+    <value>Δεν χρειάζονται δικαιώματα διαχειριστή. Οι ενημερώσεις εγκαθίστανται αθόρυβα στο παρασκήνιο.</value>
+  </data>
+  <data name="FolderRule" xml:space="preserve">
+    <value>Το Navpaky εγκαθίσταται πάντα στον δικό του φάκελο Navpaky, μέσα σε αυτόν που επιλέγετε.</value>
+  </data>
+  <data name="FolderBrowse" xml:space="preserve">
+    <value>Αλλαγή…</value>
+  </data>
+  <data name="FolderSpace" xml:space="preserve">
+    <value>Χρειάζεται περίπου {0}. Ελεύθερος χώρος σε αυτήν τη μονάδα: {1}.</value>
+  </data>
+  <data name="FolderLocked" xml:space="preserve">
+    <value>Το Navpaky είναι ήδη εγκατεστημένο εδώ. Για να το μετακινήσετε, καταργήστε πρώτα την εγκατάστασή του.</value>
+  </data>
+  <data name="FolderNotEmpty" xml:space="preserve">
+    <value>Αυτός ο φάκελος δεν είναι κενός. Επιλέξτε έναν κενό ή νέο φάκελο.</value>
+  </data>
+  <data name="FolderExtras" xml:space="preserve">
+    <value>Αυτός ο φάκελος περιέχει επίσης αρχεία και φακέλους που δεν ανήκουν στο Navpaky. Η επανεγκατάσταση τα διαγράφει:</value>
+  </data>
+  <data name="FolderExtrasConfirm" xml:space="preserve">
+    <value>Διαγραφή τους και επανεγκατάσταση</value>
+  </data>
+  <data name="FolderExtrasMore" xml:space="preserve">
+    <value>και {0} ακόμη</value>
+  </data>
+  <data name="FolderOverlapsData" xml:space="preserve">
+    <value>Αυτός είναι ο φάκελος δεδομένων του Navpaky. Επιλέξτε άλλον φάκελο.</value>
+  </data>
+  <data name="FolderNotWritable" xml:space="preserve">
+    <value>Αυτός ο φάκελος χρειάζεται δικαιώματα διαχειριστή. Επιλέξτε έναν φάκελο στο προφίλ σας.</value>
+  </data>
+  <data name="FolderNotEnoughSpace" xml:space="preserve">
+    <value>Δεν υπάρχει αρκετός ελεύθερος χώρος σε αυτήν τη μονάδα.</value>
+  </data>
+  <data name="FolderModeJustMe" xml:space="preserve">
+    <value>Μόνο για εμένα</value>
+  </data>
+  <data name="FolderModeAllUsers" xml:space="preserve">
+    <value>Για όλους τους χρήστες</value>
+  </data>
+  <data name="FolderAllUsers" xml:space="preserve">
+    <value>Χρειάζεται δικαιώματα διαχειριστή. Όταν ξεκινά η εγκατάσταση, τα Windows ζητούν την έγκριση ενός διαχειριστή· αν ο λογαριασμός σας δεν είναι διαχειριστή, ένας διαχειριστής πληκτρολογεί τον κωδικό του. Για ενημέρωση, κατεβάστε και εκτελέστε τον νέο οδηγό· θα ζητήσει ξανά αυτήν την έγκριση. Το μήνυμα κλείνει μόνο του μετά από περίπου 2 λεπτά και το πεδίο του κωδικού χρησιμοποιεί τη διάταξη πληκτρολογίου που είναι ενεργή. Το Navpaky εγκαθίσταται στο Program Files για κάθε λογαριασμό σε αυτόν τον υπολογιστή και κάθε χρήστης κρατά τις δικές του ρυθμίσεις.</value>
+  </data>
+  <data name="FolderModeMine" xml:space="preserve">
+    <value>Το Navpaky είναι ήδη εγκατεστημένο για τον λογαριασμό σας, επομένως μπορεί να επανεγκατασταθεί μόνο για εσάς.</value>
+  </data>
+  <data name="FolderModeOneFile" xml:space="preserve">
+    <value>Αυτή η λήψη εγκαθιστά το Navpaky μόνο για εσάς. Για να το εγκαταστήσετε για όλους τους χρήστες αυτού του υπολογιστή, χρησιμοποιήστε το NavpakySetup.exe.</value>
+  </data>
+  <data name="FolderModeAll" xml:space="preserve">
+    <value>Το Navpaky είναι εγκατεστημένο για όλους τους χρήστες αυτού του υπολογιστή, επομένως μπορεί να επανεγκατασταθεί μόνο για όλους τους χρήστες.</value>
+  </data>
+  <data name="OptionSignInAllUsers" xml:space="preserve">
+    <value>Για όλους τους χρήστες: ενεργοποιείται στην πρώτη σύνδεση κάθε χρήστη και κάθε χρήστης μπορεί να το απενεργοποιήσει.</value>
+  </data>
+  <data name="SizeMegabytes" xml:space="preserve">
+    <value>{0:0} MB</value>
+  </data>
+  <data name="SizeGigabytes" xml:space="preserve">
+    <value>{0:0.#} GB</value>
+  </data>
+  <data name="OptionsTitle" xml:space="preserve">
+    <value>Επιλογές</value>
+  </data>
+  <data name="OptionsHint" xml:space="preserve">
+    <value>Μπορείτε να τις αλλάξετε αργότερα στις Ρυθμίσεις.</value>
+  </data>
+  <data name="OptionSignInOnlyMe" xml:space="preserve">
+    <value>Μόνο για τον λογαριασμό σας. Δεν αλλάζει τίποτα για άλλους χρήστες.</value>
+  </data>
+  <data name="OptionSignIn" xml:space="preserve">
+    <value>Εκκίνηση του Navpaky όταν συνδέομαι στα Windows</value>
+  </data>
+  <data name="OptionShortcut" xml:space="preserve">
+    <value>Δημιουργία συντόμευσης στην επιφάνεια εργασίας</value>
+  </data>
+  <data name="OptionShortcutHint" xml:space="preserve">
+    <value>Το Navpaky βρίσκεται πάντα στο μενού «Έναρξη» και στην περιοχή ειδοποιήσεων.</value>
+  </data>
+  <data name="WasOn" xml:space="preserve">
+    <value>Πριν ήταν ενεργό.</value>
+  </data>
+  <data name="WasOff" xml:space="preserve">
+    <value>Πριν ήταν ανενεργό.</value>
+  </data>
+  <data name="InstallingTitle" xml:space="preserve">
+    <value>Γίνεται εγκατάσταση</value>
+  </data>
+  <data name="InstallingHint" xml:space="preserve">
+    <value>Αυτό διαρκεί λίγα δευτερόλεπτα.</value>
+  </data>
+  <data name="PhaseCopying" xml:space="preserve">
+    <value>Αντιγραφή των αρχείων…</value>
+  </data>
+  <data name="PhaseApplying" xml:space="preserve">
+    <value>Εφαρμογή των επιλογών σας…</value>
+  </data>
+  <data name="PhaseFinishing" xml:space="preserve">
+    <value>Καταχώριση του Navpaky στις «Εγκατεστημένες εφαρμογές»…</value>
+  </data>
+  <data name="InstallFailed" xml:space="preserve">
+    <value>Η εγκατάσταση απέτυχε. Όλα είναι όπως πριν.</value>
+  </data>
+  <data name="InstallStillRunning" xml:space="preserve">
+    <value>Το Navpaky εκτελείται ακόμη και δεν ήταν δυνατό να κλείσει. Δεν άλλαξε τίποτα.</value>
+  </data>
+  <data name="InstallNotStarted" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η έναρξη της εγκατάστασης. Δεν άλλαξε τίποτα.</value>
+  </data>
+  <data name="InstallNotRegistered" xml:space="preserve">
+    <value>Τα αρχεία του Navpaky εγκαταστάθηκαν, αλλά η εγκατάσταση δεν ολοκληρώθηκε. Δοκιμάστε ξανά.</value>
+  </data>
+  <data name="InstallDataNotRestored" xml:space="preserve">
+    <value>Η εγκατάσταση δεν ολοκληρώθηκε και τα αρχεία του Navpaky ίσως βρίσκονται ήδη στη θέση τους. Τα προηγούμενα δεδομένα σας δεν έχουν επανέλθει ακόμη πλήρως. Μη χρησιμοποιήσετε το Navpaky μέχρι να επανέλθουν. Κλείστε αυτόν τον οδηγό, επανεκκινήστε τα Windows, κλείστε το Navpaky αν ξεκινήσει και εκτελέστε ξανά τον οδηγό.</value>
+  </data>
+  <data name="InstallBackupLeft" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η έναρξη της εγκατάστασης, επειδή εκκρεμούν ακόμη δεδομένα από προηγούμενη προσπάθεια. Αυτή η προσπάθεια δεν άλλαξε τίποτα. Επανεκκινήστε τα Windows, κλείστε το Navpaky αν ξεκινήσει και εκτελέστε ξανά τον οδηγό.</value>
+  </data>
+  <data name="InstallMayStillRun" xml:space="preserve">
+    <value>Το πρόγραμμα εγκατάστασης δεν σταμάτησε και ίσως εκτελείται ακόμη. Κλείστε τον οδηγό και δοκιμάστε ξανά αργότερα.</value>
+  </data>
+  <data name="InstallRestarted" xml:space="preserve">
+    <value>Το Navpaky ξεκίνησε ξανά.</value>
+  </data>
+  <data name="InstallNotRestarted" xml:space="preserve">
+    <value>Το Navpaky έκλεισε για την εγκατάσταση και δεν ήταν δυνατό να ξεκινήσει ξανά. Ξεκινήστε το από το μενού «Έναρξη».</value>
+  </data>
+  <data name="InstallLog" xml:space="preserve">
+    <value>Λεπτομέρειες: {0}</value>
+  </data>
+  <data name="DoneTitle" xml:space="preserve">
+    <value>Το Navpaky εγκαταστάθηκε</value>
+  </data>
+  <data name="DoneText" xml:space="preserve">
+    <value>Θα το βρείτε στην περιοχή ειδοποιήσεων και στο μενού «Έναρξη».</value>
+  </data>
+  <data name="DoneKeep" xml:space="preserve">
+    <value>Οι προηγούμενες ρυθμίσεις σας επέστρεψαν. Η οθόνη υποδοχής δεν θα εμφανιστεί ξανά.</value>
+  </data>
+  <data name="DoneNew" xml:space="preserve">
+    <value>Ανοίγει η οθόνη υποδοχής και δείχνει πώς λειτουργεί το Navpaky.</value>
+  </data>
+  <data name="DoneStartNow" xml:space="preserve">
+    <value>Εκκίνηση του Navpaky τώρα</value>
+  </data>
+  <data name="FolderModeBoth" xml:space="preserve">
+    <value>Το Navpaky είναι εγκατεστημένο για όλους τους χρήστες και επίσης μόνο για εσάς. Το «Μόνο για εμένα» επανεγκαθιστά το αντίγραφό σας. Το «Για όλους τους χρήστες» ενημερώνει μόνο το αντίγραφο για όλους τους χρήστες· χρειάζεται η έγκριση ενός διαχειριστή. Το αντίγραφο, τα δεδομένα σας και η επιλογή εκκίνησης κατά τη σύνδεση θα μείνουν ίδια.</value>
+  </data>
+  <data name="FolderModeFresh" xml:space="preserve">
+    <value>Επιλέξατε «Νέα αρχή», επομένως μπορεί να επανεγκατασταθεί μόνο το δικό σας αντίγραφο. Για να ενημερώσετε το αντίγραφο για όλους τους χρήστες, επιστρέψτε και επιλέξτε «Χρήση των προηγούμενων ρυθμίσεων».</value>
+  </data>
+  <data name="DoneAllUsersUpdated" xml:space="preserve">
+    <value>Το αντίγραφο για όλους τους χρήστες ενημερώθηκε. Το αντίγραφο, τα δεδομένα σας και η επιλογή εκκίνησης κατά τη σύνδεση έμειναν ίδια.</value>
+  </data>
+  <data name="DoneShortcutNotBack" xml:space="preserve">
+    <value>Το αντίγραφο για όλους τους χρήστες ενημερώθηκε, αλλά δεν ήταν δυνατή η επαναφορά της συντόμευσής σας στο μενού «Έναρξη». Το αντίγραφο, τα δεδομένα σας και η επιλογή εκκίνησης κατά τη σύνδεση έμειναν ίδια.</value>
+  </data>
+  <data name="InstallStoreCopyFound" xml:space="preserve">
+    <value>Ένας χρήστης αυτού του υπολογιστή έχει το Navpaky από το Microsoft Store. Μπορεί να υπάρχει μόνο ένα εγκατεστημένο αντίγραφο του Navpaky, επομένως δεν εγκαταστάθηκε τίποτα. Καταργήστε πρώτα το αντίγραφο του Microsoft Store στις Ρυθμίσεις των Windows εκείνου του χρήστη, στην ενότητα Εφαρμογές &gt; Εγκατεστημένες εφαρμογές.</value>
+  </data>
+  <data name="StoreCopyTitle" xml:space="preserve">
+    <value>Το Navpaky από το Microsoft Store είναι εγκατεστημένο</value>
+  </data>
+  <data name="StoreCopyText" xml:space="preserve">
+    <value>Μπορεί να υπάρχει μόνο ένα εγκατεστημένο αντίγραφο του Navpaky, επομένως αυτό το πρόγραμμα εγκατάστασης δεν θα το εγκαταστήσει. Καταργήστε πρώτα το αντίγραφο του Microsoft Store στις Ρυθμίσεις των Windows, στην ενότητα Εφαρμογές &gt; Εγκατεστημένες εφαρμογές, και μετά εκτελέστε ξανά αυτό το πρόγραμμα εγκατάστασης. Η κατάργησή του διαγράφει τις ρυθμίσεις, τις λίστες λέξεων και τα στατιστικά του.</value>
+  </data>
+  <data name="StoreCopyKeep" xml:space="preserve">
+    <value>Να διατηρηθούν οι ρυθμίσεις και οι λίστες λέξεών μου για την επόμενη εγκατάσταση</value>
+  </data>
+  <data name="StoreCopyOpen" xml:space="preserve">
+    <value>Άνοιγμα «Εγκατεστημένες εφαρμογές»</value>
+  </data>
+  <data name="StoreCopyClose" xml:space="preserve">
+    <value>Κλείσιμο</value>
+  </data>
+  <data name="StoreCopyNotKept" xml:space="preserve">
+    <value>Αυτά τα αρχεία υπήρχαν ήδη και έμειναν όπως είναι: {0}</value>
+  </data>
+  <data name="StoreCopyKeepFailed" xml:space="preserve">
+    <value>Δεν ήταν δυνατή η διατήρηση των ρυθμίσεων και των λιστών λέξεών σας.</value>
+  </data>
+</root>

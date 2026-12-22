@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="SetupTitle" xml:space="preserve">
+    <value>Navpaky орнату бағдарламасы</value>
+  </data>
+  <data name="SetupHeading" xml:space="preserve">
+    <value>Navpaky орнату</value>
+  </data>
+  <data name="SetupTagline" xml:space="preserve">
+    <value>Қате жаймада терілген сөздерді түзетеді.</value>
+  </data>
+  <data name="SetupStep" xml:space="preserve">
+    <value>{0}-қадам, барлығы {1}</value>
+  </data>
+  <data name="SetupBack" xml:space="preserve">
+    <value>Артқа</value>
+  </data>
+  <data name="SetupNext" xml:space="preserve">
+    <value>Келесі</value>
+  </data>
+  <data name="SetupInstall" xml:space="preserve">
+    <value>Орнату</value>
+  </data>
+  <data name="SetupFinish" xml:space="preserve">
+    <value>Аяқтау</value>
+  </data>
+  <data name="SetupRetry" xml:space="preserve">
+    <value>Қайталау</value>
+  </data>
+  <data name="SetupClose" xml:space="preserve">
+    <value>Жабу</value>
+  </data>
+  <data name="LanguageTitle" xml:space="preserve">
+    <value>Navpaky бағдарламасына қош келдіңіз</value>
+  </data>
+  <data name="LanguageHint" xml:space="preserve">
+    <value>Орнату мен қолданбаның тілін таңдаңыз.</value>
+  </data>
+  <data name="UiLanguageSystem" xml:space="preserve">
+    <value>Windows жүйесіндегідей</value>
+  </data>
+  <data name="LicenceTitle" xml:space="preserve">
+    <value>Лицензия</value>
+  </data>
+  <data name="LicenceHint" xml:space="preserve">
+    <value>Жалғастыру үшін оқып, қабылдаңыз.</value>
+  </data>
+  <data name="LicenceAccept" xml:space="preserve">
+    <value>Лицензияны қабылдаймын</value>
+  </data>
+  <data name="WelcomeBackTitle" xml:space="preserve">
+    <value>Қайта қош келдіңіз</value>
+  </data>
+  <data name="WelcomeBackHint" xml:space="preserve">
+    <value>Navpaky алдыңғы орнатудан қалған параметрлерді тапты.</value>
+  </data>
+  <data name="KeepPrevious" xml:space="preserve">
+    <value>Алдыңғы параметрлерді пайдалану</value>
+  </data>
+  <data name="KeepHint" xml:space="preserve">
+    <value>Бәрі бұрынғыдай қалады:</value>
+  </data>
+  <data name="KeptHotkey" xml:space="preserve">
+    <value>Жылдам перне: {0}</value>
+  </data>
+  <data name="KeptWords" xml:space="preserve">
+    <value>Үйренген сөздер: {0}</value>
+  </data>
+  <data name="KeptApps" xml:space="preserve">
+    <value>Өз ережелері бар қолданбалар: {0}</value>
+  </data>
+  <data name="KeptStatistics" xml:space="preserve">
+    <value>Статистика</value>
+  </data>
+  <data name="KeptNoDetails" xml:space="preserve">
+    <value>Параметрлер файлын оқу мүмкін емес. Ол сол күйінде сақталады.</value>
+  </data>
+  <data name="HotkeyDoubleShift" xml:space="preserve">
+    <value>Shift екі рет</value>
+  </data>
+  <data name="HotkeyDoubleCtrl" xml:space="preserve">
+    <value>Ctrl екі рет</value>
+  </data>
+  <data name="HotkeyDoubleAlt" xml:space="preserve">
+    <value>Alt екі рет</value>
+  </data>
+  <data name="HotkeyCtrlSpace" xml:space="preserve">
+    <value>Ctrl + бос орын</value>
+  </data>
+  <data name="HotkeyWinSpace" xml:space="preserve">
+    <value>Win + бос орын</value>
+  </data>
+  <data name="HotkeyCustom" xml:space="preserve">
+    <value>өз тіркесіміңіз</value>
+  </data>
+  <data name="StartFresh" xml:space="preserve">
+    <value>Басынан бастау</value>
+  </data>
+  <data name="StartFreshHint" xml:space="preserve">
+    <value>Алғашқы орнатудағыдай, барлық сақталған деректерді жояды. Орнатудан кейін сәлемдесу терезесі ашылады.</value>
+  </data>
+  <data name="FreshConfirmTitle" xml:space="preserve">
+    <value>Барлық сақталған деректер жойылсын ба?</value>
+  </data>
+  <data name="FreshConfirmText" xml:space="preserve">
+    <value>Navpaky алдыңғы орнатудан қалғанның бәрін жояды:</value>
+  </data>
+  <data name="FreshConfirmItems" xml:space="preserve">
+    <value>• Параметрлер
+• Үйренген және қорғалған сөздер
+• Қолданбалар тізімі
+• Статистика
+• Журналдар</value>
+  </data>
+  <data name="FreshConfirmWarn" xml:space="preserve">
+    <value>Мұны болдырмау мүмкін емес. Деректер тек орнату сәтті аяқталғаннан кейін жойылады.</value>
+  </data>
+  <data name="FreshCancel" xml:space="preserve">
+    <value>Бас тарту</value>
+  </data>
+  <data name="FreshDelete" xml:space="preserve">
+    <value>Жою және жалғастыру</value>
+  </data>
+  <data name="FolderTitle" xml:space="preserve">
+    <value>Орнату қалтасы</value>
+  </data>
+  <data name="FolderHint" xml:space="preserve">
+    <value>Navpaky тек сіздің есептік жазбаңыз үшін орнатылады.</value>
+  </data>
+  <data name="FolderQuiet" xml:space="preserve">
+    <value>Әкімші құқықтары қажет емес. Жаңартулар фонда білінбей орнатылады.</value>
+  </data>
+  <data name="FolderRule" xml:space="preserve">
+    <value>Navpaky әрқашан сіз таңдаған қалтаның ішіндегі өзінің Navpaky қалтасына орнатылады.</value>
+  </data>
+  <data name="FolderBrowse" xml:space="preserve">
+    <value>Өзгерту…</value>
+  </data>
+  <data name="FolderSpace" xml:space="preserve">
+    <value>Шамамен {0} керек. Осы дискідегі бос орын: {1}.</value>
+  </data>
+  <data name="FolderLocked" xml:space="preserve">
+    <value>Navpaky осы жерде орнатылған. Оны жылжыту үшін алдымен жойыңыз.</value>
+  </data>
+  <data name="FolderNotEmpty" xml:space="preserve">
+    <value>Бұл қалта бос емес. Бос немесе жаңа қалтаны таңдаңыз.</value>
+  </data>
+  <data name="FolderExtras" xml:space="preserve">
+    <value>Бұл қалтада Navpaky бағдарламасына жатпайтын файлдар мен қалталар да бар. Қайта орнату оларды жояды:</value>
+  </data>
+  <data name="FolderExtrasConfirm" xml:space="preserve">
+    <value>Оларды жойып, қайта орнату</value>
+  </data>
+  <data name="FolderExtrasMore" xml:space="preserve">
+    <value>және тағы {0}</value>
+  </data>
+  <data name="FolderOverlapsData" xml:space="preserve">
+    <value>Бұл Navpaky деректер қалтасы. Басқа қалтаны таңдаңыз.</value>
+  </data>
+  <data name="FolderNotWritable" xml:space="preserve">
+    <value>Бұл қалтаға әкімші құқықтары керек. Профиліңіздегі қалтаны таңдаңыз.</value>
+  </data>
+  <data name="FolderNotEnoughSpace" xml:space="preserve">
+    <value>Бұл дискіде бос орын жеткіліксіз.</value>
+  </data>
+  <data name="FolderModeJustMe" xml:space="preserve">
+    <value>Тек мен үшін</value>
+  </data>
+  <data name="FolderModeAllUsers" xml:space="preserve">
+    <value>Барлық пайдаланушылар үшін</value>
+  </data>
+  <data name="FolderAllUsers" xml:space="preserve">
+    <value>Әкімші құқықтары керек. Орнату басталғанда Windows әкімшінің рұқсатын сұрайды; есептік жазбаңыз әкімшінікі болмаса, әкімші өз құпиясөзін енгізеді. Жаңарту үшін жаңа шеберді жүктеп алып, іске қосыңыз; ол бұл рұқсатты қайта сұрайды. Сұрау шамамен 2 минуттан кейін өзі жабылады, ал құпиясөз өрісінде қосулы тұрған пернетақта жаймасы қолданылады. Navpaky осы компьютердегі әр есептік жазба үшін Program Files қалтасына орнатылады, ал әр пайдаланушының өз параметрлері сақталады.</value>
+  </data>
+  <data name="FolderModeMine" xml:space="preserve">
+    <value>Navpaky сіздің есептік жазбаңыз үшін орнатылған, сондықтан оны тек сіз үшін қайта орнатуға болады.</value>
+  </data>
+  <data name="FolderModeOneFile" xml:space="preserve">
+    <value>Бұл жүктеме Navpaky бағдарламасын тек сіз үшін орнатады. Оны осы компьютердің барлық пайдаланушылары үшін орнату керек болса, NavpakySetup.exe файлын пайдаланыңыз.</value>
+  </data>
+  <data name="FolderModeAll" xml:space="preserve">
+    <value>Navpaky осы компьютердің барлық пайдаланушылары үшін орнатылған, сондықтан оны тек барлық пайдаланушылар үшін қайта орнатуға болады.</value>
+  </data>
+  <data name="OptionSignInAllUsers" xml:space="preserve">
+    <value>Барлық пайдаланушылар үшін: әр пайдаланушы жүйеге алғаш кіргенде қосылады, және әрқайсысы оны өшіре алады.</value>
+  </data>
+  <data name="SizeMegabytes" xml:space="preserve">
+    <value>{0:0} МБ</value>
+  </data>
+  <data name="SizeGigabytes" xml:space="preserve">
+    <value>{0:0.#} ГБ</value>
+  </data>
+  <data name="OptionsTitle" xml:space="preserve">
+    <value>Опциялар</value>
+  </data>
+  <data name="OptionsHint" xml:space="preserve">
+    <value>Оларды кейін параметрлерде өзгерте аласыз.</value>
+  </data>
+  <data name="OptionSignInOnlyMe" xml:space="preserve">
+    <value>Тек сіздің есептік жазбаңыз үшін. Басқа пайдаланушылар үшін ештеңе өзгермейді.</value>
+  </data>
+  <data name="OptionSignIn" xml:space="preserve">
+    <value>Windows жүйесіне кіргенімде Navpaky іске қосылсын</value>
+  </data>
+  <data name="OptionShortcut" xml:space="preserve">
+    <value>Жұмыс үстелінде таңбаша жасау</value>
+  </data>
+  <data name="OptionShortcutHint" xml:space="preserve">
+    <value>Navpaky әрқашан «Бастау» мәзірінде және хабарландыру аймағында болады.</value>
+  </data>
+  <data name="WasOn" xml:space="preserve">
+    <value>Бұрын қосулы болған.</value>
+  </data>
+  <data name="WasOff" xml:space="preserve">
+    <value>Бұрын өшірулі болған.</value>
+  </data>
+  <data name="InstallingTitle" xml:space="preserve">
+    <value>Орнатылуда</value>
+  </data>
+  <data name="InstallingHint" xml:space="preserve">
+    <value>Бұл бірнеше секунд алады.</value>
+  </data>
+  <data name="PhaseCopying" xml:space="preserve">
+    <value>Файлдар көшірілуде…</value>
+  </data>
+  <data name="PhaseApplying" xml:space="preserve">
+    <value>Таңдауларыңыз қолданылуда…</value>
+  </data>
+  <data name="PhaseFinishing" xml:space="preserve">
+    <value>Navpaky «Орнатылған қолданбалар» тізіміне тіркелуде…</value>
+  </data>
+  <data name="InstallFailed" xml:space="preserve">
+    <value>Орнату сәтсіз аяқталды. Бәрі бұрынғыдай.</value>
+  </data>
+  <data name="InstallStillRunning" xml:space="preserve">
+    <value>Navpaky әлі жұмыс істеп тұр және оны жабу мүмкін болмады. Ештеңе өзгерген жоқ.</value>
+  </data>
+  <data name="InstallNotStarted" xml:space="preserve">
+    <value>Орнатуды бастау мүмкін болмады. Ештеңе өзгерген жоқ.</value>
+  </data>
+  <data name="InstallNotRegistered" xml:space="preserve">
+    <value>Navpaky файлдары орнатылды, бірақ орнату аяқталмады. Қайталап көріңіз.</value>
+  </data>
+  <data name="InstallDataNotRestored" xml:space="preserve">
+    <value>Орнату аяқталмады, ал Navpaky файлдары орнында тұрған болуы мүмкін. Бұрынғы деректеріңіз әлі толық қалпына келтірілген жоқ. Олар қалпына келгенше Navpaky бағдарламасын пайдаланбаңыз. Осы шеберді жауып, Windows жүйесін қайта іске қосыңыз, Navpaky іске қосылса, одан шығыңыз да, шеберді қайта іске қосыңыз.</value>
+  </data>
+  <data name="InstallBackupLeft" xml:space="preserve">
+    <value>Орнатуды бастау мүмкін болмады, себебі алдыңғы әрекеттен қалған деректерді әлі реттеу керек. Бұл әрекет ештеңені өзгерткен жоқ. Windows жүйесін қайта іске қосыңыз, Navpaky іске қосылса, одан шығыңыз да, шеберді қайта іске қосыңыз.</value>
+  </data>
+  <data name="InstallMayStillRun" xml:space="preserve">
+    <value>Орнату бағдарламасы тоқтаған жоқ және әлі жұмыс істеп тұруы мүмкін. Шеберді жауып, кейінірек қайталап көріңіз.</value>
+  </data>
+  <data name="InstallRestarted" xml:space="preserve">
+    <value>Navpaky қайта іске қосылды.</value>
+  </data>
+  <data name="InstallNotRestarted" xml:space="preserve">
+    <value>Navpaky орнату үшін жабылды және оны қайта іске қосу мүмкін болмады. Оны «Бастау» мәзірінен іске қосыңыз.</value>
+  </data>
+  <data name="InstallLog" xml:space="preserve">
+    <value>Толығырақ: {0}</value>
+  </data>
+  <data name="DoneTitle" xml:space="preserve">
+    <value>Navpaky орнатылды</value>
+  </data>
+  <data name="DoneText" xml:space="preserve">
+    <value>Оны хабарландыру аймағынан және «Бастау» мәзірінен табасыз.</value>
+  </data>
+  <data name="DoneKeep" xml:space="preserve">
+    <value>Алдыңғы параметрлеріңіз қайтарылды. Сәлемдесу терезесі енді көрсетілмейді.</value>
+  </data>
+  <data name="DoneNew" xml:space="preserve">
+    <value>Сәлемдесу терезесі ашылып, Navpaky қалай жұмыс істейтінін көрсетеді.</value>
+  </data>
+  <data name="DoneStartNow" xml:space="preserve">
+    <value>Navpaky қазір іске қосылсын</value>
+  </data>
+  <data name="FolderModeBoth" xml:space="preserve">
+    <value>Navpaky барлық пайдаланушылар үшін де, тек сіз үшін де орнатылған. «Тек мен үшін» параметрі сіздің көшірмеңізді қайта орнатады. «Барлық пайдаланушылар үшін» параметрі барлық пайдаланушыларға арналған көшірмені ғана жаңартады; әкімшінің рұқсаты керек. Көшірмеңіз, деректеріңіз және жүйеге кіргенде іске қосу таңдауыңыз өзгермейді.</value>
+  </data>
+  <data name="FolderModeFresh" xml:space="preserve">
+    <value>Сіз «Басынан бастау» параметрін таңдадыңыз, сондықтан тек сіздің көшірмеңізді қайта орнатуға болады. Барлық пайдаланушыларға арналған көшірмені жаңарту үшін артқа қайтып, «Алдыңғы параметрлерді пайдалану» параметрін таңдаңыз.</value>
+  </data>
+  <data name="DoneAllUsersUpdated" xml:space="preserve">
+    <value>Барлық пайдаланушыларға арналған көшірме жаңартылды. Көшірмеңіз, деректеріңіз және жүйеге кіргенде іске қосу таңдауыңыз өзгерген жоқ.</value>
+  </data>
+  <data name="DoneShortcutNotBack" xml:space="preserve">
+    <value>Барлық пайдаланушыларға арналған көшірме жаңартылды, бірақ «Бастау» мәзіріндегі таңбашаңызды қайтару мүмкін болмады. Көшірмеңіз, деректеріңіз және жүйеге кіргенде іске қосу таңдауыңыз өзгерген жоқ.</value>
+  </data>
+  <data name="InstallStoreCopyFound" xml:space="preserve">
+    <value>Осы компьютердің бір пайдаланушысында Microsoft Store дүкенінен алынған Navpaky бар. Navpaky бағдарламасының тек бір орнатылған көшірмесі бола алады, сондықтан ештеңе орнатылған жоқ. Алдымен Microsoft Store көшірмесін сол пайдаланушының Windows параметрлерінде, Қолданбалар &gt; Орнатылған қолданбалар бөлімінде жойыңыз.</value>
+  </data>
+  <data name="StoreCopyTitle" xml:space="preserve">
+    <value>Microsoft Store дүкенінен алынған Navpaky орнатылған</value>
+  </data>
+  <data name="StoreCopyText" xml:space="preserve">
+    <value>Navpaky бағдарламасының тек бір орнатылған көшірмесі бола алады, сондықтан бұл орнатқыш оны орнатпайды. Алдымен Microsoft Store көшірмесін Windows параметрлерінде, Қолданбалар &gt; Орнатылған қолданбалар бөлімінде жойыңыз да, осы орнатқышты қайта іске қосыңыз. Ол көшірме жойылғанда оның параметрлері, сөз тізімдері және статистикасы да жойылады.</value>
+  </data>
+  <data name="StoreCopyKeep" xml:space="preserve">
+    <value>Параметрлерім мен сөз тізімдерімді келесі орнату үшін сақтау</value>
+  </data>
+  <data name="StoreCopyOpen" xml:space="preserve">
+    <value>«Орнатылған қолданбалар» бөлімін ашу</value>
+  </data>
+  <data name="StoreCopyClose" xml:space="preserve">
+    <value>Жабу</value>
+  </data>
+  <data name="StoreCopyNotKept" xml:space="preserve">
+    <value>Бұл файлдар бұрыннан бар еді және сол күйінде қалдырылды: {0}</value>
+  </data>
+  <data name="StoreCopyKeepFailed" xml:space="preserve">
+    <value>Параметрлеріңіз бен сөз тізімдеріңізді сақтау мүмкін болмады.</value>
+  </data>
+</root>
