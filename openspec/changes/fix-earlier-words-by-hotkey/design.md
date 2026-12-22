@@ -64,7 +64,7 @@ The first press switches to the target Layout, as today. The steps back keep it,
 
 ### D5. Ctrl+Z undoes the latest step
 
-One step, within the 5-second Undo Window; the steps before it stay, and a second Ctrl+Z goes to the application, as today after any Undo. A press that changed nothing counts as another key, so Ctrl+Z then goes to the application. Undoing several steps would need the hook to hold Ctrl+Z after an Undo, for little gain.
+One step, within the 5-second Undo Window; the steps before it stay, and a second Ctrl+Z goes to the application, as today after any Undo. The record of a step holds the text after its Word, so it is dropped together with the earlier Words: after the user switches Layout, a step can't be undone by Navpaky any more. A press that changed nothing counts as another key, so Ctrl+Z then goes to the application. Undoing several steps would need the hook to hold Ctrl+Z after an Undo, for little gain.
 
 An Undo protects the Word and a step learns an unknown Rendering, as for any Manual Correction.
 

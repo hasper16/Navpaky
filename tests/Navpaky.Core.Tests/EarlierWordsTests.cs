@@ -138,6 +138,17 @@ namespace Navpaky.Core.Tests {
       Assert.Null(screen.Engine.EarlierWordsExpiry);
     }
 
+    // The Undo of a step holds all the text after its Word, so it goes with the earlier Words.
+    [Fact]
+    public void UndoOfAStepLeavesTheMemoryWithTheWords() {
+      Screen screen = new Screen(_manual).Type("ghbdtn vbh").Hotkey().Hotkey();
+      Assert.Equal("привет мир", screen.Text);
+
+      screen.Typist.SwitchLayout(KeyMapFixtures.EnglishUs, byUser: true);
+
+      Assert.Equal("привет мир", screen.Undo().Text);
+    }
+
     [Fact]
     public void BackspaceInsideAWordKeepsTheWordsBeforeIt() {
       Screen screen = new Screen(_manual).Type("ghbdtn vbhh");

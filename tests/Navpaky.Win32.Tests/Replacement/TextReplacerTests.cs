@@ -250,6 +250,61 @@ namespace Navpaky.Win32.Tests.Replacement {
       Assert.Equal(0, control.AskedLength);
     }
 
+    // Design D6 of fix-earlier-words-by-hotkey: a Word with text after it changes only after a
+    // matching read.
+    [Fact]
+    public void TextThatMustMatchIsReadEvenWithTheCheckOff() {
+      var control = new FakeControl("ghbdtn vbh");
+      TextReplacer replacer = Replacer(control, verify: false);
+
+      ReplacementResult result = replacer.Replace(
+          new ReplaceText("ghbdtn vbh", "привет vbh", MustMatch: true), _editor);
+
+      Assert.Equal(ReplacementResult.Verified, result);
+      Assert.True(control.Selected);
+    }
+
+    [Fact]
+    public void TextThatMustMatchIsLeftWhereTheControlShowsNone() {
+      TextReplacer replacer = Replacer(new FakeControl(null), verify: true);
+
+      ReplacementResult result = replacer.Replace(
+          new ReplaceText("ghbdtn vbh", "привет vbh", MustMatch: true), _editor);
+
+      Assert.Equal(ReplacementResult.Unread, result);
+      Assert.Empty(_sent);
+    }
+
+    [Fact]
+    public void TextThatMustMatchIsReadInAnAppFoundUnreadable() {
+      var control = new FakeControl("abcdef") { Context = "qwe abcdef" };
+      TextReplacer replacer = Replacer(control, verify: true);
+      replacer.Replace(new ReplaceText("ghbdtn", "привет"), _editor);
+      replacer.Replace(new ReplaceText("ghbdtn", "привет"), _editor);
+
+      ReplacementResult result = replacer.Replace(
+          new ReplaceText("ghbdtn", "привет", MustMatch: true), _editor);
+
+      Assert.Equal(ReplacementResult.Mismatch, result);
+      Assert.Empty(_sent);
+    }
+
+    [Theory]
+    [InlineData("abcdef", false)]
+    [InlineData(null, true)]
+    public void TextThatMustMatchNeverTurnsTheCheckOff(string? shown, bool timedOut) {
+      var control = new FakeControl(shown) { Context = "qwe abcdef", TimedOut = timedOut };
+      TextReplacer replacer = Replacer(control, verify: true);
+      var stretch = new ReplaceText("ghbdtn", "привет", MustMatch: true);
+      replacer.Replace(stretch, _editor);
+      replacer.Replace(stretch, _editor);
+      control.AskedLength = 0;
+
+      replacer.Replace(new ReplaceText("ghbdtn", "привет"), _editor);
+
+      Assert.Equal(6, control.AskedLength);
+    }
+
     [Fact]
     public void AutocompleteNeverMarksTheAppUnreadable() {
       var control = new FakeControl("dtnxyz") { Context = "w ghbdtnxyz" };

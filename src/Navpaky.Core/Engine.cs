@@ -622,6 +622,11 @@ namespace Navpaky.Core {
     private void ForgetEarlierWords() {
       _earlier.Clear();
       _goingBackIn = null;
+
+      // A step back keeps the Words after its own for the Undo.
+      if (_lastCorrection is { StaysIn: not null }) {
+        _lastCorrection = null;
+      }
     }
 
     // A key Navpaky does not keep may begin a newer Word, or ends one it did not see whole.

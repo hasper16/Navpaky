@@ -125,9 +125,13 @@ namespace Navpaky.Win32.Replacement {
       }
 
       _mismatchExpected = null;
-      bool check = Verify
-          && !_slowApps.HasStruckOut(appId)
-          && !_unreadableApps.HasStruckOut(appId);
+
+      // A longer text differs or takes long more easily, so a text that must match is always
+      // read and never counts against the app.
+      bool check = replace.MustMatch
+          || (Verify
+              && !_slowApps.HasStruckOut(appId)
+              && !_unreadableApps.HasStruckOut(appId));
       ITextBeforeCaret? reader = check ? _reader : null;
       ReplacementResult? staleBeforeSelect = null;
       Func<bool> stillValid = () => {
@@ -139,8 +143,9 @@ namespace Navpaky.Win32.Replacement {
           replace.Expected,
           stillValid,
           canSelect: target == TextTarget.Editable,
+          replace.MustMatch,
           out MismatchKind mismatch);
-      if (reader is { TimedOut: true }) {
+      if (reader is { TimedOut: true } && !replace.MustMatch) {
         _slowApps.Record(appId);
       }
 
@@ -150,8 +155,13 @@ namespace Navpaky.Win32.Replacement {
           return ReplacementResult.Mismatch;
         case ReplacementMethod.Unrelated:
           (_mismatchExpected, _mismatchKind) = (replace.Expected, mismatch);
-          _unreadableApps.Record(appId);
+          if (!replace.MustMatch) {
+            _unreadableApps.Record(appId);
+          }
+
           return ReplacementResult.Mismatch;
+        case ReplacementMethod.Unread:
+          return ReplacementResult.Unread;
         case ReplacementMethod.Stale:
           return staleBeforeSelect ?? ReplacementResult.TooLate;
         case ReplacementMethod.Abandon:

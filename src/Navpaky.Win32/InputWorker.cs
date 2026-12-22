@@ -804,8 +804,9 @@ namespace Navpaky.Win32 {
       bool inputHidden = (_engine.Focus?.IsElevated ?? false) || InputDesktop.HidesInputNow();
       Apply(_hookWatchdog.Check(inputHidden), pausedBefore);
 
-      // The last Word expires with the clock too, so it never outlives its time in memory.
-      if (Now() >= _engine.LastWordExpiry) {
+      // The last Word and the earlier ones expire with the clock too, so none outlives its time
+      // in memory.
+      if (Now() >= _engine.LastWordExpiry || Now() >= _engine.EarlierWordsExpiry) {
         Send(new TimePassed(Now()));
       }
 

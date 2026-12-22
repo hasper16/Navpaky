@@ -15,8 +15,8 @@ Every task starts with its failing test. Commit per group.
 
 ## 3. Replacement
 
-- [ ] 3.1 `ReplaceText.MustMatch`, honored by `TextReplacer` and `VerifiedReplacement`: always read, `Unread`, no strike (D6). Verify: replacer tests with the check off, a struck-out app, no text, a mismatch, a match.
-- [ ] 3.2 The worker's poll expires the earlier Words. Verify: build and the engine's expiry test; seen on a desktop in 5.2.
+- [x] 3.1 `ReplaceText.MustMatch`, honored by `TextReplacer` and `VerifiedReplacement`: always read, `Unread`, no strike (D6). Verify: replacer tests with the check off, a struck-out app, no text, a mismatch, a match.
+- [x] 3.2 The worker's poll expires the earlier Words. Verify: build and the engine's expiry test; seen on a desktop in 5.2.
 
 ## 4. Settings page
 

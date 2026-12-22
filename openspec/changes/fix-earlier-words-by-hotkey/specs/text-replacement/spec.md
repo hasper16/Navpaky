@@ -19,7 +19,7 @@ Navpaky SHALL correct a Word that has text after it, or undo that Correction, on
 - **THEN** the text is read all the same, and changed only when it matches
 
 ### Requirement: Undo of the latest step
-After the Hotkey corrected several Words one after the other, Ctrl+Z SHALL undo the latest of these Corrections only, under the conditions of "Undo within 5 seconds". A Hotkey press that changed nothing counts as another key.
+After the Hotkey corrected several Words one after the other, Ctrl+Z SHALL undo the latest of these Corrections only, under the conditions of "Undo within 5 seconds". A Hotkey press that changed nothing counts as another key. Navpaky SHALL forget how to undo a Correction of an earlier Word together with the earlier Words, so also when the user switches Layout.
 
 #### Scenario: Two steps, one Ctrl+Z
 - **WHEN** the user corrected "vbh" and then the earlier "ghbdtn", and presses Ctrl+Z within 5 seconds

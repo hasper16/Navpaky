@@ -53,5 +53,11 @@ namespace Navpaky.Win32.Replacement {
     /// may be partly changed, so nothing is switched or made undoable.
     /// </summary>
     Cut,
+
+    /// <summary>
+    /// The focused control did not show its text, and this replacement needs a matching read;
+    /// nothing was changed.
+    /// </summary>
+    Unread,
   }
 }
