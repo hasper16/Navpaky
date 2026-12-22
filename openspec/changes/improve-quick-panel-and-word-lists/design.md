@@ -29,29 +29,31 @@ Alternative: keep `_recent` across clicks. Rejected: it would change what the Ho
 
 ### D2. The panel learns the Word only after the user asks
 
-`Engine.OffersLastWord` is a flag: there is a last Word, it has a letter and isn't protected yet. The worker raises `LastWordOfferChanged(bool)` when it changes. The button sends `LeaveLastWordAlone` without text; the engine adds a Protected Word with source `User` and returns `LastWordLeftAlone(Text)`, whose text form shows only a length. The panel then names the Word, because a wrong one must be easy to notice, and "Take back" sends the existing `WordListEdited.Unprotect`. The named Word is dropped when the panel closes.
+`Engine.OffersLastWord` is a flag: there is a last Word, it has a letter and isn't protected yet. The worker raises `LastWordOffered(bool)` when it changes. The button sends `LeaveLastWordAlone` without text; the engine adds a Protected Word with source `User` and returns `LastWordLeftAlone(Text)`, whose text form shows only a length. The panel then names the Word, because a wrong one must be easy to notice, and "Take back" sends the existing `WordListEdited.Unprotect`. The named Word is dropped when the panel closes.
 
 Alternative: show the Word on the button. Rejected: the last typed Word would be on screen every time the panel opens, for instance while the screen is shared.
 
-With no last Word the button stays in place, disabled, with "No recent word" under it: a control that comes and goes would move the others.
+With no last Word the button stays in place, disabled, with "There is no recent word." above it: a control that comes and goes would move the others.
 
 ### D3. Direct choice of a Layout
 
 `InputWorker.SwitchWindowLayout(window, layout)` posts `WM_INPUTLANGCHANGEREQUEST` to the window the user typed in, as the existing "next Layout" does, after checking on the worker that the Layout is still installed. It then raises the existing `WindowLayoutShown` with the window's real Layout, so a refused request shows the truth.
 
-The chips use the Language's own name (`CultureInfo.NativeName` of the neutral culture). When two installed Layouts share a Language, both add the culture's region and the registry's `Layout Text`, such as "English (United States) – United States-Dvorak". `Layout Text` is documented, always present for Windows' own Layouts, and read together with the installed Layouts. It isn't localised; `Layout Display Name` is, but needs `SHLoadIndirectString`, for a case few users have. The section is hidden with fewer than two Layouts.
+The chips use the Language's own name (`CultureInfo.NativeName` of the neutral culture). When two installed Layouts share a Language, both add the culture's region and the registry's `Layout Text`, such as "English (United States) – United States-Dvorak". `Layout Text` is documented, always present for Windows' own Layouts, and read when the panel opens. It isn't localised; `Layout Display Name` is, but needs `SHLoadIndirectString`, for a case few users have. The section is hidden with fewer than two Layouts.
 
 ### D4. Seven days, not a calendar week
 
-The strip's second row shows the last 7 days including today: `StatsTotals.Of(document, today, 7)`, the same range as in Settings → Statistics, so the two figures agree, and no rule for the first day of the week is needed. It is labelled "Last 7 days".
+The strip's second row shows the last 7 days including today: `StatsTotals.Of(document, today, 7)`, from the same counters as the Statistics window. It counts back in days as that window does with its 30, so no rule for the first day of the week is needed. It is labelled "corrected in 7 days".
 
 ### D5. Time saved is 5 seconds per kept Correction
 
-`TimeSaved.Estimate(totals)` = 5 s × max(0, Corrections − Undos) of the same days. The 5 seconds stand for noticing the wrong Layout, deleting about six characters, switching and typing them again. It is an assumption, not a measurement, so the label says "estimate", the value starts with "≈", and the tooltip explains the formula. Nothing is stored or sent. Values show as seconds below a minute, then whole minutes, then hours and minutes.
+`StatsTotals.EstimatedTimeSaved` = 5 s × max(0, Corrections − Undos) of the same days. The 5 seconds stand for noticing the wrong Layout, deleting about six characters, switching and typing them again. It is an assumption, not a measurement, so the label says "estimate", the value starts with "≈", and the tooltip explains the formula. Nothing is stored or sent. Values show as seconds below a minute, then whole minutes, then hours and minutes.
 
 ### D6. A day is 24 hours, stored as the end time
 
 `PausePreset.OneDay` sets `PausedUntil` to now + 24 hours. Nothing new is stored, and 1.0.0 honours the value. A restart, a sign-out, an update or a powered-off PC doesn't change the end.
+
+The segments follow their checked state, not a click: a screen reader turns a `ToggleButton` over through UI Automation, which raises no `Click`, so until now it could not choose a Sensitivity or a Pause in the panel.
 
 With more than 3 hours left, the tooltip and the panel show the end as local date and time (`CultureInfo.CurrentCulture`, short formats); otherwise minutes, as now. The panel shows Resume during every pause, since after a restart no preset chip is active.
 

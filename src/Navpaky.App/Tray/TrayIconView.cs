@@ -155,6 +155,7 @@ namespace Navpaky.App.Tray {
           (Strings.MenuPause30, PausePreset.ThirtyMinutes),
           (Strings.MenuPause60, PausePreset.OneHour),
           (Strings.MenuPause180, PausePreset.ThreeHours),
+          (Strings.MenuPauseDay, PausePreset.OneDay),
           (Strings.MenuPauseUntilRestart, PausePreset.UntilRestart)];
       foreach ((string text, PausePreset preset) in presets) {
         SymbolRegular symbol = preset == PausePreset.UntilRestart

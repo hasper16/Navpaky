@@ -914,4 +914,55 @@
   <data name="WordsUnavailable" xml:space="preserve">
     <value>Navpaky could not open your stored word lists when it started. Restart Navpaky, then try again.</value>
   </data>
+  <data name="QuickCaptionLayout" xml:space="preserve">
+    <value>LAYOUT</value>
+  </data>
+  <data name="QuickLayouts" xml:space="preserve">
+    <value>Layout</value>
+  </data>
+  <data name="QuickCaptionLastWord" xml:space="preserve">
+    <value>LAST WORD</value>
+  </data>
+  <data name="QuickLeaveWord" xml:space="preserve">
+    <value>Never correct the last word I typed</value>
+  </data>
+  <data name="QuickNoLastWord" xml:space="preserve">
+    <value>There is no recent word.</value>
+  </data>
+  <data name="QuickWordLeft" xml:space="preserve">
+    <value>Navpaky will never correct “{0}”.</value>
+  </data>
+  <data name="QuickTakeBack" xml:space="preserve">
+    <value>Take back</value>
+  </data>
+  <data name="QuickWordNoRoom" xml:space="preserve">
+    <value>The list of protected words is full. Remove some in Settings.</value>
+  </data>
+  <data name="QuickPauseDay" xml:space="preserve">
+    <value>24 h</value>
+  </data>
+  <data name="MenuPauseDay" xml:space="preserve">
+    <value>For 1 day</value>
+  </data>
+  <data name="TrayPausedUntil" xml:space="preserve">
+    <value>Navpaky is paused until {0}</value>
+  </data>
+  <data name="QuickCorrectedWeek" xml:space="preserve">
+    <value>corrected in 7 days</value>
+  </data>
+  <data name="QuickTimeSaved" xml:space="preserve">
+    <value>saved (estimate)</value>
+  </data>
+  <data name="QuickTimeSavedHint" xml:space="preserve">
+    <value>An estimate: 5 seconds for each correction of the last 7 days that you did not undo.</value>
+  </data>
+  <data name="DurationSeconds" xml:space="preserve">
+    <value>≈ {0} s</value>
+  </data>
+  <data name="DurationMinutes" xml:space="preserve">
+    <value>≈ {0} min</value>
+  </data>
+  <data name="DurationHours" xml:space="preserve">
+    <value>≈ {0} h {1} min</value>
+  </data>
 </root>

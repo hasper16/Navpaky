@@ -95,11 +95,15 @@ namespace Navpaky.App.Tests.Views {
     [InlineData("paused")]
     [InlineData("until restart")]
     [InlineData("self-paused")]
+    [InlineData("paused for a day")]
+    [InlineData("word left alone")]
+    [InlineData("list full")]
+    [InlineData("low screen")]
     public void QuickPanelShowsWholeTexts(string state) {
       AssertWhole(Clipped((hub, check) => {
         var clock = new ManualClock();
         var tray = new TrayViewModel(hub, clock, () => { }) {
-          LanguageCode = "UK",
+          Layout = new LayoutId(0x422),
           CurrentApp = new CurrentApp(new AppId(@"C:\Apps\Zorbit.exe"), "Zorbit"),
         };
         DayStats day = DayStats.Empty(_today);
@@ -108,9 +112,14 @@ namespace Navpaky.App.Tests.Views {
         }
 
         var model = new QuickPanelViewModel(
-            hub, tray, () => new StatsDocument([day]), () => _today);
+            hub, tray, () => new StatsDocument([day]), () => _today) {
+          Layouts = LayoutChoice.Of(
+              [new LayoutId(0x409), new LayoutId(0x20409), new LayoutId(0x422)],
+              layout => layout.Value == 0x409 ? "US" : "United States-International"),
+        };
         var panel = new QuickPanel(model, new QuickPanelActions(
-            () => { }, () => { }, () => { }, () => { }, () => { }, () => { }));
+            () => { }, _ => { }, () => { }, _ => { }, () => { }, () => { }, () => { }, () => { },
+            () => { }));
         hub.Changed += _ => model.Refresh();
         switch (state) {
           case "off":
@@ -124,6 +133,18 @@ namespace Navpaky.App.Tests.Views {
             break;
           case "self-paused":
             tray.SelfPausedUntil = clock.GetUtcNow() + TimeSpan.FromMinutes(5);
+            break;
+          case "paused for a day":
+            tray.Pause(PausePreset.OneDay);
+            break;
+          case "word left alone":
+            model.ShowLeftWord("zorbitplumvexquandrel");
+            break;
+          case "list full":
+            model.ShowLeftWord(null);
+            break;
+          case "low screen":
+            panel.ShowIn(new Rect(-20_000, 0, 1024, 560), new Point(-20_000, 560));
             break;
           default:
             break;

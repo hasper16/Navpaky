@@ -914,4 +914,55 @@
   <data name="WordsUnavailable" xml:space="preserve">
     <value>Під час запуску Navpaky не вдалося відкрити ваші збережені списки слів. Перезапустіть Navpaky і спробуйте ще раз.</value>
   </data>
+  <data name="QuickCaptionLayout" xml:space="preserve">
+    <value>РОЗКЛАДКА</value>
+  </data>
+  <data name="QuickLayouts" xml:space="preserve">
+    <value>Розкладка</value>
+  </data>
+  <data name="QuickCaptionLastWord" xml:space="preserve">
+    <value>ОСТАННЄ СЛОВО</value>
+  </data>
+  <data name="QuickLeaveWord" xml:space="preserve">
+    <value>Ніколи не змінювати останнє введене слово</value>
+  </data>
+  <data name="QuickNoLastWord" xml:space="preserve">
+    <value>Немає нещодавно введеного слова.</value>
+  </data>
+  <data name="QuickWordLeft" xml:space="preserve">
+    <value>Navpaky ніколи не змінюватиме «{0}».</value>
+  </data>
+  <data name="QuickTakeBack" xml:space="preserve">
+    <value>Скасувати</value>
+  </data>
+  <data name="QuickWordNoRoom" xml:space="preserve">
+    <value>Список захищених слів повний. Приберіть деякі в налаштуваннях.</value>
+  </data>
+  <data name="QuickPauseDay" xml:space="preserve">
+    <value>24 год</value>
+  </data>
+  <data name="MenuPauseDay" xml:space="preserve">
+    <value>На 1 день</value>
+  </data>
+  <data name="TrayPausedUntil" xml:space="preserve">
+    <value>Navpaky на паузі до {0}</value>
+  </data>
+  <data name="QuickCorrectedWeek" xml:space="preserve">
+    <value>виправлено за 7 днів</value>
+  </data>
+  <data name="QuickTimeSaved" xml:space="preserve">
+    <value>заощаджено (оцінка)</value>
+  </data>
+  <data name="QuickTimeSavedHint" xml:space="preserve">
+    <value>Оцінка: 5 секунд за кожне виправлення останніх 7 днів, яке ви не скасували.</value>
+  </data>
+  <data name="DurationSeconds" xml:space="preserve">
+    <value>≈ {0} с</value>
+  </data>
+  <data name="DurationMinutes" xml:space="preserve">
+    <value>≈ {0} хв</value>
+  </data>
+  <data name="DurationHours" xml:space="preserve">
+    <value>≈ {0} год {1} хв</value>
+  </data>
 </root>

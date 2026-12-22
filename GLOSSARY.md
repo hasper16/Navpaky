@@ -89,6 +89,10 @@ The time after a Correction during which Ctrl+Z is treated as an Undo (5 seconds
 
 ## User control
 
+**Last Word**:
+The Word that ended most recently, as it was typed. Navpaky remembers it for up to 2 minutes so the user can make it a Protected Word.
+_Avoid_: current Word (still being typed), previous word
+
 **Protected Word**:
 A word Navpaky never auto-corrects, added by the user or learned after repeated Undos of the same Correction.
 _Avoid_: no-switch word, ignored word, exception

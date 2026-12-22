@@ -789,3 +789,29 @@ Written against the `change/add-interface-languages` branch. Unit tests check ev
 - [ ] **Older version with a new choice.** Choose Deutsch in Navpaky 1.1.0, quit it, and start a portable v1.0.0 on the same account.
   Expected: v1.0.0 starts in English with every other setting kept.
   Observed:
+
+## improve-quick-panel-and-word-lists
+
+Written against the `change/improve-quick-panel-and-word-lists` branch. Unit tests cover the engine's last Word, import and export with real files, the figures, the pause, the panel's size and its texts in every language. These checks need a real desktop. Use only invented Words. None of these was run by hand yet.
+
+- [ ] **Leave the last Word alone.** In Notepad with English (US), type "ntcn" and Space so that Navpaky corrects it. Wait 10 s, left-click the tray icon and choose "Never correct the last word I typed". Close the panel and type "ntcn" and Space again. Then open the panel, repeat with another Word and choose "Take back".
+  Expected: the panel names "ntcn" only after the click; the second "ntcn" stays; after "Take back" the other Word is not in Settings → Apps and words. The same works with the tray icon under the hidden-icons arrow.
+  Observed:
+- [ ] **No last Word after a password field.** Type a Word in a browser, click into a password field, type there, then open the panel. Repeat without the password field but after 3 minutes.
+  Expected: the button is off and the panel says there is no recent word.
+  Observed:
+- [ ] **Straight to a Layout.** With three Layouts, type in Notepad, then in a browser, and choose each Layout in the panel. Repeat with two Layouts of one Language, and with a window that runs as administrator in front before the panel opens.
+  Expected: the app switches to the chosen Layout and the chip follows; two Layouts of one Language have different names; for the elevated window the chip goes back to the Layout it has.
+  Observed:
+- [ ] **A day's pause.** Choose 24 h, note the end, quit and start Navpaky, sign out and in, then open the panel and choose Resume.
+  Expected: the same end is shown after both; Resume turns correction on at once. The tray menu offers "For 1 day" too.
+  Observed:
+- [ ] **Panel on a low screen.** Set the scale so that the work area is lower than the panel (for example 1366×768 at 125%), with the taskbar at the bottom and, on Windows 10, at the top. Open the panel and pause.
+  Expected: the panel stays between the screen's edge and the taskbar, scrolls with the wheel and with Tab, and grows without covering the taskbar.
+  Observed:
+- [ ] **Screen reader.** With Narrator, walk through the panel and Settings → Apps and words with Tab; choose a Layout, a Pause, "Never correct…", "Take back"; search; import a file.
+  Expected: every control is read with its name and state, the strip is read with its figures, the note after "Never correct…" and the result of the import are read without moving the focus, and the focus never disappears.
+  Observed:
+- [ ] **Export and import.** Export the lists, look at the file in Notepad, remove a word in Settings and import the file. Import a photo renamed to `.json`. Do both in the Store copy too.
+  Expected: the counts match, the removed word is back, nothing else changed; the photo is refused with nothing imported.
+  Observed:

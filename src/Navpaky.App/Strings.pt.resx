@@ -914,4 +914,55 @@
   <data name="WordsUnavailable" xml:space="preserve">
     <value>O Navpaky não conseguiu abrir suas listas de palavras salvas ao iniciar. Reinicie o Navpaky e tente de novo.</value>
   </data>
+  <data name="QuickCaptionLayout" xml:space="preserve">
+    <value>LAYOUT</value>
+  </data>
+  <data name="QuickLayouts" xml:space="preserve">
+    <value>Layout</value>
+  </data>
+  <data name="QuickCaptionLastWord" xml:space="preserve">
+    <value>ÚLTIMA PALAVRA</value>
+  </data>
+  <data name="QuickLeaveWord" xml:space="preserve">
+    <value>Nunca corrigir a última palavra digitada</value>
+  </data>
+  <data name="QuickNoLastWord" xml:space="preserve">
+    <value>Nenhuma palavra recente.</value>
+  </data>
+  <data name="QuickWordLeft" xml:space="preserve">
+    <value>O Navpaky nunca corrigirá “{0}”.</value>
+  </data>
+  <data name="QuickTakeBack" xml:space="preserve">
+    <value>Desfazer</value>
+  </data>
+  <data name="QuickWordNoRoom" xml:space="preserve">
+    <value>A lista de palavras protegidas está cheia. Remova algumas nas configurações.</value>
+  </data>
+  <data name="QuickPauseDay" xml:space="preserve">
+    <value>24 h</value>
+  </data>
+  <data name="MenuPauseDay" xml:space="preserve">
+    <value>Por 1 dia</value>
+  </data>
+  <data name="TrayPausedUntil" xml:space="preserve">
+    <value>O Navpaky está em pausa até {0}</value>
+  </data>
+  <data name="QuickCorrectedWeek" xml:space="preserve">
+    <value>corrigidas em 7 dias</value>
+  </data>
+  <data name="QuickTimeSaved" xml:space="preserve">
+    <value>economizados (estimativa)</value>
+  </data>
+  <data name="QuickTimeSavedHint" xml:space="preserve">
+    <value>Uma estimativa: 5 segundos por correção dos últimos 7 dias que não foi desfeita.</value>
+  </data>
+  <data name="DurationSeconds" xml:space="preserve">
+    <value>≈ {0} s</value>
+  </data>
+  <data name="DurationMinutes" xml:space="preserve">
+    <value>≈ {0} min</value>
+  </data>
+  <data name="DurationHours" xml:space="preserve">
+    <value>≈ {0} h {1} min</value>
+  </data>
 </root>

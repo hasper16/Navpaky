@@ -6,6 +6,8 @@ namespace Navpaky.Core.Statistics {
   /// <param name="Durations">The replacement durations of the range.</param>
   public sealed record StatsTotals(
       IReadOnlyDictionary<StatCounter, long> Counts, DurationStats Durations) {
+    private static readonly TimeSpan _savedPerCorrection = TimeSpan.FromSeconds(5);
+
     /// <summary>
     /// Gets the number of Corrections applied, automatic and manual.
     /// </summary>
@@ -23,6 +25,15 @@ namespace Navpaky.Core.Statistics {
     /// </summary>
     /// <value>A value from 0 up; above 1 when Undos outnumber the Corrections in range.</value>
     public double? UndoShare => Corrections == 0 ? null : (double)Undos / Corrections;
+
+    /// <summary>
+    /// Gets an estimate of the time the Corrections saved: 5 seconds for each one not undone.
+    /// </summary>
+    /// <remarks>
+    /// The 5 seconds are assumed, not measured: noticing the wrong Layout, deleting the Word,
+    /// switching and typing it again (design D5 of improve-quick-panel-and-word-lists).
+    /// </remarks>
+    public TimeSpan EstimatedTimeSaved => _savedPerCorrection * Math.Max(0, Corrections - Undos);
 
     /// <summary>
     /// Returns the totals of the days that end today.

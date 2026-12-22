@@ -914,4 +914,55 @@
   <data name="WordsUnavailable" xml:space="preserve">
     <value>Navpaky konnte Ihre gespeicherten Wortlisten beim Start nicht öffnen. Starten Sie Navpaky neu und versuchen Sie es dann noch einmal.</value>
   </data>
+  <data name="QuickCaptionLayout" xml:space="preserve">
+    <value>LAYOUT</value>
+  </data>
+  <data name="QuickLayouts" xml:space="preserve">
+    <value>Layout</value>
+  </data>
+  <data name="QuickCaptionLastWord" xml:space="preserve">
+    <value>LETZTES WORT</value>
+  </data>
+  <data name="QuickLeaveWord" xml:space="preserve">
+    <value>Mein zuletzt getipptes Wort nie korrigieren</value>
+  </data>
+  <data name="QuickNoLastWord" xml:space="preserve">
+    <value>Es gibt kein kürzlich getipptes Wort.</value>
+  </data>
+  <data name="QuickWordLeft" xml:space="preserve">
+    <value>Navpaky korrigiert „{0}“ nie mehr.</value>
+  </data>
+  <data name="QuickTakeBack" xml:space="preserve">
+    <value>Zurücknehmen</value>
+  </data>
+  <data name="QuickWordNoRoom" xml:space="preserve">
+    <value>Die Liste der geschützten Wörter ist voll. Entfernen Sie einige in den Einstellungen.</value>
+  </data>
+  <data name="QuickPauseDay" xml:space="preserve">
+    <value>24 Std.</value>
+  </data>
+  <data name="MenuPauseDay" xml:space="preserve">
+    <value>Für 1 Tag</value>
+  </data>
+  <data name="TrayPausedUntil" xml:space="preserve">
+    <value>Navpaky ist bis {0} pausiert</value>
+  </data>
+  <data name="QuickCorrectedWeek" xml:space="preserve">
+    <value>in 7 Tagen korrigiert</value>
+  </data>
+  <data name="QuickTimeSaved" xml:space="preserve">
+    <value>gespart (Schätzung)</value>
+  </data>
+  <data name="QuickTimeSavedHint" xml:space="preserve">
+    <value>Eine Schätzung: 5 Sekunden für jede Korrektur der letzten 7 Tage, die Sie nicht rückgängig gemacht haben.</value>
+  </data>
+  <data name="DurationSeconds" xml:space="preserve">
+    <value>≈ {0} Sek.</value>
+  </data>
+  <data name="DurationMinutes" xml:space="preserve">
+    <value>≈ {0} Min.</value>
+  </data>
+  <data name="DurationHours" xml:space="preserve">
+    <value>≈ {0} Std. {1} Min.</value>
+  </data>
 </root>

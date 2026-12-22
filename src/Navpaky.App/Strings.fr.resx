@@ -914,4 +914,55 @@
   <data name="WordsUnavailable" xml:space="preserve">
     <value>Navpaky n’a pas pu ouvrir vos listes de mots enregistrées à son démarrage. Redémarrez Navpaky, puis réessayez.</value>
   </data>
+  <data name="QuickCaptionLayout" xml:space="preserve">
+    <value>DISPOSITION</value>
+  </data>
+  <data name="QuickLayouts" xml:space="preserve">
+    <value>Disposition</value>
+  </data>
+  <data name="QuickCaptionLastWord" xml:space="preserve">
+    <value>DERNIER MOT</value>
+  </data>
+  <data name="QuickLeaveWord" xml:space="preserve">
+    <value>Ne jamais corriger le dernier mot saisi</value>
+  </data>
+  <data name="QuickNoLastWord" xml:space="preserve">
+    <value>Aucun mot récent.</value>
+  </data>
+  <data name="QuickWordLeft" xml:space="preserve">
+    <value>Navpaky ne corrigera jamais « {0} ».</value>
+  </data>
+  <data name="QuickTakeBack" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="QuickWordNoRoom" xml:space="preserve">
+    <value>La liste des mots protégés est pleine. Supprimez-en dans les paramètres.</value>
+  </data>
+  <data name="QuickPauseDay" xml:space="preserve">
+    <value>24 h</value>
+  </data>
+  <data name="MenuPauseDay" xml:space="preserve">
+    <value>Pendant 1 jour</value>
+  </data>
+  <data name="TrayPausedUntil" xml:space="preserve">
+    <value>Navpaky est en pause jusqu’au {0}</value>
+  </data>
+  <data name="QuickCorrectedWeek" xml:space="preserve">
+    <value>corrigés en 7 jours</value>
+  </data>
+  <data name="QuickTimeSaved" xml:space="preserve">
+    <value>gagné (estimation)</value>
+  </data>
+  <data name="QuickTimeSavedHint" xml:space="preserve">
+    <value>Une estimation : 5 secondes pour chaque correction des 7 derniers jours que vous n’avez pas annulée.</value>
+  </data>
+  <data name="DurationSeconds" xml:space="preserve">
+    <value>≈ {0} s</value>
+  </data>
+  <data name="DurationMinutes" xml:space="preserve">
+    <value>≈ {0} min</value>
+  </data>
+  <data name="DurationHours" xml:space="preserve">
+    <value>≈ {0} h {1} min</value>
+  </data>
 </root>

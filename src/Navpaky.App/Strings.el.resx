@@ -914,4 +914,55 @@
   <data name="WordsUnavailable" xml:space="preserve">
     <value>Το Navpaky δεν μπόρεσε να ανοίξει τις αποθηκευμένες λίστες λέξεών σας κατά την εκκίνηση. Επανεκκινήστε το Navpaky και δοκιμάστε ξανά.</value>
   </data>
+  <data name="QuickCaptionLayout" xml:space="preserve">
+    <value>ΔΙΑΤΑΞΗ</value>
+  </data>
+  <data name="QuickLayouts" xml:space="preserve">
+    <value>Διάταξη</value>
+  </data>
+  <data name="QuickCaptionLastWord" xml:space="preserve">
+    <value>ΤΕΛΕΥΤΑΙΑ ΛΕΞΗ</value>
+  </data>
+  <data name="QuickLeaveWord" xml:space="preserve">
+    <value>Να μη διορθώνεται ποτέ η τελευταία λέξη</value>
+  </data>
+  <data name="QuickNoLastWord" xml:space="preserve">
+    <value>Δεν υπάρχει πρόσφατη λέξη.</value>
+  </data>
+  <data name="QuickWordLeft" xml:space="preserve">
+    <value>Το Navpaky δεν θα διορθώσει ποτέ το «{0}».</value>
+  </data>
+  <data name="QuickTakeBack" xml:space="preserve">
+    <value>Αναίρεση</value>
+  </data>
+  <data name="QuickWordNoRoom" xml:space="preserve">
+    <value>Η λίστα προστατευμένων λέξεων είναι γεμάτη. Καταργήστε μερικές στις ρυθμίσεις.</value>
+  </data>
+  <data name="QuickPauseDay" xml:space="preserve">
+    <value>24 ώρες</value>
+  </data>
+  <data name="MenuPauseDay" xml:space="preserve">
+    <value>Για 1 ημέρα</value>
+  </data>
+  <data name="TrayPausedUntil" xml:space="preserve">
+    <value>Το Navpaky είναι σε παύση έως {0}</value>
+  </data>
+  <data name="QuickCorrectedWeek" xml:space="preserve">
+    <value>διορθώσεις σε 7 ημέρες</value>
+  </data>
+  <data name="QuickTimeSaved" xml:space="preserve">
+    <value>εξοικονόμηση (εκτίμηση)</value>
+  </data>
+  <data name="QuickTimeSavedHint" xml:space="preserve">
+    <value>Εκτίμηση: 5 δευτερόλεπτα για κάθε διόρθωση των τελευταίων 7 ημερών που δεν αναιρέσατε.</value>
+  </data>
+  <data name="DurationSeconds" xml:space="preserve">
+    <value>≈ {0} δευτ.</value>
+  </data>
+  <data name="DurationMinutes" xml:space="preserve">
+    <value>≈ {0} λεπ.</value>
+  </data>
+  <data name="DurationHours" xml:space="preserve">
+    <value>≈ {0} ώρ. {1} λεπ.</value>
+  </data>
 </root>

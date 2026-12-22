@@ -18,21 +18,21 @@ Every task starts with its failing test. Commit per group.
 
 - [x] 3.1 Engine keeps, renders, drops and expires the last Word; `TimePassed`, `OffersLastWord` (D1). Verify: engine tests for every ending and every dropping reason; existing Hotkey and Undo tests unchanged.
 - [x] 3.2 `LeaveLastWordAlone` and `LastWordLeftAlone` (D2). Verify: tests for a corrected Word, a corrected run, expiry, a full list, redacted text form.
-- [ ] 3.3 Worker request, poll and events; quick panel button, named Word, Take back, disabled state. Verify: view-model and automation tests.
+- [x] 3.3 Worker request, poll and events; quick panel button, named Word, Take back, disabled state. Verify: view-model and automation tests.
 
 ## 4. Layouts, statistics and pause
 
-- [ ] 4.1 Names of Layouts and `SwitchWindowLayout` (D3). Verify: naming tests for one Layout, two Languages, two Layouts of one Language; view-model test for the active chip.
-- [ ] 4.2 `TimeSaved` and the second row of the strip with accessible figures (D4, D5). Verify: core tests from the spec's scenarios; view-model tests.
-- [ ] 4.3 `PausePreset.OneDay` in panel and tray menu, end as date and time, Resume (D6). Verify: view-model tests at 24 h, 3 h 1 min, 3 h, after a restart; a settings file with it read back.
+- [x] 4.1 Names of Layouts and `SwitchWindowLayout` (D3). Verify: naming tests for one Layout, two Languages, two Layouts of one Language; view-model test for the active chip.
+- [x] 4.2 The estimate of the time saved and the second row of the strip with accessible figures (D4, D5). Verify: core tests from the spec's scenarios; view-model tests.
+- [x] 4.3 `PausePreset.OneDay` in panel and tray menu, end as date and time, Resume (D6). Verify: view-model tests at 24 h, 3 h 1 min, 3 h, after a restart; a settings file with it read back.
 
 ## 5. Panel size and texts
 
-- [ ] 5.1 Panel scrolls within the work area and is placed again when it grows (D11). Verify: fit tests with a low work area in every language.
-- [ ] 5.2 Every new text in 13 languages. Verify: completeness, plural, access-key and fit tests; renders looked at in English, Ukrainian, German, Greek and Kazakh.
+- [x] 5.1 Panel scrolls within the work area and is placed again when it grows (D11). Verify: fit tests with a low work area in every language.
+- [x] 5.2 Every new text in 13 languages. Verify: completeness, plural, access-key and fit tests; renders looked at in English, Ukrainian, German, Greek and Kazakh.
 
 ## 6. Documents and checks
 
-- [ ] 6.1 User guide, privacy, architecture, experience, glossary ("last Word"), translation terms if new. Verify: every changed fact matches the code.
+- [x] 6.1 User guide, privacy, architecture, experience, glossary ("last Word"), translation terms if new. Verify: every changed fact matches the code.
 - [ ] 6.2 Release build without warnings, all tests, `openspec validate --strict`.
-- [ ] 6.3 Desktop checks in `docs/manual-tests/deferred-by-hand.md`. Verify: one entry per behavior no test covers.
+- [x] 6.3 Desktop checks in `docs/manual-tests/deferred-by-hand.md`. Verify: one entry per behavior no test covers.

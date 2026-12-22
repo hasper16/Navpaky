@@ -11,12 +11,16 @@ namespace Navpaky.App.ViewModels {
     private readonly SettingsHub _hub;
     private readonly TrayViewModel _tray;
     private readonly StatsTotals _today;
+    private readonly StatsTotals _week;
+    private bool _noRoom;
 
     public QuickPanelViewModel(
         SettingsHub hub, TrayViewModel tray, Func<StatsDocument> stats, Func<DateOnly> today) {
       _hub = hub;
       _tray = tray;
-      _today = StatsTotals.Of(stats(), today(), 1);
+      StatsDocument counters = stats();
+      _today = StatsTotals.Of(counters, today(), 1);
+      _week = StatsTotals.Of(counters, today(), 7);
     }
 
     public TrayState State => _tray.State;
@@ -30,19 +34,37 @@ namespace Navpaky.App.ViewModels {
 
     public string? LanguageCode => _tray.LanguageCode;
 
-    // The language as its speakers write it, such as "Українська", or the code when unknown.
-    public string LanguageName {
+    public string LanguageName => LayoutChoice.LanguageName(LanguageCode ?? string.Empty);
+
+    // Made once, so a button keeps the keyboard focus when the Layout changes.
+    public IReadOnlyList<LayoutChoice> Layouts {
+      get;
+      init {
+        field = value;
+        MarkLayout();
+      }
+    } = [];
+
+    public bool HasLayoutChoice => Layouts.Count > 1;
+
+    // The Word the user just asked to leave alone; it stays here only while the panel is open.
+    public string? LeftWord { get; private set; }
+
+    public bool HasLeftWord => LeftWord is not null;
+
+    public bool CanLeaveWord => _tray.OffersLastWord;
+
+    public string LastWordNote {
       get {
-        try {
-          // Its own capital, not the interface's: Turkish would make "italiano" "İtaliano".
-          CultureInfo culture = CultureInfo.GetCultureInfo(LanguageCode ?? string.Empty);
-          string name = culture.NativeName;
-          return name.Length == 0
-              ? LanguageCode ?? string.Empty
-              : culture.TextInfo.ToUpper(name[0]) + name[1..];
-        } catch (CultureNotFoundException) {
-          return LanguageCode ?? string.Empty;
+        if (LeftWord is { } word) {
+          return UiText.Format(Strings.QuickWordLeft, word);
         }
+
+        if (_noRoom) {
+          return Strings.QuickWordNoRoom;
+        }
+
+        return CanLeaveWord ? string.Empty : Strings.QuickNoLastWord;
       }
     }
 
@@ -101,6 +123,8 @@ namespace Navpaky.App.ViewModels {
       }
     }
 
+    public bool IsPaused => _tray.IsPaused;
+
     public bool PlaySwitchSound {
       get => _hub.Current.PlaySwitchSound;
       set => _hub.Update(settings => settings with { PlaySwitchSound = value });
@@ -122,8 +146,42 @@ namespace Navpaky.App.ViewModels {
         ? (int)Math.Round(Math.Max(0, 1 - undone) * 100)
         : null;
 
+    public long CorrectionsWeek => _week.Corrections;
+
+    public string TimeSaved => Duration(_week.EstimatedTimeSaved);
+
+    // The strip is one button, so a screen reader gets its figures in the name.
+    public string StatisticsText => $"{Strings.MenuStatistics}: " + string.Join(
+        ", ",
+        $"{CorrectionsToday} {Strings.QuickCorrectedToday}",
+        $"{UndosToday} {Strings.QuickUndoneToday}",
+        $"{KeptText} {Strings.QuickKept}",
+        $"{CorrectionsWeek} {Strings.QuickCorrectedWeek}",
+        $"{TimeSaved} {Strings.QuickTimeSaved}");
+
     // Shows a change made outside the panel, such as the app's new Layout.
     public void Refresh() {
+      Changed();
+    }
+
+    // The engine's answer: the Word it protected, or null when the list is full.
+    public void ShowLeftWord(string? word) {
+      LeftWord = word;
+      _noRoom = word is null;
+      Changed();
+    }
+
+    // Returns the Word whose protection to remove.
+    public string? TakeWordBack() {
+      string? word = LeftWord;
+      LeftWord = null;
+      Changed();
+      return word;
+    }
+
+    public void Resume() {
+      _tray.ChosenPause = null;
+      _tray.Resume();
       Changed();
     }
 
@@ -134,18 +192,33 @@ namespace Navpaky.App.ViewModels {
 
     public void ChoosePause(PausePreset preset) {
       if (ActivePause == preset) {
-        _tray.ChosenPause = null;
-        _tray.Resume();
+        Resume();
       } else {
         _tray.ChosenPause = preset;
         _tray.Pause(preset);
+        Changed();
+      }
+    }
+
+    private static string Duration(TimeSpan time) {
+      if (time < TimeSpan.FromMinutes(1)) {
+        return UiText.Format(Strings.DurationSeconds, (int)time.TotalSeconds);
       }
 
-      Changed();
+      return time < TimeSpan.FromHours(1)
+          ? UiText.Format(Strings.DurationMinutes, (int)time.TotalMinutes)
+          : UiText.Format(Strings.DurationHours, (int)time.TotalHours, time.Minutes);
     }
 
     private void Changed() {
+      MarkLayout();
       OnPropertyChanged(string.Empty);
+    }
+
+    private void MarkLayout() {
+      foreach (LayoutChoice choice in Layouts) {
+        choice.Mark(_tray.Layout);
+      }
     }
   }
 }

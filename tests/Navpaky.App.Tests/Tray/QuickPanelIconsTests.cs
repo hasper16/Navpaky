@@ -29,7 +29,8 @@ namespace Navpaky.App.Tests.Tray {
         var model = new QuickPanelViewModel(
             hub, tray, () => StatsDocument.Empty, () => new DateOnly(2026, 11, 22));
         var panel = new QuickPanel(model, new QuickPanelActions(
-            () => { }, () => { }, () => { }, () => { }, () => { }, () => { }));
+            () => { }, _ => { }, () => { }, _ => { }, () => { }, () => { }, () => { }, () => { },
+            () => { }));
         var action = (Button)panel.FindName(button);
         shown = Icons(action).FirstOrDefault()?.Symbol;
         name = AutomationProperties.GetName(action);

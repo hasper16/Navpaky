@@ -32,6 +32,14 @@
     <Style x:Key="Caption" TargetType="TextBlock" BasedOn="{StaticResource CardCaption}">
       <Setter Property="Margin" Value="2,0,0,6" />
     </Style>
+    <Style x:Key="PanelNote" TargetType="TextBlock" BasedOn="{StaticResource HintText}">
+      <Setter Property="FontSize" Value="12.5" />
+      <Style.Triggers>
+        <Trigger Property="Text" Value="">
+          <Setter Property="Visibility" Value="Collapsed" />
+        </Trigger>
+      </Style.Triggers>
+    </Style>
     <Style x:Key="FooterButton" TargetType="Button">
       <Setter Property="Foreground" Value="{DynamicResource BrandTextSecondary}" />
       <Setter Property="Padding" Value="4,6" />
@@ -64,248 +72,341 @@
     <Border.Effect>
       <DropShadowEffect BlurRadius="24" ShadowDepth="4" Opacity="0.3" />
     </Border.Effect>
-    <StackPanel>
-      <DockPanel Margin="16,16,16,12">
-        <Button x:Name="LayoutKey"
-                DockPanel.Dock="Left"
-                Width="44"
-                Height="44"
-                Margin="0,0,10,0"
-                Cursor="Hand"
-                ToolTip="{u:Loc QuickSwitchLayout}"
-                AutomationProperties.Name="{u:Loc QuickSwitchLayout}">
-          <Button.Template>
-            <ControlTemplate TargetType="Button">
-              <Border CornerRadius="9"
-                      Background="{DynamicResource AccentFillColorDefaultBrush}"
-                      BorderBrush="{DynamicResource BrandSecondaryBrush}"
-                      BorderThickness="0,0,0,3">
-                <TextBlock Text="{Binding LanguageCode}"
-                           Foreground="White"
-                           FontWeight="Bold"
-                           FontSize="15"
-                           HorizontalAlignment="Center"
-                           VerticalAlignment="Center" />
-              </Border>
-            </ControlTemplate>
-          </Button.Template>
-        </Button>
-        <StackPanel VerticalAlignment="Center">
-          <TextBlock Text="{Binding LanguageName}" Style="{StaticResource HeadingText}" FontSize="18" />
+    <!-- Scrolls when the work area is too low for every section. -->
+    <ScrollViewer x:Name="Sections"
+                  VerticalScrollBarVisibility="Auto"
+                  HorizontalScrollBarVisibility="Disabled"
+                  Focusable="False">
+      <StackPanel>
+        <DockPanel Margin="16,16,16,12">
+          <Button x:Name="LayoutKey"
+                  DockPanel.Dock="Left"
+                  Width="44"
+                  Height="44"
+                  Margin="0,0,10,0"
+                  Cursor="Hand"
+                  ToolTip="{u:Loc QuickSwitchLayout}"
+                  AutomationProperties.Name="{u:Loc QuickSwitchLayout}">
+            <Button.Template>
+              <ControlTemplate TargetType="Button">
+                <Border CornerRadius="9"
+                        Background="{DynamicResource AccentFillColorDefaultBrush}"
+                        BorderBrush="{DynamicResource BrandSecondaryBrush}"
+                        BorderThickness="0,0,0,3">
+                  <TextBlock Text="{Binding LanguageCode}"
+                             Foreground="White"
+                             FontWeight="Bold"
+                             FontSize="15"
+                             HorizontalAlignment="Center"
+                             VerticalAlignment="Center" />
+                </Border>
+              </ControlTemplate>
+            </Button.Template>
+          </Button>
+          <StackPanel VerticalAlignment="Center">
+            <TextBlock Text="{Binding LanguageName}" Style="{StaticResource HeadingText}" FontSize="18" />
+            <DockPanel>
+              <Ellipse Width="7" Height="7" Margin="0,5,6,0" VerticalAlignment="Top">
+                <Ellipse.Style>
+                  <Style TargetType="Ellipse">
+                    <Setter Property="Fill" Value="#22A06B" />
+                    <Style.Triggers>
+                      <DataTrigger Binding="{Binding State}" Value="{x:Static vm:TrayState.Paused}">
+                        <Setter Property="Fill" Value="#C98A00" />
+                      </DataTrigger>
+                      <DataTrigger Binding="{Binding State}" Value="{x:Static vm:TrayState.Off}">
+                        <Setter Property="Fill" Value="#8C96A6" />
+                      </DataTrigger>
+                      <DataTrigger Binding="{Binding State}" Value="{x:Static vm:TrayState.SelfPaused}">
+                        <Setter Property="Fill" Value="#E11D48" />
+                      </DataTrigger>
+                    </Style.Triggers>
+                  </Style>
+                </Ellipse.Style>
+              </Ellipse>
+              <TextBlock Text="{Binding StateText}"
+                         TextWrapping="Wrap"
+                         FontSize="12.5"
+                         Foreground="{DynamicResource BrandTextTertiary}" />
+            </DockPanel>
+          </StackPanel>
+        </DockPanel>
+
+        <Border Style="{StaticResource Section}"
+                Visibility="{Binding HasLayoutChoice, Converter={StaticResource Shown}}">
+          <StackPanel>
+            <TextBlock Text="{u:Loc QuickCaptionLayout}" Style="{StaticResource Caption}" />
+            <ItemsControl x:Name="Layouts"
+                          ItemsSource="{Binding Layouts}"
+                          Focusable="False"
+                          AutomationProperties.Name="{u:Loc QuickLayouts}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                  <ToggleButton Style="{StaticResource Segment}"
+                                Padding="12,5"
+                                IsChecked="{Binding IsCurrent, Mode=OneWay}"
+                                AutomationProperties.Name="{Binding Name}"
+                                Checked="OnLayoutTurned"
+                                Unchecked="OnLayoutTurned">
+                    <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                  </ToggleButton>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Section}">
           <DockPanel>
-            <Ellipse Width="7" Height="7" Margin="0,5,6,0" VerticalAlignment="Top">
-              <Ellipse.Style>
-                <Style TargetType="Ellipse">
-                  <Setter Property="Fill" Value="#22A06B" />
+            <ui:ToggleSwitch DockPanel.Dock="Right"
+                             IsChecked="{Binding AutoCorrection}"
+                             AutomationProperties.Name="{u:Loc QuickAutoCorrection}" />
+            <TextBlock Text="{u:Loc QuickAutoCorrection}" VerticalAlignment="Center" />
+          </DockPanel>
+        </Border>
+
+        <Border Style="{StaticResource Section}"
+                Visibility="{Binding HasCurrentApp, Converter={StaticResource Shown}}">
+          <StackPanel>
+            <TextBlock Text="{u:Loc QuickCaptionApp}" Style="{StaticResource Caption}" />
+            <DockPanel>
+              <ui:ToggleSwitch DockPanel.Dock="Right"
+                               IsChecked="{Binding CurrentAppEnabled}"
+                               AutomationProperties.Name="{Binding CurrentAppText}" />
+              <Image DockPanel.Dock="Left"
+                     Width="16"
+                     Height="16"
+                     Margin="0,0,6,0"
+                     Source="{Binding CurrentAppPath, Converter={StaticResource AppIcon}}" />
+              <TextBlock Text="{Binding CurrentAppText}" VerticalAlignment="Center" />
+            </DockPanel>
+          </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource Section}">
+          <StackPanel>
+            <TextBlock Text="{u:Loc QuickCaptionLastWord}" Style="{StaticResource Caption}" />
+            <TextBlock x:Name="LastWordNote"
+                       Text="{Binding LastWordNote, NotifyOnTargetUpdated=True}"
+                       Style="{StaticResource PanelNote}"
+                       Margin="2,0,0,6"
+                       AutomationProperties.LiveSetting="Polite"
+                       TargetUpdated="OnNoteShown" />
+            <ui:Button x:Name="LeaveWord"
+                       HorizontalAlignment="Stretch"
+                       IsEnabled="{Binding CanLeaveWord}"
+                       AutomationProperties.Name="{u:Loc QuickLeaveWord}">
+              <ui:Button.Style>
+                <Style TargetType="ui:Button" BasedOn="{StaticResource {x:Type ui:Button}}">
                   <Style.Triggers>
-                    <DataTrigger Binding="{Binding State}" Value="{x:Static vm:TrayState.Paused}">
-                      <Setter Property="Fill" Value="#C98A00" />
-                    </DataTrigger>
-                    <DataTrigger Binding="{Binding State}" Value="{x:Static vm:TrayState.Off}">
-                      <Setter Property="Fill" Value="#8C96A6" />
-                    </DataTrigger>
-                    <DataTrigger Binding="{Binding State}" Value="{x:Static vm:TrayState.SelfPaused}">
-                      <Setter Property="Fill" Value="#E11D48" />
+                    <DataTrigger Binding="{Binding HasLeftWord}" Value="True">
+                      <Setter Property="Visibility" Value="Collapsed" />
                     </DataTrigger>
                   </Style.Triggers>
                 </Style>
-              </Ellipse.Style>
-            </Ellipse>
-            <TextBlock Text="{Binding StateText}"
-                       TextWrapping="Wrap"
-                       FontSize="12.5"
-                       Foreground="{DynamicResource BrandTextTertiary}" />
-          </DockPanel>
-        </StackPanel>
-      </DockPanel>
+              </ui:Button.Style>
+              <TextBlock Text="{u:Loc QuickLeaveWord}" TextWrapping="Wrap" TextAlignment="Center" />
+            </ui:Button>
+            <ui:Button x:Name="TakeBack"
+                       HorizontalAlignment="Stretch"
+                       Visibility="{Binding HasLeftWord, Converter={StaticResource Shown}}"
+                       Content="{u:Loc QuickTakeBack}" />
+          </StackPanel>
+        </Border>
 
-      <Border Style="{StaticResource Section}">
-        <DockPanel>
-          <ui:ToggleSwitch DockPanel.Dock="Right"
-                           IsChecked="{Binding AutoCorrection}"
-                           AutomationProperties.Name="{u:Loc QuickAutoCorrection}" />
-          <TextBlock Text="{u:Loc QuickAutoCorrection}" VerticalAlignment="Center" />
-        </DockPanel>
-      </Border>
+        <Border Style="{StaticResource Section}">
+          <StackPanel>
+            <TextBlock Text="{u:Loc QuickCaptionSensitivity}" Style="{StaticResource Caption}" />
+            <UniformGrid Columns="3" AutomationProperties.Name="{u:Loc Sensitivity}">
+              <ToggleButton x:Name="SensCautious"
+                            Style="{StaticResource Segment}"
+                            Content="{u:Loc SensitivityCautious}"
+                            IsChecked="{Binding Sensitivity, Mode=OneWay, Converter={StaticResource Is}, ConverterParameter={x:Static det:Sensitivity.Cautious}}" />
+              <ToggleButton x:Name="SensBalanced"
+                            Style="{StaticResource Segment}"
+                            Content="{u:Loc SensitivityBalanced}"
+                            IsChecked="{Binding Sensitivity, Mode=OneWay, Converter={StaticResource Is}, ConverterParameter={x:Static det:Sensitivity.Balanced}}" />
+              <ToggleButton x:Name="SensAggressive"
+                            Style="{StaticResource Segment}"
+                            Content="{u:Loc SensitivityAggressive}"
+                            IsChecked="{Binding Sensitivity, Mode=OneWay, Converter={StaticResource Is}, ConverterParameter={x:Static det:Sensitivity.Aggressive}}" />
+            </UniformGrid>
+          </StackPanel>
+        </Border>
 
-      <Border Style="{StaticResource Section}"
-              Visibility="{Binding HasCurrentApp, Converter={StaticResource Shown}}">
-        <StackPanel>
-          <TextBlock Text="{u:Loc QuickCaptionApp}" Style="{StaticResource Caption}" />
-          <DockPanel>
-            <ui:ToggleSwitch DockPanel.Dock="Right"
-                             IsChecked="{Binding CurrentAppEnabled}"
-                             AutomationProperties.Name="{Binding CurrentAppText}" />
-            <Image DockPanel.Dock="Left"
-                   Width="16"
-                   Height="16"
-                   Margin="0,0,6,0"
-                   Source="{Binding CurrentAppPath, Converter={StaticResource AppIcon}}" />
-            <TextBlock Text="{Binding CurrentAppText}" VerticalAlignment="Center" />
-          </DockPanel>
-        </StackPanel>
-      </Border>
+        <Border Style="{StaticResource Section}">
+          <StackPanel>
+            <TextBlock Text="{u:Loc QuickCaptionPause}" Style="{StaticResource Caption}" />
+            <UniformGrid Columns="5" AutomationProperties.Name="{u:Loc MenuPause}">
+              <ToggleButton x:Name="Pause15"
+                            Style="{StaticResource Segment}"
+                            Content="{u:Loc QuickPause15}"
+                            IsChecked="{Binding ActivePause, Mode=OneWay, Converter={StaticResource Is}, ConverterParameter={x:Static vm:PausePreset.FifteenMinutes}}" />
+              <ToggleButton x:Name="Pause30"
+                            Style="{StaticResource Segment}"
+                            Content="{u:Loc QuickPause30}"
+                            IsChecked="{Binding ActivePause, Mode=OneWay, Converter={StaticResource Is}, ConverterParameter={x:Static vm:PausePreset.ThirtyMinutes}}" />
+              <ToggleButton x:Name="Pause60"
+                            Style="{StaticResource Segment}"
+                            Content="{u:Loc QuickPause60}"
+                            IsChecked="{Binding ActivePause, Mode=OneWay, Converter={StaticResource Is}, ConverterParameter={x:Static vm:PausePreset.OneHour}}" />
+              <ToggleButton x:Name="Pause180"
+                            Style="{StaticResource Segment}"
+                            Content="{u:Loc QuickPause180}"
+                            IsChecked="{Binding ActivePause, Mode=OneWay, Converter={StaticResource Is}, ConverterParameter={x:Static vm:PausePreset.ThreeHours}}" />
+              <ToggleButton x:Name="PauseDay"
+                            Style="{StaticResource Segment}"
+                            Content="{u:Loc QuickPauseDay}"
+                            IsChecked="{Binding ActivePause, Mode=OneWay, Converter={StaticResource Is}, ConverterParameter={x:Static vm:PausePreset.OneDay}}" />
+            </UniformGrid>
+            <ToggleButton x:Name="PauseRestart"
+                          Style="{StaticResource Segment}"
+                          Content="{u:Loc MenuPauseUntilRestart}"
+                          IsChecked="{Binding ActivePause, Mode=OneWay, Converter={StaticResource Is}, ConverterParameter={x:Static vm:PausePreset.UntilRestart}}" />
+            <ui:Button x:Name="Resume"
+                       HorizontalAlignment="Stretch"
+                       Margin="2,6,2,2"
+                       Visibility="{Binding IsPaused, Converter={StaticResource Shown}}"
+                       Content="{u:Loc MenuResume}" />
+          </StackPanel>
+        </Border>
 
-      <Border Style="{StaticResource Section}">
-        <StackPanel>
-          <TextBlock Text="{u:Loc QuickCaptionSensitivity}" Style="{StaticResource Caption}" />
-          <UniformGrid Columns="3" AutomationProperties.Name="{u:Loc Sensitivity}">
-            <ToggleButton x:Name="SensCautious"
-                          Style="{StaticResource Segment}"
-                          Content="{u:Loc SensitivityCautious}"
-                          IsChecked="{Binding Sensitivity, Mode=OneWay, Converter={StaticResource Is}, ConverterParameter={x:Static det:Sensitivity.Cautious}}" />
-            <ToggleButton x:Name="SensBalanced"
-                          Style="{StaticResource Segment}"
-                          Content="{u:Loc SensitivityBalanced}"
-                          IsChecked="{Binding Sensitivity, Mode=OneWay, Converter={StaticResource Is}, ConverterParameter={x:Static det:Sensitivity.Balanced}}" />
-            <ToggleButton x:Name="SensAggressive"
-                          Style="{StaticResource Segment}"
-                          Content="{u:Loc SensitivityAggressive}"
-                          IsChecked="{Binding Sensitivity, Mode=OneWay, Converter={StaticResource Is}, ConverterParameter={x:Static det:Sensitivity.Aggressive}}" />
-          </UniformGrid>
-        </StackPanel>
-      </Border>
+        <Button x:Name="Stats"
+                HorizontalAlignment="Stretch"
+                Visibility="{Binding ShowStatistics, Converter={StaticResource Shown}}"
+                Cursor="Hand"
+                ToolTip="{u:Loc QuickTimeSavedHint}"
+                AutomationProperties.HelpText="{u:Loc QuickTimeSavedHint}"
+                AutomationProperties.Name="{Binding StatisticsText}">
+          <Button.Template>
+            <ControlTemplate TargetType="Button">
+              <Border x:Name="Back"
+                      Background="Transparent"
+                      BorderThickness="0,1,0,0"
+                      BorderBrush="{DynamicResource BrandLine}"
+                      Padding="16,10">
+                <DockPanel>
+                  <ui:SymbolIcon DockPanel.Dock="Right"
+                                 Symbol="ChevronRight24"
+                                 FontSize="16"
+                                 VerticalAlignment="Center"
+                                 Foreground="{DynamicResource BrandTextTertiary}" />
+                  <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                      <StackPanel>
+                        <TextBlock Text="{Binding CorrectionsToday}" FontSize="20" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                        <TextBlock Text="{u:Loc QuickCorrectedToday}" FontSize="12" Margin="0,0,16,0"
+                                   Foreground="{DynamicResource BrandTextTertiary}" />
+                      </StackPanel>
+                      <StackPanel>
+                        <TextBlock Text="{Binding UndosToday}" FontSize="20" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                        <TextBlock Text="{u:Loc QuickUndoneToday}" FontSize="12" Margin="0,0,16,0"
+                                   Foreground="{DynamicResource BrandTextTertiary}" />
+                      </StackPanel>
+                      <StackPanel>
+                        <TextBlock Text="{Binding KeptText}" FontSize="20" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                        <TextBlock Text="{u:Loc QuickKept}" FontSize="12" Margin="0,0,16,0"
+                                   Foreground="{DynamicResource BrandTextTertiary}" />
+                      </StackPanel>
+                    </StackPanel>
+                    <WrapPanel Margin="0,8,0,0">
+                      <StackPanel>
+                        <TextBlock Text="{Binding CorrectionsWeek}" FontSize="16" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                        <TextBlock Text="{u:Loc QuickCorrectedWeek}" FontSize="12" Margin="0,0,16,0"
+                                   Foreground="{DynamicResource BrandTextTertiary}" />
+                      </StackPanel>
+                      <StackPanel>
+                        <TextBlock Text="{Binding TimeSaved}" FontSize="16" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
+                        <TextBlock Text="{u:Loc QuickTimeSaved}" FontSize="12" Margin="0,0,16,0"
+                                   Foreground="{DynamicResource BrandTextTertiary}" />
+                      </StackPanel>
+                    </WrapPanel>
+                  </StackPanel>
+                </DockPanel>
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="Back" Property="Background" Value="{DynamicResource BrandSurface}" />
+                </Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True">
+                  <Setter TargetName="Back" Property="Background" Value="{DynamicResource BrandSurface}" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Button.Template>
+        </Button>
 
-      <Border Style="{StaticResource Section}">
-        <StackPanel>
-          <TextBlock Text="{u:Loc QuickCaptionPause}" Style="{StaticResource Caption}" />
-          <UniformGrid Columns="4" AutomationProperties.Name="{u:Loc MenuPause}">
-            <ToggleButton x:Name="Pause15"
-                          Style="{StaticResource Segment}"
-                          Content="{u:Loc QuickPause15}"
-                          IsChecked="{Binding ActivePause, Mode=OneWay, Converter={StaticResource Is}, ConverterParameter={x:Static vm:PausePreset.FifteenMinutes}}" />
-            <ToggleButton x:Name="Pause30"
-                          Style="{StaticResource Segment}"
-                          Content="{u:Loc QuickPause30}"
-                          IsChecked="{Binding ActivePause, Mode=OneWay, Converter={StaticResource Is}, ConverterParameter={x:Static vm:PausePreset.ThirtyMinutes}}" />
-            <ToggleButton x:Name="Pause60"
-                          Style="{StaticResource Segment}"
-                          Content="{u:Loc QuickPause60}"
-                          IsChecked="{Binding ActivePause, Mode=OneWay, Converter={StaticResource Is}, ConverterParameter={x:Static vm:PausePreset.OneHour}}" />
-            <ToggleButton x:Name="Pause180"
-                          Style="{StaticResource Segment}"
-                          Content="{u:Loc QuickPause180}"
-                          IsChecked="{Binding ActivePause, Mode=OneWay, Converter={StaticResource Is}, ConverterParameter={x:Static vm:PausePreset.ThreeHours}}" />
-          </UniformGrid>
-          <ToggleButton x:Name="PauseRestart"
-                        Style="{StaticResource Segment}"
-                        Content="{u:Loc MenuPauseUntilRestart}"
-                        IsChecked="{Binding ActivePause, Mode=OneWay, Converter={StaticResource Is}, ConverterParameter={x:Static vm:PausePreset.UntilRestart}}" />
-        </StackPanel>
-      </Border>
+        <Border Style="{StaticResource Section}">
+          <StackPanel>
+            <DockPanel Margin="0,0,0,8">
+              <ui:ToggleSwitch DockPanel.Dock="Right"
+                               IsChecked="{Binding PlaySwitchSound}"
+                               AutomationProperties.Name="{u:Loc QuickSound}" />
+              <TextBlock Text="{u:Loc QuickSound}" VerticalAlignment="Center" />
+            </DockPanel>
+            <DockPanel>
+              <ui:ToggleSwitch DockPanel.Dock="Right"
+                               IsChecked="{Binding ShowCursorIndicator}"
+                               AutomationProperties.Name="{u:Loc QuickIndicator}" />
+              <TextBlock Text="{u:Loc QuickIndicator}" VerticalAlignment="Center" />
+            </DockPanel>
+          </StackPanel>
+        </Border>
 
-      <Button x:Name="Stats"
-              HorizontalAlignment="Stretch"
-              Visibility="{Binding ShowStatistics, Converter={StaticResource Shown}}"
-              Cursor="Hand"
-              AutomationProperties.Name="{u:Loc MenuStatistics}">
-        <Button.Template>
-          <ControlTemplate TargetType="Button">
-            <Border x:Name="Back"
-                    Background="Transparent"
-                    BorderThickness="0,1,0,0"
-                    BorderBrush="{DynamicResource BrandLine}"
-                    Padding="16,10">
-              <DockPanel>
-                <ui:SymbolIcon DockPanel.Dock="Right"
-                               Symbol="ChevronRight24"
-                               FontSize="16"
-                               VerticalAlignment="Center"
-                               Foreground="{DynamicResource BrandTextTertiary}" />
+        <Border BorderThickness="0,1,0,0"
+                BorderBrush="{DynamicResource BrandLine}"
+                Background="{DynamicResource BrandSurface}"
+                CornerRadius="0,0,12,12"
+                Padding="8,6,8,10">
+          <StackPanel>
+            <!-- Sized to their labels: with icons, equal thirds cut "Settings…" off. -->
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <!-- The tray menu's icons for the same actions (owner request). -->
+              <Button x:Name="Settings" Style="{StaticResource FooterButton}"
+                      AutomationProperties.Name="{u:Loc QuickSettings}">
                 <StackPanel Orientation="Horizontal">
-                  <StackPanel>
-                    <TextBlock Text="{Binding CorrectionsToday}" FontSize="20" FontWeight="SemiBold"
-                               Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-                    <TextBlock Text="{u:Loc QuickCorrectedToday}" FontSize="12" Margin="0,0,16,0"
-                               Foreground="{DynamicResource BrandTextTertiary}" />
-                  </StackPanel>
-                  <StackPanel>
-                    <TextBlock Text="{Binding UndosToday}" FontSize="20" FontWeight="SemiBold"
-                               Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-                    <TextBlock Text="{u:Loc QuickUndoneToday}" FontSize="12" Margin="0,0,16,0"
-                               Foreground="{DynamicResource BrandTextTertiary}" />
-                  </StackPanel>
-                  <StackPanel>
-                    <TextBlock Text="{Binding KeptText}" FontSize="20" FontWeight="SemiBold"
-                               Foreground="{DynamicResource TextFillColorPrimaryBrush}" />
-                    <TextBlock Text="{u:Loc QuickKept}" FontSize="12" Margin="0,0,16,0"
-                               Foreground="{DynamicResource BrandTextTertiary}" />
-                  </StackPanel>
+                  <ui:SymbolIcon Symbol="Settings24" FontSize="14" Margin="0,0,4,0" />
+                  <TextBlock Text="{u:Loc QuickSettings}" />
                 </StackPanel>
-              </DockPanel>
-            </Border>
-            <ControlTemplate.Triggers>
-              <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Back" Property="Background" Value="{DynamicResource BrandSurface}" />
-              </Trigger>
-              <Trigger Property="IsKeyboardFocused" Value="True">
-                <Setter TargetName="Back" Property="Background" Value="{DynamicResource BrandSurface}" />
-              </Trigger>
-            </ControlTemplate.Triggers>
-          </ControlTemplate>
-        </Button.Template>
-      </Button>
-
-      <Border Style="{StaticResource Section}">
-        <StackPanel>
-          <DockPanel Margin="0,0,0,8">
-            <ui:ToggleSwitch DockPanel.Dock="Right"
-                             IsChecked="{Binding PlaySwitchSound}"
-                             AutomationProperties.Name="{u:Loc QuickSound}" />
-            <TextBlock Text="{u:Loc QuickSound}" VerticalAlignment="Center" />
-          </DockPanel>
-          <DockPanel>
-            <ui:ToggleSwitch DockPanel.Dock="Right"
-                             IsChecked="{Binding ShowCursorIndicator}"
-                             AutomationProperties.Name="{u:Loc QuickIndicator}" />
-            <TextBlock Text="{u:Loc QuickIndicator}" VerticalAlignment="Center" />
-          </DockPanel>
-        </StackPanel>
-      </Border>
-
-      <Border BorderThickness="0,1,0,0"
-              BorderBrush="{DynamicResource BrandLine}"
-              Background="{DynamicResource BrandSurface}"
-              CornerRadius="0,0,12,12"
-              Padding="8,6,8,10">
-        <StackPanel>
-          <!-- Sized to their labels: with icons, equal thirds cut "Settings…" off. -->
-          <Grid>
-            <Grid.ColumnDefinitions>
-              <ColumnDefinition Width="Auto" />
-              <ColumnDefinition Width="*" />
-              <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <!-- The tray menu's icons for the same actions (owner request). -->
-            <Button x:Name="Settings" Style="{StaticResource FooterButton}"
-                    AutomationProperties.Name="{u:Loc QuickSettings}">
-              <StackPanel Orientation="Horizontal">
-                <ui:SymbolIcon Symbol="Settings24" FontSize="14" Margin="0,0,4,0" />
-                <TextBlock Text="{u:Loc QuickSettings}" />
-              </StackPanel>
-            </Button>
-            <Button x:Name="FirstSteps" Grid.Column="1" Style="{StaticResource FooterButton}"
-                    AutomationProperties.Name="{u:Loc MenuWelcome}">
-              <StackPanel Orientation="Horizontal">
-                <ui:SymbolIcon Symbol="Wand24" FontSize="14" Margin="0,0,4,0" />
-                <TextBlock Text="{u:Loc MenuWelcome}" />
-              </StackPanel>
-            </Button>
-            <Button x:Name="Quit" Grid.Column="2" Style="{StaticResource FooterButton}"
-                    AutomationProperties.Name="{u:Loc MenuQuit}">
-              <StackPanel Orientation="Horizontal">
-                <ui:SymbolIcon Symbol="Power24" FontSize="14" Margin="0,0,4,0" />
-                <TextBlock Text="{u:Loc MenuQuit}" />
-              </StackPanel>
-            </Button>
-          </Grid>
-          <TextBlock Text="{Binding HotkeyHint}"
-                     HorizontalAlignment="Center"
-                     FontSize="11.5"
-                     Foreground="{DynamicResource BrandTextTertiary}"
-                     Margin="0,4,0,0" />
-        </StackPanel>
-      </Border>
-    </StackPanel>
+              </Button>
+              <Button x:Name="FirstSteps" Grid.Column="1" Style="{StaticResource FooterButton}"
+                      AutomationProperties.Name="{u:Loc MenuWelcome}">
+                <StackPanel Orientation="Horizontal">
+                  <ui:SymbolIcon Symbol="Wand24" FontSize="14" Margin="0,0,4,0" />
+                  <TextBlock Text="{u:Loc MenuWelcome}" />
+                </StackPanel>
+              </Button>
+              <Button x:Name="Quit" Grid.Column="2" Style="{StaticResource FooterButton}"
+                      AutomationProperties.Name="{u:Loc MenuQuit}">
+                <StackPanel Orientation="Horizontal">
+                  <ui:SymbolIcon Symbol="Power24" FontSize="14" Margin="0,0,4,0" />
+                  <TextBlock Text="{u:Loc MenuQuit}" />
+                </StackPanel>
+              </Button>
+            </Grid>
+            <TextBlock Text="{Binding HotkeyHint}"
+                       HorizontalAlignment="Center"
+                       FontSize="11.5"
+                       Foreground="{DynamicResource BrandTextTertiary}"
+                       Margin="0,4,0,0" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
   </Border>
 </Window>

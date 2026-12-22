@@ -914,4 +914,55 @@
   <data name="WordsUnavailable" xml:space="preserve">
     <value>Navpaky při spuštění nemohlo otevřít vaše uložené seznamy slov. Restartujte Navpaky a zkuste to znovu.</value>
   </data>
+  <data name="QuickCaptionLayout" xml:space="preserve">
+    <value>ROZLOŽENÍ</value>
+  </data>
+  <data name="QuickLayouts" xml:space="preserve">
+    <value>Rozložení</value>
+  </data>
+  <data name="QuickCaptionLastWord" xml:space="preserve">
+    <value>POSLEDNÍ SLOVO</value>
+  </data>
+  <data name="QuickLeaveWord" xml:space="preserve">
+    <value>Poslední napsané slovo nikdy neopravovat</value>
+  </data>
+  <data name="QuickNoLastWord" xml:space="preserve">
+    <value>Žádné nedávno napsané slovo.</value>
+  </data>
+  <data name="QuickWordLeft" xml:space="preserve">
+    <value>Navpaky už „{0}“ nikdy neopraví.</value>
+  </data>
+  <data name="QuickTakeBack" xml:space="preserve">
+    <value>Vrátit zpět</value>
+  </data>
+  <data name="QuickWordNoRoom" xml:space="preserve">
+    <value>Seznam chráněných slov je plný. Některá odeberte v nastavení.</value>
+  </data>
+  <data name="QuickPauseDay" xml:space="preserve">
+    <value>24 h</value>
+  </data>
+  <data name="MenuPauseDay" xml:space="preserve">
+    <value>Na 1 den</value>
+  </data>
+  <data name="TrayPausedUntil" xml:space="preserve">
+    <value>Navpaky je pozastavené do {0}</value>
+  </data>
+  <data name="QuickCorrectedWeek" xml:space="preserve">
+    <value>opraveno za 7 dní</value>
+  </data>
+  <data name="QuickTimeSaved" xml:space="preserve">
+    <value>ušetřeno (odhad)</value>
+  </data>
+  <data name="QuickTimeSavedHint" xml:space="preserve">
+    <value>Odhad: 5 sekund za každou opravu z posledních 7 dní, kterou jste nevrátili zpět.</value>
+  </data>
+  <data name="DurationSeconds" xml:space="preserve">
+    <value>≈ {0} s</value>
+  </data>
+  <data name="DurationMinutes" xml:space="preserve">
+    <value>≈ {0} min</value>
+  </data>
+  <data name="DurationHours" xml:space="preserve">
+    <value>≈ {0} h {1} min</value>
+  </data>
 </root>

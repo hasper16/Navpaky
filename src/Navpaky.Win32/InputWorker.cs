@@ -37,6 +37,7 @@ namespace Navpaky.Win32 {
     private const uint _settingsMessage = PInvoke.WM_APP + 4;
     private const uint _wordsMessage = PInvoke.WM_APP + 5;
     private const uint _nextLayoutMessage = PInvoke.WM_APP + 6;
+    private const uint _chosenLayoutMessage = PInvoke.WM_APP + 7;
     private const uint _idleWaitMilliseconds = 250;
 
     // The settings message carries these flags as they were when it was posted, so a setting
@@ -107,6 +108,7 @@ namespace Navpaky.Win32 {
     private TextReplacer? _replacer;
     private UiaTextBeforeCaret? _uia;
     private long _seenHoldTimeouts;
+    private bool _offeredLastWord;
 
     // The installed Layouts as of the latest poll; only the worker thread writes it.
     private IReadOnlyList<LayoutId> _installedLayouts = [];
@@ -237,6 +239,21 @@ namespace Navpaky.Win32 {
     public event Action<WordImportResult>? WordListsMerged;
 
     /// <summary>
+    /// Occurs on the worker thread when the last Word became available for
+    /// <see cref="LeaveLastWordAlone" />, with <see langword="true" />, or stopped being so.
+    /// </summary>
+    public event Action<bool>? LastWordOffered;
+
+    /// <summary>
+    /// Occurs on the worker thread after <see cref="LeaveLastWordAlone" />, with the Word that
+    /// became a Protected Word, or <see langword="null" /> when the list had no room for it.
+    /// </summary>
+    /// <remarks>
+    /// It carries typed text: never log it.
+    /// </remarks>
+    public event Action<string?>? LastWordAnswered;
+
+    /// <summary>
     /// Occurs on the worker thread after an Undo, for the features that learn from it.
     /// </summary>
     /// <remarks>
@@ -252,8 +269,9 @@ namespace Navpaky.Win32 {
 
     /// <summary>
     /// Occurs on the worker thread with the Layout of the window Navpaky tracks for the quick
-    /// panel: the Layout it asked for through <see cref="SwitchWindowToNextLayout" />, or the one
-    /// read through <see cref="ReadWindowLayout" />.
+    /// panel: the Layout it asked for through <see cref="SwitchWindowToNextLayout" /> or
+    /// <see cref="SwitchWindowLayout" />, or the one the window has when it asked for none or
+    /// Windows refused the request.
     /// </summary>
     public event Action<LayoutId>? WindowLayoutShown;
 
@@ -404,6 +422,16 @@ namespace Navpaky.Win32 {
     }
 
     /// <summary>
+    /// Asks the worker to switch a window, which need not be in front, to a Layout; safe to call
+    /// from any thread. The worker raises <see cref="WindowLayoutShown" />.
+    /// </summary>
+    /// <param name="window">The window's handle.</param>
+    /// <param name="layout">The Layout; one no longer installed changes nothing.</param>
+    public void SwitchWindowLayout(nint window, LayoutId layout) {
+      PInvoke.PostThreadMessage(_threadId, _chosenLayoutMessage, layout.Value, window);
+    }
+
+    /// <summary>
     /// Asks the worker to read a window's Layout and raise <see cref="WindowLayoutShown" /> with
     /// it; safe to call from any thread.
     /// </summary>
@@ -455,6 +483,17 @@ namespace Navpaky.Win32 {
     /// <param name="lists">The words of the file, already checked.</param>
     public void ImportWordLists(WordListsDocument lists) {
       AskAboutWords(new WordListsImported(Now(), lists));
+    }
+
+    /// <summary>
+    /// Asks the engine to make the last Word a Protected Word; safe to call from any thread.
+    /// </summary>
+    /// <remarks>
+    /// The result arrives as <see cref="LastWordAnswered" />; a Word already forgotten gives
+    /// none.
+    /// </remarks>
+    public void LeaveLastWordAlone() {
+      AskAboutWords(new LeaveLastWordAlone(Now()));
     }
 
 #if DEBUG
@@ -765,6 +804,11 @@ namespace Navpaky.Win32 {
       bool inputHidden = (_engine.Focus?.IsElevated ?? false) || InputDesktop.HidesInputNow();
       Apply(_hookWatchdog.Check(inputHidden), pausedBefore);
 
+      // The last Word expires with the clock too, so it never outlives its time in memory.
+      if (Now() >= _engine.LastWordExpiry) {
+        Send(new TimePassed(Now()));
+      }
+
       // A Pause ends with the clock, not with an event.
       PublishPolicy();
     }
@@ -873,6 +917,15 @@ namespace Navpaky.Win32 {
         Switched.Invoke(feedback);
       }
 
+      if (inputEvent is LeaveLastWordAlone && actions.Count > 0) {
+        LastWordAnswered?.Invoke(actions.OfType<LastWordLeftAlone>().SingleOrDefault()?.Text);
+      }
+
+      if (_engine.OffersLastWord != _offeredLastWord) {
+        _offeredLastWord = !_offeredLastWord;
+        LastWordOffered?.Invoke(_offeredLastWord);
+      }
+
       PublishPolicy();
       Observed?.Invoke(inputEvent);
     }
@@ -907,7 +960,14 @@ namespace Navpaky.Win32 {
           Execute(new SwitchLayout(new LayoutId((uint)message.lParam.Value)));
           return true;
         case _nextLayoutMessage:
-          WindowLayout(new HWND(message.lParam.Value), switchToNext: message.wParam.Value == 1);
+          bool next = message.wParam.Value == 1;
+          WindowLayout(
+              new HWND(message.lParam.Value),
+              current => next ? LayoutCycle.Next(_installedLayouts, current) : null);
+          return true;
+        case _chosenLayoutMessage:
+          var chosen = new LayoutId((uint)message.wParam.Value);
+          WindowLayout(new HWND(message.lParam.Value), _ => chosen);
           return true;
         case _resumeMessage:
           Apply(_hookWatchdog.Resume(), _hookWatchdog.SelfPausedUntil);
@@ -1084,8 +1144,8 @@ namespace Navpaky.Win32 {
 
     // The window keeps its own Layout while Navpaky's quick panel is in front: a switch request
     // goes to that window, as ForegroundLayout sends one to the focus target (design D4 of
-    // fix-redesign-findings). Only a request Windows queued is reported.
-    private void WindowLayout(HWND window, bool switchToNext) {
+    // fix-redesign-findings). A request Windows did not queue shows the Layout the window has.
+    private void WindowLayout(HWND window, Func<LayoutId?, LayoutId?> choose) {
       uint thread = window.IsNull ? 0 : PInvoke.GetWindowThreadProcessId(window, out _);
 
       // Thread 0 would read the worker's own Layout.
@@ -1093,22 +1153,19 @@ namespace Navpaky.Win32 {
         return;
       }
 
-      nint layout = PInvoke.GetKeyboardLayout(thread);
-      LayoutId? current = _layouts.LayoutOf((uint)layout);
-      if (!switchToNext) {
-        if (current is { } shown) {
-          WindowLayoutShown?.Invoke(shown);
-        }
-
-        return;
-      }
+      nint handle = PInvoke.GetKeyboardLayout(thread);
+      LayoutId? shown = _layouts.LayoutOf((uint)handle);
 
       // A 64-bit HKL is its 32-bit value sign-extended.
-      if (LayoutCycle.Next(_installedLayouts, current) is { } next
-          && _layouts.HandleOf(next) is { } handle
+      if (choose(shown) is { } wanted
+          && _layouts.HandleOf(wanted) is { } target
           && PInvoke.PostMessage(
-              window, PInvoke.WM_INPUTLANGCHANGEREQUEST, default, (nint)(int)handle)) {
-        WindowLayoutShown?.Invoke(next);
+              window, PInvoke.WM_INPUTLANGCHANGEREQUEST, default, (nint)(int)target)) {
+        shown = wanted;
+      }
+
+      if (shown is { } layout) {
+        WindowLayoutShown?.Invoke(layout);
       }
     }
   }

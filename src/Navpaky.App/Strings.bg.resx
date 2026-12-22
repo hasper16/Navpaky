@@ -914,4 +914,55 @@
   <data name="WordsUnavailable" xml:space="preserve">
     <value>При стартирането си Navpaky не можа да отвори запазените ви списъци с думи. Рестартирайте Navpaky и опитайте отново.</value>
   </data>
+  <data name="QuickCaptionLayout" xml:space="preserve">
+    <value>ПОДРЕДБА</value>
+  </data>
+  <data name="QuickLayouts" xml:space="preserve">
+    <value>Подредба</value>
+  </data>
+  <data name="QuickCaptionLastWord" xml:space="preserve">
+    <value>ПОСЛЕДНА ДУМА</value>
+  </data>
+  <data name="QuickLeaveWord" xml:space="preserve">
+    <value>Никога да не се коригира последната дума</value>
+  </data>
+  <data name="QuickNoLastWord" xml:space="preserve">
+    <value>Няма скорошна дума.</value>
+  </data>
+  <data name="QuickWordLeft" xml:space="preserve">
+    <value>Navpaky никога няма да коригира „{0}“.</value>
+  </data>
+  <data name="QuickTakeBack" xml:space="preserve">
+    <value>Отмяна</value>
+  </data>
+  <data name="QuickWordNoRoom" xml:space="preserve">
+    <value>Списъкът със защитени думи е пълен. Премахнете някои в настройките.</value>
+  </data>
+  <data name="QuickPauseDay" xml:space="preserve">
+    <value>24 ч</value>
+  </data>
+  <data name="MenuPauseDay" xml:space="preserve">
+    <value>За 1 ден</value>
+  </data>
+  <data name="TrayPausedUntil" xml:space="preserve">
+    <value>Navpaky е на пауза до {0}</value>
+  </data>
+  <data name="QuickCorrectedWeek" xml:space="preserve">
+    <value>коригирани за 7 дни</value>
+  </data>
+  <data name="QuickTimeSaved" xml:space="preserve">
+    <value>спестени (приблизително)</value>
+  </data>
+  <data name="QuickTimeSavedHint" xml:space="preserve">
+    <value>Приблизително: по 5 секунди за всяка корекция от последните 7 дни, която не сте отменили.</value>
+  </data>
+  <data name="DurationSeconds" xml:space="preserve">
+    <value>≈ {0} сек</value>
+  </data>
+  <data name="DurationMinutes" xml:space="preserve">
+    <value>≈ {0} мин</value>
+  </data>
+  <data name="DurationHours" xml:space="preserve">
+    <value>≈ {0} ч {1} мин</value>
+  </data>
 </root>

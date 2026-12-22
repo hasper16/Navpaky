@@ -1,6 +1,8 @@
+using System.Globalization;
 using Navpaky.App.Updates;
 using Navpaky.App.ViewModels;
 using Navpaky.Core;
+using Navpaky.Core.Languages;
 using Navpaky.Core.Tests;
 using Xunit;
 
@@ -53,6 +55,31 @@ namespace Navpaky.App.Tests.ViewModels {
 
       Assert.Equal(TrayState.Paused, _tray.State);
       Assert.Equal("Navpaky is paused until it restarts", _tray.ToolTip);
+    }
+
+    [Fact]
+    public void PauseForADaySaysWhenItEnds() {
+      _tray.Pause(PausePreset.OneDay);
+
+      DateTimeOffset end = _clock.Now.AddDays(1);
+      Assert.Equal(end, _hub.Current.PausedUntil);
+      Assert.Equal(EndsAt(end), _tray.ToolTip);
+
+      _clock.Advance(TimeSpan.FromHours(20) + TimeSpan.FromMinutes(59));
+      Assert.Equal(EndsAt(end), _tray.ToolTip);
+
+      _clock.Advance(TimeSpan.FromMinutes(1));
+      Assert.Equal("Navpaky is paused: 180 minutes left", _tray.ToolTip);
+    }
+
+    [Fact]
+    public void PauseForADaySurvivesARestart() {
+      _tray.Pause(PausePreset.OneDay);
+      using var hub = new SettingsHub(_hub.Current.ForNewSession(), _ => { }, _clock);
+      var restarted = new TrayViewModel(hub, _clock, () => { });
+
+      Assert.Equal(TrayState.Paused, restarted.State);
+      Assert.Equal(_tray.ToolTip, restarted.ToolTip);
     }
 
     [Fact]
@@ -133,7 +160,7 @@ namespace Navpaky.App.Tests.ViewModels {
 
     [Fact]
     public void LanguageCodeIsShown() {
-      _tray.LanguageCode = "RU";
+      _tray.Layout = new LayoutId(0x419);
 
       Assert.Equal("RU", _tray.LanguageCode);
     }
@@ -151,6 +178,11 @@ namespace Navpaky.App.Tests.ViewModels {
 
       Assert.Equal(text, _tray.UpdateItemText);
       Assert.Equal(enabled, _tray.UpdateItemEnabled);
+    }
+
+    private static string EndsAt(DateTimeOffset end) {
+      string local = end.ToLocalTime().ToString("g", CultureInfo.CurrentCulture);
+      return $"Navpaky is paused until {local}";
     }
   }
 }

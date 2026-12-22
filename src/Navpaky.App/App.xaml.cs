@@ -28,6 +28,7 @@ using Navpaky.Win32;
 using Navpaky.Win32.Diagnostics;
 using Navpaky.Win32.Focus;
 using Navpaky.Win32.Hotkeys;
+using Navpaky.Win32.Layouts;
 using Navpaky.Win32.Store;
 using Velopack.Locators;
 #if DEBUG
@@ -666,6 +667,17 @@ namespace Navpaky.App {
           await _wordTransfer.FinishAsync(result);
         }
       });
+      _worker.LastWordOffered += offered => Dispatcher.BeginInvoke(() => {
+        if (!_removingData && _tray is not null) {
+          _tray.OffersLastWord = offered;
+          _quickPanelModel?.Refresh();
+        }
+      });
+      _worker.LastWordAnswered += word => Dispatcher.BeginInvoke(() => {
+        if (!_removingData) {
+          _quickPanelModel?.ShowLeftWord(word);
+        }
+      });
       _worker.SelfPauseChanged += until => Dispatcher.BeginInvoke(() => {
         if (!_removingData) {
           ShowSelfPause(until);
@@ -691,7 +703,7 @@ namespace Navpaky.App {
           return;
         }
 
-        _tray.LanguageCode = layout.LanguageCode;
+        _tray.Layout = layout;
         RefreshTray();
         _quickPanelModel?.Refresh();
       });
@@ -1204,13 +1216,12 @@ namespace Navpaky.App {
       // keeps the Language of the app the user typed in.
       if (inputEvent is LayoutChanged changed
           && ForegroundApps.AppOf(ForegroundApps.CurrentWindow()) is not null) {
-        string code = changed.Layout.LanguageCode;
         Dispatcher.BeginInvoke(() => {
           if (_removingData || _tray is null) {
             return;
           }
 
-          _tray.LanguageCode = code;
+          _tray.Layout = changed.Layout;
           RefreshTray();
         });
       }
@@ -1469,9 +1480,19 @@ namespace Navpaky.App {
           _hub,
           _tray,
           () => _worker?.Statistics ?? StatsDocument.Empty,
-          () => DateOnly.FromDateTime(DateTime.Now));
+          () => DateOnly.FromDateTime(DateTime.Now)) {
+        Layouts = LayoutChoice.Of(_worker?.InstalledLayouts ?? [], LayoutText.Of),
+      };
       var actions = new QuickPanelActions(
-          SwitchToNextLayout, OpenSettings, OpenWelcome, OpenStatistics, Shutdown, RefreshTray);
+          SwitchToNextLayout,
+          layout => _worker?.SwitchWindowLayout(_typedInWindow, layout),
+          () => _worker?.LeaveLastWordAlone(),
+          _words!.RemoveProtected,
+          OpenSettings,
+          OpenWelcome,
+          OpenStatistics,
+          Shutdown,
+          RefreshTray);
       var panel = new QuickPanel(model, actions);
       _quickPanelModel = model;
       panel.Closed += (_, _) => {

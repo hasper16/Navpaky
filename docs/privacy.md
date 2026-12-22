@@ -6,6 +6,11 @@ Consent lives in `DiagnosticsConsent`: both parts are off by default. The welcom
 
 The endpoints are fixed in `src/Navpaky.App/Telemetry/TelemetryEndpoints.cs`, HTTPS only with standard certificate validation. Until the backend exists they are unset and Navpaky sends nothing.
 
+## Words that stay on the PC
+
+- The last Word typed is kept in memory for at most 2 minutes, so that the quick panel can offer to never correct it again (spec `keyboard-capture`). It is dropped at once in a Password Field or an elevated window, is never written to disk or a log, and is shown only after the user chose the offer.
+- **Export…** in Settings → Apps and words writes the Protected and Learned Words as readable text to a file the user picks. Nothing else writes such a file, and Navpaky sends it nowhere.
+
 ## Microsoft Store copy
 
 The Store copy sends the same things, under the same consent, as a GitHub copy. It keeps its settings, word lists, statistics, Incidents, `sent.jsonl` and the word-analysis log in its package folder, `%LOCALAPPDATA%\Packages\<package family>\RoamingState` and `LocalState`, instead of `%APPDATA%\Navpaky` and `%LOCALAPPDATA%\Navpaky`. Windows deletes that folder when the Store copy is uninstalled. Bringing settings over from a GitHub copy copies only `settings.json` and `words.json`, on the PC.

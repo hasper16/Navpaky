@@ -914,4 +914,55 @@
   <data name="WordsUnavailable" xml:space="preserve">
     <value>Navpaky іске қосылғанда сақталған сөз тізімдеріңізді аша алмады. Navpaky қолданбасын қайта іске қосып, әрекетті қайталаңыз.</value>
   </data>
+  <data name="QuickCaptionLayout" xml:space="preserve">
+    <value>ЖАЙМА</value>
+  </data>
+  <data name="QuickLayouts" xml:space="preserve">
+    <value>Жайма</value>
+  </data>
+  <data name="QuickCaptionLastWord" xml:space="preserve">
+    <value>СОҢҒЫ СӨЗ</value>
+  </data>
+  <data name="QuickLeaveWord" xml:space="preserve">
+    <value>Соңғы терілген сөзді ешқашан түзетпеу</value>
+  </data>
+  <data name="QuickNoLastWord" xml:space="preserve">
+    <value>Жақында терілген сөз жоқ.</value>
+  </data>
+  <data name="QuickWordLeft" xml:space="preserve">
+    <value>Navpaky «{0}» сөзін ешқашан түзетпейді.</value>
+  </data>
+  <data name="QuickTakeBack" xml:space="preserve">
+    <value>Болдырмау</value>
+  </data>
+  <data name="QuickWordNoRoom" xml:space="preserve">
+    <value>Қорғалған сөздер тізімі толы. Параметрлерде кейбірін алып тастаңыз.</value>
+  </data>
+  <data name="QuickPauseDay" xml:space="preserve">
+    <value>24 сағ</value>
+  </data>
+  <data name="MenuPauseDay" xml:space="preserve">
+    <value>1 күнге</value>
+  </data>
+  <data name="TrayPausedUntil" xml:space="preserve">
+    <value>Navpaky кідіртілді, аяқталуы: {0}</value>
+  </data>
+  <data name="QuickCorrectedWeek" xml:space="preserve">
+    <value>7 күнде түзетілді</value>
+  </data>
+  <data name="QuickTimeSaved" xml:space="preserve">
+    <value>үнемделді (шамамен)</value>
+  </data>
+  <data name="QuickTimeSavedHint" xml:space="preserve">
+    <value>Шамамен: соңғы 7 күндегі сіз болдырмаған әр түзету үшін 5 секунд.</value>
+  </data>
+  <data name="DurationSeconds" xml:space="preserve">
+    <value>≈ {0} с</value>
+  </data>
+  <data name="DurationMinutes" xml:space="preserve">
+    <value>≈ {0} мин</value>
+  </data>
+  <data name="DurationHours" xml:space="preserve">
+    <value>≈ {0} сағ {1} мин</value>
+  </data>
 </root>

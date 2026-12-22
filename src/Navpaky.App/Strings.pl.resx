@@ -914,4 +914,55 @@
   <data name="WordsUnavailable" xml:space="preserve">
     <value>Podczas uruchamiania Navpaky nie udało się otworzyć Twoich zapisanych list słów. Uruchom Navpaky ponownie i spróbuj jeszcze raz.</value>
   </data>
+  <data name="QuickCaptionLayout" xml:space="preserve">
+    <value>UKŁAD</value>
+  </data>
+  <data name="QuickLayouts" xml:space="preserve">
+    <value>Układ</value>
+  </data>
+  <data name="QuickCaptionLastWord" xml:space="preserve">
+    <value>OSTATNIE SŁOWO</value>
+  </data>
+  <data name="QuickLeaveWord" xml:space="preserve">
+    <value>Nigdy nie poprawiaj ostatniego wpisanego słowa</value>
+  </data>
+  <data name="QuickNoLastWord" xml:space="preserve">
+    <value>Nie ma niedawno wpisanego słowa.</value>
+  </data>
+  <data name="QuickWordLeft" xml:space="preserve">
+    <value>Navpaky nigdy nie poprawi „{0}”.</value>
+  </data>
+  <data name="QuickTakeBack" xml:space="preserve">
+    <value>Cofnij</value>
+  </data>
+  <data name="QuickWordNoRoom" xml:space="preserve">
+    <value>Lista słów chronionych jest pełna. Usuń część z nich w ustawieniach.</value>
+  </data>
+  <data name="QuickPauseDay" xml:space="preserve">
+    <value>24 godz.</value>
+  </data>
+  <data name="MenuPauseDay" xml:space="preserve">
+    <value>Na 1 dzień</value>
+  </data>
+  <data name="TrayPausedUntil" xml:space="preserve">
+    <value>Navpaky jest wstrzymany do {0}</value>
+  </data>
+  <data name="QuickCorrectedWeek" xml:space="preserve">
+    <value>poprawiono przez 7 dni</value>
+  </data>
+  <data name="QuickTimeSaved" xml:space="preserve">
+    <value>zaoszczędzono (szacunek)</value>
+  </data>
+  <data name="QuickTimeSavedHint" xml:space="preserve">
+    <value>Szacunek: 5 sekund za każdą korektę z ostatnich 7 dni, której nie cofnięto.</value>
+  </data>
+  <data name="DurationSeconds" xml:space="preserve">
+    <value>≈ {0} s</value>
+  </data>
+  <data name="DurationMinutes" xml:space="preserve">
+    <value>≈ {0} min</value>
+  </data>
+  <data name="DurationHours" xml:space="preserve">
+    <value>≈ {0} godz. {1} min</value>
+  </data>
 </root>
