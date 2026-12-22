@@ -88,12 +88,12 @@ zainstalowanej z GitHuba.
 7. **Zostaw niektóre aplikacje w spokoju.** Na stronie **Aplikacje i słowa** podaj aplikacje, w
    których Navpaky ma być wyłączony.
 
-[Ustawienia w podręczniku użytkownika](docs/user-guide.md#settings) wyjaśniają każdą opcję.
+Rozdział [Ustawienia w podręczniku użytkownika](docs/user-guide.md#settings) wyjaśnia każdą opcję.
 
 ## Na co dzień
 
 - **Piszesz w złym układzie:** Navpaky poprawi słowo, gdy zakończysz je spacją, klawiszem Enter lub
-  Tab (które klawisze, wybierzesz na stronie **Korekta**).
+  Tab (które klawisze, wybierzesz na stronie **Ustawienia → Korekta**).
 - **Korekta była błędna:** od razu naciśnij Ctrl+Z (lub klawisz skrótu), chyba że korektę wywołał
   Enter: takiej nie można cofnąć. Twój tekst wróci, a Navpaky odtąd zostawi to słowo w spokoju,
   jeśli ma co najmniej 3 litery.
@@ -110,14 +110,14 @@ zainstalowanej z GitHuba.
 
 - **Instrukcja:** [podręcznik użytkownika](docs/user-guide.md) (po angielsku).
 - **Prywatność:** to, co piszesz, zostaje na Twoim komputerze i nigdy nie jest wysyłane. Kopia
-  zainstalowana z GitHuba sprawdza aktualizacje na GitHubie (wyłączysz to na stronie **Ogólne**);
-  wszystko inne jest wysyłane tylko za Twoją zgodą: [co wysyła Navpaky](docs/privacy.md) (po
-  angielsku).
+  zainstalowana z GitHuba sprawdza aktualizacje na GitHubie (wyłączysz to na stronie **Ustawienia →
+  Ogólne**); wszystko inne jest wysyłane tylko za Twoją zgodą: [co wysyła Navpaky](docs/privacy.md)
+  (po angielsku).
 - **Bezpieczeństwo:** jak zgłosić lukę w zabezpieczeniach, opisuje [SECURITY.md](SECURITY.md).
 - **Problemy i pomysły:** [utwórz zgłoszenie](https://github.com/hasper16/Navpaky/issues).
 
-Tego tłumaczenia nie sprawdził jeszcze native speaker; poprawki są mile widziane
-([docs/translation.md](docs/translation.md), po angielsku).
+Tego tłumaczenia nie sprawdził jeszcze rodzimy użytkownik języka polskiego; poprawki są mile
+widziane ([docs/translation.md](docs/translation.md), po angielsku).
 
 ## Dla programistów
 

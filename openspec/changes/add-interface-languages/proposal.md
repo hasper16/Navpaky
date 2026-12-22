@@ -31,6 +31,7 @@ None.
 - `onboarding`: Welcome offers every interface language when the wizard did not ask.
 - `app-lifecycle`: the splash greets in every interface language.
 - `store-package`: the package lists and carries every interface language.
+- `tray-and-settings`: the "Remove data from this PC" messages are never cut off in any interface language.
 
 ## Impact
 

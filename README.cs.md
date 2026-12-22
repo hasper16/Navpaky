@@ -87,12 +87,12 @@ GitHubu.
 7. **Některé aplikace nechte být.** Na stránce **Aplikace a slova** uveďte aplikace, ve kterých má
    být Navpaky vypnuté.
 
-[Nastavení v uživatelské příručce](docs/user-guide.md#settings) vysvětluje každou možnost.
+Část [Nastavení v uživatelské příručce](docs/user-guide.md#settings) vysvětluje každou možnost.
 
 ## Každodenní používání
 
 - **Píšete ve špatném rozložení:** Navpaky opraví slovo, jakmile ho ukončíte mezerníkem, Enterem
-  nebo Tabem (které klávesy to budou, zvolíte na stránce **Opravy**).
+  nebo Tabem (které klávesy to budou, zvolíte na stránce **Nastavení → Opravy**).
 - **Oprava byla chybná:** hned poté stiskněte Ctrl+Z (nebo klávesovou zkratku), pokud opravu
   nevyvolal Enter: takovou vrátit nelze. Váš text se vrátí a Navpaky od té chvíle nechá toto slovo
   být, má-li alespoň 3 písmena.
@@ -109,8 +109,8 @@ GitHubu.
 
 - **Návod:** [uživatelská příručka](docs/user-guide.md) (anglicky).
 - **Soukromí:** co píšete, zůstává ve vašem počítači a nikdy se neodesílá. Kopie nainstalovaná z
-  GitHubu hledá na GitHubu aktualizace (vypnete to na stránce **Obecné**); vše ostatní se odesílá
-  jen s vaším souhlasem: [co Navpaky odesílá](docs/privacy.md) (anglicky).
+  GitHubu hledá na GitHubu aktualizace (vypnete to na stránce **Nastavení → Obecné**); vše ostatní
+  se odesílá jen s vaším souhlasem: [co Navpaky odesílá](docs/privacy.md) (anglicky).
 - **Zabezpečení:** jak nahlásit zranitelnost, popisuje [SECURITY.md](SECURITY.md).
 - **Problémy a nápady:** [založte issue](https://github.com/hasper16/Navpaky/issues).
 

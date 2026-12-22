@@ -62,8 +62,8 @@ gerektirmeden çalışan taşınabilir kopya. `NavpakySetup.exe`, yönetici hakl
 kullanıcılar için de yükleyebilir.
 
 Yalnızca birini kullanın: Navpaky, kullanıcı başına bir yüklü kopyaya izin verir. Store kopyası
-yüklüyken yükleyici devam etmez; Store kopyasını kaldırmak
-[ayarlarını, sözcük listelerini ve istatistiklerini siler](docs/privacy.md#microsoft-store-copy)
+yüklüyken yükleyici devam etmez; Store kopyasını kaldırdığınızda
+[ayarları, sözcük listeleri ve istatistikleri silinir](docs/privacy.md#microsoft-store-copy)
 (İngilizce). Store kopyası, GitHub'dan yüklenmiş bir kopyanın ayarlarını, sözcük listelerini ve
 istatistiklerini aktarmayı önerir.
 
@@ -93,7 +93,7 @@ istatistiklerini aktarmayı önerir.
 ## Günlük kullanım
 
 - **Yanlış düzende yazdınız:** Navpaky, sözcüğü Ara çubuğu, Enter veya Tab ile bitirdiğinizde
-  düzeltir (hangileri olacağını **Düzeltme** sayfasında seçin).
+  düzeltir (hangileri olacağını **Ayarlar → Düzeltme** sayfasında seçin).
 - **Yanlış düzeltti:** hemen ardından Ctrl+Z'ye (veya kısayol tuşuna) basın; düzeltmeyi Enter
   başlattıysa bu geri alınamaz. Metniniz geri gelir ve 3 veya daha çok harfliyse Navpaky bundan
   sonra o sözcüğe dokunmaz.
@@ -111,9 +111,9 @@ saydığını gösterir.
 
 - **Nasıl yapılır:** [kullanım kılavuzu](docs/user-guide.md) (İngilizce).
 - **Gizlilik:** yazdıklarınız bilgisayarınızda kalır ve hiçbir zaman gönderilmez. GitHub'dan
-  yüklenen kopya, güncellemeleri GitHub'da denetler (bunu **Genel** sayfasında kapatabilirsiniz);
-  başka her şey yalnızca onay verirseniz gönderilir: [Navpaky neleri gönderir](docs/privacy.md)
-  (İngilizce).
+  yüklenen kopya, güncellemeleri GitHub'da denetler (bunu **Ayarlar → Genel** sayfasında
+  kapatabilirsiniz); başka her şey yalnızca onay verirseniz gönderilir:
+  [Navpaky neleri gönderir](docs/privacy.md) (İngilizce).
 - **Güvenlik:** bir güvenlik açığını bildirmek için [SECURITY.md](SECURITY.md) dosyasına bakın.
 - **Sorunlar ve fikirler:** [bir issue açın](https://github.com/hasper16/Navpaky/issues).
 

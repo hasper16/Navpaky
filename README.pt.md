@@ -88,13 +88,13 @@ estatísticas de uma cópia instalada do GitHub.
 7. **Deixe alguns aplicativos em paz.** Em **Aplicativos e palavras**, indique os aplicativos em que
    o Navpaky fica desativado.
 
-[As configurações no guia do usuário](docs/user-guide.md#settings) explicam cada opção.
+A seção [Configurações do guia do usuário](docs/user-guide.md#settings) explica cada opção.
 
 ## No dia a dia
 
 - **Escrita no layout errado:** o Navpaky corrige a palavra quando ela termina com Espaço, Enter ou
-  Tab (escolha quais em **Correção**).
-- **A correção foi errada:** pressione Ctrl+Z (ou a tecla de atalho) logo em seguida, a menos que
+  Tab (escolha quais em **Configurações → Correção**).
+- **A correção saiu errada:** pressione Ctrl+Z (ou a tecla de atalho) logo em seguida, a menos que
   Enter tenha acionado a correção: essa não pode ser desfeita. O texto volta, e a partir daí o
   Navpaky deixa essa palavra em paz se ela tiver 3 letras ou mais.
 - **Uma palavra passou despercebida:** pressione a tecla de atalho para convertê-la. Se o Navpaky
@@ -111,8 +111,8 @@ estatísticas de uma cópia instalada do GitHub.
 
 - **Instruções:** o [guia do usuário](docs/user-guide.md) (em inglês).
 - **Privacidade:** o que você escreve fica no seu PC e nunca é enviado. Uma cópia instalada do
-  GitHub procura atualizações no GitHub (desative isso em **Geral**); todo o resto só é enviado com
-  o seu consentimento: [o que o Navpaky envia](docs/privacy.md) (em inglês).
+  GitHub procura atualizações no GitHub (desative isso em **Configurações → Geral**); todo o resto
+  só é enviado com o seu consentimento: [o que o Navpaky envia](docs/privacy.md) (em inglês).
 - **Segurança:** para relatar uma vulnerabilidade, veja [SECURITY.md](SECURITY.md).
 - **Problemas e ideias:** [abra uma issue](https://github.com/hasper16/Navpaky/issues).
 

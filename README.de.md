@@ -89,12 +89,12 @@ installierten Kopie zu übernehmen.
 7. **Lassen Sie manche Apps in Ruhe.** Unter **Apps und Wörter** tragen Sie die Apps ein, in denen
    Navpaky ausgeschaltet bleibt.
 
-[Die Einstellungen im Benutzerhandbuch](docs/user-guide.md#settings) erklären jede Option.
+Der Abschnitt [Einstellungen im Benutzerhandbuch](docs/user-guide.md#settings) erklärt jede Option.
 
 ## Im Alltag
 
 - **Sie tippen im falschen Layout:** Navpaky korrigiert das Wort, sobald Sie es mit Leertaste,
-  Eingabe oder Tab abschließen (welche Tasten, legen Sie unter **Korrektur** fest).
+  Eingabe oder Tab abschließen (welche Tasten, legen Sie unter **Einstellungen → Korrektur** fest).
 - **Die Korrektur war falsch:** Drücken Sie sofort danach Strg+Z (oder das Tastenkürzel), außer wenn
   die Eingabetaste die Korrektur ausgelöst hat: Diese lässt sich nicht rückgängig machen. Ihr Text
   kommt zurück, und ab dann lässt Navpaky dieses Wort in Ruhe, wenn es mindestens 3 Buchstaben hat.
@@ -112,9 +112,9 @@ installierten Kopie zu übernehmen.
 
 - **Anleitung:** das [Benutzerhandbuch](docs/user-guide.md) (auf Englisch).
 - **Datenschutz:** Was Sie tippen, bleibt auf Ihrem PC und wird nie gesendet. Eine von GitHub
-  installierte Kopie sucht bei GitHub nach Updates (das schalten Sie unter **Allgemein** aus); alles
-  andere wird nur gesendet, wenn Sie zustimmen: [was Navpaky sendet](docs/privacy.md) (auf
-  Englisch).
+  installierte Kopie sucht bei GitHub nach Updates (das schalten Sie unter **Einstellungen →
+  Allgemein** aus); alles andere wird nur gesendet, wenn Sie zustimmen:
+  [was Navpaky sendet](docs/privacy.md) (auf Englisch).
 - **Sicherheit:** Wie Sie eine Sicherheitslücke melden, steht in [SECURITY.md](SECURITY.md).
 - **Probleme und Ideen:** [Erstellen Sie ein Issue](https://github.com/hasper16/Navpaky/issues).
 

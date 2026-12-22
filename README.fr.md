@@ -90,13 +90,13 @@ statistiques d’une copie installée depuis GitHub.
 7. **Laissez certaines applications tranquilles.** Sous **Applications et mots**, indiquez les
    applications où Navpaky reste désactivé.
 
-[Les paramètres dans le guide de l’utilisateur](docs/user-guide.md#settings) expliquent chaque
+La section [Paramètres du guide de l’utilisateur](docs/user-guide.md#settings) explique chaque
 option.
 
 ## Au quotidien
 
 - **Vous tapez avec la mauvaise disposition :** Navpaky corrige le mot quand vous le terminez par
-  Espace, Entrée ou Tab (choisissez lesquelles sous **Correction**).
+  Espace, Entrée ou Tab (choisissez lesquelles sous **Paramètres → Correction**).
 - **Il s’est trompé :** appuyez aussitôt sur Ctrl+Z (ou sur le raccourci), sauf si c’est Entrée qui
   a déclenché la correction : celle-ci ne peut pas être annulée. Votre texte revient, et Navpaky
   laisse désormais ce mot tranquille s’il a au moins 3 lettres.
@@ -114,9 +114,9 @@ option.
 
 - **Mode d’emploi :** le [guide de l’utilisateur](docs/user-guide.md) (en anglais).
 - **Confidentialité :** ce que vous tapez reste sur votre PC et n’est jamais envoyé. Une copie
-  installée depuis GitHub recherche les mises à jour sur GitHub (désactivez cela sous **Général**) ;
-  tout le reste n’est envoyé que si vous l’acceptez : [ce qu’envoie Navpaky](docs/privacy.md) (en
-  anglais).
+  installée depuis GitHub recherche les mises à jour sur GitHub (désactivez cela sous **Paramètres →
+  Général**) ; tout le reste n’est envoyé que si vous l’acceptez :
+  [ce qu’envoie Navpaky](docs/privacy.md) (en anglais).
 - **Sécurité :** pour signaler une vulnérabilité, consultez [SECURITY.md](SECURITY.md).
 - **Problèmes et idées :** [ouvrez un ticket](https://github.com/hasper16/Navpaky/issues).
 
