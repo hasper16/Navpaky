@@ -8,7 +8,7 @@ The Language page SHALL offer "Same as Windows" and every interface language (sp
 #### Scenario: Switch to English
 - **WHEN** the wizard starts on a Ukrainian Windows and the user picks English on the first page
 - **THEN** every text of the wizard is in English from then on
-- **AND** after the install Navpaky's interface language is English
+- **AND** after the install Navpaky's interface language is English, except in the update mode of "Update the all-users install beside your own", which leaves it as it was
 
 #### Scenario: Keep the default
 - **WHEN** the user leaves "Same as Windows" selected
@@ -21,4 +21,4 @@ The Language page SHALL offer "Same as Windows" and every interface language (sp
 #### Scenario: Install in Polish
 - **WHEN** the user picks Polski on the first page
 - **THEN** every text of the wizard, its errors included, is in Polish from then on
-- **AND** after the install Navpaky's interface language is Polish
+- **AND** after the install Navpaky's interface language is Polish, except in the update mode of "Update the all-users install beside your own", which leaves it as it was
