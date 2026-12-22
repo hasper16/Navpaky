@@ -23,7 +23,7 @@ Failing test first in every group. Tests use invented words.
 
 - [x] 4.1 `docs/translation.md`: fixed terms per language, rules, and the note on native-speaker review. Verify: every term of the interface that `GLOSSARY.md` defines has a row
 - [x] 4.2 Translate the app and the wizard into the eleven languages. Verify: the text checker passes for all 13
-- [ ] 4.3 Separate review pass per language against the English meaning, sensitive texts first. Verify: corrections are committed on their own
+- [x] 4.3 Separate review pass per language against the English meaning, sensitive texts first. Verify: corrections are committed on their own
 - [x] 4.4 Fix the layouts that clip. Verify: the fit tests pass in all 13 languages
 
 ## 5. Packaging (design D11)

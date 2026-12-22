@@ -776,16 +776,16 @@
     <value>Odebrat data z tohoto počítače</value>
   </data>
   <data name="PortableRemoveDataHintProfile" xml:space="preserve">
-    <value>Odstraní z tohoto počítače vaše nastavení, seznamy slov, statistiku, protokoly a položku této kopie po spuštění a potom Navpaky ukončí. Přenosná složka zůstane.</value>
+    <value>Odstraní z tohoto počítače vaše nastavení, seznamy slov, statistiku, protokoly a záznam této kopie pro automatické spouštění a potom Navpaky ukončí. Přenosná složka zůstane.</value>
   </data>
   <data name="PortableRemoveDataHintBeside" xml:space="preserve">
-    <value>Odstraní složku dat vedle Navpaky a položku této kopie po spuštění a potom Navpaky ukončí. Přenosná složka i samotné Navpaky zůstanou.</value>
+    <value>Odstraní složku dat vedle Navpaky a záznam této kopie pro automatické spouštění a potom Navpaky ukončí. Přenosná složka i samotné Navpaky zůstanou.</value>
   </data>
   <data name="PortableRemoveDataConfirm" xml:space="preserve">
-    <value>Odstranit vaše nastavení Navpaky, seznamy slov, vyloučené aplikace, statistiku, protokoly a položku této kopie po spuštění? Samotná přenosná složka zůstane a Navpaky se zavře.</value>
+    <value>Odstranit vaše nastavení Navpaky, seznamy slov, vyloučené aplikace, statistiku, protokoly a záznam této kopie pro automatické spouštění? Samotná přenosná složka zůstane a Navpaky se zavře.</value>
   </data>
   <data name="PortableRemoveDataConfirmProfile" xml:space="preserve">
-    <value>Odstranit vaše nastavení Navpaky, seznamy slov, vyloučené aplikace, statistiku, protokoly a položku této kopie po spuštění? Navpaky nainstalované v tomto počítači ukládá data na stejné místo, takže o ně přijde také. Samotná přenosná složka zůstane a Navpaky se zavře.</value>
+    <value>Odstranit vaše nastavení Navpaky, seznamy slov, vyloučené aplikace, statistiku, protokoly a záznam této kopie pro automatické spouštění? Navpaky nainstalované v tomto počítači ukládá data na stejné místo, takže o ně přijde také. Samotná přenosná složka zůstane a Navpaky se zavře.</value>
   </data>
   <data name="PortableRemoveDataConfirmButton" xml:space="preserve">
     <value>Odebrat data</value>

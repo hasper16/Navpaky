@@ -214,7 +214,7 @@
     <value>Tab</value>
   </data>
   <data name="SkipAfterManualSwitch" xml:space="preserve">
-    <value>Пропускане на думата, която започвам веднага след като сам(а) превключа подредбата</value>
+    <value>Пропускане на думата, която започвам веднага след собственото си превключване на подредбата</value>
   </data>
   <data name="SkipAfterManualSwitchHint" xml:space="preserve">
     <value>Navpaky не променя следващата дума, ако я започнете до 2 секунди след собственото си превключване на подредбата.</value>
@@ -388,10 +388,10 @@
     <value>Експортиране на диагностика</value>
   </data>
   <data name="ExportNote" xml:space="preserve">
-    <value>Точно този текст ще бъде записан или копиран. Той не съдържа въведени думи, освен ако не включите регистъра за анализ на думите.</value>
+    <value>Точно този текст ще бъде записан или копиран. Той не съдържа въведени думи, освен ако не добавите регистъра за анализ на думите.</value>
   </data>
   <data name="ExportIncludeLog" xml:space="preserve">
-    <value>Включване на регистъра за анализ на думите (съдържа думите, които сте въвели)</value>
+    <value>Добавяне на регистъра за анализ на думите (съдържа думите, които сте въвели)</value>
   </data>
   <data name="ExportSave" xml:space="preserve">
     <value>Записване във файл…</value>
@@ -530,7 +530,7 @@
     <value>Уведомявайте ме за нови версии</value>
   </data>
   <data name="SignUpReportedProblems" xml:space="preserve">
-    <value>Уведомявайте ме за проблеми, за които съм съобщил(а)</value>
+    <value>Уведомявайте ме за докладваните от мен проблеми</value>
   </data>
   <data name="SignUpSubmit" xml:space="preserve">
     <value>Абониране</value>

@@ -73,7 +73,7 @@
     <value>Όλα μένουν όπως τα αφήσατε:</value>
   </data>
   <data name="KeptHotkey" xml:space="preserve">
-    <value>Πλήκτρο πρόσβασης: {0}</value>
+    <value>Πλήκτρο συντόμευσης: {0}</value>
   </data>
   <data name="KeptWords" xml:space="preserve">
     <value>Λέξεις που έμαθε: {0}</value>

@@ -95,7 +95,7 @@ The terms are defined in [GLOSSARY.md](../GLOSSARY.md). "Form of address" is how
 | Auto Correction | correção automática | otomatik düzeltme | αυτόματη διόρθωση | автоматично коригиране |
 | Manual Correction | correção manual | elle düzeltme | μη αυτόματη διόρθωση | ръчна корекция |
 | Undo | desfazer | geri alma | αναίρεση | отмяна |
-| Hotkey | tecla de atalho | kısayol tuşu | πλήκτρο πρόσβασης | клавиш за бърз достъп |
+| Hotkey | tecla de atalho | kısayol tuşu | πλήκτρο συντόμευσης | клавиш за бърз достъп |
 | Sensitivity | sensibilidade | duyarlılık | ευαισθησία | чувствителност |
 | Cautious / Balanced / Aggressive | cautelosa / equilibrada / ousada | temkinli / dengeli / cesur | προσεκτική / ισορροπημένη / τολμηρή | предпазлива / балансирана / смела |
 | Protected Word | palavra protegida | korumalı sözcük | προστατευμένη λέξη | защитена дума |

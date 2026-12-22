@@ -97,7 +97,7 @@
     <value>Έξοδος</value>
   </data>
   <data name="HotkeyConflictWindows" xml:space="preserve">
-    <value>Το {0} αλλάζει τη διάταξη πληκτρολογίου στα Windows. Ως πλήκτρο πρόσβασης θα το αναλάβει το Navpaky. Χρησιμοποιήστε το ούτως ή άλλως ή επιλέξτε άλλο.</value>
+    <value>Το {0} αλλάζει τη διάταξη πληκτρολογίου στα Windows. Ως πλήκτρο συντόμευσης θα το αναλάβει το Navpaky. Χρησιμοποιήστε το ούτως ή άλλως ή επιλέξτε άλλο.</value>
   </data>
   <data name="HotkeyConflictTaken" xml:space="preserve">
     <value>Το {0} χρησιμοποιείται ήδη από άλλη εφαρμογή. Χρησιμοποιήστε το ούτως ή άλλως ή επιλέξτε άλλο.</value>
@@ -136,7 +136,7 @@
     <value>Διόρθωση</value>
   </data>
   <data name="PageHotkey" xml:space="preserve">
-    <value>Πλήκτρο πρόσβασης</value>
+    <value>Πλήκτρο συντόμευσης</value>
   </data>
   <data name="PageAppsAndWords" xml:space="preserve">
     <value>Εφαρμογές και λέξεις</value>
@@ -214,7 +214,7 @@
     <value>Tab</value>
   </data>
   <data name="SkipAfterManualSwitch" xml:space="preserve">
-    <value>Παράλειψη της λέξης που ξεκινώ αμέσως αφού αλλάξω ο ίδιος τη διάταξη</value>
+    <value>Παράλειψη της λέξης που ξεκινώ αμέσως μετά τη δική μου αλλαγή διάταξης</value>
   </data>
   <data name="SkipAfterManualSwitchHint" xml:space="preserve">
     <value>Το Navpaky δεν πειράζει την επόμενη λέξη, αν την ξεκινήσετε μέσα σε 2 δευτερόλεπτα από τη δική σας αλλαγή διάταξης.</value>
@@ -226,7 +226,7 @@
     <value>Το Navpaky ξαναδιαβάζει πρώτα τη λέξη, όπου το επιτρέπει η εφαρμογή.</value>
   </data>
   <data name="HotkeyIntro" xml:space="preserve">
-    <value>Πατήστε το πλήκτρο πρόσβασης για να διορθώσετε την τελευταία λέξη ή το επιλεγμένο κείμενο ή για να αλλάξετε διάταξη.</value>
+    <value>Πατήστε το πλήκτρο συντόμευσης για να διορθώσετε την τελευταία λέξη ή το επιλεγμένο κείμενο ή για να αλλάξετε διάταξη.</value>
   </data>
   <data name="HotkeyCustom" xml:space="preserve">
     <value>Δικός μου συνδυασμός</value>
@@ -536,7 +536,7 @@
     <value>Εγγραφή</value>
   </data>
   <data name="SignUpInvalid" xml:space="preserve">
-    <value>Εισαγάγετε μια διεύθυνση email και επιλέξτε τουλάχιστον ένα πεδίο.</value>
+    <value>Εισαγάγετε μια διεύθυνση email και επιλέξτε τουλάχιστον μία από τις επιλογές.</value>
   </data>
   <data name="SignUpSending" xml:space="preserve">
     <value>Αποστολή…</value>
@@ -626,7 +626,7 @@
     <value>αναιρέσεις</value>
   </data>
   <data name="QuickKept" xml:space="preserve">
-    <value>σωστές</value>
+    <value>διατηρήθηκαν</value>
   </data>
   <data name="QuickHotkeyHint" xml:space="preserve">
     <value>{0}: διόρθωση της τελευταίας λέξης</value>

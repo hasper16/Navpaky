@@ -284,7 +284,7 @@
     <value>Otevře se uvítání a ukáže, jak Navpaky funguje.</value>
   </data>
   <data name="DoneStartNow" xml:space="preserve">
-    <value>Spustit Navpaky</value>
+    <value>Spustit Navpaky hned</value>
   </data>
   <data name="FolderModeBoth" xml:space="preserve">
     <value>Navpaky je nainstalované pro všechny uživatele a také jen pro vás. „Jen pro mě“ přeinstaluje vaši kopii. „Pro všechny uživatele“ aktualizuje pouze kopii pro všechny uživatele; je k tomu potřeba souhlas správce. Vaše kopie, data a volba spouštění po přihlášení se nezmění.</value>

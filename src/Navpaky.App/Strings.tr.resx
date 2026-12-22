@@ -82,7 +82,7 @@
     <value>Navpaky güncel</value>
   </data>
   <data name="MenuGetNewVersion" xml:space="preserve">
-    <value>Yeni sürümü edinin</value>
+    <value>Yeni sürümü al</value>
   </data>
   <data name="MenuRestartToUpdate" xml:space="preserve">
     <value>Güncellemek için yeniden başlat</value>
@@ -731,7 +731,7 @@
     <value>Bu bilgisayarda Navpaky’nin bir kopyası tüm kullanıcılar için, bir kopyası da yalnızca sizin için yüklü. Tüm kullanıcılar için olan kopya daha eski, bu nedenle Navpaky sizinkini kaldırmayı henüz öneremiyor. Onu güncellemek için yeni sürümü edinin, yükleme sihirbazını çalıştırın ve “Tüm kullanıcılar için” seçeneğini belirleyin. “Önceki ayarları kullan” seçeneğini sunarsa onu belirleyin. Bir yöneticinin onayı gerekir. Güncellemeden ve bir sonraki başlatmadan sonra Navpaky kopyanızı kaldırmayı önerebilir.</value>
   </data>
   <data name="DuplicateGetNew" xml:space="preserve">
-    <value>Yeni sürümü edinin</value>
+    <value>Yeni sürümü al</value>
   </data>
   <data name="PortableLocationTitle" xml:space="preserve">
     <value>Navpaky verilerinizi nerede saklasın?</value>
