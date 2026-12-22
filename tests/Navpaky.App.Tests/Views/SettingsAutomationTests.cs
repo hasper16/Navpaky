@@ -40,6 +40,7 @@ namespace Navpaky.App.Tests.Views {
       var problems = new List<string>();
       Sta.Run(() => {
         CultureInfo before = Localizer.Instance.Culture;
+        CultureInfo? strings = Strings.Culture;
         try {
           Sta.EnsureApplication();
 
@@ -113,7 +114,7 @@ namespace Navpaky.App.Tests.Views {
           }
         } finally {
           Localizer.Instance.Use(before);
-          Strings.Culture = before;
+          Strings.Culture = strings;
         }
       });
 

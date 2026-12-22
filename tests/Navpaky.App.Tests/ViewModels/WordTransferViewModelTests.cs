@@ -8,6 +8,8 @@ using Xunit;
 
 namespace Navpaky.App.Tests.ViewModels {
   // Spec word-learning: export and import of the word lists, with real files.
+  // One test switches the interface language of the process, so no other may run beside it.
+  [Collection(nameof(Sta))]
   public sealed class WordTransferViewModelTests : IDisposable {
     private readonly string _folder = Directory.CreateTempSubdirectory("navpaky-words").FullName;
     private readonly string _filePath;
