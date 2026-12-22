@@ -2587,5 +2587,176 @@ namespace Navpaky.App {
                 return ResourceManager.GetString("WordLanguage", resourceCulture);
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Added: {0:N0}..
+        /// </summary>
+        public static string WordsAdded {
+            get {
+                return ResourceManager.GetString("WordsAdded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Export….
+        /// </summary>
+        public static string WordsExport {
+            get {
+                return ResourceManager.GetString("WordsExport", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Word lists.
+        /// </summary>
+        public static string WordsFileFilter {
+            get {
+                return ResourceManager.GetString("WordsFileFilter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Both word lists as a file.
+        /// </summary>
+        public static string WordsFiles {
+            get {
+                return ResourceManager.GetString("WordsFiles", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Anyone who opens the file can read the words. Importing only adds words, it never removes any..
+        /// </summary>
+        public static string WordsFilesHint {
+            get {
+                return ResourceManager.GetString("WordsFilesHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Import….
+        /// </summary>
+        public static string WordsImport {
+            get {
+                return ResourceManager.GetString("WordsImport", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to This file is not a complete Navpaky word list, or it is too large. Nothing was imported..
+        /// </summary>
+        public static string WordsImportRefused {
+            get {
+                return ResourceManager.GetString("WordsImportRefused", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Could not open the file. Nothing was imported..
+        /// </summary>
+        public static string WordsImportUnreadable {
+            get {
+                return ResourceManager.GetString("WordsImportUnreadable", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0:N0} more words. Use the search to see them..
+        /// </summary>
+        public static string WordsMore_Few {
+            get {
+                return ResourceManager.GetString("WordsMore_Few", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0:N0} more words. Use the search to see them..
+        /// </summary>
+        public static string WordsMore_Many {
+            get {
+                return ResourceManager.GetString("WordsMore_Many", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0:N0} more word. Use the search to see it..
+        /// </summary>
+        public static string WordsMore_One {
+            get {
+                return ResourceManager.GetString("WordsMore_One", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0:N0} more words. Use the search to see them..
+        /// </summary>
+        public static string WordsMore_Other {
+            get {
+                return ResourceManager.GetString("WordsMore_Other", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No room left for: {0:N0}..
+        /// </summary>
+        public static string WordsNoRoom {
+            get {
+                return ResourceManager.GetString("WordsNoRoom", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No word matches the search..
+        /// </summary>
+        public static string WordsNothingFound {
+            get {
+                return ResourceManager.GetString("WordsNothingFound", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Navpaky could not save the lists, so the imported words last only until it quits..
+        /// </summary>
+        public static string WordsNotSaved {
+            get {
+                return ResourceManager.GetString("WordsNotSaved", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Already there: {0:N0}..
+        /// </summary>
+        public static string WordsPresent {
+            get {
+                return ResourceManager.GetString("WordsPresent", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not valid: {0:N0}..
+        /// </summary>
+        public static string WordsRejected {
+            get {
+                return ResourceManager.GetString("WordsRejected", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Search words.
+        /// </summary>
+        public static string WordsSearch {
+            get {
+                return ResourceManager.GetString("WordsSearch", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Navpaky could not open your stored word lists when it started. Restart Navpaky, then try again..
+        /// </summary>
+        public static string WordsUnavailable {
+            get {
+                return ResourceManager.GetString("WordsUnavailable", resourceCulture);
+            }
+        }
     }
 }

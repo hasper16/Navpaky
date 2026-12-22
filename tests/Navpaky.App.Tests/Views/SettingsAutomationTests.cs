@@ -11,6 +11,7 @@ using Navpaky.App.ViewModels;
 using Navpaky.App.Views;
 using Navpaky.Core;
 using Navpaky.Core.Tests;
+using Navpaky.Core.Words;
 using Navpaky.Ui;
 using Navpaky.Win32.Hotkeys;
 using Wpf.Ui.Controls;
@@ -60,6 +61,8 @@ namespace Navpaky.App.Tests.Views {
           using var hotkey = new HotkeyViewModel(hub, _ => HotkeyConflict.None);
           using var apps = new ExcludedAppsViewModel(hub, key => key);
           var words = new WordsViewModel(_ => { }, () => TimeSpan.Zero);
+          var transfer = new WordTransferViewModel(
+              () => WordListsDocument.Empty, _ => { }, () => true, new ManualClock());
           var signUp = new SignUpViewModel(_ => Task.FromResult(true));
           Func<SettingsSection>[] sections = [
               () => new(
@@ -69,7 +72,9 @@ namespace Navpaky.App.Tests.Views {
               () => new("PageCorrection", SymbolRegular.Book24, new CorrectionPage(settings)),
               () => new("PageHotkey", SymbolRegular.Keyboard24, new HotkeyPage(hotkey)),
               () => new(
-                  "PageAppsAndWords", SymbolRegular.AppsList24, new AppsAndWordsPage(apps, words)),
+                  "PageAppsAndWords",
+                  SymbolRegular.AppsList24,
+                  new AppsAndWordsPage(apps, words, transfer)),
               () => new(
                   "PageDiagnostics",
                   SymbolRegular.ShieldCheckmark24,

@@ -66,6 +66,29 @@ namespace Navpaky.Core.Words {
           [.. lists.Learned.Select(word => word with { LastUsed = now })]));
     }
 
+    /// <summary>
+    /// Writes both word lists to a file the user picked, replacing it in one step.
+    /// </summary>
+    /// <remarks>
+    /// When it fails, a file that was there before stays as it was.
+    /// </remarks>
+    /// <param name="path">The full path of the file.</param>
+    /// <param name="lists">The lists.</param>
+    /// <param name="now">The current time.</param>
+    /// <exception cref="IOException">The file cannot be written.</exception>
+    /// <exception cref="UnauthorizedAccessException">Windows denies access.</exception>
+    public static void Save(string path, WordListsDocument lists, DateTimeOffset now) {
+      // The folder is the user's own, so the name must not meet a file of theirs.
+      string tempPath = $"{path}.{Guid.NewGuid():N}.tmp";
+      try {
+        File.WriteAllBytes(tempPath, Write(lists, now));
+        File.Move(tempPath, path, overwrite: true);
+      } finally {
+        // Does nothing once the file was moved.
+        File.Delete(tempPath);
+      }
+    }
+
     // Null when the content goes on past the limit, whatever length the file claims.
     private static ReadOnlyMemory<byte>? ReadBounded(Stream stream) {
       using var content = new MemoryStream();

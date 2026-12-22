@@ -641,7 +641,7 @@ namespace Navpaky.Core {
     }
 
     private IReadOnlyList<EngineAction> OnWordListsImported(WordListsImported imported) {
-      ImportResult result = Words.Import(imported.Lists, _time.GetUtcNow());
+      WordImportResult result = Words.Import(imported.Lists, _time.GetUtcNow());
       return [.. Changed(result.Added > 0), new WordListsMerged(result)];
     }
 

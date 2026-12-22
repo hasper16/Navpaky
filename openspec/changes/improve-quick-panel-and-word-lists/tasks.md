@@ -10,9 +10,9 @@ Every task starts with its failing test. Commit per group.
 
 ## 2. Word lists in Settings
 
-- [ ] 2.1 `InputWorker` accepts an import and raises its result. Verify: worker test with a fake queue or, where the worker can't run in a test, the build plus the by-hand check in 6.3.
-- [ ] 2.2 `WordsViewModel`: search, 100-word cap, "more" and "nothing found" texts, result texts (D10, D12). Verify: view-model tests, incl. 10,000 words and a new snapshot under a filter.
-- [ ] 2.3 Apps and words page: search box, Import, Export, status, plain-text hint, unavailable state. Verify: page and automation-name tests; fit tests in all languages.
+- [x] 2.1 `InputWorker` accepts an import and raises its result. Verify: worker test with a fake queue or, where the worker can't run in a test, the build plus the by-hand check in 6.3.
+- [x] 2.2 `WordsViewModel`: search, 100-word cap, "more" and "nothing found" texts, result texts (D10, D12). Verify: view-model tests, incl. 10,000 words and a new snapshot under a filter.
+- [x] 2.3 Apps and words page: search box, Import, Export, status, plain-text hint, unavailable state. Verify: page and automation-name tests; fit tests in all languages.
 
 ## 3. Last Word
 

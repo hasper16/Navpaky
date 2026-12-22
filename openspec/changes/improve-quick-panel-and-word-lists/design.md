@@ -75,13 +75,13 @@ Alternative: "replace my lists". Rejected: it loses data, and removing words is 
 
 ### D9. Export writes the `words.json` format
 
-`WordListFile.Write` reuses `WordListsJson.Write` with `LastUsed` set to the export time, so the file doesn't tell when a word was used. A new format would need a second parser and couldn't be read by 1.0.0. The file is written with `JsonFile.WriteAtomically`, and its temporary file is removed after a failure. The dialog is the only way a path gets in; no file name or path is logged.
+`WordListFile.Write` reuses `WordListsJson.Write` with `LastUsed` set to the export time, so the file doesn't tell when a word was used. A new format would need a second parser and couldn't be read by 1.0.0. The file is written under a unique temporary name next to it and then moved over it: `JsonFile.WriteAtomically` uses `<name>.tmp`, which in the user's own folder could be a file of theirs. The temporary file is removed after a failure. The dialog is the only way a path gets in; no file name or path is logged.
 
 When `words.json` was unreadable at start, the session doesn't save lists; import and export then only show why they are unavailable.
 
 ### D10. Search and a cap of 100 chips
 
-`WordsViewModel` filters its last snapshot on the UI thread by `Contains` on the normalised query and shows 100 words per list, newest use first as now, with "{n} more" as a plural text. The filter stays when the worker sends a new snapshot. Virtualising a wrapping panel would need a custom panel.
+`WordsViewModel` filters its last snapshot on the UI thread by `Contains` on the normalised query and shows the first 100 words per list in alphabetical order, as now, with "{n} more" as a plural text. The filter stays when the worker sends a new snapshot. Virtualising a wrapping panel would need a custom panel.
 
 ### D11. The panel fits the screen
 

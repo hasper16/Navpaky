@@ -857,4 +857,61 @@
   <data name="StoreRestartFailed" xml:space="preserve">
     <value>Το Navpaky δεν μπόρεσε να επανεκκινηθεί μόνο του. Ξεκινήστε το Navpaky από το μενού «Έναρξη».</value>
   </data>
+  <data name="WordsSearch" xml:space="preserve">
+    <value>Αναζήτηση λέξεων</value>
+  </data>
+  <data name="WordsNothingFound" xml:space="preserve">
+    <value>Καμία λέξη δεν ταιριάζει με την αναζήτηση.</value>
+  </data>
+  <data name="WordsMore_One" xml:space="preserve">
+    <value>Ακόμη {0:N0} λέξη. Χρησιμοποιήστε την αναζήτηση.</value>
+  </data>
+  <data name="WordsMore_Few" xml:space="preserve">
+    <value>Ακόμη {0:N0} λέξεις. Χρησιμοποιήστε την αναζήτηση.</value>
+  </data>
+  <data name="WordsMore_Many" xml:space="preserve">
+    <value>Ακόμη {0:N0} λέξεις. Χρησιμοποιήστε την αναζήτηση.</value>
+  </data>
+  <data name="WordsMore_Other" xml:space="preserve">
+    <value>Ακόμη {0:N0} λέξεις. Χρησιμοποιήστε την αναζήτηση.</value>
+  </data>
+  <data name="WordsImport" xml:space="preserve">
+    <value>Εισαγωγή…</value>
+  </data>
+  <data name="WordsExport" xml:space="preserve">
+    <value>Εξαγωγή…</value>
+  </data>
+  <data name="WordsFiles" xml:space="preserve">
+    <value>Και οι δύο λίστες λέξεων σε αρχείο</value>
+  </data>
+  <data name="WordsFilesHint" xml:space="preserve">
+    <value>Όποιος ανοίξει το αρχείο μπορεί να διαβάσει τις λέξεις. Η εισαγωγή μόνο προσθέτει λέξεις, δεν καταργεί καμία.</value>
+  </data>
+  <data name="WordsFileFilter" xml:space="preserve">
+    <value>Λίστες λέξεων</value>
+  </data>
+  <data name="WordsImportUnreadable" xml:space="preserve">
+    <value>Δεν ήταν δυνατό το άνοιγμα του αρχείου. Δεν έγινε καμία εισαγωγή.</value>
+  </data>
+  <data name="WordsImportRefused" xml:space="preserve">
+    <value>Αυτό το αρχείο δεν είναι πλήρης λίστα λέξεων του Navpaky ή είναι πολύ μεγάλο. Δεν έγινε καμία εισαγωγή.</value>
+  </data>
+  <data name="WordsAdded" xml:space="preserve">
+    <value>Προστέθηκαν: {0:N0}.</value>
+  </data>
+  <data name="WordsPresent" xml:space="preserve">
+    <value>Υπήρχαν ήδη: {0:N0}.</value>
+  </data>
+  <data name="WordsRejected" xml:space="preserve">
+    <value>Μη έγκυρες: {0:N0}.</value>
+  </data>
+  <data name="WordsNoRoom" xml:space="preserve">
+    <value>Δεν υπήρχε χώρος για: {0:N0}.</value>
+  </data>
+  <data name="WordsNotSaved" xml:space="preserve">
+    <value>Το Navpaky δεν μπόρεσε να αποθηκεύσει τις λίστες, οπότε οι λέξεις που εισαγάγατε ισχύουν μόνο μέχρι να κλείσει.</value>
+  </data>
+  <data name="WordsUnavailable" xml:space="preserve">
+    <value>Το Navpaky δεν μπόρεσε να ανοίξει τις αποθηκευμένες λίστες λέξεών σας κατά την εκκίνηση. Επανεκκινήστε το Navpaky και δοκιμάστε ξανά.</value>
+  </data>
 </root>

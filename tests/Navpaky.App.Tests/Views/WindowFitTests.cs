@@ -12,6 +12,7 @@ using Navpaky.Core;
 using Navpaky.Core.Languages;
 using Navpaky.Core.Statistics;
 using Navpaky.Core.Tests;
+using Navpaky.Core.Words;
 using Navpaky.Setup.Tests;
 using Navpaky.Ui;
 using Navpaky.Win32.Hotkeys;
@@ -38,6 +39,14 @@ namespace Navpaky.App.Tests.Views {
         using var hotkey = new HotkeyViewModel(hub, _ => HotkeyConflict.None);
         using var apps = new ExcludedAppsViewModel(hub, key => key);
         var words = new WordsViewModel(_ => { }, () => TimeSpan.Zero);
+        ProtectedWord[] many = [.. Enumerable.Range(0, 1101).Select(
+            i => new ProtectedWord($"zorbit{i}", WordSource.User, DateTimeOffset.UnixEpoch))];
+        words.Show(new WordListsDocument(many, []));
+        var transfer = new WordTransferViewModel(
+            () => WordListsDocument.Empty, _ => { }, () => true, new ManualClock()) {
+          IsAvailable = false,
+        };
+        transfer.CheckAvailable();
         var signUp = new SignUpViewModel(_ => Task.FromResult(true));
         SettingsSection[] sections = [
             new(
@@ -46,7 +55,10 @@ namespace Navpaky.App.Tests.Views {
                 new GeneralPage(settings, _ => { }, dark: false)),
             new("PageCorrection", SymbolRegular.Book24, new CorrectionPage(settings)),
             new("PageHotkey", SymbolRegular.Keyboard24, new HotkeyPage(hotkey)),
-            new("PageAppsAndWords", SymbolRegular.AppsList24, new AppsAndWordsPage(apps, words)),
+            new(
+                "PageAppsAndWords",
+                SymbolRegular.AppsList24,
+                new AppsAndWordsPage(apps, words, transfer)),
             new(
                 "PageDiagnostics",
                 SymbolRegular.ShieldCheckmark24,

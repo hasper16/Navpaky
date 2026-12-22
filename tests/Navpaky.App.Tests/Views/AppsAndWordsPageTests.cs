@@ -1,10 +1,12 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using Navpaky.App.ViewModels;
 using Navpaky.App.Views;
 using Navpaky.Core;
 using Navpaky.Core.Tests;
+using Navpaky.Core.Words;
 using Xunit;
 
 namespace Navpaky.App.Tests.Views {
@@ -49,11 +51,41 @@ namespace Navpaky.App.Tests.Views {
       Assert.Equal(Visibility.Visible, after);
     }
 
+    // Spec tray-and-settings: a screen reader reads the result without the focus moving.
+    [Fact]
+    public void ResultOfATransferIsALiveRegion() {
+      var setting = AutomationLiveSetting.Off;
+      string shown = string.Empty;
+      Sta.Run(() => {
+        Sta.EnsureApplication();
+        using var hub = new SettingsHub(new Settings(), _ => { }, new ManualClock());
+        using var apps = new ExcludedAppsViewModel(hub, key => key);
+        WordTransferViewModel transfer = Transfer();
+        var page = new AppsAndWordsPage(
+            apps, new WordsViewModel(_ => { }, () => TimeSpan.Zero), transfer);
+        transfer.CheckAvailable();
+        Sta.Flush();
+        var status = (TextBlock)page.FindName("FilesStatus");
+        setting = AutomationProperties.GetLiveSetting(status);
+        shown = status.Text;
+      });
+
+      Assert.Equal(AutomationLiveSetting.Polite, setting);
+      Assert.Equal(Strings.WordsUnavailable, shown);
+    }
+
+    private static WordTransferViewModel Transfer() {
+      return new WordTransferViewModel(
+          () => WordListsDocument.Empty, _ => { }, () => true, new ManualClock()) {
+        IsAvailable = false,
+      };
+    }
+
     private static void Open(Action<AppsAndWordsPage> check) {
       using var hub = new SettingsHub(new Settings(), _ => { }, new ManualClock());
       using var apps = new ExcludedAppsViewModel(hub, key => key);
       var words = new WordsViewModel(_ => { }, () => TimeSpan.Zero);
-      check(new AppsAndWordsPage(apps, words));
+      check(new AppsAndWordsPage(apps, words, Transfer()));
     }
   }
 }

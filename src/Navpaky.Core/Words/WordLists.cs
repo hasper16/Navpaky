@@ -162,8 +162,8 @@ namespace Navpaky.Core.Words {
     /// <param name="lists">The words to add.</param>
     /// <param name="now">The current time, which becomes the time they were last used.</param>
     /// <returns>What happened to the words.</returns>
-    public ImportResult Import(WordListsDocument lists, DateTimeOffset now) {
-      var result = default(ImportResult);
+    public WordImportResult Import(WordListsDocument lists, DateTimeOffset now) {
+      var result = default(WordImportResult);
       foreach (ProtectedWord word in lists.Protected) {
         string key = Key(word.Text);
         result = Count(
@@ -197,7 +197,7 @@ namespace Navpaky.Core.Words {
       return new WordListsDocument(words, learned);
     }
 
-    private static ImportResult Count(ImportResult result, bool present, bool added) {
+    private static WordImportResult Count(WordImportResult result, bool present, bool added) {
       return result with {
         Added = result.Added + (added ? 1 : 0),
         Present = result.Present + (present ? 1 : 0),

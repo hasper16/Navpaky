@@ -857,4 +857,61 @@
   <data name="StoreRestartFailed" xml:space="preserve">
     <value>Navpaky se nemohlo samo znovu spustit. Spusťte Navpaky z nabídky Start.</value>
   </data>
+  <data name="WordsSearch" xml:space="preserve">
+    <value>Hledat slova</value>
+  </data>
+  <data name="WordsNothingFound" xml:space="preserve">
+    <value>Hledání neodpovídá žádné slovo.</value>
+  </data>
+  <data name="WordsMore_One" xml:space="preserve">
+    <value>Ještě {0:N0} slovo. Použijte hledání.</value>
+  </data>
+  <data name="WordsMore_Few" xml:space="preserve">
+    <value>Ještě {0:N0} slova. Použijte hledání.</value>
+  </data>
+  <data name="WordsMore_Many" xml:space="preserve">
+    <value>Ještě {0:N0} slova. Použijte hledání.</value>
+  </data>
+  <data name="WordsMore_Other" xml:space="preserve">
+    <value>Ještě {0:N0} slov. Použijte hledání.</value>
+  </data>
+  <data name="WordsImport" xml:space="preserve">
+    <value>Importovat…</value>
+  </data>
+  <data name="WordsExport" xml:space="preserve">
+    <value>Exportovat…</value>
+  </data>
+  <data name="WordsFiles" xml:space="preserve">
+    <value>Oba seznamy slov v souboru</value>
+  </data>
+  <data name="WordsFilesHint" xml:space="preserve">
+    <value>Kdo soubor otevře, může si slova přečíst. Import slova jen přidává, žádná neodebírá.</value>
+  </data>
+  <data name="WordsFileFilter" xml:space="preserve">
+    <value>Seznamy slov</value>
+  </data>
+  <data name="WordsImportUnreadable" xml:space="preserve">
+    <value>Soubor se nepodařilo otevřít. Nic nebylo importováno.</value>
+  </data>
+  <data name="WordsImportRefused" xml:space="preserve">
+    <value>Tento soubor není úplný seznam slov Navpaky, nebo je příliš velký. Nic nebylo importováno.</value>
+  </data>
+  <data name="WordsAdded" xml:space="preserve">
+    <value>Přidáno: {0:N0}.</value>
+  </data>
+  <data name="WordsPresent" xml:space="preserve">
+    <value>Již v seznamu: {0:N0}.</value>
+  </data>
+  <data name="WordsRejected" xml:space="preserve">
+    <value>Neplatná: {0:N0}.</value>
+  </data>
+  <data name="WordsNoRoom" xml:space="preserve">
+    <value>Nezbylo místo pro: {0:N0}.</value>
+  </data>
+  <data name="WordsNotSaved" xml:space="preserve">
+    <value>Navpaky nemohlo seznamy uložit, importovaná slova proto vydrží jen do jeho ukončení.</value>
+  </data>
+  <data name="WordsUnavailable" xml:space="preserve">
+    <value>Navpaky při spuštění nemohlo otevřít vaše uložené seznamy slov. Restartujte Navpaky a zkuste to znovu.</value>
+  </data>
 </root>

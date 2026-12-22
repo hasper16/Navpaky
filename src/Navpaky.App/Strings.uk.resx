@@ -857,4 +857,61 @@
   <data name="StoreRestartFailed" xml:space="preserve">
     <value>Navpaky не вдалося перезапуститися самостійно. Запустіть Navpaky з меню «Пуск».</value>
   </data>
+  <data name="WordsSearch" xml:space="preserve">
+    <value>Пошук слів</value>
+  </data>
+  <data name="WordsNothingFound" xml:space="preserve">
+    <value>За цим запитом слів не знайдено.</value>
+  </data>
+  <data name="WordsMore_One" xml:space="preserve">
+    <value>Ще {0:N0} слово. Скористайтеся пошуком.</value>
+  </data>
+  <data name="WordsMore_Few" xml:space="preserve">
+    <value>Ще {0:N0} слова. Скористайтеся пошуком.</value>
+  </data>
+  <data name="WordsMore_Many" xml:space="preserve">
+    <value>Ще {0:N0} слів. Скористайтеся пошуком.</value>
+  </data>
+  <data name="WordsMore_Other" xml:space="preserve">
+    <value>Ще {0:N0} слова. Скористайтеся пошуком.</value>
+  </data>
+  <data name="WordsImport" xml:space="preserve">
+    <value>Імпорт…</value>
+  </data>
+  <data name="WordsExport" xml:space="preserve">
+    <value>Експорт…</value>
+  </data>
+  <data name="WordsFiles" xml:space="preserve">
+    <value>Обидва списки слів у файлі</value>
+  </data>
+  <data name="WordsFilesHint" xml:space="preserve">
+    <value>Кожен, хто відкриє файл, зможе прочитати слова. Імпорт лише додає слова й нічого не видаляє.</value>
+  </data>
+  <data name="WordsFileFilter" xml:space="preserve">
+    <value>Списки слів</value>
+  </data>
+  <data name="WordsImportUnreadable" xml:space="preserve">
+    <value>Не вдалося відкрити файл. Нічого не імпортовано.</value>
+  </data>
+  <data name="WordsImportRefused" xml:space="preserve">
+    <value>Це не повний файл списків слів Navpaky або він завеликий. Нічого не імпортовано.</value>
+  </data>
+  <data name="WordsAdded" xml:space="preserve">
+    <value>Додано: {0:N0}.</value>
+  </data>
+  <data name="WordsPresent" xml:space="preserve">
+    <value>Уже були: {0:N0}.</value>
+  </data>
+  <data name="WordsRejected" xml:space="preserve">
+    <value>Непридатні: {0:N0}.</value>
+  </data>
+  <data name="WordsNoRoom" xml:space="preserve">
+    <value>Не вистачило місця: {0:N0}.</value>
+  </data>
+  <data name="WordsNotSaved" xml:space="preserve">
+    <value>Navpaky не вдалося зберегти списки, тому імпортовані слова діятимуть лише до виходу з програми.</value>
+  </data>
+  <data name="WordsUnavailable" xml:space="preserve">
+    <value>Під час запуску Navpaky не вдалося відкрити ваші збережені списки слів. Перезапустіть Navpaky і спробуйте ще раз.</value>
+  </data>
 </root>

@@ -114,6 +114,7 @@ namespace Navpaky.App {
     private DispatcherTimer? _trayTimer;
     private DispatcherTimer? _statsTimer;
     private WordsViewModel? _words;
+    private WordTransferViewModel? _wordTransfer;
     private SettingsWindow? _settingsWindow;
     private StatisticsWindow? _statisticsWindow;
 
@@ -635,6 +636,13 @@ namespace Navpaky.App {
           edit => _worker?.EditWordList(edit),
           () => TimeSpan.FromMilliseconds(InputClock.Now));
       _words.Show(words ?? WordListsDocument.Empty);
+      _wordTransfer = new WordTransferViewModel(
+          () => _words.Lists,
+          lists => _worker?.ImportWordLists(lists),
+          () => _wordsSaver?.Flush() ?? false,
+          TimeProvider.System) {
+        IsAvailable = words is not null,
+      };
       _worker = new InputWorker(settings, RecordIncident, TimeProvider.System) {
         InitialWords = words ?? WordListsDocument.Empty,
         InitialStatistics = LoadStatistics(settings),
@@ -651,6 +659,11 @@ namespace Navpaky.App {
       _worker.WordListsChanged += lists => Dispatcher.BeginInvoke(() => {
         if (!_removingData) {
           _words.Show(lists);
+        }
+      });
+      _worker.WordListsMerged += result => Dispatcher.BeginInvoke(async () => {
+        if (!_removingData) {
+          await _wordTransfer.FinishAsync(result);
         }
       });
       _worker.SelfPauseChanged += until => Dispatcher.BeginInvoke(() => {
@@ -1427,7 +1440,7 @@ namespace Navpaky.App {
               new CorrectionPage(settings)),
           new("PageHotkey", SymbolRegular.Keyboard24, new HotkeyPage(hotkey, _chords)),
           new("PageAppsAndWords", SymbolRegular.AppsList24,
-              new AppsAndWordsPage(apps, _words!)),
+              new AppsAndWordsPage(apps, _words!, _wordTransfer!)),
           new("PageDiagnostics", SymbolRegular.ShieldCheckmark24,
               new DiagnosticsPage(
                   settings,

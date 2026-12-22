@@ -857,4 +857,61 @@
   <data name="StoreRestartFailed" xml:space="preserve">
     <value>Navpaky не можа да се рестартира сам. Стартирайте Navpaky от менюто „Старт“.</value>
   </data>
+  <data name="WordsSearch" xml:space="preserve">
+    <value>Търсене на думи</value>
+  </data>
+  <data name="WordsNothingFound" xml:space="preserve">
+    <value>Няма дума, която отговаря на търсенето.</value>
+  </data>
+  <data name="WordsMore_One" xml:space="preserve">
+    <value>Още {0:N0} дума. Използвайте търсенето.</value>
+  </data>
+  <data name="WordsMore_Few" xml:space="preserve">
+    <value>Още {0:N0} думи. Използвайте търсенето.</value>
+  </data>
+  <data name="WordsMore_Many" xml:space="preserve">
+    <value>Още {0:N0} думи. Използвайте търсенето.</value>
+  </data>
+  <data name="WordsMore_Other" xml:space="preserve">
+    <value>Още {0:N0} думи. Използвайте търсенето.</value>
+  </data>
+  <data name="WordsImport" xml:space="preserve">
+    <value>Импортиране…</value>
+  </data>
+  <data name="WordsExport" xml:space="preserve">
+    <value>Експортиране…</value>
+  </data>
+  <data name="WordsFiles" xml:space="preserve">
+    <value>Двата списъка с думи във файл</value>
+  </data>
+  <data name="WordsFilesHint" xml:space="preserve">
+    <value>Всеки, който отвори файла, може да прочете думите. Импортирането само добавя думи и не премахва никоя.</value>
+  </data>
+  <data name="WordsFileFilter" xml:space="preserve">
+    <value>Списъци с думи</value>
+  </data>
+  <data name="WordsImportUnreadable" xml:space="preserve">
+    <value>Файлът не можа да бъде отворен. Нищо не беше импортирано.</value>
+  </data>
+  <data name="WordsImportRefused" xml:space="preserve">
+    <value>Този файл не е пълен списък с думи на Navpaky или е твърде голям. Нищо не беше импортирано.</value>
+  </data>
+  <data name="WordsAdded" xml:space="preserve">
+    <value>Добавени: {0:N0}.</value>
+  </data>
+  <data name="WordsPresent" xml:space="preserve">
+    <value>Вече в списъка: {0:N0}.</value>
+  </data>
+  <data name="WordsRejected" xml:space="preserve">
+    <value>Невалидни: {0:N0}.</value>
+  </data>
+  <data name="WordsNoRoom" xml:space="preserve">
+    <value>Няма място за: {0:N0}.</value>
+  </data>
+  <data name="WordsNotSaved" xml:space="preserve">
+    <value>Navpaky не можа да запише списъците, затова импортираните думи ще важат само докато не бъде затворен.</value>
+  </data>
+  <data name="WordsUnavailable" xml:space="preserve">
+    <value>При стартирането си Navpaky не можа да отвори запазените ви списъци с думи. Рестартирайте Navpaky и опитайте отново.</value>
+  </data>
 </root>

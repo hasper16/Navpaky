@@ -857,4 +857,61 @@
   <data name="StoreRestartFailed" xml:space="preserve">
     <value>Navpaky өздігінен қайта іске қосыла алмады. Navpaky бағдарламасын «Бастау» мәзірінен іске қосыңыз.</value>
   </data>
+  <data name="WordsSearch" xml:space="preserve">
+    <value>Сөздерді іздеу</value>
+  </data>
+  <data name="WordsNothingFound" xml:space="preserve">
+    <value>Іздеуге сәйкес сөз жоқ.</value>
+  </data>
+  <data name="WordsMore_One" xml:space="preserve">
+    <value>Тағы {0:N0} сөз бар. Іздеуді пайдаланыңыз.</value>
+  </data>
+  <data name="WordsMore_Few" xml:space="preserve">
+    <value>Тағы {0:N0} сөз бар. Іздеуді пайдаланыңыз.</value>
+  </data>
+  <data name="WordsMore_Many" xml:space="preserve">
+    <value>Тағы {0:N0} сөз бар. Іздеуді пайдаланыңыз.</value>
+  </data>
+  <data name="WordsMore_Other" xml:space="preserve">
+    <value>Тағы {0:N0} сөз бар. Іздеуді пайдаланыңыз.</value>
+  </data>
+  <data name="WordsImport" xml:space="preserve">
+    <value>Импорттау…</value>
+  </data>
+  <data name="WordsExport" xml:space="preserve">
+    <value>Экспорттау…</value>
+  </data>
+  <data name="WordsFiles" xml:space="preserve">
+    <value>Екі сөз тізімі бір файлда</value>
+  </data>
+  <data name="WordsFilesHint" xml:space="preserve">
+    <value>Файлды ашқан кез келген адам сөздерді оқи алады. Импорттау сөздерді тек қосады, ешқайсысын алып тастамайды.</value>
+  </data>
+  <data name="WordsFileFilter" xml:space="preserve">
+    <value>Сөз тізімдері</value>
+  </data>
+  <data name="WordsImportUnreadable" xml:space="preserve">
+    <value>Файлды ашу мүмкін болмады. Ештеңе импортталмады.</value>
+  </data>
+  <data name="WordsImportRefused" xml:space="preserve">
+    <value>Бұл файл Navpaky сөз тізімінің толық файлы емес немесе тым үлкен. Ештеңе импортталмады.</value>
+  </data>
+  <data name="WordsAdded" xml:space="preserve">
+    <value>Қосылды: {0:N0}.</value>
+  </data>
+  <data name="WordsPresent" xml:space="preserve">
+    <value>Бұрыннан бар: {0:N0}.</value>
+  </data>
+  <data name="WordsRejected" xml:space="preserve">
+    <value>Жарамсыз: {0:N0}.</value>
+  </data>
+  <data name="WordsNoRoom" xml:space="preserve">
+    <value>Орын жетпегені: {0:N0}.</value>
+  </data>
+  <data name="WordsNotSaved" xml:space="preserve">
+    <value>Navpaky тізімдерді сақтай алмады, сондықтан импортталған сөздер Navpaky жабылғанша ғана сақталады.</value>
+  </data>
+  <data name="WordsUnavailable" xml:space="preserve">
+    <value>Navpaky іске қосылғанда сақталған сөз тізімдеріңізді аша алмады. Navpaky қолданбасын қайта іске қосып, әрекетті қайталаңыз.</value>
+  </data>
 </root>

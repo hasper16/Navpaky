@@ -857,4 +857,61 @@
   <data name="StoreRestartFailed" xml:space="preserve">
     <value>Navpaky n’a pas pu redémarrer tout seul. Démarrez Navpaky depuis le menu Démarrer.</value>
   </data>
+  <data name="WordsSearch" xml:space="preserve">
+    <value>Rechercher des mots</value>
+  </data>
+  <data name="WordsNothingFound" xml:space="preserve">
+    <value>Aucun mot ne correspond à la recherche.</value>
+  </data>
+  <data name="WordsMore_One" xml:space="preserve">
+    <value>Encore {0:N0} mot. Utilisez la recherche.</value>
+  </data>
+  <data name="WordsMore_Few" xml:space="preserve">
+    <value>Encore {0:N0} mots. Utilisez la recherche.</value>
+  </data>
+  <data name="WordsMore_Many" xml:space="preserve">
+    <value>Encore {0:N0} de mots. Utilisez la recherche.</value>
+  </data>
+  <data name="WordsMore_Other" xml:space="preserve">
+    <value>Encore {0:N0} mots. Utilisez la recherche.</value>
+  </data>
+  <data name="WordsImport" xml:space="preserve">
+    <value>Importer…</value>
+  </data>
+  <data name="WordsExport" xml:space="preserve">
+    <value>Exporter…</value>
+  </data>
+  <data name="WordsFiles" xml:space="preserve">
+    <value>Les deux listes de mots dans un fichier</value>
+  </data>
+  <data name="WordsFilesHint" xml:space="preserve">
+    <value>Toute personne qui ouvre le fichier peut lire les mots. L’importation ajoute seulement des mots, elle n’en supprime jamais.</value>
+  </data>
+  <data name="WordsFileFilter" xml:space="preserve">
+    <value>Listes de mots</value>
+  </data>
+  <data name="WordsImportUnreadable" xml:space="preserve">
+    <value>Impossible d’ouvrir le fichier. Rien n’a été importé.</value>
+  </data>
+  <data name="WordsImportRefused" xml:space="preserve">
+    <value>Ce fichier n’est pas une liste de mots Navpaky complète, ou il est trop volumineux. Rien n’a été importé.</value>
+  </data>
+  <data name="WordsAdded" xml:space="preserve">
+    <value>Ajoutés : {0:N0}.</value>
+  </data>
+  <data name="WordsPresent" xml:space="preserve">
+    <value>Déjà présents : {0:N0}.</value>
+  </data>
+  <data name="WordsRejected" xml:space="preserve">
+    <value>Non valides : {0:N0}.</value>
+  </data>
+  <data name="WordsNoRoom" xml:space="preserve">
+    <value>Plus de place pour : {0:N0}.</value>
+  </data>
+  <data name="WordsNotSaved" xml:space="preserve">
+    <value>Navpaky n’a pas pu enregistrer les listes : les mots importés ne dureront que jusqu’à sa fermeture.</value>
+  </data>
+  <data name="WordsUnavailable" xml:space="preserve">
+    <value>Navpaky n’a pas pu ouvrir vos listes de mots enregistrées à son démarrage. Redémarrez Navpaky, puis réessayez.</value>
+  </data>
 </root>

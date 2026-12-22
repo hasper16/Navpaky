@@ -91,8 +91,8 @@ namespace Navpaky.Win32 {
     private readonly Thread _thread;
     private readonly ManualResetEventSlim _started = new();
 
-    // Edits from the settings window, waiting for the worker thread.
-    private readonly ConcurrentQueue<WordListEdited> _wordEdits = new();
+    // What the windows ask of the engine's word lists, waiting for the worker thread.
+    private readonly ConcurrentQueue<InputEvent> _wordRequests = new();
 
     // Analysed Words waiting until no key is held back, so the file write never delays typing.
     private readonly List<LogAnalysis> _analysesToWrite = [];
@@ -229,6 +229,12 @@ namespace Navpaky.Win32 {
     /// It carries words: never log it.
     /// </remarks>
     public event Action<WordListsDocument>? WordListsChanged;
+
+    /// <summary>
+    /// Occurs on the worker thread after an import through <see cref="ImportWordLists" />, with
+    /// what happened to the words.
+    /// </summary>
+    public event Action<WordImportResult>? WordListsMerged;
 
     /// <summary>
     /// Occurs on the worker thread after an Undo, for the features that learn from it.
@@ -436,8 +442,19 @@ namespace Navpaky.Win32 {
     /// </remarks>
     /// <param name="edit">The edit.</param>
     public void EditWordList(WordListEdited edit) {
-      _wordEdits.Enqueue(edit);
-      PInvoke.PostThreadMessage(_threadId, _wordsMessage, default, default);
+      AskAboutWords(edit);
+    }
+
+    /// <summary>
+    /// Hands the engine the words of a file the user imports; safe to call from any thread.
+    /// </summary>
+    /// <remarks>
+    /// The counts arrive as <see cref="WordListsMerged" />, after any
+    /// <see cref="WordListsChanged" />.
+    /// </remarks>
+    /// <param name="lists">The words of the file, already checked.</param>
+    public void ImportWordLists(WordListsDocument lists) {
+      AskAboutWords(new WordListsImported(Now(), lists));
     }
 
 #if DEBUG
@@ -908,8 +925,8 @@ namespace Navpaky.Win32 {
           UseDiagnostics(message.wParam);
           return true;
         case _wordsMessage:
-          while (_wordEdits.TryDequeue(out WordListEdited? edit)) {
-            Send(edit);
+          while (_wordRequests.TryDequeue(out InputEvent? request)) {
+            Send(request);
           }
 
           return true;
@@ -926,6 +943,11 @@ namespace Navpaky.Win32 {
       _gate.NoteProgress(InputClock.Now);
       Thread.Sleep(pause);
       _gate.NoteProgress(InputClock.Now);
+    }
+
+    private void AskAboutWords(InputEvent request) {
+      _wordRequests.Enqueue(request);
+      PInvoke.PostThreadMessage(_threadId, _wordsMessage, default, default);
     }
 
     private void Execute(EngineAction action) {
@@ -953,6 +975,9 @@ namespace Navpaky.Win32 {
           break;
         case Navpaky.Core.WordListsChanged:
           WordListsChanged?.Invoke(_engine.Words.Snapshot());
+          break;
+        case Navpaky.Core.WordListsMerged merged:
+          WordListsMerged?.Invoke(merged.Result);
           break;
         default:
           break;

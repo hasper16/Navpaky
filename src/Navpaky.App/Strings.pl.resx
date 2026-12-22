@@ -857,4 +857,61 @@
   <data name="StoreRestartFailed" xml:space="preserve">
     <value>Navpaky nie mógł sam uruchomić się ponownie. Uruchom Navpaky z menu Start.</value>
   </data>
+  <data name="WordsSearch" xml:space="preserve">
+    <value>Szukaj słów</value>
+  </data>
+  <data name="WordsNothingFound" xml:space="preserve">
+    <value>Żadne słowo nie pasuje do wyszukiwania.</value>
+  </data>
+  <data name="WordsMore_One" xml:space="preserve">
+    <value>Jeszcze {0:N0} słowo. Użyj wyszukiwania.</value>
+  </data>
+  <data name="WordsMore_Few" xml:space="preserve">
+    <value>Jeszcze {0:N0} słowa. Użyj wyszukiwania.</value>
+  </data>
+  <data name="WordsMore_Many" xml:space="preserve">
+    <value>Jeszcze {0:N0} słów. Użyj wyszukiwania.</value>
+  </data>
+  <data name="WordsMore_Other" xml:space="preserve">
+    <value>Jeszcze {0:N0} słowa. Użyj wyszukiwania.</value>
+  </data>
+  <data name="WordsImport" xml:space="preserve">
+    <value>Importuj…</value>
+  </data>
+  <data name="WordsExport" xml:space="preserve">
+    <value>Eksportuj…</value>
+  </data>
+  <data name="WordsFiles" xml:space="preserve">
+    <value>Obie listy słów w pliku</value>
+  </data>
+  <data name="WordsFilesHint" xml:space="preserve">
+    <value>Każdy, kto otworzy plik, może przeczytać słowa. Import tylko dodaje słowa i żadnych nie usuwa.</value>
+  </data>
+  <data name="WordsFileFilter" xml:space="preserve">
+    <value>Listy słów</value>
+  </data>
+  <data name="WordsImportUnreadable" xml:space="preserve">
+    <value>Nie udało się otworzyć pliku. Niczego nie zaimportowano.</value>
+  </data>
+  <data name="WordsImportRefused" xml:space="preserve">
+    <value>Ten plik nie jest kompletną listą słów Navpaky albo jest za duży. Niczego nie zaimportowano.</value>
+  </data>
+  <data name="WordsAdded" xml:space="preserve">
+    <value>Dodano: {0:N0}.</value>
+  </data>
+  <data name="WordsPresent" xml:space="preserve">
+    <value>Już były: {0:N0}.</value>
+  </data>
+  <data name="WordsRejected" xml:space="preserve">
+    <value>Nieprawidłowe: {0:N0}.</value>
+  </data>
+  <data name="WordsNoRoom" xml:space="preserve">
+    <value>Zabrakło miejsca dla: {0:N0}.</value>
+  </data>
+  <data name="WordsNotSaved" xml:space="preserve">
+    <value>Navpaky nie udało się zapisać list, więc zaimportowane słowa będą działać tylko do zamknięcia Navpaky.</value>
+  </data>
+  <data name="WordsUnavailable" xml:space="preserve">
+    <value>Podczas uruchamiania Navpaky nie udało się otworzyć Twoich zapisanych list słów. Uruchom Navpaky ponownie i spróbuj jeszcze raz.</value>
+  </data>
 </root>

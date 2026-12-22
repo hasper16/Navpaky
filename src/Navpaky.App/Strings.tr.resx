@@ -857,4 +857,61 @@
   <data name="StoreRestartFailed" xml:space="preserve">
     <value>Navpaky kendiliğinden yeniden başlayamadı. Navpaky’yi Başlat menüsünden başlatın.</value>
   </data>
+  <data name="WordsSearch" xml:space="preserve">
+    <value>Sözcük ara</value>
+  </data>
+  <data name="WordsNothingFound" xml:space="preserve">
+    <value>Aramayla eşleşen sözcük yok.</value>
+  </data>
+  <data name="WordsMore_One" xml:space="preserve">
+    <value>{0:N0} sözcük daha var. Aramayı kullanın.</value>
+  </data>
+  <data name="WordsMore_Few" xml:space="preserve">
+    <value>{0:N0} sözcük daha var. Aramayı kullanın.</value>
+  </data>
+  <data name="WordsMore_Many" xml:space="preserve">
+    <value>{0:N0} sözcük daha var. Aramayı kullanın.</value>
+  </data>
+  <data name="WordsMore_Other" xml:space="preserve">
+    <value>{0:N0} sözcük daha var. Aramayı kullanın.</value>
+  </data>
+  <data name="WordsImport" xml:space="preserve">
+    <value>İçe aktar…</value>
+  </data>
+  <data name="WordsExport" xml:space="preserve">
+    <value>Dışa aktar…</value>
+  </data>
+  <data name="WordsFiles" xml:space="preserve">
+    <value>İki sözcük listesi tek dosyada</value>
+  </data>
+  <data name="WordsFilesHint" xml:space="preserve">
+    <value>Dosyayı açan herkes sözcükleri okuyabilir. İçe aktarma yalnızca sözcük ekler, hiçbirini kaldırmaz.</value>
+  </data>
+  <data name="WordsFileFilter" xml:space="preserve">
+    <value>Sözcük listeleri</value>
+  </data>
+  <data name="WordsImportUnreadable" xml:space="preserve">
+    <value>Dosya açılamadı. Hiçbir şey içe aktarılmadı.</value>
+  </data>
+  <data name="WordsImportRefused" xml:space="preserve">
+    <value>Bu dosya eksiksiz bir Navpaky sözcük listesi değil veya çok büyük. Hiçbir şey içe aktarılmadı.</value>
+  </data>
+  <data name="WordsAdded" xml:space="preserve">
+    <value>Eklenen: {0:N0}.</value>
+  </data>
+  <data name="WordsPresent" xml:space="preserve">
+    <value>Zaten listede: {0:N0}.</value>
+  </data>
+  <data name="WordsRejected" xml:space="preserve">
+    <value>Geçersiz: {0:N0}.</value>
+  </data>
+  <data name="WordsNoRoom" xml:space="preserve">
+    <value>Yer kalmayan: {0:N0}.</value>
+  </data>
+  <data name="WordsNotSaved" xml:space="preserve">
+    <value>Navpaky listeleri kaydedemedi; içe aktarılan sözcükler yalnızca Navpaky kapatılana kadar geçerli.</value>
+  </data>
+  <data name="WordsUnavailable" xml:space="preserve">
+    <value>Navpaky başlarken kayıtlı sözcük listelerinizi açamadı. Navpaky’yi yeniden başlatıp tekrar deneyin.</value>
+  </data>
 </root>

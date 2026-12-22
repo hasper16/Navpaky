@@ -14,13 +14,13 @@ namespace Navpaky.Core.Tests.Words {
       lists.Protect("zorbit", WordSource.Auto, _start);
       lists.Learn("blorp", Language.English, WordSource.Auto, _start);
 
-      ImportResult result = lists.Import(
+      WordImportResult result = lists.Import(
           new WordListsDocument(
               [Protected("Zorbit"), Protected("plumvex"), Protected("PLUMVEX,")],
               [Learned("blorp", Language.English), Learned("blorp", Language.Ukrainian)]),
           _now);
 
-      Assert.Equal(new ImportResult(Added: 2, Present: 3, NoRoom: 0), result);
+      Assert.Equal(new WordImportResult(Added: 2, Present: 3, NoRoom: 0), result);
       Assert.Contains("blorp", lists.LearnedIn(Language.Ukrainian));
       WordListsDocument after = lists.Snapshot();
       Assert.Equal(
@@ -47,13 +47,13 @@ namespace Navpaky.Core.Tests.Words {
 
       WordListsDocument before = lists.Snapshot();
 
-      ImportResult result = lists.Import(
+      WordImportResult result = lists.Import(
           new WordListsDocument(
               [Protected("zorbit"), Protected("plumvex"), Protected("word7")],
               [Learned("zorbit", Language.English), Learned("plumvex", Language.English)]),
           _now);
 
-      Assert.Equal(new ImportResult(Added: 2, Present: 1, NoRoom: 2), result);
+      Assert.Equal(new WordImportResult(Added: 2, Present: 1, NoRoom: 2), result);
       WordListsDocument after = lists.Snapshot();
       Assert.Empty(before.Protected.Except(after.Protected));
       Assert.Empty(before.Learned.Except(after.Learned));
@@ -70,7 +70,7 @@ namespace Navpaky.Core.Tests.Words {
           TimeSpan.FromSeconds(20), new WordListsDocument([Protected("zorbit")], [])));
 
       Assert.Equal(
-          [new WordListsChanged(), new WordListsMerged(new ImportResult(1, 0, 0))],
+          [new WordListsChanged(), new WordListsMerged(new WordImportResult(1, 0, 0))],
           typist.Actions);
     }
 
@@ -80,7 +80,7 @@ namespace Navpaky.Core.Tests.Words {
 
       typist.Send(new WordListsImported(TimeSpan.FromSeconds(20), WordListsDocument.Empty));
 
-      Assert.Equal([new WordListsMerged(new ImportResult(0, 0, 0))], typist.Actions);
+      Assert.Equal([new WordListsMerged(new WordImportResult(0, 0, 0))], typist.Actions);
     }
 
     [Fact]
