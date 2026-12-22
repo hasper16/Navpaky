@@ -912,7 +912,7 @@
     <value>Navpaky тізімдерді сақтай алмады, сондықтан импортталған сөздер Navpaky жабылғанша ғана сақталады.</value>
   </data>
   <data name="WordsUnavailable" xml:space="preserve">
-    <value>Navpaky іске қосылғанда сақталған сөз тізімдеріңізді аша алмады. Navpaky қолданбасын қайта іске қосып, әрекетті қайталаңыз.</value>
+    <value>Navpaky іске қосылғанда сөз тізімдеріңізді дайындай алмады. Navpaky қолданбасын қайта іске қосып, әрекетті қайталаңыз.</value>
   </data>
   <data name="QuickCaptionLayout" xml:space="preserve">
     <value>ЖАЙМА</value>
@@ -954,7 +954,7 @@
     <value>үнемделді (шамамен)</value>
   </data>
   <data name="QuickTimeSavedHint" xml:space="preserve">
-    <value>Шамамен: соңғы 7 күндегі сіз болдырмаған әр түзету үшін 5 секунд.</value>
+    <value>Шамамен: соңғы 7 күндегі әр түзету үшін 5 секунд, кері қайтарылған түзетулер есепке алынбайды.</value>
   </data>
   <data name="DurationSeconds" xml:space="preserve">
     <value>≈ {0} с</value>

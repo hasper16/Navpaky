@@ -912,7 +912,7 @@
     <value>Navpaky nie udało się zapisać list, więc zaimportowane słowa będą działać tylko do zamknięcia Navpaky.</value>
   </data>
   <data name="WordsUnavailable" xml:space="preserve">
-    <value>Podczas uruchamiania Navpaky nie udało się otworzyć Twoich zapisanych list słów. Uruchom Navpaky ponownie i spróbuj jeszcze raz.</value>
+    <value>Podczas uruchamiania Navpaky nie udało się przygotować Twoich list słów. Uruchom Navpaky ponownie i spróbuj jeszcze raz.</value>
   </data>
   <data name="QuickCaptionLayout" xml:space="preserve">
     <value>UKŁAD</value>

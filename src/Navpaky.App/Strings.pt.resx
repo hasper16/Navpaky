@@ -912,7 +912,7 @@
     <value>O Navpaky não conseguiu salvar as listas, então as palavras importadas só valem até ele ser encerrado.</value>
   </data>
   <data name="WordsUnavailable" xml:space="preserve">
-    <value>O Navpaky não conseguiu abrir suas listas de palavras salvas ao iniciar. Reinicie o Navpaky e tente de novo.</value>
+    <value>O Navpaky não conseguiu preparar suas listas de palavras ao iniciar. Reinicie o Navpaky e tente de novo.</value>
   </data>
   <data name="QuickCaptionLayout" xml:space="preserve">
     <value>LAYOUT</value>

@@ -912,7 +912,7 @@
     <value>Navpaky no pudo guardar las listas, así que las palabras importadas solo durarán hasta que se cierre.</value>
   </data>
   <data name="WordsUnavailable" xml:space="preserve">
-    <value>Navpaky no pudo abrir tus listas de palabras guardadas al iniciarse. Reinicia Navpaky y vuelve a intentarlo.</value>
+    <value>Navpaky no pudo preparar tus listas de palabras al iniciarse. Reinicia Navpaky y vuelve a intentarlo.</value>
   </data>
   <data name="QuickCaptionLayout" xml:space="preserve">
     <value>DISTRIBUCIÓN</value>

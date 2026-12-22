@@ -2904,7 +2904,7 @@ namespace Navpaky.App {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Navpaky could not open your stored word lists when it started. Restart Navpaky, then try again..
+        ///   Looks up a localized string similar to Navpaky could not get your word lists ready when it started. Restart Navpaky, then try again..
         /// </summary>
         public static string WordsUnavailable {
             get {

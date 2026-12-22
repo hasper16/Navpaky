@@ -912,7 +912,7 @@
     <value>Navpaky non è riuscito a salvare gli elenchi, quindi le parole importate dureranno solo fino alla sua chiusura.</value>
   </data>
   <data name="WordsUnavailable" xml:space="preserve">
-    <value>All’avvio Navpaky non è riuscito ad aprire i tuoi elenchi di parole salvati. Riavvia Navpaky e riprova.</value>
+    <value>All’avvio Navpaky non è riuscito a preparare i tuoi elenchi di parole. Riavvia Navpaky e riprova.</value>
   </data>
   <data name="QuickCaptionLayout" xml:space="preserve">
     <value>LAYOUT</value>

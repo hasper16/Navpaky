@@ -912,7 +912,7 @@
     <value>Navpaky konnte die Listen nicht speichern. Die importierten Wörter gelten daher nur, bis Navpaky beendet wird.</value>
   </data>
   <data name="WordsUnavailable" xml:space="preserve">
-    <value>Navpaky konnte Ihre gespeicherten Wortlisten beim Start nicht öffnen. Starten Sie Navpaky neu und versuchen Sie es dann noch einmal.</value>
+    <value>Navpaky konnte Ihre Wortlisten beim Start nicht vorbereiten. Starten Sie Navpaky neu und versuchen Sie es dann noch einmal.</value>
   </data>
   <data name="QuickCaptionLayout" xml:space="preserve">
     <value>LAYOUT</value>

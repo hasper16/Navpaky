@@ -161,6 +161,14 @@ namespace Navpaky.Core.Tests {
       Assert.Equal(offered, _typist.Engine.OffersLastWord);
     }
 
+    // The click ends the Word, but the user typed it long ago.
+    [Fact]
+    public void WordEndedLongAfterItWasTypedIsNotOffered() {
+      _typist.Type("ntcn").Wait(TimeSpan.FromMinutes(3)).Click();
+
+      Assert.False(_typist.Engine.OffersLastWord);
+    }
+
     [Fact]
     public void LateRequestFindsNothingEvenBeforeTheClockTells() {
       _typist.Type("ntcn").Press(KeyKind.Space).Wait(TimeSpan.FromMinutes(3));

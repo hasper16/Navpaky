@@ -912,7 +912,7 @@
     <value>Navpaky не можа да запише списъците, затова импортираните думи ще важат само докато не бъде затворен.</value>
   </data>
   <data name="WordsUnavailable" xml:space="preserve">
-    <value>При стартирането си Navpaky не можа да отвори запазените ви списъци с думи. Рестартирайте Navpaky и опитайте отново.</value>
+    <value>При стартирането си Navpaky не можа да подготви списъците ви с думи. Рестартирайте Navpaky и опитайте отново.</value>
   </data>
   <data name="QuickCaptionLayout" xml:space="preserve">
     <value>ПОДРЕДБА</value>

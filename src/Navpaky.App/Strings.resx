@@ -912,7 +912,7 @@
     <value>Navpaky could not save the lists, so the imported words last only until it quits.</value>
   </data>
   <data name="WordsUnavailable" xml:space="preserve">
-    <value>Navpaky could not open your stored word lists when it started. Restart Navpaky, then try again.</value>
+    <value>Navpaky could not get your word lists ready when it started. Restart Navpaky, then try again.</value>
   </data>
   <data name="QuickCaptionLayout" xml:space="preserve">
     <value>LAYOUT</value>

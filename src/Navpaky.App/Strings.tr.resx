@@ -912,7 +912,7 @@
     <value>Navpaky listeleri kaydedemedi; içe aktarılan sözcükler yalnızca Navpaky kapatılana kadar geçerli.</value>
   </data>
   <data name="WordsUnavailable" xml:space="preserve">
-    <value>Navpaky başlarken kayıtlı sözcük listelerinizi açamadı. Navpaky’yi yeniden başlatıp tekrar deneyin.</value>
+    <value>Navpaky başlarken sözcük listelerinizi hazırlayamadı. Navpaky’yi yeniden başlatıp tekrar deneyin.</value>
   </data>
   <data name="QuickCaptionLayout" xml:space="preserve">
     <value>DÜZEN</value>

@@ -83,7 +83,7 @@ In an accepted file Navpaky SHALL check each entry on its own and reject it when
 - **THEN** that word counts as not valid
 
 ### Requirement: No transfer without the stored lists
-When Navpaky could not open its stored word lists at start, it SHALL offer neither import nor export and SHALL say why, since an import would be lost and an export would be incomplete.
+When Navpaky could not open its stored word lists or watch the keyboard at start, it SHALL offer neither import nor export and SHALL say why, since an import would be lost and an export could be incomplete.
 
 #### Scenario: Locked file at start
 - **WHEN** `words.json` was locked by another program when Navpaky started and the user chooses Import or Export

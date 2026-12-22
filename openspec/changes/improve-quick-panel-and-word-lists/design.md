@@ -79,7 +79,7 @@ Alternative: "replace my lists". Rejected: it loses data, and removing words is 
 
 `WordListFile.Write` reuses `WordListsJson.Write` with `LastUsed` set to the export time, so the file doesn't tell when a word was used. A new format would need a second parser and couldn't be read by 1.0.0. The file is written under a unique temporary name next to it and then moved over it: `JsonFile.WriteAtomically` uses `<name>.tmp`, which in the user's own folder could be a file of theirs. The temporary file is removed after a failure. The dialog is the only way a path gets in; no file name or path is logged.
 
-When `words.json` was unreadable at start, the session doesn't save lists; import and export then only show why they are unavailable.
+When `words.json` was unreadable at start, the session doesn't save lists; import and export then only show why they are unavailable. The same holds when the keyboard hooks could not be installed: no worker runs, so nothing would merge an import.
 
 ### D10. Search and a cap of 100 chips
 

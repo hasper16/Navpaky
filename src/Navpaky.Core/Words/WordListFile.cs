@@ -21,8 +21,12 @@ namespace Navpaky.Core.Words {
     /// </summary>
     public const int MaxBytes = 16 * 1024 * 1024;
 
+    /// <summary>
+    /// The most characters a word may have, in a file and in the word editors.
+    /// </summary>
+    public const int MaxWordLength = 100;
+
     private const int _maxEntries = 2 * WordLists.Capacity;
-    private const int _maxLength = 100;
     private const int _version = 1;
 
     // The object, a list, an entry and a little for members of later versions.
@@ -153,7 +157,7 @@ namespace Navpaky.Core.Words {
     private static string? TextOf(JsonElement entry) {
       if (entry.ValueKind != JsonValueKind.Object
           || !entry.TryGetProperty("text", out JsonElement value)
-          || StringOf(value) is not { Length: > 0 and <= _maxLength } text) {
+          || StringOf(value) is not { Length: > 0 and <= MaxWordLength } text) {
         return null;
       }
 

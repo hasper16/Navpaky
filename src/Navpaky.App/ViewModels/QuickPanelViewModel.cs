@@ -60,11 +60,11 @@ namespace Navpaky.App.ViewModels {
           return UiText.Format(Strings.QuickWordLeft, word);
         }
 
-        if (_noRoom) {
-          return Strings.QuickWordNoRoom;
+        if (!CanLeaveWord) {
+          return Strings.QuickNoLastWord;
         }
 
-        return CanLeaveWord ? string.Empty : Strings.QuickNoLastWord;
+        return _noRoom ? Strings.QuickWordNoRoom : string.Empty;
       }
     }
 

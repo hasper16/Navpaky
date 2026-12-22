@@ -51,6 +51,21 @@ namespace Navpaky.App.Tests.Views {
       Assert.Equal(Visibility.Visible, after);
     }
 
+    // An exported word that an import refuses would be lost on the way to another PC.
+    [Fact]
+    public void EditorsTakeNoLongerWordThanAnImport() {
+      int[] lengths = [];
+      Sta.Run(() => {
+        Sta.EnsureApplication();
+        Open(page => lengths = [
+            ((TextBox)page.FindName("NewProtected")).MaxLength,
+            ((TextBox)page.FindName("NewLearned")).MaxLength,
+        ]);
+      });
+
+      Assert.Equal([WordListFile.MaxWordLength, WordListFile.MaxWordLength], lengths);
+    }
+
     // Spec tray-and-settings: a screen reader reads the result without the focus moving.
     [Fact]
     public void ResultOfATransferIsALiveRegion() {

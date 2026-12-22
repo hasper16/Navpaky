@@ -912,7 +912,7 @@
     <value>Navpaky nemohlo seznamy uložit, importovaná slova proto vydrží jen do jeho ukončení.</value>
   </data>
   <data name="WordsUnavailable" xml:space="preserve">
-    <value>Navpaky při spuštění nemohlo otevřít vaše uložené seznamy slov. Restartujte Navpaky a zkuste to znovu.</value>
+    <value>Navpaky při spuštění nemohlo připravit vaše seznamy slov. Restartujte Navpaky a zkuste to znovu.</value>
   </data>
   <data name="QuickCaptionLayout" xml:space="preserve">
     <value>ROZLOŽENÍ</value>

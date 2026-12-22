@@ -720,6 +720,7 @@ namespace Navpaky.App {
       } catch (Win32Exception) {
         // Without hooks Navpaky cannot see typing; it stays in the tray so the user can quit.
         Trace.WriteLine("Navpaky could not install its keyboard hooks.");
+        _wordTransfer.IsAvailable = false;
         return;
       }
 

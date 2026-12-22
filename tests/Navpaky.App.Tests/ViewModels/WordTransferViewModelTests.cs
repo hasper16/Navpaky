@@ -77,6 +77,42 @@ namespace Navpaky.App.Tests.ViewModels {
     }
 
     [Fact]
+    public async Task EachResultCountsTheRejectedWordsOfItsOwnFile() {
+      string other = Path.Join(_folder, "other.json");
+      await File.WriteAllTextAsync(
+          _filePath,
+          """{"version":1,"protected":[{"text":"two words"}],"learned":[]}""",
+          TestContext.Current.CancellationToken);
+      await File.WriteAllTextAsync(
+          other,
+          """{"version":1,"protected":[{"text":""},{"text":"a b"}],"learned":[]}""",
+          TestContext.Current.CancellationToken);
+      WordTransferViewModel model = Model();
+
+      await model.ImportAsync(_filePath);
+      await model.ImportAsync(other);
+      await model.FinishAsync(default);
+      string first = model.Status;
+      await model.FinishAsync(default);
+
+      Assert.Equal(("Added: 0. Not valid: 1.", "Added: 0. Not valid: 2."), (first, model.Status));
+    }
+
+    // The words of an import that could not be saved are already there the next time.
+    [Fact]
+    public async Task RepeatedImportStillSaysTheWordsAreNotSaved() {
+      _saved = false;
+      await Model().ExportAsync(_filePath);
+      WordTransferViewModel model = Model();
+
+      await model.ImportAsync(_filePath);
+      await model.FinishAsync(new WordImportResult(Added: 0, Present: 1, NoRoom: 0));
+
+      Assert.Equal(
+          $"Added: 0. Already there: 1. {Strings.WordsNotSaved}", model.Status);
+    }
+
+    [Fact]
     public async Task PartsWithNothingToCountAreLeftOut() {
       await Model().ExportAsync(_filePath);
       WordTransferViewModel model = Model();

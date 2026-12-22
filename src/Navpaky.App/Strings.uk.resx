@@ -912,7 +912,7 @@
     <value>Navpaky не вдалося зберегти списки, тому імпортовані слова діятимуть лише до виходу з програми.</value>
   </data>
   <data name="WordsUnavailable" xml:space="preserve">
-    <value>Під час запуску Navpaky не вдалося відкрити ваші збережені списки слів. Перезапустіть Navpaky і спробуйте ще раз.</value>
+    <value>Під час запуску Navpaky не вдалося підготувати ваші списки слів. Перезапустіть Navpaky і спробуйте ще раз.</value>
   </data>
   <data name="QuickCaptionLayout" xml:space="preserve">
     <value>РОЗКЛАДКА</value>

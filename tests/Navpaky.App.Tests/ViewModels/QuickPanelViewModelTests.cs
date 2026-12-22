@@ -204,6 +204,10 @@ namespace Navpaky.App.Tests.ViewModels {
       panel.ShowLeftWord(null);
 
       Assert.Equal((false, Strings.QuickWordNoRoom), (panel.HasLeftWord, panel.LastWordNote));
+
+      _tray.OffersLastWord = false;
+
+      Assert.Equal(Strings.QuickNoLastWord, panel.LastWordNote);
     }
 
     [Theory]

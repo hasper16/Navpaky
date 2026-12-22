@@ -912,7 +912,7 @@
     <value>Navpaky n’a pas pu enregistrer les listes : les mots importés ne dureront que jusqu’à sa fermeture.</value>
   </data>
   <data name="WordsUnavailable" xml:space="preserve">
-    <value>Navpaky n’a pas pu ouvrir vos listes de mots enregistrées à son démarrage. Redémarrez Navpaky, puis réessayez.</value>
+    <value>Navpaky n’a pas pu préparer vos listes de mots à son démarrage. Redémarrez Navpaky, puis réessayez.</value>
   </data>
   <data name="QuickCaptionLayout" xml:space="preserve">
     <value>DISPOSITION</value>

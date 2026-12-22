@@ -211,6 +211,47 @@ namespace Navpaky.Core {
     /// <param name="inputEvent">The input to respond to.</param>
     /// <returns>The actions to execute in order; empty when nothing should happen.</returns>
     public IReadOnlyList<EngineAction> Handle(InputEvent inputEvent) {
+      IReadOnlyList<EngineAction> actions = Respond(inputEvent);
+
+      // An input can end a Word typed long before it.
+      ForgetOldWord(inputEvent.Timestamp);
+      return actions;
+    }
+
+    private static TriggerKeys TriggerOf(KeyKind kind) {
+      return kind switch {
+        KeyKind.Space => TriggerKeys.Space,
+        KeyKind.Enter => TriggerKeys.Enter,
+        KeyKind.Tab => TriggerKeys.Tab,
+        _ => TriggerKeys.None,
+      };
+    }
+
+    private static string TypedBy(KeyKind trigger) {
+      return trigger switch {
+        KeyKind.Space => " ",
+        KeyKind.Tab => "\t",
+        _ => string.Empty,
+      };
+    }
+
+    private static EngineAction[] Changed(bool changed) {
+      return changed ? [new WordListsChanged()] : [];
+    }
+
+    private static StatCounter CounterOf(DecisionKind kind) {
+      return kind switch {
+        DecisionKind.Correct => StatCounter.CorrectDecisions,
+        DecisionKind.Defer => StatCounter.DeferDecisions,
+        _ => StatCounter.KeepDecisions,
+      };
+    }
+
+    private static string[] WordsOf(string text) {
+      return text.Split([' ', '\t'], StringSplitOptions.RemoveEmptyEntries);
+    }
+
+    private IReadOnlyList<EngineAction> Respond(InputEvent inputEvent) {
       switch (inputEvent) {
         case KeyDown keyDown:
           return OnKeyDown(keyDown);
@@ -226,9 +267,6 @@ namespace Navpaky.Core {
           return OnWordListsImported(imported);
         case LeaveLastWordAlone request:
           return OnLeaveLastWordAlone(request);
-        case TimePassed time:
-          ForgetOldWord(time.Timestamp);
-          break;
         case MouseClick:
           EndWord();
           Interrupt();
@@ -264,39 +302,6 @@ namespace Navpaky.Core {
       }
 
       return [];
-    }
-
-    private static TriggerKeys TriggerOf(KeyKind kind) {
-      return kind switch {
-        KeyKind.Space => TriggerKeys.Space,
-        KeyKind.Enter => TriggerKeys.Enter,
-        KeyKind.Tab => TriggerKeys.Tab,
-        _ => TriggerKeys.None,
-      };
-    }
-
-    private static string TypedBy(KeyKind trigger) {
-      return trigger switch {
-        KeyKind.Space => " ",
-        KeyKind.Tab => "\t",
-        _ => string.Empty,
-      };
-    }
-
-    private static EngineAction[] Changed(bool changed) {
-      return changed ? [new WordListsChanged()] : [];
-    }
-
-    private static StatCounter CounterOf(DecisionKind kind) {
-      return kind switch {
-        DecisionKind.Correct => StatCounter.CorrectDecisions,
-        DecisionKind.Defer => StatCounter.DeferDecisions,
-        _ => StatCounter.KeepDecisions,
-      };
-    }
-
-    private static string[] WordsOf(string text) {
-      return text.Split([' ', '\t'], StringSplitOptions.RemoveEmptyEntries);
     }
 
     // Spec statistics-and-diagnostics: nothing is counted while statistics are off.

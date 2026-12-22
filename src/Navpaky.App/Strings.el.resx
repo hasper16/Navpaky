@@ -912,7 +912,7 @@
     <value>Το Navpaky δεν μπόρεσε να αποθηκεύσει τις λίστες, οπότε οι λέξεις που εισαγάγατε ισχύουν μόνο μέχρι να κλείσει.</value>
   </data>
   <data name="WordsUnavailable" xml:space="preserve">
-    <value>Το Navpaky δεν μπόρεσε να ανοίξει τις αποθηκευμένες λίστες λέξεών σας κατά την εκκίνηση. Επανεκκινήστε το Navpaky και δοκιμάστε ξανά.</value>
+    <value>Το Navpaky δεν μπόρεσε να προετοιμάσει τις λίστες λέξεών σας κατά την εκκίνηση. Επανεκκινήστε το Navpaky και δοκιμάστε ξανά.</value>
   </data>
   <data name="QuickCaptionLayout" xml:space="preserve">
     <value>ΔΙΑΤΑΞΗ</value>

@@ -12,9 +12,11 @@ namespace Navpaky.App.ViewModels {
     private readonly Func<bool> _save;
     private readonly TimeProvider _clock;
 
+    // Of the imports the engine has not answered yet; it answers in order.
+    private readonly Queue<int> _rejected = new();
+
     // Built when read, so it follows the interface language.
     private Func<string> _status = () => string.Empty;
-    private int _rejected;
 
     public WordTransferViewModel(
         Func<WordListsDocument> lists,
@@ -28,8 +30,9 @@ namespace Navpaky.App.ViewModels {
     }
 
     // False when the stored lists could not be opened at start: this session doesn't save, so an
-    // import would be lost and an export would miss words.
-    public bool IsAvailable { get; init; } = true;
+    // import would be lost and an export would miss words. Also false without a running worker,
+    // which would never answer.
+    public bool IsAvailable { get; set; } = true;
 
     public string Status => _status();
 
@@ -76,13 +79,15 @@ namespace Navpaky.App.ViewModels {
         return;
       }
 
-      _rejected = file.Rejected;
+      _rejected.Enqueue(file.Rejected);
       _import(file.Lists);
     }
 
     public async Task FinishAsync(WordImportResult result) {
-      int rejected = _rejected;
-      bool saved = result.Added == 0 || await Task.Run(_save);
+      int rejected = _rejected.Dequeue();
+
+      // Saves even without new words: they may be left from an import that could not be saved.
+      bool saved = await Task.Run(_save);
       Show(() => Describe(result, rejected, saved));
     }
 

@@ -5,6 +5,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:l="clr-namespace:Navpaky.App.Localization"
+             xmlns:words="clr-namespace:Navpaky.Core.Words;assembly=Navpaky.Core"
              xmlns:views="clr-namespace:Navpaky.App.Views">
   <!-- As prototype v24 (fix-redesign-findings, design D9): the apps as rows, the words as chips;
        Add on a word row opens the field that adds a word. -->
@@ -108,7 +109,7 @@
         <Border Style="{StaticResource WordRow}">
           <ui:TextBox x:Name="Search"
                       Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
-                      MaxLength="100"
+                      MaxLength="{x:Static words:WordListFile.MaxWordLength}"
                       PlaceholderText="{u:Loc WordsSearch}"
                       AutomationProperties.Name="{u:Loc WordsSearch}" />
         </Border>
@@ -165,6 +166,7 @@
                         Margin="0,8,0,0"
                         Visibility="Collapsed">
               <TextBox x:Name="NewProtected"
+                       MaxLength="{x:Static words:WordListFile.MaxWordLength}"
                        MinWidth="200"
                        Margin="0,0,0,4"
                        AutomationProperties.Name="{u:Loc NewWord}" />
@@ -234,6 +236,7 @@
                         Margin="0,8,0,0"
                         Visibility="Collapsed">
               <TextBox x:Name="NewLearned"
+                       MaxLength="{x:Static words:WordListFile.MaxWordLength}"
                        MinWidth="200"
                        Margin="0,0,0,4"
                        AutomationProperties.Name="{u:Loc NewWord}" />
