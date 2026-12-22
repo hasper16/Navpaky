@@ -16,8 +16,8 @@ Every task starts with its failing test. Commit per group.
 
 ## 3. Last Word
 
-- [ ] 3.1 Engine keeps, renders, drops and expires the last Word; `TimePassed`, `OffersLastWord` (D1). Verify: engine tests for every ending and every dropping reason; existing Hotkey and Undo tests unchanged.
-- [ ] 3.2 `LeaveLastWordAlone` and `LastWordLeftAlone` (D2). Verify: tests for a corrected Word, a corrected run, expiry, a full list, redacted text form.
+- [x] 3.1 Engine keeps, renders, drops and expires the last Word; `TimePassed`, `OffersLastWord` (D1). Verify: engine tests for every ending and every dropping reason; existing Hotkey and Undo tests unchanged.
+- [x] 3.2 `LeaveLastWordAlone` and `LastWordLeftAlone` (D2). Verify: tests for a corrected Word, a corrected run, expiry, a full list, redacted text form.
 - [ ] 3.3 Worker request, poll and events; quick panel button, named Word, Take back, disabled state. Verify: view-model and automation tests.
 
 ## 4. Layouts, statistics and pause

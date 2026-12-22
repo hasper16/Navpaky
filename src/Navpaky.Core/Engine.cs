@@ -38,6 +38,10 @@ namespace Navpaky.Core {
     private sealed record RecentWord(
         IReadOnlyList<Keystroke> Keystrokes, LayoutId Layout, string Trailer);
 
+    // The Word that ended last as it was typed, for the user's request to leave it alone (design
+    // D1 of improve-quick-panel-and-word-lists).
+    private sealed record LastWord(string Text, TimeSpan Time);
+
     // Spec word-learning: shorter Words are not protected after an Undo (design decision).
     private const int _minProtectedLength = 3;
 
@@ -56,6 +60,9 @@ namespace Navpaky.Core {
     // Spec text-replacement: the Undo Window, as in the original.
     private static readonly TimeSpan _undoWindow = TimeSpan.FromSeconds(5);
 
+    // Spec keyboard-capture: how long the last Word is remembered (design decision).
+    private static readonly TimeSpan _lastWordLife = TimeSpan.FromMinutes(2);
+
     private readonly WordTracker _word = new();
     private readonly LanguageSet _languages;
     private readonly WordEvaluator? _evaluate;
@@ -73,6 +80,13 @@ namespace Navpaky.Core {
     private PendingReplacement? _pending;
     private CorrectionRecord? _lastCorrection;
     private RecentWord? _recent;
+
+    // Unlike _recent, it outlives a click and a focus change, which open the quick panel; nothing
+    // but OnLeaveLastWordAlone reads it.
+    private LastWord? _lastWord;
+
+    // The Layout in which the current Word began.
+    private LayoutId? _wordLayout;
     private TimeSpan? _lastKeyDown;
     private TimeSpan _focusSince = TimeSpan.MinValue;
 
@@ -174,6 +188,19 @@ namespace Navpaky.Core {
     public WordLists Words { get; }
 
     /// <summary>
+    /// Gets a value indicating whether <see cref="LeaveLastWordAlone" /> would find a Word: one
+    /// ended a short time ago, and it is not a Protected Word yet.
+    /// </summary>
+    public bool OffersLastWord => _lastWord is { } last && !Words.IsProtected(last.Text);
+
+    /// <summary>
+    /// Gets the time, measured from system start, at which the engine needs a
+    /// <see cref="TimePassed" /> to forget the last Word, or <see langword="null" /> when it
+    /// remembers none.
+    /// </summary>
+    public TimeSpan? LastWordExpiry => _lastWord?.Time + _lastWordLife;
+
+    /// <summary>
     /// Gets the counts of the Words ended by a Trigger Key so far.
     /// </summary>
     public WordCounts WordCounts { get; private set; }
@@ -197,8 +224,13 @@ namespace Navpaky.Core {
           return OnWordListEdited(edit);
         case WordListsImported imported:
           return OnWordListsImported(imported);
+        case LeaveLastWordAlone request:
+          return OnLeaveLastWordAlone(request);
+        case TimePassed time:
+          ForgetOldWord(time.Timestamp);
+          break;
         case MouseClick:
-          _word.Clear();
+          EndWord();
           Interrupt();
           break;
         case FocusChanged focus:
@@ -206,12 +238,13 @@ namespace Navpaky.Core {
           break;
         case InputLost:
           _word.Spoil();
+          _lastWord = null;
           Interrupt();
           break;
         case FocusLost lost:
           _focusSince = TimeSpan.FromTicks(Math.Max(_focusSince.Ticks, lost.Timestamp.Ticks));
           Focus = null;
-          _word.Clear();
+          EndWord();
           Interrupt();
           break;
         case LayoutChanged layout:
@@ -295,7 +328,7 @@ namespace Navpaky.Core {
       // Correction undoable and neither end nor extend the typing gap.
       if (keyDown.Kind != KeyKind.Modifier) {
         if (keyDown.Timestamp - _lastKeyDown > _typingGap) {
-          _word.Clear();
+          EndWord();
           EndRun();
         }
 
@@ -309,6 +342,7 @@ namespace Navpaky.Core {
       // timestamps share one clock tick of about 15 ms. A key the host could not confirm outside
       // a Password Field is dropped the same way.
       if (keyDown.Timestamp <= _focusSince || !keyDown.FocusConfirmed) {
+        ForgetWordBefore(keyDown);
         _word.Drop(keyDown);
         _recent = null;
         EndRun();
@@ -317,9 +351,18 @@ namespace Navpaky.Core {
 
       // An unknown focus may be a Password Field, so nothing is kept until it is known.
       if (!CanReadFocus()) {
+        ForgetWordBefore(keyDown);
         _recent = null;
         EndRun();
         return [];
+      }
+
+      if (WordTracker.EndsWord(keyDown)) {
+        RememberWord();
+      } else if (_word.Keystrokes.Count == 0) {
+        _wordLayout = CurrentLayout;
+      } else {
+        // The Word goes on in the Layout it began in.
       }
 
       if (EndsWordForEvaluation(keyDown)) {
@@ -454,9 +497,60 @@ namespace Navpaky.Core {
     private IReadOnlyList<EngineAction> ClearForUndo() {
       _lastCorrection = null;
       _recent = null;
-      _word.Clear();
+      EndWord();
       EndRun();
       return [];
+    }
+
+    // Ends the current Word where it stands.
+    private void EndWord() {
+      RememberWord();
+      _word.Clear();
+    }
+
+    // Takes the current Word, about to end, as the last one. One that cannot be read in a single
+    // Layout leaves none, so an older Word is never taken for it; an empty one changes nothing.
+    private void RememberWord() {
+      if (!_word.IsUnderway) {
+        return;
+      }
+
+      _lastWord = CurrentLayout is { } layout
+          && layout == _wordLayout
+          && !_word.LayoutSwitchedInside
+          && _keyMaps.TryGetValue(layout, out KeyMap? map)
+          && map.Render(_word.Keystrokes) is { } text
+          && text.Any(char.IsLetter)
+              ? new LastWord(text, _lastKeyDown ?? TimeSpan.Zero)
+              : null;
+    }
+
+    // A key Navpaky does not keep may begin a newer Word, or ends one it did not see whole.
+    private void ForgetWordBefore(KeyDown dropped) {
+      if (dropped.Kind == KeyKind.Character || _word.IsUnderway) {
+        _lastWord = null;
+      }
+    }
+
+    private void ForgetOldWord(TimeSpan now) {
+      if (now >= LastWordExpiry) {
+        _lastWord = null;
+      }
+    }
+
+    private IReadOnlyList<EngineAction> OnLeaveLastWordAlone(LeaveLastWordAlone request) {
+      ForgetOldWord(request.Timestamp);
+      if (!OffersLastWord) {
+        return [];
+      }
+
+      string word = WordLists.Key(_lastWord!.Text);
+      if (!Words.Protect(word, WordSource.User, _time.GetUtcNow())) {
+        return [new WordListFull()];
+      }
+
+      _lastWord = null;
+      return [new WordListsChanged(), new LastWordLeftAlone(word)];
     }
 
     // Spec manual-correction: revert the last Correction, else correct the selection, the
@@ -661,14 +755,14 @@ namespace Navpaky.Core {
     }
 
     private void OnLayoutChanged(LayoutChanged layout) {
+      // A pause before the switch has already ended the Word typed before it.
+      if (layout.ByUser && layout.Timestamp - _lastKeyDown > _typingGap) {
+        EndWord();
+      }
+
       CurrentLayout = layout.Layout;
       if (!layout.ByUser) {
         return;
-      }
-
-      // A pause before the switch has already ended the Word typed before it.
-      if (layout.Timestamp - _lastKeyDown > _typingGap) {
-        _word.Clear();
       }
 
       // The user chose the Layout, so the Deferred Words stay as typed in the old one.
@@ -701,7 +795,11 @@ namespace Navpaky.Core {
     private void OnFocusChanged(FocusChanged focus) {
       _focusSince = TimeSpan.FromTicks(Math.Max(_focusSince.Ticks, focus.Timestamp.Ticks));
       Focus = new Context(focus.App, focus.IsPassword, focus.IsElevated);
-      _word.Clear();
+      EndWord();
+      if (!CanReadFocus()) {
+        _lastWord = null;
+      }
+
       Interrupt();
     }
 
