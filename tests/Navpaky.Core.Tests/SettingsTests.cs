@@ -41,12 +41,11 @@ namespace Navpaky.Core.Tests {
     // field it doesn't know (design D3 of add-interface-languages).
     [Fact]
     public void Version1CanReadEveryInterfaceLanguage() {
+      string[] known = ["system", "en", "uk"];
       Assert.All(Enum.GetValues<UiLanguage>(), language => {
         using var document = JsonDocument.Parse(Write(new Settings(UiLanguage: language)));
 
-        Assert.Contains(
-            document.RootElement.GetProperty("uiLanguage").GetString(),
-            (string[])["system", "en", "uk"]);
+        Assert.Contains(document.RootElement.GetProperty("uiLanguage").GetString(), known);
       });
     }
 
