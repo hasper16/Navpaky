@@ -695,6 +695,7 @@ Before each run of the notice and conflict checks, in each language: quit both c
 - [ ] **No GitHub in the texts (3.1).** Walk the Store conflict window, the import messages and the two-copies message.
   Expected: none of them names GitHub; they say "the installer copy" («копія з інсталятора»).
   Observed: 0.2.2.0: the Store conflict window (both languages), the installer copy's notice, the wizard's Store-copy window and the Store copy's settings pages name no GitHub. Not seen: the import messages, which appear only when a part fails (the import succeeded), and the second-launch two-copies message of 7.5, which was not rerun. 0.2.3.0 (2026-12-21): the two-copies message, with either copy started second, and the installer copy's notice name no GitHub («одна з інсталятора Navpaky, інша з Microsoft Store»). The import messages are still not seen (the import succeeded again), so the box stays open.
+  Covered by tests since `close-1-0-followups` (2026-12-22): which message each partly failed import gives (each part damaged, locked or of an unknown version; own data not saved before or after the stop; imported files not written), that no message or log line holds a Word, path or window title from the files, that no text names GitHub, and that the message boxes show their whole text in English and Ukrainian. Not checked by a person yet: that the messages really appear during an import in the Store package. Steps to provoke them are under `## close-1-0-followups`.
 - [x] **Splash after sign-in and after the import (4.1).** Sign out and in with the Store copy set to start at sign-in; then repeat check 7.4 (import and restart).
   Expected: each time the splash fades out after about three seconds and no card with the pill, the greeting or an empty caret stays on top of other windows.
   Observed: 0.2.2.0: pass. After sign-in (the Store copy started at sign-in, one tray icon) and after the import restart, screenshots a few seconds later showed no card, pill or caret on the desktop. The fade itself was not watched. 0.2.3.0 (2026-12-21): screenshots about 2.5 s apart: after the import restart the card was up 4 s after the restart and gone 3 s later; after sign-in (the Store copy alone, started at sign-in) the card was up 5 s after the start and gone 2 s later. Nothing stayed on top in the next minute. No frame caught the card half faded, so the fade was not watched in the lab. 2026-12-21, the owner's own PC with 0.2.3: pass. The owner watched the splash fade out within about three seconds, and nothing stayed on screen.
@@ -750,4 +751,21 @@ Written against the `drop-legacy-update-signature` branch. Unit tests cover one 
   Observed:
 - [ ] **v0.2.3 updates to v1.0.0.** On a PC with v0.2.3 from GitHub, once v1.0.0 is published, check for updates and restart to update.
   Expected: Navpaky restarts as v1.0.0 with settings and word lists kept, and Diagnostics shows no update-signature Incident.
+  Observed:
+
+## close-1-0-followups
+
+Written against the `change/close-1-0-followups` branch. Use only invented Words. None of these was run by hand yet.
+
+- [ ] **The duplicate-install offer waits for Welcome (1.1).** With a per-user and an all-users install of the same version and no wait set (`DuplicateOfferAfter` empty), quit Navpaky, start it, and at once open Welcome from the tray. Leave it open for two minutes, then close it and type in Notepad for 40 s.
+  Expected: no offer while Welcome is open; the window "Navpaky is installed twice" appears within about 30 s after it closes, without a restart, and every keystroke stays in Notepad.
+  Observed:
+- [ ] **First start with two installs (1.1).** As above, but with a test account whose Welcome window is due. Complete Welcome after more than 30 s.
+  Expected: the offer appears within about 30 s after Welcome closes, in the same session.
+  Observed:
+- [ ] **Import message for parts that can't be read (2.2; `fix-store-ui-texts` 3.1).** On a test account with the Store copy beside a per-user installer copy, quit both copies and copy the installer copy's `%APPDATA%\Navpaky` folder aside. Replace the text of its `settings.json` with `{not json`. Delete `store-conflict.txt` from the Store copy's `LocalState`, start the Store copy, keep "Bring my settings, word lists and statistics" selected and choose "Remove the installer copy". Repeat with `words.json` damaged too, in English and in Ukrainian. Put the copied folder back afterwards.
+  Expected: before the restart a message says that the settings (then also the word lists) couldn't be read and that Navpaky keeps its own; it names "the installer copy" («копія з інсталятора»), not GitHub, and shows whole. The parts that were fine come over.
+  Observed:
+- [ ] **Import message for a file that can't be written (2.1; `fix-store-ui-texts` 3.1).** Same setup with undamaged files. While the conflict window is open, make the Store copy's `RoamingState\words.json` read-only (create an empty one if it isn't there), then choose "Remove the installer copy" with the import. Clear the read-only attribute afterwards.
+  Expected: a message names `words.json` and asks to keep the installer copy for now; Installed apps doesn't open; the Store copy restarts and offers the move again.
   Observed:
