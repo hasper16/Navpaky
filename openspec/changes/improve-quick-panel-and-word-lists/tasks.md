@@ -34,5 +34,5 @@ Every task starts with its failing test. Commit per group.
 ## 6. Documents and checks
 
 - [x] 6.1 User guide, privacy, architecture, experience, glossary ("last Word"), translation terms if new. Verify: every changed fact matches the code.
-- [ ] 6.2 Release build without warnings, all tests, `openspec validate --strict`.
+- [x] 6.2 Release build without warnings, all tests, `openspec validate --strict`.
 - [x] 6.3 Desktop checks in `docs/manual-tests/deferred-by-hand.md`. Verify: one entry per behavior no test covers.
