@@ -36,20 +36,19 @@ namespace Navpaky.App.Tests.Views {
     [Theory]
     [MemberData(nameof(Languages))]
     public void TheImportMessagesShowTheirWholeText(string language) {
-      Func<string>[] texts = [
-        () => string.Join(
-            Environment.NewLine,
-            Strings.StoreImportSettingsNotBrought,
-            Strings.StoreImportWordsNotBrought,
-            Strings.StoreImportStatisticsNotBrought),
-        () => StoreConflictTexts.NotSaved("settings.json"),
-        () => StoreConflictTexts.NotWritten([], ["settings.json", "words.json", "stats.json"])!,
-        () => Strings.StoreRestartFailed,
-      ];
-      foreach (Func<string> text in texts) {
-        Assert.Empty(ClippedIn(language, () => QuietMessage.Create(
-            Strings.StoreConflictTitle, text(), null, Strings.MovedClose)));
-      }
+      // They differ only in their text, so one box shows them all.
+      Assert.Empty(ClippedIn(language, () => QuietMessage.Create(
+          Strings.StoreConflictTitle,
+          string.Join(
+              Environment.NewLine,
+              Strings.StoreImportSettingsNotBrought,
+              Strings.StoreImportWordsNotBrought,
+              Strings.StoreImportStatisticsNotBrought,
+              StoreConflictTexts.NotSaved("settings.json"),
+              StoreConflictTexts.NotWritten([], ["settings.json", "words.json", "stats.json"]),
+              Strings.StoreRestartFailed),
+          null,
+          Strings.MovedClose)));
     }
 
     [Theory]

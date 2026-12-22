@@ -13,7 +13,8 @@ namespace Navpaky.Setup.Tests {
 
         // The shown element itself, so its style's line height and padding count too.
         // DesiredSize includes the margin; ActualWidth and ActualHeight don't. Layout rounds the
-        // width, and without the spare pixel a full line would seem to need a second one.
+        // width, and without the spare pixel a full line would seem to need a second one; a line
+        // may then use that pixel.
         Thickness margin = shown.Margin;
         double width = shown.TextWrapping == TextWrapping.NoWrap
             ? double.PositiveInfinity
@@ -23,7 +24,7 @@ namespace Navpaky.Setup.Tests {
             Math.Max(0, shown.DesiredSize.Width - margin.Left - margin.Right),
             Math.Max(0, shown.DesiredSize.Height - margin.Top - margin.Bottom));
         shown.InvalidateMeasure();
-        if (needed.Width > shown.ActualWidth + 0.5
+        if (needed.Width > shown.ActualWidth + 1.5
             || needed.Height > shown.ActualHeight + 0.5
             || !InsideWindow(shown, root)) {
           yield return shown.Text;

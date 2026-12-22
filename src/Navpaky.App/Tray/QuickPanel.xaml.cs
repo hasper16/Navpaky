@@ -36,6 +36,9 @@ namespace Navpaky.App.Tray {
       Quit.Click += (_, _) => Then(actions.Quit);
       model.PropertyChanged += (_, _) => actions.Changed();
       Deactivated += (_, _) => CloseNow();
+
+      // Closing by Alt+F4 deactivates the panel too, and a second Close would throw.
+      Closing += (_, _) => _closing = true;
       PreviewKeyDown += (_, e) => {
         if (e.Key == Key.Escape) {
           CloseNow();

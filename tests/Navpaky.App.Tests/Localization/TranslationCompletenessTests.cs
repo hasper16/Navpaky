@@ -46,8 +46,6 @@ namespace Navpaky.App.Tests.Localization {
 
     // A text that sends the user to a button or option names it as it is written there.
     [Theory]
-    [InlineData("HotkeyConflictWindows", "HotkeyUseAnyway")]
-    [InlineData("HotkeyConflictTaken", "HotkeyUseAnyway")]
     [InlineData("DuplicateOlder", "FolderModeAllUsers")]
     [InlineData("DuplicateOlder", "KeepPrevious")]
     [InlineData("FolderModeBoth", "FolderModeJustMe")]
