@@ -32,6 +32,26 @@ namespace Navpaky.App.Tests.Views {
           Strings.MovedClose)));
     }
 
+    [Theory]
+    [InlineData("en")]
+    [InlineData("uk")]
+    public void TheImportMessagesShowTheirWholeText(string language) {
+      Func<string>[] texts = [
+        () => string.Join(
+            Environment.NewLine,
+            Strings.StoreImportSettingsNotBrought,
+            Strings.StoreImportWordsNotBrought,
+            Strings.StoreImportStatisticsNotBrought),
+        () => StoreConflictTexts.NotSaved("settings.json"),
+        () => StoreConflictTexts.NotWritten([], ["settings.json", "words.json", "stats.json"])!,
+        () => Strings.StoreRestartFailed,
+      ];
+      foreach (Func<string> text in texts) {
+        Assert.Empty(ClippedIn(language, () => QuietMessage.Create(
+            Strings.StoreConflictTitle, text(), null, Strings.MovedClose)));
+      }
+    }
+
     // In a test process the very first message box keeps a check box label measured before its
     // text settings were final; the checks start after one box. Whether a running app's first
     // box does the same is a by-hand check (docs/manual-tests/deferred-by-hand.md).
