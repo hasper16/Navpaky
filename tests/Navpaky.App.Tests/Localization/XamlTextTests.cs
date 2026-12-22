@@ -54,7 +54,7 @@ namespace Navpaky.App.Tests.Localization {
     }
 
     private static IEnumerable<XAttribute> Attributes() {
-      string app = Path.Join(RepositoryRoot(), "src", "Navpaky.App");
+      string app = Path.Join(Repository.Root(), "src", "Navpaky.App");
       string obj = Path.Join(app, "obj");
       return Directory.EnumerateFiles(app, "*.xaml", SearchOption.AllDirectories)
           .Where(file => !file.StartsWith(obj, StringComparison.OrdinalIgnoreCase))
@@ -65,15 +65,6 @@ namespace Navpaky.App.Tests.Localization {
     private static string Describe(XAttribute attribute) {
       return $"{Path.GetFileName(attribute.BaseUri)} {attribute.Parent!.Name.LocalName}"
           + $".{attribute.Name.LocalName}={attribute.Value}";
-    }
-
-    private static string RepositoryRoot() {
-      DirectoryInfo? folder = new(AppContext.BaseDirectory);
-      while (folder is not null && !File.Exists(Path.Join(folder.FullName, "Navpaky.slnx"))) {
-        folder = folder.Parent;
-      }
-
-      return folder?.FullName ?? throw new InvalidOperationException("No Navpaky.slnx above.");
     }
   }
 }

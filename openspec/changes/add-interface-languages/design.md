@@ -47,13 +47,13 @@ Neutral wording where one exists. Where the two norms differ and a word must be 
 CA1304, CA1305, CA1310 and CA1311 become build errors, so a call that silently takes the user's culture does not compile. A language's name takes its capital from that language's own rules. Core tests that read settings, Hotkey names and Language Profiles also run under `tr-TR`.
 
 ### D7. Heading font
-The `HeadingText` style picks the font from its own text: Grunt Grotesk when it has every letter, otherwise Inter for the whole text. Choosing by text rather than by interface language also covers the quick panel's Layout name, which can be Greek under an English interface. WPF's own per-letter fallback would mix two fonts inside a Kazakh word. The splash keeps its monospaced face and falls back the same way.
+The `HeadingText` style picks the font from its own text: Grunt Grotesk when it has every letter, otherwise Inter for the whole text. Choosing by text rather than by interface language also covers the quick panel's Layout name, which can be Greek under an English interface. WPF's own per-letter fallback would mix two fonts inside a Kazakh word. The splash needs nothing: Cascadia Mono and Consolas have every letter of its greeting.
 
 ### D8. Fit
 `TextFit` skips text that is not visible and stops its ancestor check at scrolling content. New tests open Settings (each page), Welcome (each step), the quick panel (working, paused, off, paused itself), Statistics, Export, the portable windows and every wizard page and state in all 13 languages. Layouts are fixed where they clip, by wrapping or sizing to content, not by shortening a translation into something unclear. Windows' own message boxes size themselves.
 
 ### D9. Checks of the texts
-One checker, shared by the app's and the wizard's tests, reports missing and extra keys, placeholders with their formats, `_` access keys and line breaks. A second test holds the pairs "text that quotes a label → label".
+One checker reads the `.resx` files of the app and the wizard and reports missing and extra keys, placeholders with their formats, `_` access keys and line breaks. A second test holds the pairs "text that quotes a label → label".
 
 ### D10. Translations
 Our own, from Navpaky's English and Ukrainian texts (ADR 0003), in the polite form Windows uses in that language. `docs/translation.md` holds the fixed terms, the rules, and the note that no native speaker has reviewed the texts yet. A second pass compares each language with the English meaning, first the privacy, uninstall, data deletion and security texts.

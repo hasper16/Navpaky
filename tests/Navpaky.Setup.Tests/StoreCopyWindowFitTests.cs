@@ -10,9 +10,11 @@ namespace Navpaky.Setup.Tests {
   // fix-store-ui-texts: in Ukrainian the window cut its check box and its primary button short.
   [Collection(nameof(SharedLanguage))]
   public sealed class StoreCopyWindowFitTests {
+    public static TheoryData<string> Languages =>
+        [.. UiCulture.All.Select(culture => culture.Name)];
+
     [Theory]
-    [InlineData("en")]
-    [InlineData("uk")]
+    [MemberData(nameof(Languages))]
     public void EveryLabelShowsWhole(string language) {
       var clipped = new List<string>();
       Sta.Run(() => {

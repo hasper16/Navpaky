@@ -12,9 +12,11 @@ namespace Navpaky.App.Tests.Views {
   public sealed class QuietMessageFitTests {
     private static bool _warm;
 
+    public static TheoryData<string> Languages =>
+        [.. UiCulture.All.Select(culture => culture.Name)];
+
     [Theory]
-    [InlineData("en")]
-    [InlineData("uk")]
+    [MemberData(nameof(Languages))]
     public void TheStoreConflictWindowShowsEveryLabelWhole(string language) {
       foreach (GitHubCopy copy in Enum.GetValues<GitHubCopy>()) {
         Assert.Empty(ClippedIn(language, () => StoreConflictWindow.Create(copy).Window));
@@ -22,8 +24,7 @@ namespace Navpaky.App.Tests.Views {
     }
 
     [Theory]
-    [InlineData("en")]
-    [InlineData("uk")]
+    [MemberData(nameof(Languages))]
     public void TheStoreCopyNoticeShowsEveryLabelWhole(string language) {
       Assert.Empty(ClippedIn(language, () => QuietMessage.Create(
           Strings.StoreConflictTitle,
@@ -33,8 +34,7 @@ namespace Navpaky.App.Tests.Views {
     }
 
     [Theory]
-    [InlineData("en")]
-    [InlineData("uk")]
+    [MemberData(nameof(Languages))]
     public void TheImportMessagesShowTheirWholeText(string language) {
       Func<string>[] texts = [
         () => string.Join(
@@ -49,6 +49,29 @@ namespace Navpaky.App.Tests.Views {
       foreach (Func<string> text in texts) {
         Assert.Empty(ClippedIn(language, () => QuietMessage.Create(
             Strings.StoreConflictTitle, text(), null, Strings.MovedClose)));
+      }
+    }
+
+    [Theory]
+    [MemberData(nameof(Languages))]
+    public void TheQuestionsShowTheirWholeTextAndButtons(string language) {
+      Func<MessageBox>[] questions = [
+        () => QuietMessage.Create(
+            Strings.DuplicateTitle,
+            Strings.DuplicateOlder,
+            Strings.DuplicateGetNew,
+            Strings.LocationNotNow),
+        () => QuietMessage.Create(
+            Strings.DuplicateTitle,
+            Strings.DuplicateOffer,
+            Strings.DuplicateRemove,
+            Strings.LocationNotNow),
+        () => PortableRemovalDialog.Confirm(PortableDataChoice.Beside, owner: null),
+        () => PortableRemovalDialog.Confirm(PortableDataChoice.Profile, owner: null),
+        () => PortableRemovalDialog.Report(Strings.PortableRemoveDataNotDeleted),
+      ];
+      foreach (Func<MessageBox> question in questions) {
+        Assert.Empty(ClippedIn(language, question));
       }
     }
 

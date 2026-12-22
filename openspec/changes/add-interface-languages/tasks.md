@@ -15,9 +15,9 @@ Failing test first in every group. Tests use invented words.
 
 ## 3. Checks (design D7, D8, D9)
 
-- [ ] 3.1 One text checker for the app and the wizard: missing and extra keys, placeholders with formats, access keys, line breaks, quoted labels. Verify: its own tests name language and key for each kind of fault
-- [ ] 3.2 Heading font by text, splash included, and a test that Inter has every letter used in the texts. Verify: `BrandFontsTests` cover a Kazakh, a Greek and a Ukrainian heading
-- [ ] 3.3 Correct `TextFit` and add fit tests for every window and wizard page over all languages. Verify: they pass in English and Ukrainian and fail when a label is made too narrow
+- [x] 3.1 One text checker for the app and the wizard: missing and extra keys, placeholders with formats, access keys, line breaks, quoted labels. Verify: its own tests name language and key for each kind of fault
+- [x] 3.2 Heading font by text, and a test that Inter has every letter used in the texts. Verify: `BrandFontsTests` cover a Kazakh, a Greek and a Ukrainian heading
+- [x] 3.3 Correct `TextFit` and add fit tests for every window and wizard page over all languages. Verify: they pass in English and Ukrainian and fail when a label is made too narrow
 
 ## 4. Translations (design D5, D10)
 

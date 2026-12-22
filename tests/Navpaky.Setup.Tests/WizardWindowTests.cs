@@ -265,6 +265,83 @@ namespace Navpaky.Setup.Tests {
       });
     }
 
+    // Every text is whole in every interface language (spec: Whole texts in every language).
+    [Fact]
+    public void EveryPageShowsWholeTexts() {
+      var kept = new KeptItems(
+          new Settings { Hotkey = Hotkey.DoubleCtrl, DesktopShortcut = true }, 42, true);
+      List<string> clipped = [];
+      Sta.Run(() => {
+        BrandFonts.Apply();
+        (WizardWindow window, WizardViewModel model) = Open(kept);
+        try {
+          foreach (WizardPage page in model.Pages.Where(p => p != WizardPage.Installing)) {
+            Walk(model, page);
+            clipped.AddRange(Clipped(window, model, $"{page}"));
+            if (page == WizardPage.WelcomeBack) {
+              model.StartsFresh = true;
+              model.Next().GetAwaiter().GetResult();
+              clipped.AddRange(Clipped(window, model, "confirm fresh"));
+              model.CancelFresh();
+            } else if (page == WizardPage.Folder) {
+              model.ForAllUsers = true;
+              clipped.AddRange(Clipped(window, model, "all users"));
+              model.ForAllUsers = false;
+            }
+          }
+        } finally {
+          window.Close();
+        }
+      });
+
+      Assert.True(clipped.Count == 0, string.Join(Environment.NewLine, clipped));
+    }
+
+    [Fact]
+    public void AnExistingInstallShowsWholeTexts() {
+      string existing = Path.Join(_root, "navpaky-app");
+      var probe = new FakeFolders { Free = 40_000_000_000 };
+      probe.Install(existing);
+      for (int extra = 1; extra <= 12; extra++) {
+        probe.Add(Path.Join(existing, $"extra-{extra:D2}.txt"));
+      }
+
+      List<string> clipped = [];
+      Sta.Run(() => {
+        BrandFonts.Apply();
+        (WizardWindow window, WizardViewModel model) = Open(kept: null, probe, existing);
+        try {
+          Walk(model, WizardPage.Folder);
+          clipped.AddRange(Clipped(window, model, "existing"));
+        } finally {
+          window.Close();
+        }
+      });
+
+      Assert.True(clipped.Count == 0, string.Join(Environment.NewLine, clipped));
+    }
+
+    [Fact]
+    public void AFailedInstallShowsWholeTexts() {
+      List<string> clipped = [];
+      Sta.Run(() => {
+        BrandFonts.Apply();
+        foreach (SetupOutcome outcome in Enum.GetValues<SetupOutcome>()
+            .Where(outcome => outcome != SetupOutcome.Succeeded)) {
+          _outcome = outcome;
+          (WizardWindow window, WizardViewModel model) = Open(kept: null);
+          try {
+            Walk(model, WizardPage.Installing);
+            clipped.AddRange(Clipped(window, model, $"{outcome}"));
+          } finally {
+            window.Close();
+          }
+        }
+      });
+
+      Assert.True(clipped.Count == 0, string.Join(Environment.NewLine, clipped));
+    }
+
     [Fact]
     public void RendersEveryPage() {
       string? folder = Environment.GetEnvironmentVariable("NAVPAKY_RENDER_DIR");
@@ -275,7 +352,7 @@ namespace Navpaky.Setup.Tests {
       Sta.Run(() => {
         ApplicationTheme[] themes = [ApplicationTheme.Light, ApplicationTheme.Dark];
         foreach (ApplicationTheme theme in themes) {
-          foreach (UiLanguage language in new[] { UiLanguage.English, UiLanguage.Ukrainian }) {
+          foreach (UiLanguage language in UiCulture.Languages.Select(item => item.Choice)) {
             RenderAll(folder, theme, language, kept);
           }
         }
@@ -436,6 +513,20 @@ namespace Navpaky.Setup.Tests {
       }
 
       Assert.Equal(page, model.Page);
+    }
+
+    private static List<string> Clipped(
+        WizardWindow window, WizardViewModel model, string state) {
+      List<string> clipped = [];
+      foreach (InterfaceLanguage language in UiCulture.Languages) {
+        model.Language = language.Choice;
+        Sta.Flush();
+        clipped.AddRange(TextFit.Clipped(window)
+            .Select(text => $"{language.Culture.Name}, {state}: {text}"));
+        Sta.Flush();
+      }
+
+      return clipped;
     }
 
     private static string[] Buttons(WizardWindow window) {
