@@ -100,7 +100,7 @@ The splash SHALL NOT take focus, SHALL let clicks pass through, SHALL have no ta
 
 #### Scenario: Animations off
 - **WHEN** Windows animation effects are off and Navpaky starts
-- **THEN** the splash shows "Hello" or "Привіт" without the typing motion and disappears
+- **THEN** the splash shows the greeting in the interface language without the typing motion and disappears
 
 #### Scenario: Fade stalls
 - **WHEN** the splash has started to fade and the fade never reaches its end, as when the window stops being drawn right after sign-in

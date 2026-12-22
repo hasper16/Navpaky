@@ -6,7 +6,7 @@ Defines the interface languages Navpaky offers, how the interface language is ch
 ## Requirements
 
 ### Requirement: Interface languages
-Navpaky's interface SHALL be available in English, Ukrainian, German, Polish, Spanish, French, Kazakh (Cyrillic script), Czech, Italian, Portuguese, Turkish, Greek and Bulgarian, covering the tray icon tooltip and menu, all windows, notifications, the install wizard and uninstall prompts. One Portuguese text SHALL serve both Portugal and Brazil. The interface SHALL NOT offer Russian or Belarusian (owner decision, 2026-12-22); Russian layout detection and correction are not affected by this requirement. The interface language SHALL NOT change which Languages Navpaky corrects.
+Navpaky's interface SHALL be available in English, Ukrainian, German, Polish, Spanish, French, Kazakh (Cyrillic script), Czech, Italian, Portuguese, Turkish, Greek and Bulgarian, covering the tray icon tooltip and menu, all windows, notifications, the install wizard and uninstall prompts. One Portuguese text SHALL serve both Portugal and Brazil.
 
 #### Scenario: Ukrainian interface
 - **WHEN** the interface language is Ukrainian
@@ -15,6 +15,13 @@ Navpaky's interface SHALL be available in English, Ukrainian, German, Polish, Sp
 #### Scenario: Greek interface
 - **WHEN** the interface language is Greek
 - **THEN** the tray menu, settings, statistics and welcome windows show Greek text
+
+### Requirement: Interface apart from corrected Languages
+The interface SHALL NOT offer Russian or Belarusian (owner decision, 2026-12-22). Russian layout detection and correction are not affected by this requirement: the interface language SHALL NOT change which Languages Navpaky corrects.
+
+#### Scenario: Russian Layout with a German interface
+- **WHEN** the interface is German and a Word meant for the Russian Layout is typed in English (US)
+- **THEN** Navpaky corrects it as with an English interface, and the language list offers no Russian
 
 ### Requirement: Language follows Windows by default
 By default the interface language SHALL be the Windows display language when it is one of the interface languages, whatever its region. It SHALL be Ukrainian when the Windows display language is Russian, and English for every other language.
@@ -66,7 +73,7 @@ Text with numbers SHALL use the CLDR plural rule of the interface language.
 - **THEN** the tooltip says "1 minuta", "2 minuty", "5 minut" and "22 minut" respectively
 
 ### Requirement: Complete translations
-Every interface string of the app and of the install wizard SHALL exist in every interface language, with the same placeholders, number formats and access keys as in English, and a text that quotes a button or option SHALL quote its label in the same language. The build check MUST fail otherwise and name the language and the key.
+Every interface string of the app and of the install wizard SHALL exist in every interface language, with the same placeholders, number formats and access keys as in English, and a text that quotes a button or option SHALL quote its label in the same language. The build check MUST fail and name the language and the key when a string is missing or its placeholders, number formats or access keys differ, and MUST fail when a known pair of quoting text and label disagrees. A new text that quotes a label SHALL be added to those pairs.
 
 #### Scenario: Missing string
 - **WHEN** a new English string is added without a Polish version
