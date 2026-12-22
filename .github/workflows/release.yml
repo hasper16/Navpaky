@@ -72,6 +72,10 @@ jobs:
           dotnet publish src/Navpaky.App -c Release -r win-x64 --self-contained
           -p:PublishReadyToRun=true -p:Version=$env:VERSION -o publish
 
+      - name: Check the interface languages
+        shell: pwsh
+        run: ./tools/Assert-InterfaceLanguages.ps1 -Folder publish -Project Navpaky.App
+
       - name: Install vpk
         run: dotnet tool install vpk --version ${{ env.VPK_VERSION }} --tool-path .tools
 
@@ -195,6 +199,7 @@ jobs:
           dotnet publish src/Navpaky.Setup -c Release -r win-x64 --self-contained `
             -p:Version=$env:VERSION -o $wizard
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./tools/Assert-InterfaceLanguages.ps1 -Folder $wizard -Project Navpaky.Setup
           Remove-Item "$wizard/*.pdb"
           New-Item -ItemType Directory "$wizard/payload" | Out-Null
           Copy-Item releases/navpaky-app-win-Setup.exe "$wizard/payload/Setup.exe"

@@ -42,6 +42,7 @@ jobs:
           dotnet publish src/Navpaky.App -c Release -r win-x64 --self-contained `
             -p:PublishReadyToRun=true -o smoke
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./tools/Assert-InterfaceLanguages.ps1 -Folder smoke -Project Navpaky.App
           # The brand fonts must load from the published build (fix-redesign-findings).
           $fonts = Start-Process smoke/Navpaky.App.exe -ArgumentList '--check-fonts' -PassThru -Wait
           if ($fonts.ExitCode -ne 0) {
@@ -53,6 +54,14 @@ jobs:
           }
           $app.Kill()
           $app.WaitForExit()
+
+      # As the Release workflow's folder wizard (add-interface-languages, design D11).
+      - name: Published wizard has every language
+        shell: pwsh
+        run: |
+          dotnet publish src/Navpaky.Setup -c Release -r win-x64 --self-contained -o smoke-setup
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          ./tools/Assert-InterfaceLanguages.ps1 -Folder smoke-setup -Project Navpaky.Setup
 
       # Only the Store build carries the Windows SDK projection, and its startup-task adapter must
       # compile with the analyzers (add-store-package, design D3; spec "GitHub build size").

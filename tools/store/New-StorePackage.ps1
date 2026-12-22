@@ -74,6 +74,9 @@ try {
   if (-not (Test-Path (Join-Path $unpacked 'Microsoft.Windows.SDK.NET.dll'))) {
     throw 'The package lacks the Windows SDK projection: publish with -p:StoreBuild=true.'
   }
+  # Spec "Package languages".
+  & (Join-Path $PSScriptRoot '../Assert-InterfaceLanguages.ps1') -Folder $unpacked `
+    -Project Navpaky.App -Manifest (Join-Path $unpacked 'AppxManifest.xml')
   "Store package: $package ($Version.0)"
 } finally {
   Remove-Item $work -Recurse -Force -ErrorAction SilentlyContinue

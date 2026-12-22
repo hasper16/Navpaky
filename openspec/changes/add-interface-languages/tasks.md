@@ -28,8 +28,8 @@ Failing test first in every group. Tests use invented words.
 
 ## 5. Packaging (design D11)
 
-- [ ] 5.1 Check script, CI and release steps, Store manifest languages. Verify: the script passes on local publishes of the app, the folder wizard and a local `Navpaky.msix`, and names the language when one is removed; the manifest test passes
-- [ ] 5.2 Measure the size before and after. Verify: figures in the pull request
+- [x] 5.1 Check script, CI and release steps, Store manifest languages. Verify: the script passes on local publishes of the app, the folder wizard and a local `Navpaky.msix`, and names the language when one is removed; the manifest test passes
+- [x] 5.2 Measure the size before and after. Verify: figures in the pull request
 
 ## 6. Documents
 

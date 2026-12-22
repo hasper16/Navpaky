@@ -27,6 +27,18 @@
   <Resources>
     <Resource Language="en-us" />
     <Resource Language="uk-ua" />
+    <Resource Language="cs" />
+    <Resource Language="de" />
+    <Resource Language="es" />
+    <Resource Language="fr" />
+    <Resource Language="it" />
+    <Resource Language="pl" />
+    <Resource Language="pt-br" />
+    <Resource Language="pt-pt" />
+    <Resource Language="tr" />
+    <Resource Language="el" />
+    <Resource Language="bg" />
+    <Resource Language="kk" />
   </Resources>
   <Applications>
     <Application
