@@ -123,6 +123,12 @@ dotnet_naming_rule.pascal_members.severity = warning
 
 # ---- Analyzer severities (design D9) ----
 
+# Text for the program itself never follows the interface language: Turkish turns "i" into "İ".
+dotnet_diagnostic.CA1304.severity = warning
+dotnet_diagnostic.CA1305.severity = warning
+dotnet_diagnostic.CA1310.severity = warning
+dotnet_diagnostic.CA1311.severity = warning
+
 # Enforce formatting and naming in every build, not only in the IDE.
 dotnet_diagnostic.IDE0055.severity = warning
 dotnet_diagnostic.IDE1006.severity = warning

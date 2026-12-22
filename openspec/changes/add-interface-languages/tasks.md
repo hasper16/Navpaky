@@ -10,8 +10,8 @@ Failing test first in every group. Tests use invented words.
 
 ## 2. Language rules (design D4, D6)
 
-- [ ] 2.1 Plural rules per language. Verify: `PluralTests` cover 0–25, 100–122 and 1,000,000 for each rule
-- [ ] 2.2 Culture rules as build errors, the Layout name's capital, and tests under `tr-TR`. Verify: the Release build passes, and the Turkish tests pass and fail when the fix is undone
+- [x] 2.1 Plural rules per language. Verify: `PluralTests` cover 0–25, 100–122 and 1,000,000 for each rule
+- [x] 2.2 Culture rules as build errors, the Layout name's capital, and tests under `tr-TR`. Verify: the Release build passes, and the Turkish tests pass and fail when the fix is undone
 
 ## 3. Checks (design D7, D8, D9)
 
