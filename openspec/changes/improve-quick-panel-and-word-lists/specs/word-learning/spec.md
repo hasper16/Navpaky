@@ -1,0 +1,90 @@
+# Spec Delta
+
+## MODIFIED Requirements
+
+### Requirement: Users manage both lists
+The user SHALL be able to view, search, add and remove Protected Words and Learned Words in settings. Changes SHALL take effect for the next Word. The search SHALL match any part of a word, ignoring case. Each list SHALL show at most its first 100 matching words (design decision) and SHALL say how many more there are; when nothing matches, it SHALL say so.
+
+#### Scenario: Remove protection
+- **WHEN** the user removes "ntcn" from Protected Words
+- **THEN** the next "ntcn" followed by Space is evaluated as usual
+
+#### Scenario: Search
+- **WHEN** "ntcn" and "zorbit" are Protected Words and the user types "ORB" in the search field
+- **THEN** the Protected Words show "zorbit" only
+
+#### Scenario: Long list
+- **WHEN** there are 10,000 Protected Words and the user opens Settings
+- **THEN** 100 of them are shown with a note that 9,900 more can be found with the search
+
+## ADDED Requirements
+
+### Requirement: Protect the last Word on request
+When the user asks to leave the last Word alone (spec `tray-and-settings`), Navpaky SHALL add it, as it was typed, to the Protected Words as an entry the user added, whatever its length. It SHALL NOT change the text on screen. When a Correction covered several Words, only the last one is protected.
+
+#### Scenario: Corrected Word
+- **WHEN** Navpaky corrected "ntcn" to "тест" and the user asks to leave the last Word alone
+- **THEN** "ntcn" becomes a Protected Word and "тест" stays on screen
+
+#### Scenario: Corrected run
+- **WHEN** Navpaky corrected "yt ntcn" and the user asks to leave the last Word alone
+- **THEN** "ntcn" becomes a Protected Word and "yt" does not
+
+#### Scenario: The Word was forgotten meanwhile
+- **WHEN** the user asks after Navpaky has forgotten the last Word
+- **THEN** no word list changes
+
+### Requirement: Export the word lists
+Navpaky SHALL write both word lists to a file only when the user asks and picks the file. The file SHALL hold each word, its Language for a Learned Word, and who added it; it SHALL NOT tell when a word was used. It SHALL have the format of `words.json`, which version 1.0.0 also reads. When writing fails, an existing file SHALL stay as it was, no partial copy SHALL stay behind, and the user SHALL be told.
+
+#### Scenario: Move to another PC
+- **WHEN** the user exports the lists and imports the file on another PC with empty lists
+- **THEN** both lists hold the same words there
+
+#### Scenario: Failed export
+- **WHEN** the chosen file cannot be written
+- **THEN** the user is told, and a file that was there before is unchanged
+
+### Requirement: Import word lists
+Navpaky SHALL add the words of a file the user picks to the word lists. The file is untrusted. An import SHALL only add: it SHALL NOT remove, replace or reorder an existing entry, also when a list is full. Added words count as last used at the time of the import. The user SHALL be told how many words were added, were already there, were not valid and found no room.
+
+#### Scenario: Mixed file
+- **WHEN** "zorbit" is a Protected Word and the user imports a file with the Protected Words "zorbit", "plumvex" and "two words"
+- **THEN** "plumvex" is added, and the result says 1 added, 1 already there and 1 not valid
+
+#### Scenario: Full list
+- **WHEN** the Protected Words hold 9,999 entries, some of them learned by Navpaky, and the user imports 3 new ones
+- **THEN** 1 is added, 2 are reported as finding no room, and every earlier entry is still there
+
+#### Scenario: Largest own file
+- **WHEN** both lists hold 10,000 words and the user exports them
+- **THEN** the exported file can be imported again
+
+### Requirement: Refused import files
+Navpaky SHALL refuse a file as a whole, changing nothing and saying so, when it is larger than 16 MB, names more than 20,000 words (both design decisions), cannot be read, or is not a complete word-list file.
+
+#### Scenario: Truncated file
+- **WHEN** the user imports the first half of an exported file
+- **THEN** both word lists stay as they were and the user is told that nothing was imported
+
+#### Scenario: Too many words
+- **WHEN** the file names 20,001 words
+- **THEN** both word lists stay as they were and the user is told that nothing was imported
+
+### Requirement: Each imported word is checked
+In an accepted file Navpaky SHALL check each entry on its own and reject it when its word is empty, is longer than 100 characters (design decision), holds a space, a control or an invisible character, has no letter or digit, or when its Language or origin is unknown. A rejected entry SHALL NOT stop the others.
+
+#### Scenario: Language of a later version
+- **WHEN** a file holds a Learned Word of a Language this version does not know
+- **THEN** that word counts as not valid and the others are added
+
+#### Scenario: Invisible characters
+- **WHEN** a file holds a Protected Word with a line break or a text-direction mark in it
+- **THEN** that word counts as not valid
+
+### Requirement: No transfer without the stored lists
+When Navpaky could not open its stored word lists or watch the keyboard at start, it SHALL offer neither import nor export and SHALL say why, since an import would be lost and an export could be incomplete.
+
+#### Scenario: Locked file at start
+- **WHEN** `words.json` was locked by another program when Navpaky started and the user chooses Import or Export
+- **THEN** nothing is imported or exported, and the section asks the user to restart Navpaky

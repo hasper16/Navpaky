@@ -28,6 +28,7 @@ using Navpaky.Win32;
 using Navpaky.Win32.Diagnostics;
 using Navpaky.Win32.Focus;
 using Navpaky.Win32.Hotkeys;
+using Navpaky.Win32.Layouts;
 using Navpaky.Win32.Store;
 using Velopack.Locators;
 #if DEBUG
@@ -114,6 +115,7 @@ namespace Navpaky.App {
     private DispatcherTimer? _trayTimer;
     private DispatcherTimer? _statsTimer;
     private WordsViewModel? _words;
+    private WordTransferViewModel? _wordTransfer;
     private SettingsWindow? _settingsWindow;
     private StatisticsWindow? _statisticsWindow;
 
@@ -635,6 +637,13 @@ namespace Navpaky.App {
           edit => _worker?.EditWordList(edit),
           () => TimeSpan.FromMilliseconds(InputClock.Now));
       _words.Show(words ?? WordListsDocument.Empty);
+      _wordTransfer = new WordTransferViewModel(
+          () => _words.Lists,
+          lists => _worker?.ImportWordLists(lists),
+          () => _wordsSaver?.Flush() ?? false,
+          TimeProvider.System) {
+        IsAvailable = words is not null,
+      };
       _worker = new InputWorker(settings, RecordIncident, TimeProvider.System) {
         InitialWords = words ?? WordListsDocument.Empty,
         InitialStatistics = LoadStatistics(settings),
@@ -651,6 +660,22 @@ namespace Navpaky.App {
       _worker.WordListsChanged += lists => Dispatcher.BeginInvoke(() => {
         if (!_removingData) {
           _words.Show(lists);
+        }
+      });
+      _worker.WordListsMerged += result => Dispatcher.BeginInvoke(async () => {
+        if (!_removingData) {
+          await _wordTransfer.FinishAsync(result);
+        }
+      });
+      _worker.LastWordOffered += offered => Dispatcher.BeginInvoke(() => {
+        if (!_removingData && _tray is not null) {
+          _tray.OffersLastWord = offered;
+          _quickPanelModel?.Refresh();
+        }
+      });
+      _worker.LastWordAnswered += word => Dispatcher.BeginInvoke(() => {
+        if (!_removingData) {
+          _quickPanelModel?.ShowLeftWord(word);
         }
       });
       _worker.SelfPauseChanged += until => Dispatcher.BeginInvoke(() => {
@@ -678,7 +703,7 @@ namespace Navpaky.App {
           return;
         }
 
-        _tray.LanguageCode = layout.LanguageCode;
+        _tray.Layout = layout;
         RefreshTray();
         _quickPanelModel?.Refresh();
       });
@@ -695,6 +720,7 @@ namespace Navpaky.App {
       } catch (Win32Exception) {
         // Without hooks Navpaky cannot see typing; it stays in the tray so the user can quit.
         Trace.WriteLine("Navpaky could not install its keyboard hooks.");
+        _wordTransfer.IsAvailable = false;
         return;
       }
 
@@ -1191,13 +1217,12 @@ namespace Navpaky.App {
       // keeps the Language of the app the user typed in.
       if (inputEvent is LayoutChanged changed
           && ForegroundApps.AppOf(ForegroundApps.CurrentWindow()) is not null) {
-        string code = changed.Layout.LanguageCode;
         Dispatcher.BeginInvoke(() => {
           if (_removingData || _tray is null) {
             return;
           }
 
-          _tray.LanguageCode = code;
+          _tray.Layout = changed.Layout;
           RefreshTray();
         });
       }
@@ -1427,7 +1452,7 @@ namespace Navpaky.App {
               new CorrectionPage(settings)),
           new("PageHotkey", SymbolRegular.Keyboard24, new HotkeyPage(hotkey, _chords)),
           new("PageAppsAndWords", SymbolRegular.AppsList24,
-              new AppsAndWordsPage(apps, _words!)),
+              new AppsAndWordsPage(apps, _words!, _wordTransfer!)),
           new("PageDiagnostics", SymbolRegular.ShieldCheckmark24,
               new DiagnosticsPage(
                   settings,
@@ -1456,9 +1481,19 @@ namespace Navpaky.App {
           _hub,
           _tray,
           () => _worker?.Statistics ?? StatsDocument.Empty,
-          () => DateOnly.FromDateTime(DateTime.Now));
+          () => DateOnly.FromDateTime(DateTime.Now)) {
+        Layouts = LayoutChoice.Of(_worker?.InstalledLayouts ?? [], LayoutText.Of),
+      };
       var actions = new QuickPanelActions(
-          SwitchToNextLayout, OpenSettings, OpenWelcome, OpenStatistics, Shutdown, RefreshTray);
+          SwitchToNextLayout,
+          layout => _worker?.SwitchWindowLayout(_typedInWindow, layout),
+          () => _worker?.LeaveLastWordAlone(),
+          _words!.RemoveProtected,
+          OpenSettings,
+          OpenWelcome,
+          OpenStatistics,
+          Shutdown,
+          RefreshTray);
       var panel = new QuickPanel(model, actions);
       _quickPanelModel = model;
       panel.Closed += (_, _) => {

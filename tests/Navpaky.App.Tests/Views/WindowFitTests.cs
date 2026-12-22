@@ -12,6 +12,7 @@ using Navpaky.Core;
 using Navpaky.Core.Languages;
 using Navpaky.Core.Statistics;
 using Navpaky.Core.Tests;
+using Navpaky.Core.Words;
 using Navpaky.Setup.Tests;
 using Navpaky.Ui;
 using Navpaky.Win32.Hotkeys;
@@ -38,6 +39,14 @@ namespace Navpaky.App.Tests.Views {
         using var hotkey = new HotkeyViewModel(hub, _ => HotkeyConflict.None);
         using var apps = new ExcludedAppsViewModel(hub, key => key);
         var words = new WordsViewModel(_ => { }, () => TimeSpan.Zero);
+        ProtectedWord[] many = [.. Enumerable.Range(0, 1101).Select(
+            i => new ProtectedWord($"zorbit{i}", WordSource.User, DateTimeOffset.UnixEpoch))];
+        words.Show(new WordListsDocument(many, []));
+        var transfer = new WordTransferViewModel(
+            () => WordListsDocument.Empty, _ => { }, () => true, new ManualClock()) {
+          IsAvailable = false,
+        };
+        transfer.CheckAvailable();
         var signUp = new SignUpViewModel(_ => Task.FromResult(true));
         SettingsSection[] sections = [
             new(
@@ -46,7 +55,10 @@ namespace Navpaky.App.Tests.Views {
                 new GeneralPage(settings, _ => { }, dark: false)),
             new("PageCorrection", SymbolRegular.Book24, new CorrectionPage(settings)),
             new("PageHotkey", SymbolRegular.Keyboard24, new HotkeyPage(hotkey)),
-            new("PageAppsAndWords", SymbolRegular.AppsList24, new AppsAndWordsPage(apps, words)),
+            new(
+                "PageAppsAndWords",
+                SymbolRegular.AppsList24,
+                new AppsAndWordsPage(apps, words, transfer)),
             new(
                 "PageDiagnostics",
                 SymbolRegular.ShieldCheckmark24,
@@ -83,11 +95,15 @@ namespace Navpaky.App.Tests.Views {
     [InlineData("paused")]
     [InlineData("until restart")]
     [InlineData("self-paused")]
+    [InlineData("paused for a day")]
+    [InlineData("word left alone")]
+    [InlineData("list full")]
+    [InlineData("low screen")]
     public void QuickPanelShowsWholeTexts(string state) {
       AssertWhole(Clipped((hub, check) => {
         var clock = new ManualClock();
         var tray = new TrayViewModel(hub, clock, () => { }) {
-          LanguageCode = "UK",
+          Layout = new LayoutId(0x422),
           CurrentApp = new CurrentApp(new AppId(@"C:\Apps\Zorbit.exe"), "Zorbit"),
         };
         DayStats day = DayStats.Empty(_today);
@@ -96,9 +112,14 @@ namespace Navpaky.App.Tests.Views {
         }
 
         var model = new QuickPanelViewModel(
-            hub, tray, () => new StatsDocument([day]), () => _today);
+            hub, tray, () => new StatsDocument([day]), () => _today) {
+          Layouts = LayoutChoice.Of(
+              [new LayoutId(0x409), new LayoutId(0x20409), new LayoutId(0x422)],
+              layout => layout.Value == 0x409 ? "US" : "United States-International"),
+        };
         var panel = new QuickPanel(model, new QuickPanelActions(
-            () => { }, () => { }, () => { }, () => { }, () => { }, () => { }));
+            () => { }, _ => { }, () => { }, _ => { }, () => { }, () => { }, () => { }, () => { },
+            () => { }));
         hub.Changed += _ => model.Refresh();
         switch (state) {
           case "off":
@@ -112,6 +133,18 @@ namespace Navpaky.App.Tests.Views {
             break;
           case "self-paused":
             tray.SelfPausedUntil = clock.GetUtcNow() + TimeSpan.FromMinutes(5);
+            break;
+          case "paused for a day":
+            tray.Pause(PausePreset.OneDay);
+            break;
+          case "word left alone":
+            model.ShowLeftWord("zorbitplumvexquandrel");
+            break;
+          case "list full":
+            model.ShowLeftWord(null);
+            break;
+          case "low screen":
+            panel.ShowIn(new Rect(-20_000, 0, 1024, 560), new Point(-20_000, 560));
             break;
           default:
             break;

@@ -5,6 +5,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:l="clr-namespace:Navpaky.App.Localization"
+             xmlns:words="clr-namespace:Navpaky.Core.Words;assembly=Navpaky.Core"
              xmlns:views="clr-namespace:Navpaky.App.Views">
   <!-- As prototype v24 (fix-redesign-findings, design D9): the apps as rows, the words as chips;
        Add on a word row opens the field that adds a word. -->
@@ -35,6 +36,15 @@
     <ItemsPanelTemplate x:Key="Chips">
       <WrapPanel HorizontalAlignment="Right" />
     </ItemsPanelTemplate>
+    <Style x:Key="Note" TargetType="TextBlock" BasedOn="{StaticResource HintText}">
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="Margin" Value="0,6,0,0" />
+      <Style.Triggers>
+        <Trigger Property="Text" Value="">
+          <Setter Property="Visibility" Value="Collapsed" />
+        </Trigger>
+      </Style.Triggers>
+    </Style>
     <Style x:Key="WordRow" TargetType="Border">
       <Setter Property="BorderThickness" Value="0,0,0,1" />
       <Setter Property="BorderBrush" Value="{DynamicResource BrandLine}" />
@@ -97,6 +107,13 @@
     <Border Style="{StaticResource SettingsCard}">
       <StackPanel>
         <Border Style="{StaticResource WordRow}">
+          <ui:TextBox x:Name="Search"
+                      Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}"
+                      MaxLength="{x:Static words:WordListFile.MaxWordLength}"
+                      PlaceholderText="{u:Loc WordsSearch}"
+                      AutomationProperties.Name="{u:Loc WordsSearch}" />
+        </Border>
+        <Border Style="{StaticResource WordRow}">
           <StackPanel>
             <DockPanel>
               <ui:Button x:Name="OpenProtected"
@@ -140,11 +157,16 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
             </DockPanel>
+            <TextBlock x:Name="ProtectedNote"
+                       Text="{Binding ProtectedNote}"
+                       Style="{StaticResource Note}"
+                       HorizontalAlignment="Right" />
             <WrapPanel x:Name="ProtectedEditor"
                        HorizontalAlignment="Right"
                         Margin="0,8,0,0"
                         Visibility="Collapsed">
               <TextBox x:Name="NewProtected"
+                       MaxLength="{x:Static words:WordListFile.MaxWordLength}"
                        MinWidth="200"
                        Margin="0,0,0,4"
                        AutomationProperties.Name="{u:Loc NewWord}" />
@@ -155,7 +177,7 @@
             </WrapPanel>
           </StackPanel>
         </Border>
-        <Border Style="{StaticResource WordRow}" BorderThickness="0">
+        <Border Style="{StaticResource WordRow}">
           <StackPanel>
             <DockPanel>
               <ui:Button x:Name="OpenLearned"
@@ -205,11 +227,16 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
             </DockPanel>
+            <TextBlock x:Name="LearnedNote"
+                       Text="{Binding LearnedNote}"
+                       Style="{StaticResource Note}"
+                       HorizontalAlignment="Right" />
             <WrapPanel x:Name="LearnedEditor"
                        HorizontalAlignment="Right"
                         Margin="0,8,0,0"
                         Visibility="Collapsed">
               <TextBox x:Name="NewLearned"
+                       MaxLength="{x:Static words:WordListFile.MaxWordLength}"
                        MinWidth="200"
                        Margin="0,0,0,4"
                        AutomationProperties.Name="{u:Loc NewWord}" />
@@ -225,6 +252,28 @@
                          Appearance="Primary"
                          Margin="8,0,0,4" />
             </WrapPanel>
+          </StackPanel>
+        </Border>
+        <Border x:Name="Files" Style="{StaticResource WordRow}" BorderThickness="0">
+          <StackPanel>
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="16,0,0,0">
+                <ui:Button x:Name="Import" Content="{u:Loc WordsImport}" />
+                <ui:Button x:Name="Export" Content="{u:Loc WordsExport}" Margin="8,0,0,0" />
+              </StackPanel>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{u:Loc WordsFiles}" TextWrapping="Wrap" />
+                <TextBlock Text="{u:Loc WordsFilesHint}"
+                           Style="{StaticResource HintText}"
+                           TextWrapping="Wrap" />
+              </StackPanel>
+            </DockPanel>
+            <TextBlock x:Name="FilesStatus"
+                       Text="{Binding Status, NotifyOnTargetUpdated=True}"
+                       Style="{StaticResource Note}"
+                       Focusable="True"
+                       AutomationProperties.LiveSetting="Polite"
+                       TargetUpdated="OnStatusShown" />
           </StackPanel>
         </Border>
       </StackPanel>

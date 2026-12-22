@@ -857,4 +857,112 @@
   <data name="StoreRestartFailed" xml:space="preserve">
     <value>Το Navpaky δεν μπόρεσε να επανεκκινηθεί μόνο του. Ξεκινήστε το Navpaky από το μενού «Έναρξη».</value>
   </data>
+  <data name="WordsSearch" xml:space="preserve">
+    <value>Αναζήτηση λέξεων</value>
+  </data>
+  <data name="WordsNothingFound" xml:space="preserve">
+    <value>Καμία λέξη δεν ταιριάζει με την αναζήτηση.</value>
+  </data>
+  <data name="WordsMore_One" xml:space="preserve">
+    <value>Ακόμη {0:N0} λέξη. Χρησιμοποιήστε την αναζήτηση.</value>
+  </data>
+  <data name="WordsMore_Few" xml:space="preserve">
+    <value>Ακόμη {0:N0} λέξεις. Χρησιμοποιήστε την αναζήτηση.</value>
+  </data>
+  <data name="WordsMore_Many" xml:space="preserve">
+    <value>Ακόμη {0:N0} λέξεις. Χρησιμοποιήστε την αναζήτηση.</value>
+  </data>
+  <data name="WordsMore_Other" xml:space="preserve">
+    <value>Ακόμη {0:N0} λέξεις. Χρησιμοποιήστε την αναζήτηση.</value>
+  </data>
+  <data name="WordsImport" xml:space="preserve">
+    <value>Εισαγωγή…</value>
+  </data>
+  <data name="WordsExport" xml:space="preserve">
+    <value>Εξαγωγή…</value>
+  </data>
+  <data name="WordsFiles" xml:space="preserve">
+    <value>Και οι δύο λίστες λέξεων σε αρχείο</value>
+  </data>
+  <data name="WordsFilesHint" xml:space="preserve">
+    <value>Όποιος ανοίξει το αρχείο μπορεί να διαβάσει τις λέξεις. Η εισαγωγή μόνο προσθέτει λέξεις, δεν καταργεί καμία.</value>
+  </data>
+  <data name="WordsFileFilter" xml:space="preserve">
+    <value>Λίστες λέξεων</value>
+  </data>
+  <data name="WordsImportUnreadable" xml:space="preserve">
+    <value>Δεν ήταν δυνατό το άνοιγμα του αρχείου. Δεν έγινε καμία εισαγωγή.</value>
+  </data>
+  <data name="WordsImportRefused" xml:space="preserve">
+    <value>Αυτό το αρχείο δεν είναι πλήρης λίστα λέξεων του Navpaky ή είναι πολύ μεγάλο. Δεν έγινε καμία εισαγωγή.</value>
+  </data>
+  <data name="WordsAdded" xml:space="preserve">
+    <value>Προστέθηκαν: {0:N0}.</value>
+  </data>
+  <data name="WordsPresent" xml:space="preserve">
+    <value>Υπήρχαν ήδη: {0:N0}.</value>
+  </data>
+  <data name="WordsRejected" xml:space="preserve">
+    <value>Μη έγκυρες: {0:N0}.</value>
+  </data>
+  <data name="WordsNoRoom" xml:space="preserve">
+    <value>Δεν υπήρχε χώρος για: {0:N0}.</value>
+  </data>
+  <data name="WordsNotSaved" xml:space="preserve">
+    <value>Το Navpaky δεν μπόρεσε να αποθηκεύσει τις λίστες, οπότε οι λέξεις που εισαγάγατε ισχύουν μόνο μέχρι να κλείσει.</value>
+  </data>
+  <data name="WordsUnavailable" xml:space="preserve">
+    <value>Το Navpaky δεν μπόρεσε να προετοιμάσει τις λίστες λέξεών σας κατά την εκκίνηση. Επανεκκινήστε το Navpaky και δοκιμάστε ξανά.</value>
+  </data>
+  <data name="QuickCaptionLayout" xml:space="preserve">
+    <value>ΔΙΑΤΑΞΗ</value>
+  </data>
+  <data name="QuickLayouts" xml:space="preserve">
+    <value>Διάταξη</value>
+  </data>
+  <data name="QuickCaptionLastWord" xml:space="preserve">
+    <value>ΤΕΛΕΥΤΑΙΑ ΛΕΞΗ</value>
+  </data>
+  <data name="QuickLeaveWord" xml:space="preserve">
+    <value>Να μη διορθώνεται ποτέ η τελευταία λέξη</value>
+  </data>
+  <data name="QuickNoLastWord" xml:space="preserve">
+    <value>Δεν υπάρχει πρόσφατη λέξη.</value>
+  </data>
+  <data name="QuickWordLeft" xml:space="preserve">
+    <value>Το Navpaky δεν θα διορθώσει ποτέ το «{0}».</value>
+  </data>
+  <data name="QuickTakeBack" xml:space="preserve">
+    <value>Αναίρεση</value>
+  </data>
+  <data name="QuickWordNoRoom" xml:space="preserve">
+    <value>Η λίστα προστατευμένων λέξεων είναι γεμάτη. Καταργήστε μερικές στις ρυθμίσεις.</value>
+  </data>
+  <data name="QuickPauseDay" xml:space="preserve">
+    <value>24 ώρες</value>
+  </data>
+  <data name="MenuPauseDay" xml:space="preserve">
+    <value>Για 1 ημέρα</value>
+  </data>
+  <data name="TrayPausedUntil" xml:space="preserve">
+    <value>Το Navpaky είναι σε παύση έως {0}</value>
+  </data>
+  <data name="QuickCorrectedWeek" xml:space="preserve">
+    <value>διορθώσεις σε 7 ημέρες</value>
+  </data>
+  <data name="QuickTimeSaved" xml:space="preserve">
+    <value>εξοικονόμηση (εκτίμηση)</value>
+  </data>
+  <data name="QuickTimeSavedHint" xml:space="preserve">
+    <value>Εκτίμηση: 5 δευτερόλεπτα για κάθε διόρθωση των τελευταίων 7 ημερών που δεν αναιρέσατε.</value>
+  </data>
+  <data name="DurationSeconds" xml:space="preserve">
+    <value>≈ {0} δευτ.</value>
+  </data>
+  <data name="DurationMinutes" xml:space="preserve">
+    <value>≈ {0} λεπ.</value>
+  </data>
+  <data name="DurationHours" xml:space="preserve">
+    <value>≈ {0} ώρ. {1} λεπ.</value>
+  </data>
 </root>

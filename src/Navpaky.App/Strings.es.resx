@@ -857,4 +857,112 @@
   <data name="StoreRestartFailed" xml:space="preserve">
     <value>Navpaky no pudo reiniciarse por sí solo. Inicia Navpaky desde el menú Inicio.</value>
   </data>
+  <data name="WordsSearch" xml:space="preserve">
+    <value>Buscar palabras</value>
+  </data>
+  <data name="WordsNothingFound" xml:space="preserve">
+    <value>Ninguna palabra coincide con la búsqueda.</value>
+  </data>
+  <data name="WordsMore_One" xml:space="preserve">
+    <value>{0:N0} palabra más. Usa la búsqueda.</value>
+  </data>
+  <data name="WordsMore_Few" xml:space="preserve">
+    <value>{0:N0} palabras más. Usa la búsqueda.</value>
+  </data>
+  <data name="WordsMore_Many" xml:space="preserve">
+    <value>{0:N0} de palabras más. Usa la búsqueda.</value>
+  </data>
+  <data name="WordsMore_Other" xml:space="preserve">
+    <value>{0:N0} palabras más. Usa la búsqueda.</value>
+  </data>
+  <data name="WordsImport" xml:space="preserve">
+    <value>Importar…</value>
+  </data>
+  <data name="WordsExport" xml:space="preserve">
+    <value>Exportar…</value>
+  </data>
+  <data name="WordsFiles" xml:space="preserve">
+    <value>Las dos listas de palabras en un archivo</value>
+  </data>
+  <data name="WordsFilesHint" xml:space="preserve">
+    <value>Quien abra el archivo puede leer las palabras. La importación solo añade palabras, nunca quita ninguna.</value>
+  </data>
+  <data name="WordsFileFilter" xml:space="preserve">
+    <value>Listas de palabras</value>
+  </data>
+  <data name="WordsImportUnreadable" xml:space="preserve">
+    <value>No se pudo abrir el archivo. No se importó nada.</value>
+  </data>
+  <data name="WordsImportRefused" xml:space="preserve">
+    <value>Este archivo no es una lista de palabras completa de Navpaky o es demasiado grande. No se importó nada.</value>
+  </data>
+  <data name="WordsAdded" xml:space="preserve">
+    <value>Añadidas: {0:N0}.</value>
+  </data>
+  <data name="WordsPresent" xml:space="preserve">
+    <value>Ya estaban: {0:N0}.</value>
+  </data>
+  <data name="WordsRejected" xml:space="preserve">
+    <value>No válidas: {0:N0}.</value>
+  </data>
+  <data name="WordsNoRoom" xml:space="preserve">
+    <value>Sin espacio para: {0:N0}.</value>
+  </data>
+  <data name="WordsNotSaved" xml:space="preserve">
+    <value>Navpaky no pudo guardar las listas, así que las palabras importadas solo durarán hasta que se cierre.</value>
+  </data>
+  <data name="WordsUnavailable" xml:space="preserve">
+    <value>Navpaky no pudo preparar tus listas de palabras al iniciarse. Reinicia Navpaky y vuelve a intentarlo.</value>
+  </data>
+  <data name="QuickCaptionLayout" xml:space="preserve">
+    <value>DISTRIBUCIÓN</value>
+  </data>
+  <data name="QuickLayouts" xml:space="preserve">
+    <value>Distribución</value>
+  </data>
+  <data name="QuickCaptionLastWord" xml:space="preserve">
+    <value>ÚLTIMA PALABRA</value>
+  </data>
+  <data name="QuickLeaveWord" xml:space="preserve">
+    <value>No corregir nunca la última palabra escrita</value>
+  </data>
+  <data name="QuickNoLastWord" xml:space="preserve">
+    <value>No hay ninguna palabra reciente.</value>
+  </data>
+  <data name="QuickWordLeft" xml:space="preserve">
+    <value>Navpaky nunca corregirá «{0}».</value>
+  </data>
+  <data name="QuickTakeBack" xml:space="preserve">
+    <value>Deshacer</value>
+  </data>
+  <data name="QuickWordNoRoom" xml:space="preserve">
+    <value>La lista de palabras protegidas está llena. Quita algunas en la configuración.</value>
+  </data>
+  <data name="QuickPauseDay" xml:space="preserve">
+    <value>24 h</value>
+  </data>
+  <data name="MenuPauseDay" xml:space="preserve">
+    <value>Durante 1 día</value>
+  </data>
+  <data name="TrayPausedUntil" xml:space="preserve">
+    <value>Navpaky está en pausa hasta el {0}</value>
+  </data>
+  <data name="QuickCorrectedWeek" xml:space="preserve">
+    <value>corregidas en 7 días</value>
+  </data>
+  <data name="QuickTimeSaved" xml:space="preserve">
+    <value>ahorrados (estimación)</value>
+  </data>
+  <data name="QuickTimeSavedHint" xml:space="preserve">
+    <value>Una estimación: 5 segundos por cada corrección de los últimos 7 días que no deshiciste.</value>
+  </data>
+  <data name="DurationSeconds" xml:space="preserve">
+    <value>≈ {0} s</value>
+  </data>
+  <data name="DurationMinutes" xml:space="preserve">
+    <value>≈ {0} min</value>
+  </data>
+  <data name="DurationHours" xml:space="preserve">
+    <value>≈ {0} h {1} min</value>
+  </data>
 </root>

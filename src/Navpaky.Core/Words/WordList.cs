@@ -33,6 +33,11 @@ namespace Navpaky.Core.Words {
       return true;
     }
 
+    // Unlike Add, never touches or drops an entry: an import must not cost the user a word.
+    public bool AddIfRoom(TKey key, WordSource source, DateTimeOffset now) {
+      return _entries.Count < WordLists.Capacity && _entries.TryAdd(key, new Entry(source, now));
+    }
+
     public bool Remove(TKey key) {
       return _entries.Remove(key);
     }

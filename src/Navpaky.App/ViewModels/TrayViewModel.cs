@@ -1,11 +1,15 @@
 using System.Globalization;
 using Navpaky.App.Updates;
 using Navpaky.Core;
+using Navpaky.Core.Languages;
 
 namespace Navpaky.App.ViewModels {
   // What the tray icon and its menu show, and what their items do; the view reads it each time
   // the menu opens and when the state changes.
   internal sealed class TrayViewModel {
+    // A longer Pause says when it ends: nobody counts back from 1,440 minutes.
+    private static readonly TimeSpan _longestInMinutes = TimeSpan.FromHours(3);
+
     private readonly SettingsHub _hub;
     private readonly TimeProvider _clock;
     private readonly Action _resumeSelfPause;
@@ -21,7 +25,13 @@ namespace Navpaky.App.ViewModels {
 
     public CurrentApp? CurrentApp { get; set; }
 
-    public string? LanguageCode { get; set; }
+    // The Layout of the app the user types in.
+    public LayoutId? Layout { get; set; }
+
+    public string? LanguageCode => Layout?.LanguageCode;
+
+    // Set by the view from the worker's report: whether there is a last Word to leave alone.
+    public bool OffersLastWord { get; set; }
 
     // The Pause preset the user chose in the quick panel, kept while the panel is closed.
     public PausePreset? ChosenPause { get; set; }
@@ -95,6 +105,7 @@ namespace Navpaky.App.ViewModels {
         PausePreset.ThirtyMinutes => _clock.GetUtcNow().AddMinutes(30),
         PausePreset.OneHour => _clock.GetUtcNow().AddHours(1),
         PausePreset.ThreeHours => _clock.GetUtcNow().AddHours(3),
+        PausePreset.OneDay => _clock.GetUtcNow().AddDays(1),
         _ => Settings.UntilRestart,
       };
       _hub.Update(settings => settings with { PausedUntil = until });
@@ -131,7 +142,14 @@ namespace Navpaky.App.ViewModels {
         return Strings.TrayPausedUntilRestart;
       }
 
-      int minutes = (int)Math.Ceiling((until - _clock.GetUtcNow()).TotalMinutes);
+      TimeSpan left = until - _clock.GetUtcNow();
+      if (left > _longestInMinutes) {
+        DateTimeOffset local = TimeZoneInfo.ConvertTime(until, _clock.LocalTimeZone);
+        return UiText.Format(
+            Strings.TrayPausedUntil, local.ToString("g", CultureInfo.CurrentCulture));
+      }
+
+      int minutes = (int)Math.Ceiling(left.TotalMinutes);
       CultureInfo culture = Strings.Culture ?? CultureInfo.CurrentUICulture;
       return UiText.Plural(culture, "TrayPausedMinutes", Math.Max(1, minutes));
     }

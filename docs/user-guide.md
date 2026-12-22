@@ -45,9 +45,20 @@ The language of Navpaky's own windows is a separate choice: Settings → General
 
 Navpaky lives in the notification area as a small key showing the language you type in now, such as "EN" or "RU". Windows 11 may hide it under the arrow; to keep it in sight, turn it on under Settings → Personalization → Taskbar → Other system tray icons.
 
-- The key looks different when Navpaky is not correcting: an amber edge while paused, a faded label while Auto Correction is off, and a red edge with a dot when Navpaky paused itself after losing the keyboard. Point at the icon to read the state, including how many minutes of a pause remain.
-- Click the icon with either button for the menu: turn Auto Correction on or off, pause it for 15 minutes, 30 minutes, 1 hour, 3 hours or until Navpaky restarts (or resume), turn Navpaky off or back on in the app you were just typing in, open Settings, Statistics or About, and quit.
+- The key looks different when Navpaky is not correcting: an amber edge while paused, a faded label while Auto Correction is off, and a red edge with a dot when Navpaky paused itself after losing the keyboard. Point at the icon to read the state, including how many minutes of a pause remain or, for a pause with more than 3 hours left, the date and time it ends.
+- Click the icon with the left button for the quick panel, described below. Click it with the right button for the menu: turn Auto Correction on or off, pause it for 15 minutes, 30 minutes, 1 hour, 3 hours, 1 day or until Navpaky restarts (or resume), turn Navpaky off or back on in the app you were just typing in, open Settings, Statistics or About, and quit.
 - After Navpaky switches the layout, a small key with the new language appears for a moment next to the text cursor, or next to the mouse pointer in apps that draw their own cursor. You can turn it off in Settings → General, and turn on a short sound after each correction there too.
+
+## The quick panel
+
+A left click on the tray icon opens the quick panel; Esc or a click elsewhere closes it. Besides the switches you also find in Settings, it offers:
+
+- **Layout**: with two or more layouts installed, a button for each. Click one, and the app you were typing in switches straight to it. The large key at the top still goes to the next layout.
+- **Last word**: "Never correct the last word I typed" makes that word a Protected Word (see below). Navpaky then names the word, and "Take back" undoes it. The button is off when there is no recent word: nothing typed in the last 2 minutes, a password field in between, or a word that is protected already. The word is not shown before you ask.
+- **Pause**: 15 or 30 minutes, 1, 3 or 24 hours, or until Navpaky restarts. A 24-hour pause ends at the time shown at the top of the panel, also when you restart Navpaky or the PC meanwhile. "Resume" ends any pause early.
+- **Statistics**: today's corrections, then those of the last 7 days and the time they saved. The time is an estimate, not a measurement: 5 seconds for each correction you did not undo. A click opens the Statistics window.
+
+On a low screen the panel scrolls.
 
 ## Settings
 
@@ -93,4 +104,8 @@ When you correct a word with the Hotkey and the result is not a word Navpaky kno
 
 ### Managing the lists
 
-Settings → Apps and words shows both lists, where you can add and remove words; a change takes effect for the next word you type. Each list holds up to 10,000 words. When a list is full, Navpaky drops the word it learned on its own that was used least recently; words you added yourself are never dropped, and adding one more to a list full of your own words is refused.
+Settings → Apps and words shows both lists, where you can add and remove words; a change takes effect for the next word you type. Each list shows its first 100 words in alphabetical order; type a part of a word into the search box to find any other. Each list holds up to 10,000 words. When a list is full, Navpaky drops the word it learned on its own that was used least recently; words you added yourself are never dropped, and adding one more to a list full of your own words is refused.
+
+**Export…** saves both lists to a file you choose. The file is plain text: anyone who opens it can read your words, so keep it where you would keep other private files. Navpaky never writes such a file on its own and never sends it.
+
+**Import…** adds the words of such a file to your lists, for example on another PC. It removes and replaces nothing. Navpaky reads only a complete word-list file of its own, up to 16 MB and 20,000 words, and skips entries that are not a single word. Afterwards it says how many words were added, were already there, were not valid or found no room; an import never pushes out a word you have. When the file is damaged, cut off or something else, nothing is imported.

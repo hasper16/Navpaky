@@ -131,6 +131,21 @@ namespace Navpaky.Core.Tests {
       return this;
     }
 
+    public Typist LoseFocus() {
+      Send(new FocusLost(Next()));
+      return this;
+    }
+
+    public Typist LeaveLastWordAlone() {
+      Send(new LeaveLastWordAlone(Next()));
+      return this;
+    }
+
+    public Typist PassTime() {
+      Send(new TimePassed(Next()));
+      return this;
+    }
+
     public Typist SwitchLayout(KeyMap layout, bool byUser) {
       Send(new LayoutChanged(Next(), layout.Layout, byUser));
       return this;

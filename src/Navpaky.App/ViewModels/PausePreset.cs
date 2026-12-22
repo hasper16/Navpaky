@@ -5,6 +5,7 @@ namespace Navpaky.App.ViewModels {
     ThirtyMinutes,
     OneHour,
     ThreeHours,
+    OneDay,
     UntilRestart,
   }
 }

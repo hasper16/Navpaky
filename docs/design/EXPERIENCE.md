@@ -21,10 +21,13 @@ their window; nothing is cut off.
   "Привіт"/"Hello" per UI language with a Language pill, then fades (about 3 s, no focus).
 
 - **Tray icon**: state and current Language.
-- **Quick panel** (left click): current Layout (click switches it), Auto Correction on/off,
+- **Quick panel** (left click): current Layout (click switches to the next one), a chip per
+  installed Layout (two or more) that switches straight to it, Auto Correction on/off,
   on/off in the app the user typed in before (Excluded App),
-  Sensitivity, Pause (15 min, 30 min, 1 h, 3 h, until Navpaky restarts), today's statistics
-  strip (opens Statistics), switch sound on/off, cursor indicator on/off, Settings…,
+  never correcting the last Word again (named only after the click, with Take back),
+  Sensitivity, Pause (15 min, 30 min, 1 h, 3 h, 24 h, until Navpaky restarts) with Resume while
+  paused, statistics strip (today; last 7 days with the estimated time saved; opens
+  Statistics), switch sound on/off, cursor indicator on/off, Settings…,
   First steps, Quit, and a hint naming the Hotkey.
 - **Tray menu** (right click): unchanged items; the welcome item is named "First steps"
   ("Перші кроки").
@@ -44,13 +47,16 @@ Plain, short, second person. Buttons say what happens. No slogans.
 - Quick panel closes on Esc, on click outside and when it loses focus; it never steals focus
   from the app the user types in until clicked.
 - Segmented chips select one value; the Pause chip that is active shows the pause; clicking it
-  again resumes.
+  again resumes, and so does Resume, which every pause shows.
+- The quick panel stays inside the work area: it moves up as it grows and scrolls when the screen
+  is too low.
+- A list of words shows at most 100 chips and says how many more there are; search finds them.
 - Sound list: each entry previews on demand. Default sound: "Navpaky", which rises in pitch
   when the new Language is not English and falls when it is English.
 
 ## State Patterns
 
-Working, paused (with time left), off, stopped after keyboard failures: same four states in the
+Working, paused (with the minutes left, or the end when it is over 3 hours away), off, stopped after keyboard failures: same four states in the
 tray icon, the quick-panel status line and the tooltip.
 
 ## Interaction Primitives
