@@ -38,5 +38,5 @@ Failing test first in every group. Tests use invented words.
 
 ## 7. Verification
 
-- [ ] 7.1 Run `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build`. Verify: both pass at the head commit
-- [ ] 7.2 Security review of the diff in guidance mode and `/ponytail-review branch`. Verify: findings fixed or explained in the pull request
+- [x] 7.1 Run `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build`. Verify: both pass at the head commit
+- [x] 7.2 Security review of the diff in guidance mode and `/ponytail-review branch`. Verify: findings fixed or explained in the pull request
