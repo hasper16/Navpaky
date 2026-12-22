@@ -65,7 +65,7 @@ A Correction Navpaky makes on its own when a Trigger Key ends a wrong-layout Wor
 _Avoid_: auto-switch
 
 **Manual Correction**:
-A Correction the user asks for with the Hotkey, applied to the last Word.
+A Correction the user asks for with the Hotkey, applied to the last Word or, when the Hotkey is pressed again and the user chose so, to an Earlier Word.
 _Avoid_: manual switch, forced switch
 
 **Hotkey**:
@@ -92,6 +92,10 @@ The time after a Correction during which Ctrl+Z is treated as an Undo (5 seconds
 **Last Word**:
 The Word that ended most recently, as it was typed. Navpaky remembers it for up to 2 minutes so the user can make it a Protected Word.
 _Avoid_: current Word (still being typed), previous word
+
+**Earlier Word**:
+A Word on the current line whose text on screen Navpaky still knows, so that a repeated Hotkey can correct it. Kept in memory only, at most 10 Words and 10 seconds, and only when the user chose "Fix the previous word".
+_Avoid_: previous Word (except in user-facing texts), history
 
 **Protected Word**:
 A word Navpaky never auto-corrects, added by the user or learned after repeated Undos of the same Correction.

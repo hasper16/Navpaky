@@ -815,3 +815,35 @@ Written against the `change/improve-quick-panel-and-word-lists` branch. Unit tes
 - [ ] **Export and import.** Export the lists, look at the file in Notepad, remove a word in Settings and import the file. Import a photo renamed to `.json`. Do both in the Store copy too.
   Expected: the counts match, the removed word is back, nothing else changed; the photo is refused with nothing imported.
   Observed:
+
+## fix-earlier-words-by-hotkey
+
+Written against the `change/fix-earlier-words-by-hotkey` branch. Unit tests cover the engine against a simulated text, the check before a replacement, the setting and its texts in every language. These checks need a real desktop. Turn Auto Correction off, choose Settings → Hotkey → "Fix the previous word", and use only invented Words. None of these was run by hand yet.
+
+- [ ] **Several Words.** With English (US) current, type "ghbdtn yt vbh" and press the Hotkey three times, then once more. Do it in Notepad, WordPad or Word, a multi-line field in Edge or Chrome and Windows Terminal, once with a Space at the end and once with two spaces between two Words.
+  Expected: one Word further back with each press, the rest of the text and its spaces unchanged, the caret at the end, the Layout Russian after the first press and after every other; the fourth press does nothing. In Word the font and size stay.
+  Observed:
+- [ ] **App that doesn't show its text.** Repeat in an app where Navpaky can't read the text, such as VS Code without its screen-reader mode.
+  Expected: the first press corrects the last Word, the next ones change nothing, not even the Layout.
+  Observed:
+- [ ] **Text changed by the app.** In Word, type an invented wrong-layout Word, then a word Word corrects by itself (such as "teh"), then another wrong-layout Word, and press the Hotkey twice.
+  Expected: the last Word is corrected; the second press changes nothing.
+  Observed:
+- [ ] **Ctrl+Z.** After two presses in Notepad press Ctrl+Z, then the Hotkey. Then type "ghbdtn", Space with Auto Correction on, and press the Hotkey.
+  Expected: Ctrl+Z puts back only the second Word and keeps the Layout; the next press goes on with the Word before it; the Auto Correction is undone.
+  Observed:
+- [ ] **Typing and clicking during a long step.** Type ten short Words, press the Hotkey until the first is reached, and type "f" during the last steps. Repeat and click elsewhere in the text instead.
+  Expected: "f" comes after the whole text. After the click nothing is typed at the new caret; note whether Words after the corrected one are missing (known limit, design "Risks") and whether the app's undo brings them back.
+  Observed:
+- [ ] **What ends it.** Between two presses click, press an arrow, wait 11 s, or switch the Layout with Windows' shortcut.
+  Expected: the next press does not touch the earlier Words.
+  Observed:
+- [ ] **Every Hotkey.** Repeat the first check with Win+Space, Ctrl+Space and a custom combination, holding the modifier between the presses.
+  Expected: the same result; Start doesn't open, and no modifier stays pressed.
+  Observed:
+- [ ] **Screen reader and keyboard.** With Narrator, reach the two options in Settings → Hotkey with Tab and the arrow keys and choose each.
+  Expected: Narrator reads the option, its state and "When I press the Hotkey again".
+  Observed:
+- [ ] **Older version.** With "Fix the previous word" chosen, quit Navpaky 1.1.0 and start a portable v1.0.0 on the same account.
+  Expected: v1.0.0 keeps every setting it has, and a second press undoes.
+  Observed:
