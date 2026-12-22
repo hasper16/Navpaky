@@ -37,7 +37,7 @@ With no last Word the button stays in place, disabled, with "There is no recent 
 
 ### D3. Direct choice of a Layout
 
-`InputWorker.SwitchWindowLayout(window, layout)` posts `WM_INPUTLANGCHANGEREQUEST` to the window the user typed in, as the existing "next Layout" does, after checking on the worker that the Layout is still installed. It then raises the existing `WindowLayoutShown` with the window's real Layout, so a refused request shows the truth.
+`InputWorker.SwitchWindowLayout(window, layout)` posts `WM_INPUTLANGCHANGEREQUEST` to the window the user typed in, as the existing "next Layout" does, after checking on the worker that the Layout is still installed. It then raises the existing `WindowLayoutShown`: with the chosen Layout once Windows has queued the request, otherwise with the window's real one. An app can still ignore a queued request; as with "next Layout", the panel then shows the chosen Layout until the user returns to the app, when its Layout is read again.
 
 The chips use the Language's own name (`CultureInfo.NativeName` of the neutral culture). When two installed Layouts share a Language, both add the culture's region and the registry's `Layout Text`, such as "English (United States) – United States-Dvorak". `Layout Text` is documented, always present for Windows' own Layouts, and read when the panel opens. It isn't localised; `Layout Display Name` is, but needs `SHLoadIndirectString`, for a case few users have. The section is hidden with fewer than two Layouts.
 
@@ -99,5 +99,5 @@ The content sits in a `ScrollViewer`; `MaxHeight` is the work area of the monito
 - [The last Word isn't the one the user means] → the panel names it and offers to take it back.
 - [An exported file is plain text] → said next to the button and in the user guide.
 - [The estimate is taken as a measurement] → "estimate", "≈" and the tooltip.
-- [`WM_INPUTLANGCHANGEREQUEST` is ignored by some apps] → the real Layout is read back.
+- [`WM_INPUTLANGCHANGEREQUEST` is ignored by some apps] → the real Layout is read when the user returns to the app; until then the panel shows the chosen one.
 - [1.0.0 shows a one-day pause as up to 1440 minutes] → correct, only less readable.
