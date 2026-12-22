@@ -156,6 +156,35 @@ namespace Navpaky.Core.Words {
     }
 
     /// <summary>
+    /// Adds the words of a file that are new, while their list has room; no entry already on a
+    /// list changes or goes.
+    /// </summary>
+    /// <param name="lists">The words to add.</param>
+    /// <param name="now">The current time, which becomes the time they were last used.</param>
+    /// <returns>What happened to the words.</returns>
+    public ImportResult Import(WordListsDocument lists, DateTimeOffset now) {
+      var result = default(ImportResult);
+      foreach (ProtectedWord word in lists.Protected) {
+        string key = Key(word.Text);
+        result = Count(
+            result, _protected.Contains(key), _protected.AddIfRoom(key, word.Source, now));
+      }
+
+      foreach (LearnedWord word in lists.Learned) {
+        (Language Language, string Text) key = (word.Language, Key(word.Text));
+        bool present = _learned.Contains(key);
+        bool added = _learned.AddIfRoom(key, word.Source, now);
+        if (added) {
+          SetOf(key.Language).Add(key.Text);
+        }
+
+        result = Count(result, present, added);
+      }
+
+      return result;
+    }
+
+    /// <summary>
     /// Returns a snapshot of both lists, safe to hand to another thread.
     /// </summary>
     /// <returns>The snapshot.</returns>
@@ -166,6 +195,14 @@ namespace Navpaky.Core.Words {
           .Select(entry => new LearnedWord(
               entry.Key.Text, entry.Key.Language, entry.Source, entry.LastUsed))];
       return new WordListsDocument(words, learned);
+    }
+
+    private static ImportResult Count(ImportResult result, bool present, bool added) {
+      return result with {
+        Added = result.Added + (added ? 1 : 0),
+        Present = result.Present + (present ? 1 : 0),
+        NoRoom = result.NoRoom + (added || present ? 0 : 1),
+      };
     }
 
     private HashSet<string> SetOf(Language language) {

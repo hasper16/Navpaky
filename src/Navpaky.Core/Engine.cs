@@ -195,6 +195,8 @@ namespace Navpaky.Core {
           return OnReplacementFinished(finished);
         case WordListEdited edit:
           return OnWordListEdited(edit);
+        case WordListsImported imported:
+          return OnWordListsImported(imported);
         case MouseClick:
           _word.Clear();
           Interrupt();
@@ -636,6 +638,11 @@ namespace Navpaky.Core {
       }
 
       return edit.Remove ? [] : [new WordListFull()];
+    }
+
+    private IReadOnlyList<EngineAction> OnWordListsImported(WordListsImported imported) {
+      ImportResult result = Words.Import(imported.Lists, _time.GetUtcNow());
+      return [.. Changed(result.Added > 0), new WordListsMerged(result)];
     }
 
     // True when the list changed; false when the word to remove was absent or the list refused

@@ -4,9 +4,9 @@ Every task starts with its failing test. Commit per group.
 
 ## 1. Word lists in the core
 
-- [ ] 1.1 `WordListFile.Read`: size and count limits, whole-file refusals, per-entry checks (D7). Verify: tests for a truncated file, wrong version, missing list, 16 MiB + 1, 20,001 entries, BOM, lone surrogate, line break, direction mark, unknown language and source, numbers as enums.
-- [ ] 1.2 `WordListFile.Write` in the `words.json` format without use times (D9). Verify: tests that 1.0.0's parser (`WordListsJson.Parse`) reads it and that two full lists of 100-character words round-trip.
-- [ ] 1.3 `WordLists.Import`, `WordListsImported`, `WordListsMerged` (D8). Verify: tests for added / present / no room, a full list keeping every entry with its source and time, one `WordListsChanged`, no text in text forms.
+- [x] 1.1 `WordListFile.Read`: size and count limits, whole-file refusals, per-entry checks (D7). Verify: tests for a truncated file, wrong version, missing list, 16 MiB + 1, 20,001 entries, BOM, lone surrogate, line break, direction mark, unknown language and source, numbers as enums.
+- [x] 1.2 `WordListFile.Write` in the `words.json` format without use times (D9). Verify: tests that 1.0.0's parser (`WordListsJson.Parse`) reads it and that two full lists of 100-character words round-trip.
+- [x] 1.3 `WordLists.Import`, `WordListsImported`, `WordListsMerged` (D8). Verify: tests for added / present / no room, a full list keeping every entry with its source and time, one `WordListsChanged`, no text in text forms.
 
 ## 2. Word lists in Settings
 
