@@ -34,10 +34,12 @@ namespace Navpaky.App.ViewModels {
     public string LanguageName {
       get {
         try {
-          string name = CultureInfo.GetCultureInfo(LanguageCode ?? string.Empty).NativeName;
+          // Its own capital, not the interface's: Turkish would make "italiano" "İtaliano".
+          CultureInfo culture = CultureInfo.GetCultureInfo(LanguageCode ?? string.Empty);
+          string name = culture.NativeName;
           return name.Length == 0
               ? LanguageCode ?? string.Empty
-              : char.ToUpper(name[0], CultureInfo.CurrentCulture) + name[1..];
+              : culture.TextInfo.ToUpper(name[0]) + name[1..];
         } catch (CultureNotFoundException) {
           return LanguageCode ?? string.Empty;
         }
@@ -50,7 +52,7 @@ namespace Navpaky.App.ViewModels {
         UiText.Format(Strings.QuickHotkeyHint, HotkeyViewModel.Describe(_hub.Current.Hotkey));
 
     public string KeptText => KeptPercent is { } kept
-        ? kept.ToString("0", CultureInfo.CurrentCulture) + " %"
+        ? (kept / 100.0).ToString("P0", CultureInfo.CurrentCulture)
         : "—";
 
     public bool AutoCorrection {

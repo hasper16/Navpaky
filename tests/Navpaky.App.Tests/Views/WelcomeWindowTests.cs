@@ -103,6 +103,22 @@ namespace Navpaky.App.Tests.Views {
     }
 
     [Fact]
+    public void PickingALanguageInTheListChoosesIt() {
+      UiLanguage chosen = UiLanguage.System;
+      Sta.Run(() => {
+        Sta.EnsureApplication();
+        Open(
+            (window, hub) => {
+              window.Languages.SelectedValue = UiLanguage.Italian;
+              chosen = hub.Current.UiLanguage;
+            },
+            new Settings(InstallQuestionsAnswered: false));
+      });
+
+      Assert.Equal(UiLanguage.Italian, chosen);
+    }
+
+    [Fact]
     public void PortableWelcomeOffersLanguageButOmitsAutostartAndShortcut() {
       bool languageShown = false;
       List<string> switches = [];

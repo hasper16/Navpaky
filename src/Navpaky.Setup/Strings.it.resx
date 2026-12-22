@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="SetupTitle" xml:space="preserve">
+    <value>Installazione di Navpaky</value>
+  </data>
+  <data name="SetupHeading" xml:space="preserve">
+    <value>Installa Navpaky</value>
+  </data>
+  <data name="SetupTagline" xml:space="preserve">
+    <value>Corregge le parole digitate con il layout sbagliato.</value>
+  </data>
+  <data name="SetupStep" xml:space="preserve">
+    <value>Passaggio {0} di {1}</value>
+  </data>
+  <data name="SetupBack" xml:space="preserve">
+    <value>Indietro</value>
+  </data>
+  <data name="SetupNext" xml:space="preserve">
+    <value>Avanti</value>
+  </data>
+  <data name="SetupInstall" xml:space="preserve">
+    <value>Installa</value>
+  </data>
+  <data name="SetupFinish" xml:space="preserve">
+    <value>Fine</value>
+  </data>
+  <data name="SetupRetry" xml:space="preserve">
+    <value>Riprova</value>
+  </data>
+  <data name="SetupClose" xml:space="preserve">
+    <value>Chiudi</value>
+  </data>
+  <data name="LanguageTitle" xml:space="preserve">
+    <value>Ti diamo il benvenuto in Navpaky</value>
+  </data>
+  <data name="LanguageHint" xml:space="preserve">
+    <value>Scegli la lingua dell’installazione e dell’app.</value>
+  </data>
+  <data name="UiLanguageSystem" xml:space="preserve">
+    <value>Come Windows</value>
+  </data>
+  <data name="LicenceTitle" xml:space="preserve">
+    <value>Licenza</value>
+  </data>
+  <data name="LicenceHint" xml:space="preserve">
+    <value>Leggila e accettala per continuare.</value>
+  </data>
+  <data name="LicenceAccept" xml:space="preserve">
+    <value>Accetto la licenza</value>
+  </data>
+  <data name="WelcomeBackTitle" xml:space="preserve">
+    <value>Che bello rivederti</value>
+  </data>
+  <data name="WelcomeBackHint" xml:space="preserve">
+    <value>Navpaky ha trovato le impostazioni di un’installazione precedente.</value>
+  </data>
+  <data name="KeepPrevious" xml:space="preserve">
+    <value>Usa le impostazioni precedenti</value>
+  </data>
+  <data name="KeepHint" xml:space="preserve">
+    <value>Tutto resta come lo hai lasciato:</value>
+  </data>
+  <data name="KeptHotkey" xml:space="preserve">
+    <value>Tasto di scelta rapida: {0}</value>
+  </data>
+  <data name="KeptWords" xml:space="preserve">
+    <value>Parole imparate: {0}</value>
+  </data>
+  <data name="KeptApps" xml:space="preserve">
+    <value>App con regole proprie: {0}</value>
+  </data>
+  <data name="KeptStatistics" xml:space="preserve">
+    <value>Statistiche</value>
+  </data>
+  <data name="KeptNoDetails" xml:space="preserve">
+    <value>Impossibile leggere il file delle impostazioni. Viene conservato così com’è.</value>
+  </data>
+  <data name="HotkeyDoubleShift" xml:space="preserve">
+    <value>Maiusc due volte</value>
+  </data>
+  <data name="HotkeyDoubleCtrl" xml:space="preserve">
+    <value>Ctrl due volte</value>
+  </data>
+  <data name="HotkeyDoubleAlt" xml:space="preserve">
+    <value>Alt due volte</value>
+  </data>
+  <data name="HotkeyCtrlSpace" xml:space="preserve">
+    <value>Ctrl + Spazio</value>
+  </data>
+  <data name="HotkeyWinSpace" xml:space="preserve">
+    <value>Win + Spazio</value>
+  </data>
+  <data name="HotkeyCustom" xml:space="preserve">
+    <value>personalizzato</value>
+  </data>
+  <data name="StartFresh" xml:space="preserve">
+    <value>Ricomincia da zero</value>
+  </data>
+  <data name="StartFreshHint" xml:space="preserve">
+    <value>Elimina tutti i dati conservati, come in una prima installazione. Il benvenuto si apre dopo l’installazione.</value>
+  </data>
+  <data name="FreshConfirmTitle" xml:space="preserve">
+    <value>Eliminare tutti i dati conservati?</value>
+  </data>
+  <data name="FreshConfirmText" xml:space="preserve">
+    <value>Navpaky elimina tutto ciò che resta dell’installazione precedente:</value>
+  </data>
+  <data name="FreshConfirmItems" xml:space="preserve">
+    <value>• Impostazioni
+• Parole imparate e protette
+• Elenco delle app
+• Statistiche
+• Registri</value>
+  </data>
+  <data name="FreshConfirmWarn" xml:space="preserve">
+    <value>Questa operazione non può essere annullata. I dati vengono eliminati solo dopo che l’installazione è riuscita.</value>
+  </data>
+  <data name="FreshCancel" xml:space="preserve">
+    <value>Annulla</value>
+  </data>
+  <data name="FreshDelete" xml:space="preserve">
+    <value>Elimina e continua</value>
+  </data>
+  <data name="FolderTitle" xml:space="preserve">
+    <value>Cartella di installazione</value>
+  </data>
+  <data name="FolderHint" xml:space="preserve">
+    <value>Navpaky viene installato solo per il tuo account.</value>
+  </data>
+  <data name="FolderQuiet" xml:space="preserve">
+    <value>Non servono diritti di amministratore. Gli aggiornamenti si installano in background, senza disturbare.</value>
+  </data>
+  <data name="FolderRule" xml:space="preserve">
+    <value>Navpaky si installa sempre nella propria cartella Navpaky all’interno di quella che scegli.</value>
+  </data>
+  <data name="FolderBrowse" xml:space="preserve">
+    <value>Cambia…</value>
+  </data>
+  <data name="FolderSpace" xml:space="preserve">
+    <value>Richiede circa {0}. Spazio libero su questa unità: {1}.</value>
+  </data>
+  <data name="FolderLocked" xml:space="preserve">
+    <value>Navpaky è già installato qui. Per spostarlo, prima disinstallalo.</value>
+  </data>
+  <data name="FolderNotEmpty" xml:space="preserve">
+    <value>Questa cartella non è vuota. Scegli una cartella vuota o nuova.</value>
+  </data>
+  <data name="FolderExtras" xml:space="preserve">
+    <value>Questa cartella contiene anche file e cartelle che non fanno parte di Navpaky. La reinstallazione li elimina:</value>
+  </data>
+  <data name="FolderExtrasConfirm" xml:space="preserve">
+    <value>Eliminali e reinstalla</value>
+  </data>
+  <data name="FolderExtrasMore" xml:space="preserve">
+    <value>e altri {0}</value>
+  </data>
+  <data name="FolderOverlapsData" xml:space="preserve">
+    <value>Questa è la cartella dei dati di Navpaky. Scegli un’altra cartella.</value>
+  </data>
+  <data name="FolderNotWritable" xml:space="preserve">
+    <value>Questa cartella richiede diritti di amministratore. Scegli una cartella nel tuo profilo.</value>
+  </data>
+  <data name="FolderNotEnoughSpace" xml:space="preserve">
+    <value>Non c’è abbastanza spazio libero su questa unità.</value>
+  </data>
+  <data name="FolderModeJustMe" xml:space="preserve">
+    <value>Solo per me</value>
+  </data>
+  <data name="FolderModeAllUsers" xml:space="preserve">
+    <value>Per tutti gli utenti</value>
+  </data>
+  <data name="FolderAllUsers" xml:space="preserve">
+    <value>Richiede diritti di amministratore. All’inizio dell’installazione Windows chiede l’approvazione di un amministratore; se il tuo account non è amministratore, un amministratore digita la propria password. Per aggiornare, scarica ed esegui la nuova installazione guidata, che chiederà di nuovo questa approvazione. La richiesta si chiude da sola dopo circa 2 minuti e il campo della password usa il layout di tastiera attivo. Navpaky viene installato in Program Files per tutti gli account di questo PC e ogni utente mantiene le proprie impostazioni.</value>
+  </data>
+  <data name="FolderModeMine" xml:space="preserve">
+    <value>Navpaky è già installato per il tuo account, quindi può essere reinstallato solo per te.</value>
+  </data>
+  <data name="FolderModeOneFile" xml:space="preserve">
+    <value>Questo download installa Navpaky solo per te. Per installarlo per tutti gli utenti di questo PC, usa NavpakySetup.exe.</value>
+  </data>
+  <data name="FolderModeAll" xml:space="preserve">
+    <value>Navpaky è installato per tutti gli utenti di questo PC, quindi può essere reinstallato solo per tutti gli utenti.</value>
+  </data>
+  <data name="OptionSignInAllUsers" xml:space="preserve">
+    <value>Per tutti gli utenti: si attiva al primo accesso di ogni utente, e ognuno può disattivarlo.</value>
+  </data>
+  <data name="SizeMegabytes" xml:space="preserve">
+    <value>{0:0} MB</value>
+  </data>
+  <data name="SizeGigabytes" xml:space="preserve">
+    <value>{0:0.#} GB</value>
+  </data>
+  <data name="OptionsTitle" xml:space="preserve">
+    <value>Opzioni</value>
+  </data>
+  <data name="OptionsHint" xml:space="preserve">
+    <value>Puoi cambiarle più tardi nelle Impostazioni.</value>
+  </data>
+  <data name="OptionSignInOnlyMe" xml:space="preserve">
+    <value>Solo per il tuo account. Per gli altri utenti non cambia nulla.</value>
+  </data>
+  <data name="OptionSignIn" xml:space="preserve">
+    <value>Avvia Navpaky quando accedo a Windows</value>
+  </data>
+  <data name="OptionShortcut" xml:space="preserve">
+    <value>Crea un collegamento sul desktop</value>
+  </data>
+  <data name="OptionShortcutHint" xml:space="preserve">
+    <value>Navpaky è sempre nel menu Start e nell’area di notifica.</value>
+  </data>
+  <data name="WasOn" xml:space="preserve">
+    <value>Prima era attivo.</value>
+  </data>
+  <data name="WasOff" xml:space="preserve">
+    <value>Prima era disattivato.</value>
+  </data>
+  <data name="InstallingTitle" xml:space="preserve">
+    <value>Installazione in corso</value>
+  </data>
+  <data name="InstallingHint" xml:space="preserve">
+    <value>Ci vorrà qualche secondo.</value>
+  </data>
+  <data name="PhaseCopying" xml:space="preserve">
+    <value>Copia dei file…</value>
+  </data>
+  <data name="PhaseApplying" xml:space="preserve">
+    <value>Applicazione delle tue scelte…</value>
+  </data>
+  <data name="PhaseFinishing" xml:space="preserve">
+    <value>Registrazione di Navpaky in «App installate»…</value>
+  </data>
+  <data name="InstallFailed" xml:space="preserve">
+    <value>L’installazione non è riuscita. Tutto è come prima.</value>
+  </data>
+  <data name="InstallStillRunning" xml:space="preserve">
+    <value>Navpaky è ancora in esecuzione e non è stato possibile chiuderlo. Non è stato modificato nulla.</value>
+  </data>
+  <data name="InstallNotStarted" xml:space="preserve">
+    <value>Impossibile avviare l’installazione. Non è stato modificato nulla.</value>
+  </data>
+  <data name="InstallNotRegistered" xml:space="preserve">
+    <value>I file di Navpaky sono stati installati, ma l’installazione non è terminata. Riprova.</value>
+  </data>
+  <data name="InstallDataNotRestored" xml:space="preserve">
+    <value>L’installazione non è terminata e i file di Navpaky potrebbero essere già al loro posto. I tuoi dati precedenti non sono ancora stati ripristinati del tutto. Non usare Navpaky finché non lo saranno. Chiudi questa installazione guidata, riavvia Windows, chiudi Navpaky se si avvia ed esegui di nuovo l’installazione guidata.</value>
+  </data>
+  <data name="InstallBackupLeft" xml:space="preserve">
+    <value>Impossibile avviare l’installazione perché ci sono ancora dati di un tentativo precedente da sistemare. Questo tentativo non ha modificato nulla. Riavvia Windows, chiudi Navpaky se si avvia ed esegui di nuovo l’installazione guidata.</value>
+  </data>
+  <data name="InstallMayStillRun" xml:space="preserve">
+    <value>Il programma di installazione non si è fermato e potrebbe essere ancora in esecuzione. Chiudi l’installazione guidata e riprova più tardi.</value>
+  </data>
+  <data name="InstallRestarted" xml:space="preserve">
+    <value>Navpaky è stato riavviato.</value>
+  </data>
+  <data name="InstallNotRestarted" xml:space="preserve">
+    <value>Navpaky è stato chiuso per l’installazione e non è stato possibile riavviarlo. Avvialo dal menu Start.</value>
+  </data>
+  <data name="InstallLog" xml:space="preserve">
+    <value>Dettagli: {0}</value>
+  </data>
+  <data name="DoneTitle" xml:space="preserve">
+    <value>Navpaky è installato</value>
+  </data>
+  <data name="DoneText" xml:space="preserve">
+    <value>Lo trovi nell’area di notifica e nel menu Start.</value>
+  </data>
+  <data name="DoneKeep" xml:space="preserve">
+    <value>Le tue impostazioni precedenti sono tornate. Il benvenuto non verrà mostrato di nuovo.</value>
+  </data>
+  <data name="DoneNew" xml:space="preserve">
+    <value>Si apre il benvenuto e mostra come funziona Navpaky.</value>
+  </data>
+  <data name="DoneStartNow" xml:space="preserve">
+    <value>Avvia Navpaky ora</value>
+  </data>
+  <data name="FolderModeBoth" xml:space="preserve">
+    <value>Navpaky è installato per tutti gli utenti e anche solo per te. «Solo per me» reinstalla la tua copia. «Per tutti gli utenti» aggiorna unicamente la copia per tutti gli utenti; serve l’approvazione di un amministratore. La tua copia, i tuoi dati e la scelta sull’avvio all’accesso resteranno invariati.</value>
+  </data>
+  <data name="FolderModeFresh" xml:space="preserve">
+    <value>Hai scelto «Ricomincia da zero», quindi può essere reinstallata solo la tua copia. Per aggiornare la copia per tutti gli utenti, torna indietro e scegli «Usa le impostazioni precedenti».</value>
+  </data>
+  <data name="DoneAllUsersUpdated" xml:space="preserve">
+    <value>La copia per tutti gli utenti è stata aggiornata. La tua copia, i tuoi dati e la scelta sull’avvio all’accesso sono rimasti invariati.</value>
+  </data>
+  <data name="DoneShortcutNotBack" xml:space="preserve">
+    <value>La copia per tutti gli utenti è stata aggiornata, ma non è stato possibile ripristinare il tuo collegamento nel menu Start. La tua copia, i tuoi dati e la scelta sull’avvio all’accesso sono rimasti invariati.</value>
+  </data>
+  <data name="InstallStoreCopyFound" xml:space="preserve">
+    <value>Un utente di questo PC ha Navpaky da Microsoft Store. Navpaky può avere una sola copia installata, quindi non è stato installato nulla. Rimuovi prima la copia di Microsoft Store nelle Impostazioni di Windows di quell’utente, in App &gt; App installate.</value>
+  </data>
+  <data name="StoreCopyTitle" xml:space="preserve">
+    <value>Navpaky da Microsoft Store è installato</value>
+  </data>
+  <data name="StoreCopyText" xml:space="preserve">
+    <value>Navpaky può avere una sola copia installata, quindi questo programma di installazione non lo installerà. Rimuovi prima la copia di Microsoft Store nelle Impostazioni di Windows, in App &gt; App installate, poi esegui di nuovo questo programma di installazione. La rimozione elimina le sue impostazioni, gli elenchi di parole e le statistiche.</value>
+  </data>
+  <data name="StoreCopyKeep" xml:space="preserve">
+    <value>Conserva le mie impostazioni e gli elenchi di parole per la prossima installazione</value>
+  </data>
+  <data name="StoreCopyOpen" xml:space="preserve">
+    <value>Apri «App installate»</value>
+  </data>
+  <data name="StoreCopyClose" xml:space="preserve">
+    <value>Chiudi</value>
+  </data>
+  <data name="StoreCopyNotKept" xml:space="preserve">
+    <value>Questi file erano già presenti e sono stati lasciati così come sono: {0}</value>
+  </data>
+  <data name="StoreCopyKeepFailed" xml:space="preserve">
+    <value>Non è stato possibile conservare le tue impostazioni e gli elenchi di parole.</value>
+  </data>
+</root>

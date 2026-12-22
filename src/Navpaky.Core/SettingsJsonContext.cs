@@ -5,6 +5,7 @@ namespace Navpaky.Core {
       PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
       WriteIndented = true)]
   [JsonSerializable(typeof(Settings))]
+  [JsonSerializable(typeof(UiLanguage))]
   internal sealed partial class SettingsJsonContext : JsonSerializerContext {
   }
 }

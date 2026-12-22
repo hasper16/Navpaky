@@ -1,0 +1,860 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="TrayOn" xml:space="preserve">
+    <value>Navpaky қосулы</value>
+  </data>
+  <data name="TrayPausedMinutes_One" xml:space="preserve">
+    <value>Navpaky кідіртілді: {0} минут қалды</value>
+  </data>
+  <data name="TrayPausedMinutes_Few" xml:space="preserve">
+    <value>Navpaky кідіртілді: {0} минут қалды</value>
+  </data>
+  <data name="TrayPausedMinutes_Many" xml:space="preserve">
+    <value>Navpaky кідіртілді: {0} минут қалды</value>
+  </data>
+  <data name="TrayPausedMinutes_Other" xml:space="preserve">
+    <value>Navpaky кідіртілді: {0} минут қалды</value>
+  </data>
+  <data name="TrayPausedUntilRestart" xml:space="preserve">
+    <value>Navpaky қайта іске қосылғанша кідіртілді</value>
+  </data>
+  <data name="TrayOff" xml:space="preserve">
+    <value>Автоматты түзету өшірулі</value>
+  </data>
+  <data name="TraySelfPaused" xml:space="preserve">
+    <value>Navpaky өзін кідіртті: пернетақтамен байланысты екі рет жоғалтты. 10 минуттан кейін қайталап көреді.</value>
+  </data>
+  <data name="TurnOffIn" xml:space="preserve">
+    <value>Мына қолданбада өшіру: {0}</value>
+  </data>
+  <data name="TurnOnIn" xml:space="preserve">
+    <value>Мына қолданбада қосу: {0}</value>
+  </data>
+  <data name="MenuAutoCorrection" xml:space="preserve">
+    <value>Автоматты түзету</value>
+  </data>
+  <data name="MenuPause" xml:space="preserve">
+    <value>Кідірту</value>
+  </data>
+  <data name="MenuPause15" xml:space="preserve">
+    <value>15 минутқа</value>
+  </data>
+  <data name="MenuPause30" xml:space="preserve">
+    <value>30 минутқа</value>
+  </data>
+  <data name="MenuPause60" xml:space="preserve">
+    <value>1 сағатқа</value>
+  </data>
+  <data name="MenuPause180" xml:space="preserve">
+    <value>3 сағатқа</value>
+  </data>
+  <data name="MenuPauseUntilRestart" xml:space="preserve">
+    <value>Navpaky қайта іске қосылғанша</value>
+  </data>
+  <data name="MenuResume" xml:space="preserve">
+    <value>Жалғастыру</value>
+  </data>
+  <data name="MenuSettings" xml:space="preserve">
+    <value>Параметрлер</value>
+  </data>
+  <data name="MenuStatistics" xml:space="preserve">
+    <value>Статистика</value>
+  </data>
+  <data name="MenuCheckForUpdates" xml:space="preserve">
+    <value>Жаңартуларды тексеру</value>
+  </data>
+  <data name="MenuCheckingForUpdates" xml:space="preserve">
+    <value>Жаңартулар тексерілуде…</value>
+  </data>
+  <data name="MenuUpToDate" xml:space="preserve">
+    <value>Navpaky жаңартылған</value>
+  </data>
+  <data name="MenuGetNewVersion" xml:space="preserve">
+    <value>Жаңа нұсқаны алу</value>
+  </data>
+  <data name="MenuRestartToUpdate" xml:space="preserve">
+    <value>Жаңарту үшін қайта іске қосу</value>
+  </data>
+  <data name="MenuUpdateCheckFailed" xml:space="preserve">
+    <value>Жаңартуларды тексеру мүмкін болмады</value>
+  </data>
+  <data name="MenuAbout" xml:space="preserve">
+    <value>Navpaky туралы</value>
+  </data>
+  <data name="MenuQuit" xml:space="preserve">
+    <value>Шығу</value>
+  </data>
+  <data name="HotkeyConflictWindows" xml:space="preserve">
+    <value>{0} Windows жүйесінде пернетақта жаймасын ауыстырады. Жылдам перне ретінде оны Navpaky өзіне алады. Оны бәрібір пайдаланыңыз немесе басқасын таңдаңыз.</value>
+  </data>
+  <data name="HotkeyConflictTaken" xml:space="preserve">
+    <value>{0} пернесін басқа қолданба пайдаланып тұр. Оны бәрібір пайдаланыңыз немесе басқасын таңдаңыз.</value>
+  </data>
+  <data name="HotkeyDoubleShift" xml:space="preserve">
+    <value>Shift екі рет</value>
+  </data>
+  <data name="HotkeyDoubleCtrl" xml:space="preserve">
+    <value>Ctrl екі рет</value>
+  </data>
+  <data name="HotkeyDoubleAlt" xml:space="preserve">
+    <value>Alt екі рет</value>
+  </data>
+  <data name="KeyCtrl" xml:space="preserve">
+    <value>Ctrl</value>
+  </data>
+  <data name="KeyShift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="KeyAlt" xml:space="preserve">
+    <value>Alt</value>
+  </data>
+  <data name="KeyWin" xml:space="preserve">
+    <value>Win</value>
+  </data>
+  <data name="KeySpace" xml:space="preserve">
+    <value>Бос орын</value>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Navpaky параметрлері</value>
+  </data>
+  <data name="PageGeneral" xml:space="preserve">
+    <value>Жалпы</value>
+  </data>
+  <data name="PageCorrection" xml:space="preserve">
+    <value>Түзету</value>
+  </data>
+  <data name="PageHotkey" xml:space="preserve">
+    <value>Жылдам перне</value>
+  </data>
+  <data name="PageAppsAndWords" xml:space="preserve">
+    <value>Қолданбалар мен сөздер</value>
+  </data>
+  <data name="PageDiagnostics" xml:space="preserve">
+    <value>Диагностика және құпиялылық</value>
+  </data>
+  <data name="PageAbout" xml:space="preserve">
+    <value>Бағдарлама туралы</value>
+  </data>
+  <data name="AutoCheckForUpdates" xml:space="preserve">
+    <value>Жаңартуларды автоматты түрде тексеру</value>
+  </data>
+  <data name="LaunchAtSignIn" xml:space="preserve">
+    <value>Windows жүйесіне кіргенімде Navpaky іске қосылсын</value>
+  </data>
+  <data name="ShowCursorIndicator" xml:space="preserve">
+    <value>Жаңа тілді меңзердің жанында көрсету</value>
+  </data>
+  <data name="ShowCursorIndicatorHint" xml:space="preserve">
+    <value>Navpaky жайманы ауыстырғаннан кейін бір сәтке кішкентай перне көрінеді.</value>
+  </data>
+  <data name="PlaySwitchSound" xml:space="preserve">
+    <value>Түзетуден кейін дыбыс ойнату</value>
+  </data>
+  <data name="SwitchSoundChoice" xml:space="preserve">
+    <value>Дыбыс</value>
+  </data>
+  <data name="SoundKeyClick" xml:space="preserve">
+    <value>Перне сырты</value>
+  </data>
+  <data name="SoundSoftTick" xml:space="preserve">
+    <value>Жұмсақ тық</value>
+  </data>
+  <data name="SoundChime" xml:space="preserve">
+    <value>Қоңырау</value>
+  </data>
+  <data name="PreviewSound" xml:space="preserve">
+    <value>Ойнату</value>
+  </data>
+  <data name="AutoCorrection" xml:space="preserve">
+    <value>Қате жаймада терілген сөздерді автоматты түрде түзету</value>
+  </data>
+  <data name="Sensitivity" xml:space="preserve">
+    <value>Сезімталдық</value>
+  </data>
+  <data name="SensitivityBalanced" xml:space="preserve">
+    <value>Теңгерімді</value>
+  </data>
+  <data name="SensitivityBalancedHint" xml:space="preserve">
+    <value>Қате жаймада терілгені анық сөздерді түзетеді.</value>
+  </data>
+  <data name="SensitivityCautious" xml:space="preserve">
+    <value>Сақ</value>
+  </data>
+  <data name="SensitivityCautiousHint" xml:space="preserve">
+    <value>Тек әбден сенімді болғанда түзетеді: тосынсый азырақ, өткізіп алу көбірек.</value>
+  </data>
+  <data name="SensitivityAggressive" xml:space="preserve">
+    <value>Батыл</value>
+  </data>
+  <data name="SensitivityAggressiveHint" xml:space="preserve">
+    <value>Көбірек сөзді, соның ішінде қысқаларын да түзетеді; қателесіп түзетуі мүмкін.</value>
+  </data>
+  <data name="CorrectWhenIPress" xml:space="preserve">
+    <value>Мына пернені басқанда түзету</value>
+  </data>
+  <data name="TriggerSpace" xml:space="preserve">
+    <value>Бос орын</value>
+  </data>
+  <data name="TriggerEnter" xml:space="preserve">
+    <value>Enter</value>
+  </data>
+  <data name="TriggerTab" xml:space="preserve">
+    <value>Tab</value>
+  </data>
+  <data name="SkipAfterManualSwitch" xml:space="preserve">
+    <value>Жайманы өзім ауыстырғаннан кейін бірден бастаған сөзді өткізіп жіберу</value>
+  </data>
+  <data name="SkipAfterManualSwitchHint" xml:space="preserve">
+    <value>Жайманы өзіңіз ауыстырғаннан кейін 2 секунд ішінде бастаған сөзге Navpaky тиіспейді.</value>
+  </data>
+  <data name="VerifiedReplacement" xml:space="preserve">
+    <value>Ауыстырмас бұрын мәтінді тексеру</value>
+  </data>
+  <data name="VerifiedReplacementHint" xml:space="preserve">
+    <value>Қолданба рұқсат берсе, Navpaky алдымен сөзді қайта оқиды.</value>
+  </data>
+  <data name="HotkeyIntro" xml:space="preserve">
+    <value>Соңғы сөзді немесе бөлектелген мәтінді түзету үшін не жайманы ауыстыру үшін жылдам пернені басыңыз.</value>
+  </data>
+  <data name="HotkeyCustom" xml:space="preserve">
+    <value>Өз тіркесімім</value>
+  </data>
+  <data name="HotkeyRecord" xml:space="preserve">
+    <value>Жазу</value>
+  </data>
+  <data name="HotkeyRecording" xml:space="preserve">
+    <value>Тіркесімді басыңыз…</value>
+  </data>
+  <data name="HotkeyUseAnyway" xml:space="preserve">
+    <value>Бәрібір пайдалану</value>
+  </data>
+  <data name="HotkeyPickAnother" xml:space="preserve">
+    <value>Басқасын таңдау</value>
+  </data>
+  <data name="ExcludedApps" xml:space="preserve">
+    <value>Navpaky өшірулі тұратын қолданбалар</value>
+  </data>
+  <data name="AddRunningApp" xml:space="preserve">
+    <value>Іске қосылған қолданбаны қосу</value>
+  </data>
+  <data name="BrowseForApp" xml:space="preserve">
+    <value>Бағдарламаны таңдау…</value>
+  </data>
+  <data name="ProgramFilter" xml:space="preserve">
+    <value>Бағдарламалар</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Алып тастау</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Қосу</value>
+  </data>
+  <data name="ProtectedWords" xml:space="preserve">
+    <value>Navpaky ешқашан түзетпейтін сөздер</value>
+  </data>
+  <data name="LearnedWords" xml:space="preserve">
+    <value>Navpaky үйренген сөздер</value>
+  </data>
+  <data name="NewWord" xml:space="preserve">
+    <value>Жаңа сөз</value>
+  </data>
+  <data name="WordLanguage" xml:space="preserve">
+    <value>Тіл</value>
+  </data>
+  <data name="LanguageEnglish" xml:space="preserve">
+    <value>Ағылшын</value>
+  </data>
+  <data name="LanguageRussian" xml:space="preserve">
+    <value>Орыс</value>
+  </data>
+  <data name="LanguageUkrainian" xml:space="preserve">
+    <value>Украин</value>
+  </data>
+  <data name="KeyboardWatchdog" xml:space="preserve">
+    <value>Windows пернелерді жіберуді тоқтатса, пернетақтаға қайта қосылу</value>
+  </data>
+  <data name="RestartAfterFreeze" xml:space="preserve">
+    <value>Navpaky екі рет жауап бермей қалса, оны қайта іске қосу</value>
+  </data>
+  <data name="PrivacyNote" xml:space="preserve">
+    <value>Сіз терген мәтін Navpaky жадында қалады және ешқашан ешқайда жіберілмейді. Navpaky осы компьютерде өз параметрлерін, сіздің сөз тізімдеріңізді, санауыштарды және пернетақта ақауларының журналын сақтайды. Терілген сөздерді ол тек сөзді талдау журналына және тек сіз оны қоссаңыз ғана жазады.</value>
+  </data>
+  <data name="AboutTagline" xml:space="preserve">
+    <value>Қате пернетақта жаймасында терілген сөздерді түзетеді.</value>
+  </data>
+  <data name="AboutVersion" xml:space="preserve">
+    <value>Нұсқа: {0}</value>
+  </data>
+  <data name="RemoveItem" xml:space="preserve">
+    <value>Алып тастау: {0}</value>
+  </data>
+  <data name="WindowMinimize" xml:space="preserve">
+    <value>Кішірейту</value>
+  </data>
+  <data name="WindowMaximize" xml:space="preserve">
+    <value>Жаю</value>
+  </data>
+  <data name="WindowClose" xml:space="preserve">
+    <value>Жабу</value>
+  </data>
+  <data name="StatWordsAnalysed" xml:space="preserve">
+    <value>Талданған сөздер</value>
+  </data>
+  <data name="StatCorrections" xml:space="preserve">
+    <value>Түзетулер</value>
+  </data>
+  <data name="StatAutoCorrections" xml:space="preserve">
+    <value>Автоматты түзетулер</value>
+  </data>
+  <data name="StatManualCorrections" xml:space="preserve">
+    <value>Қолмен түзетулер</value>
+  </data>
+  <data name="StatUndos" xml:space="preserve">
+    <value>Болдырмаулар</value>
+  </data>
+  <data name="StatUndoShare" xml:space="preserve">
+    <value>Болдырылмаған түзетулер үлесі</value>
+  </data>
+  <data name="StatCorrectDecisions" xml:space="preserve">
+    <value>Түзетілген сөздер</value>
+  </data>
+  <data name="StatDeferDecisions" xml:space="preserve">
+    <value>Келесі сөзді күткен сөздер</value>
+  </data>
+  <data name="StatKeepDecisions" xml:space="preserve">
+    <value>Өзгеріссіз қалған сөздер</value>
+  </data>
+  <data name="StatProtectedWordDecisions" xml:space="preserve">
+    <value>Өзгеріссіз қалған қорғалған сөздер</value>
+  </data>
+  <data name="StatMinDuration" xml:space="preserve">
+    <value>Ең жылдам түзету</value>
+  </data>
+  <data name="StatMedianDuration" xml:space="preserve">
+    <value>Әдеттегі түзету (медиана)</value>
+  </data>
+  <data name="StatMaxDuration" xml:space="preserve">
+    <value>Ең баяу түзету</value>
+  </data>
+  <data name="StatAverageDuration" xml:space="preserve">
+    <value>Орташа түзету</value>
+  </data>
+  <data name="StatMilliseconds" xml:space="preserve">
+    <value>{0} мс</value>
+  </data>
+  <data name="StatToday" xml:space="preserve">
+    <value>Бүгін</value>
+  </data>
+  <data name="StatMonth" xml:space="preserve">
+    <value>Соңғы 30 күн</value>
+  </data>
+  <data name="StatisticsTitle" xml:space="preserve">
+    <value>Navpaky статистикасы</value>
+  </data>
+  <data name="StatisticsNote" xml:space="preserve">
+    <value>Тек сандар: Navpaky бұл сандардың артындағы сөздерді ешқашан сақтамайды.</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Жаңарту</value>
+  </data>
+  <data name="StatisticsEnabled" xml:space="preserve">
+    <value>Статистика жүргізу (тек сандар, сөздер ешқашан сақталмайды)</value>
+  </data>
+  <data name="AnalysisLogEnabled" xml:space="preserve">
+    <value>Ақауларды анықтау үшін сөзді талдау журналын жүргізу</value>
+  </data>
+  <data name="AnalysisLogNote" xml:space="preserve">
+    <value>Журналға сіз терген сөздер және Navpaky оларды қалай бағалағаны жазылады. Ол осы компьютерде қалады, оны тек сіздің Windows есептік жазбаңыз аша алады және ол 7 күнді сақтайды. Өшірсеңіз, журнал жойылады.</value>
+  </data>
+  <data name="OpenStatistics" xml:space="preserve">
+    <value>Статистиканы көрсету</value>
+  </data>
+  <data name="OpenExport" xml:space="preserve">
+    <value>Диагностиканы экспорттау…</value>
+  </data>
+  <data name="ExportTitle" xml:space="preserve">
+    <value>Диагностиканы экспорттау</value>
+  </data>
+  <data name="ExportNote" xml:space="preserve">
+    <value>Дәл осы мәтін сақталады немесе көшіріледі. Сөзді талдау журналын қоспасаңыз, онда терілген сөздер болмайды.</value>
+  </data>
+  <data name="ExportIncludeLog" xml:space="preserve">
+    <value>Сөзді талдау журналын қосу (сіз терген сөздер бар)</value>
+  </data>
+  <data name="ExportSave" xml:space="preserve">
+    <value>Файлға сақтау…</value>
+  </data>
+  <data name="ExportCopy" xml:space="preserve">
+    <value>Көшіру</value>
+  </data>
+  <data name="ExportSaved" xml:space="preserve">
+    <value>Сақталды.</value>
+  </data>
+  <data name="ExportCopied" xml:space="preserve">
+    <value>Алмасу буферіне көшірілді.</value>
+  </data>
+  <data name="ExportCopyFailed" xml:space="preserve">
+    <value>Көшіру мүмкін болмады: алмасу буферін басқа қолданба пайдаланып тұр. Қайталап көріңіз.</value>
+  </data>
+  <data name="ExportFailed" xml:space="preserve">
+    <value>Файлды сақтау мүмкін болмады.</value>
+  </data>
+  <data name="UninstallTitle" xml:space="preserve">
+    <value>Navpaky бағдарламасын жою</value>
+  </data>
+  <data name="UninstallDeleteData" xml:space="preserve">
+    <value>Navpaky параметрлеріңіз, сөз тізімдеріңіз, статистикаңыз және журналдарыңыз да жойылсын ба? Оларды кейінгі орнату үшін сақтау керек болса, «Жоқ» түймесін таңдаңыз.</value>
+  </data>
+  <data name="UninstallDataNotDeleted" xml:space="preserve">
+    <value>Navpaky деректерінің кейбірін жою мүмкін болмады, себебі оларды басқа бағдарлама пайдаланып тұр. Оларды өзіңіз жойыңыз:
+{0}</value>
+  </data>
+  <data name="AlreadyRunning" xml:space="preserve">
+    <value>Navpaky іске қосылып тұр. Оны осы параметрлермен іске қосу үшін алдымен хабарландыру аймағынан одан шығыңыз.</value>
+  </data>
+  <data name="UninstallStillRunning" xml:space="preserve">
+    <value>Navpaky әлі жұмыс істеп тұр және оны жабу мүмкін болмады. Ештеңе жойылған жоқ.</value>
+  </data>
+  <data name="UninstallNotStarted" xml:space="preserve">
+    <value>Жоюды бастау мүмкін болмады. Ештеңе жойылған жоқ.</value>
+  </data>
+  <data name="UninstallDataKept" xml:space="preserve">
+    <value>Navpaky қайта орнатылды, сондықтан оның параметрлері мен сөз тізімдері сақталды.</value>
+  </data>
+  <data name="WelcomeTitle" xml:space="preserve">
+    <value>Navpaky бағдарламасына қош келдіңіз</value>
+  </data>
+  <data name="WelcomeTryItTitle" xml:space="preserve">
+    <value>Байқап көріңіз</value>
+  </data>
+  <data name="WelcomeTryIt" xml:space="preserve">
+    <value>Сөзді қате жаймада теріп, бос орын пернесін басыңыз. Мысалы, English (US) қосулы кезде орысша «привет» орнына ghbdtn теріңіз. Тілдеріңіз: {0}.</value>
+  </data>
+  <data name="WelcomeTryItField" xml:space="preserve">
+    <value>Байқап көру өрісі</value>
+  </data>
+  <data name="WelcomeTryItWorked" xml:space="preserve">
+    <value>Жұмыс істейді: Navpaky сөзді түзетіп, жайманы ауыстырды.</value>
+  </data>
+  <data name="WelcomeOneLayout" xml:space="preserve">
+    <value>Navpaky үшін әртүрлі тілдегі кемінде екі пернетақта жаймасы керек. Windows тіл параметрлерінде тағы біреуін қосыңыз.</value>
+  </data>
+  <data name="WelcomeLanguageSettings" xml:space="preserve">
+    <value>Тіл параметрлерін ашу</value>
+  </data>
+  <data name="WelcomeChoicesTitle" xml:space="preserve">
+    <value>Таңдауларыңыз</value>
+  </data>
+  <data name="WelcomeTrayTitle" xml:space="preserve">
+    <value>Белгішені хабарландыру аймағына бекітіңіз</value>
+  </data>
+  <data name="WelcomeTelemetry" xml:space="preserve">
+    <value>Анонимді пайдалану санауыштары мен ақау туралы есептерді жіберу</value>
+  </data>
+  <data name="WelcomeTelemetryHint" xml:space="preserve">
+    <value>Санауыштар, қате түрлері және нұсқалар. Терген мәтініңіз, терезе тақырыптары, атыңыз немесе файл жолдары ешқашан жіберілмейді.</value>
+  </data>
+  <data name="WelcomeShortcut" xml:space="preserve">
+    <value>Жұмыс үстелінде таңбаша жасау</value>
+  </data>
+  <data name="WelcomeShortcutHint" xml:space="preserve">
+    <value>Navpaky әрқашан «Бастау» мәзірінде және хабарландыру аймағында болады.</value>
+  </data>
+  <data name="WelcomeTrayTip" xml:space="preserve">
+    <value>Windows оны «^» астына жасыруы мүмкін. Белгішені тапсырмалар тақтасына сүйреңіз.</value>
+  </data>
+  <data name="WelcomeDone" xml:space="preserve">
+    <value>Дайын</value>
+  </data>
+  <data name="CorrectionTipTitle" xml:space="preserve">
+    <value>Navpaky сөзді түзетті</value>
+  </data>
+  <data name="CorrectionTip" xml:space="preserve">
+    <value>Болдырмау үшін Ctrl+Z пернелерін басыңыз.</value>
+  </data>
+  <data name="LocationTitle" xml:space="preserve">
+    <value>Navpaky орнатылмаған</value>
+  </data>
+  <data name="LocationWarning" xml:space="preserve">
+    <value>Navpaky уақытша қалтадан, ZIP файлынан немесе «Жүктеулер» қалтасынан іске қосылған. Бұл көшірме жойылғанда ол жұмысын тоқтатады. Navpaky жұмысын жалғастырып, жаңартылып тұруы үшін оны орнатыңыз.</value>
+  </data>
+  <data name="LocationInstall" xml:space="preserve">
+    <value>Орнату</value>
+  </data>
+  <data name="LocationNotNow" xml:space="preserve">
+    <value>Қазір емес</value>
+  </data>
+  <data name="MovedTitle" xml:space="preserve">
+    <value>Navpaky файлдары жылжытылған немесе жойылған</value>
+  </data>
+  <data name="MovedNotice" xml:space="preserve">
+    <value>Одан шыққанша немесе компьютерді қайта іске қосқанша Navpaky жұмыс істей береді, бірақ қайтадан іске қосылмайды. Оны әрі қарай пайдалану үшін Navpaky бағдарламасын қайта орнатыңыз.</value>
+  </data>
+  <data name="MovedClose" xml:space="preserve">
+    <value>Жабу</value>
+  </data>
+  <data name="CrashReportsEnabled" xml:space="preserve">
+    <value>Ақау және қатып қалу туралы есептерді жіберу</value>
+  </data>
+  <data name="UsageDigestEnabled" xml:space="preserve">
+    <value>Күнделікті пайдалану санауыштарын жіберу</value>
+  </data>
+  <data name="TelemetryNote" xml:space="preserve">
+    <value>Есептерде қате түрлері, санауыштар, нұсқалар және қосулы не өшірулі параметрлер болады. Оларда терген мәтініңіз, терезе тақырыптары, пайдаланушы атыңыз немесе файл жолдары ешқашан болмайды. Қосқышты өшірсеңіз, әлі жіберілмегені жойылады.</value>
+  </data>
+  <data name="ShowWhatWasSent" xml:space="preserve">
+    <value>Не жіберілгенін көрсету</value>
+  </data>
+  <data name="NothingSentYet" xml:space="preserve">
+    <value>Әзірге ештеңе жіберілген жоқ.</value>
+  </data>
+  <data name="SignUpTitle" xml:space="preserve">
+    <value>Байланыста болайық</value>
+  </data>
+  <data name="SignUpEmail" xml:space="preserve">
+    <value>Электрондық пошта мекенжайы</value>
+  </data>
+  <data name="SignUpNewVersions" xml:space="preserve">
+    <value>Жаңа нұсқалар туралы хабарлау</value>
+  </data>
+  <data name="SignUpReportedProblems" xml:space="preserve">
+    <value>Мен хабарлаған ақаулар туралы хабарлау</value>
+  </data>
+  <data name="SignUpSubmit" xml:space="preserve">
+    <value>Жазылу</value>
+  </data>
+  <data name="SignUpInvalid" xml:space="preserve">
+    <value>Электрондық пошта мекенжайын енгізіп, кемінде бір параметрді белгілеңіз.</value>
+  </data>
+  <data name="SignUpSending" xml:space="preserve">
+    <value>Жіберілуде…</value>
+  </data>
+  <data name="SignUpSent" xml:space="preserve">
+    <value>Рақмет! Navpaky мекенжайыңызды осы компьютерде сақтамайды.</value>
+  </data>
+  <data name="SignUpFailed" xml:space="preserve">
+    <value>Жіберу мүмкін болмады. Байланысты тексеріп, қайталап көріңіз.</value>
+  </data>
+  <data name="UiLanguageChoice" xml:space="preserve">
+    <value>Интерфейс тілі</value>
+  </data>
+  <data name="UiLanguageSystem" xml:space="preserve">
+    <value>Windows жүйесіндегідей</value>
+  </data>
+  <data name="SoundBandura" xml:space="preserve">
+    <value>Бандура</value>
+  </data>
+  <data name="SoundWoodenSpoons" xml:space="preserve">
+    <value>Ағаш қасықтар</value>
+  </data>
+  <data name="SoundDrop" xml:space="preserve">
+    <value>Тамшы</value>
+  </data>
+  <data name="SoundGlass" xml:space="preserve">
+    <value>Шыны</value>
+  </data>
+  <data name="SoundCymbals" xml:space="preserve">
+    <value>Цимбал</value>
+  </data>
+  <data name="SoundSopilka" xml:space="preserve">
+    <value>Сопилка</value>
+  </data>
+  <data name="SoundJawHarp" xml:space="preserve">
+    <value>Шаңқобыз</value>
+  </data>
+  <data name="SoundFrameDrum" xml:space="preserve">
+    <value>Даңғыра</value>
+  </data>
+  <data name="CursorIndicatorStyleChoice" xml:space="preserve">
+    <value>Белгі түрі</value>
+  </data>
+  <data name="IndicatorStylePill" xml:space="preserve">
+    <value>Капсула</value>
+  </data>
+  <data name="IndicatorStyleTag" xml:space="preserve">
+    <value>Жапсырма</value>
+  </data>
+  <data name="IndicatorStyleUnderline" xml:space="preserve">
+    <value>Астын сызу</value>
+  </data>
+  <data name="WelcomeBack" xml:space="preserve">
+    <value>Артқа</value>
+  </data>
+  <data name="WelcomeNext" xml:space="preserve">
+    <value>Келесі</value>
+  </data>
+  <data name="WelcomeStep" xml:space="preserve">
+    <value>{0}-қадам, барлығы {1}</value>
+  </data>
+  <data name="MenuWelcome" xml:space="preserve">
+    <value>Алғашқы қадамдар</value>
+  </data>
+  <data name="SplashGreeting" xml:space="preserve">
+    <value>Сәлем</value>
+  </data>
+  <data name="QuickCurrentAppTitle" xml:space="preserve">
+    <value>Ағымдағы қолданба</value>
+  </data>
+  <data name="QuickPause15" xml:space="preserve">
+    <value>15 мин</value>
+  </data>
+  <data name="QuickPause30" xml:space="preserve">
+    <value>30 мин</value>
+  </data>
+  <data name="QuickPause60" xml:space="preserve">
+    <value>1 сағ</value>
+  </data>
+  <data name="QuickPause180" xml:space="preserve">
+    <value>3 сағ</value>
+  </data>
+  <data name="QuickCorrectedToday" xml:space="preserve">
+    <value>бүгін түзетілді</value>
+  </data>
+  <data name="QuickUndoneToday" xml:space="preserve">
+    <value>болдырылмады</value>
+  </data>
+  <data name="QuickKept" xml:space="preserve">
+    <value>сақталды</value>
+  </data>
+  <data name="QuickHotkeyHint" xml:space="preserve">
+    <value>{0}: соңғы сөзді түзету</value>
+  </data>
+  <data name="QuickSwitchLayout" xml:space="preserve">
+    <value>Жайманы ауыстыру</value>
+  </data>
+  <data name="QuickPanelTitle" xml:space="preserve">
+    <value>Navpaky жылдам тақтасы</value>
+  </data>
+  <data name="SoundNavpaky" xml:space="preserve">
+    <value>Navpaky</value>
+  </data>
+  <data name="WelcomeHeading" xml:space="preserve">
+    <value>Navpaky бағдарламасына қош келдіңіз</value>
+  </data>
+  <data name="WelcomeTagline" xml:space="preserve">
+    <value>Сіз жазыңыз, біз түзетеміз.</value>
+  </data>
+  <data name="WelcomeWhatTitle" xml:space="preserve">
+    <value>Navpaky не істейді</value>
+  </data>
+  <data name="WelcomeWhatText" xml:space="preserve">
+    <value>Сөзді қате жаймада тердіңіз бе? Бос орын пернесін басқанда Navpaky мұны байқап, сөзді түзетеді және жайманы ауыстырады.</value>
+  </data>
+  <data name="WelcomeUndoBefore" xml:space="preserve">
+    <value>Дұрыс емес пе? Бірден</value>
+  </data>
+  <data name="WelcomeUndoAfter" xml:space="preserve">
+    <value>пернелерін басыңыз, сөз қайтып келеді.</value>
+  </data>
+  <data name="WelcomePrivacyField" xml:space="preserve">
+    <value>Мұнда терген мәтініңіз ешқайда жіберілмейді.</value>
+  </data>
+  <data name="QuickStateOn" xml:space="preserve">
+    <value>Жұмыс істеп тұр</value>
+  </data>
+  <data name="QuickStateOff" xml:space="preserve">
+    <value>Өшірулі</value>
+  </data>
+  <data name="QuickAutoCorrection" xml:space="preserve">
+    <value>Автоматты түрде түзету</value>
+  </data>
+  <data name="QuickSound" xml:space="preserve">
+    <value>Ауысу дыбысы</value>
+  </data>
+  <data name="QuickIndicator" xml:space="preserve">
+    <value>Меңзер жанындағы белгі</value>
+  </data>
+  <data name="QuickCaptionApp" xml:space="preserve">
+    <value>АҒЫМДАҒЫ ҚОЛДАНБА</value>
+  </data>
+  <data name="QuickCaptionSensitivity" xml:space="preserve">
+    <value>СЕЗІМТАЛДЫҚ</value>
+  </data>
+  <data name="QuickCaptionPause" xml:space="preserve">
+    <value>КІДІРТУ</value>
+  </data>
+  <data name="QuickSettings" xml:space="preserve">
+    <value>Параметрлер…</value>
+  </data>
+  <data name="WelcomeHotkeyHint" xml:space="preserve">
+    <value>Соңғы сөзді қолмен түзету</value>
+  </data>
+  <data name="HotkeyCustomShort" xml:space="preserve">
+    <value>Басқа…</value>
+  </data>
+  <data name="HotkeyTwice" xml:space="preserve">
+    <value>×2</value>
+  </data>
+  <data name="DuplicateTitle" xml:space="preserve">
+    <value>Navpaky екі рет орнатылған</value>
+  </data>
+  <data name="DuplicateOffer" xml:space="preserve">
+    <value>Бұл компьютерде Navpaky бағдарламасының бір көшірмесі барлық пайдаланушылар үшін, екіншісі тек сіз үшін орнатылған. Біреуі жеткілікті. Тек сіз үшін орнатылған көшірме жойылсын ба? Содан кейін Navpaky барлық пайдаланушыларға арналған көшірмеден жұмыс істейді. Параметрлеріңіз, сөз тізімдеріңіз, статистикаңыз және жүйеге кіргенде іске қосу таңдауыңыз өзгермейді. Барлық пайдаланушыларға арналған көшірмені жаңарту үшін орнату шеберін іске қосып, әкімшінің рұқсатын алу керек болады.</value>
+  </data>
+  <data name="DuplicateRemove" xml:space="preserve">
+    <value>Менің көшірмемді жою</value>
+  </data>
+  <data name="DuplicateRemoved" xml:space="preserve">
+    <value>Тек сіз үшін орнатылған көшірме жойылды. Параметрлеріңіз бен деректеріңіз сақталды.</value>
+  </data>
+  <data name="DuplicateChanged" xml:space="preserve">
+    <value>Navpaky жоюды бастай алмады. Орнатылған көшірмелер өзгерген болуы мүмкін. Ештеңе жойылған жоқ.</value>
+  </data>
+  <data name="DuplicateNotStarted" xml:space="preserve">
+    <value>Navpaky барлық пайдаланушыларға арналған көшірмені іске қоса алмады. Ештеңе жойылған жоқ, Navpaky жұмысын жалғастыруда.</value>
+  </data>
+  <data name="DuplicateNotSwitched" xml:space="preserve">
+    <value>Navpaky барлық пайдаланушыларға арналған көшірмеге ауыса алмады. Ештеңе жойылған жоқ. Navpaky жұмыс істемей тұрса, оны «Бастау» мәзірінен іске қосыңыз.</value>
+  </data>
+  <data name="DuplicateStillRunning" xml:space="preserve">
+    <value>Тек сіз үшін орнатылған көшірме әлі жұмыс істеп тұр, сондықтан ештеңе жойылған жоқ. Сол көшірмені жабыңыз. Navpaky келесі іске қосылғаннан кейін оны жоюды қайта ұсына алады.</value>
+  </data>
+  <data name="DuplicateNotRemoved" xml:space="preserve">
+    <value>Тек сіз үшін орнатылған көшірмені жою мүмкін болмады, ол әлі орнатулы. Navpaky келесі іске қосылғаннан кейін оны жоюды қайта ұсына алады.</value>
+  </data>
+  <data name="DuplicateUnconfirmed" xml:space="preserve">
+    <value>Navpaky тек сіз үшін орнатылған көшірменің жойылғанын растай алмады. Оның кейбір файлдары қалған болуы немесе жою әлі жүріп жатуы мүмкін. Барлық пайдаланушыларға арналған көшірмені пайдалана беріңіз. Бұл жою параметрлеріңізді де, деректеріңізді де өшірмейді.</value>
+  </data>
+  <data name="DuplicateOlder" xml:space="preserve">
+    <value>Бұл компьютерде Navpaky бағдарламасының бір көшірмесі барлық пайдаланушылар үшін, екіншісі тек сіз үшін орнатылған. Барлық пайдаланушыларға арналған көшірме ескірек, сондықтан Navpaky сіздің көшірмеңізді жоюды әзірге ұсына алмайды. Оны жаңарту үшін жаңа нұсқаны алып, орнату шеберін іске қосыңыз да, «Барлық пайдаланушылар үшін» параметрін таңдаңыз. Ол «Алдыңғы параметрлерді пайдалану» параметрін ұсынса, соны таңдаңыз. Әкімшінің рұқсаты керек болады. Жаңартудан және келесі іске қосудан кейін Navpaky сіздің көшірмеңізді жоюды ұсына алады.</value>
+  </data>
+  <data name="DuplicateGetNew" xml:space="preserve">
+    <value>Жаңа нұсқаны алу</value>
+  </data>
+  <data name="PortableLocationTitle" xml:space="preserve">
+    <value>Navpaky деректеріңізді қайда сақтасын?</value>
+  </data>
+  <data name="PortableLocationIntro" xml:space="preserve">
+    <value>Сіз Navpaky бағдарламасын тасымалды режимде іске қостыңыз. Параметрлеріңіз, сөз тізімдеріңіз және статистикаңыз қайда сақталатынын таңдаңыз:</value>
+  </data>
+  <data name="PortableLocationProfile" xml:space="preserve">
+    <value>Менің профилімде</value>
+  </data>
+  <data name="PortableLocationProfileHint" xml:space="preserve">
+    <value>Деректерді орнатылған Navpaky сияқты осы компьютердегі пайдаланушы профилінде сақтайды.</value>
+  </data>
+  <data name="PortableLocationBeside" xml:space="preserve">
+    <value>Navpaky жанында</value>
+  </data>
+  <data name="PortableLocationBesideHint" xml:space="preserve">
+    <value>Деректерді Navpaky жанындағы қалтада сақтайды, сондықтан параметрлеріңіз онымен бірге жүреді.</value>
+  </data>
+  <data name="PortableLocationContinue" xml:space="preserve">
+    <value>Жалғастыру</value>
+  </data>
+  <data name="PortableReadOnlyTitle" xml:space="preserve">
+    <value>Тасымалды қалта тек оқуға арналған</value>
+  </data>
+  <data name="PortableReadOnlyNotice" xml:space="preserve">
+    <value>Navpaky өзінің тасымалды қалтасына жаза алмайды, сондықтан параметрлеріңіз бен деректеріңіз Windows пайдаланушы профиліңізде сақталады. Тек оқуға арналған қалтадан жұмыс істеп тұрғанда жаңартулар өшірулі болады.</value>
+  </data>
+  <data name="PortableDataReadOnlyTitle" xml:space="preserve">
+    <value>Деректер қалтасы тек оқуға арналған</value>
+  </data>
+  <data name="PortableDataReadOnlyNotice" xml:space="preserve">
+    <value>Navpaky жанындағы деректер қалтасына жаза алмайды, сондықтан параметрлеріңіз бен деректеріңіз Windows пайдаланушы профиліңізде сақталады.</value>
+  </data>
+  <data name="PortableUpdatesDisabledHint" xml:space="preserve">
+    <value>Тасымалды қалтаға жазу мүмкін болмағандықтан, жаңартулар қолжетімсіз.</value>
+  </data>
+  <data name="PortableDataTitle" xml:space="preserve">
+    <value>Тасымалды нұсқаның деректері</value>
+  </data>
+  <data name="PortableRemoveData" xml:space="preserve">
+    <value>Деректерді осы компьютерден жою</value>
+  </data>
+  <data name="PortableRemoveDataHintProfile" xml:space="preserve">
+    <value>Параметрлеріңізді, сөз тізімдеріңізді, статистикаңызды, журналдарыңызды және осы көшірменің автоматты іске қосу жазбасын осы компьютерден жойып, жұмысын аяқтайды. Тасымалды қалта қалады.</value>
+  </data>
+  <data name="PortableRemoveDataHintBeside" xml:space="preserve">
+    <value>Navpaky жанындағы деректер қалтасын және осы көшірменің автоматты іске қосу жазбасын жойып, жұмысын аяқтайды. Тасымалды қалта мен Navpaky бағдарламасының өзі қалады.</value>
+  </data>
+  <data name="PortableRemoveDataConfirm" xml:space="preserve">
+    <value>Navpaky параметрлеріңіз, сөз тізімдеріңіз, ерекше қолданбалар тізімі, статистикаңыз, журналдарыңыз және осы көшірменің автоматты іске қосу жазбасы жойылсын ба? Тасымалды қалтаның өзі қалады, ал Navpaky жабылады.</value>
+  </data>
+  <data name="PortableRemoveDataConfirmProfile" xml:space="preserve">
+    <value>Navpaky параметрлеріңіз, сөз тізімдеріңіз, ерекше қолданбалар тізімі, статистикаңыз, журналдарыңыз және осы көшірменің автоматты іске қосу жазбасы жойылсын ба? Осы компьютерде орнатылған Navpaky деректерін сол жерде сақтайды, сондықтан ол да бұл деректерден айырылады. Тасымалды қалтаның өзі қалады, ал Navpaky жабылады.</value>
+  </data>
+  <data name="PortableRemoveDataConfirmButton" xml:space="preserve">
+    <value>Деректерді жою</value>
+  </data>
+  <data name="PortableRemoveDataNotDeleted" xml:space="preserve">
+    <value>Navpaky деректерінің кейбірін жою мүмкін болмады, себебі оларды басқа бағдарлама пайдаланып тұр. Оларды өзіңіз жойыңыз:
+{0}</value>
+  </data>
+  <data name="PortableRemoveDataStartupFailed" xml:space="preserve">
+    <value>Navpaky Windows жүйесіне кіргенде іске қосылу жазбасын жоя алмады. Оны Тапсырмалар реттегіші → Іске қосылатын қолданбалар бөлімінде өшіре аласыз.</value>
+  </data>
+  <data name="PortableChoiceSaveFailed" xml:space="preserve">
+    <value>Navpaky деректер орны туралы таңдауыңызды сақтай алмады. Тасымалды қалтаны бұғаттап тұрған бағдарламаларды жауып, қайталап көріңіз.</value>
+  </data>
+  <data name="StoreUpdatesHint" xml:space="preserve">
+    <value>Жаңартулар Microsoft Store дүкенінен келеді.</value>
+  </data>
+  <data name="SignInLockedByUserHint" xml:space="preserve">
+    <value>Windows жүйесінде өшірілген. Оны Windows параметрлерінде, Қолданбалар &gt; Іске қосу бөлімінде қосыңыз.</value>
+  </data>
+  <data name="SignInLockedByPolicyHint" xml:space="preserve">
+    <value>Бұл параметрді компьютеріңіздің әкімшісі басқарады.</value>
+  </data>
+  <data name="StoreConflictTitle" xml:space="preserve">
+    <value>Navpaky бағдарламасының екі орнатылған көшірмесі</value>
+  </data>
+  <data name="StoreConflictPerUser" xml:space="preserve">
+    <value>Орнатқыштан алынған Navpaky да сіз үшін орнатылған, ал Navpaky бағдарламасының екі орнатылған көшірмесі бірге жұмыс істей алмайды. Орнатқыштан алынған көшірмені жойыңыз: Windows параметрлерінде «Орнатылған қолданбалар» ашылады, сол жерден «Navpaky» бағдарламасын жойыңыз.</value>
+  </data>
+  <data name="StoreConflictAllUsers" xml:space="preserve">
+    <value>Орнатқыштан алынған Navpaky да осы компьютердің барлық пайдаланушылары үшін орнатылған, ал Navpaky бағдарламасының екі орнатылған көшірмесі бірге жұмыс істей алмайды. Орнатқыштан алынған көшірмені жойыңыз: Windows параметрлерінде «Орнатылған қолданбалар» ашылады, сол жерден «Navpaky» бағдарламасын жойыңыз.</value>
+  </data>
+  <data name="StoreConflictAdmin" xml:space="preserve">
+    <value>Оны жою үшін әкімші керек.</value>
+  </data>
+  <data name="StoreConflictRemove" xml:space="preserve">
+    <value>Орнатқыштан алынған көшірмені жою</value>
+  </data>
+  <data name="StoreConflictImport" xml:space="preserve">
+    <value>Параметрлерімді, сөз тізімдерімді және статистикамды көшіру</value>
+  </data>
+  <data name="StoreImportSettingsNotBrought" xml:space="preserve">
+    <value>Орнатқыштан алынған көшірмедегі параметрлеріңізді оқу мүмкін болмады, сондықтан Navpaky өзінікін қалдырады.</value>
+  </data>
+  <data name="StoreImportWordsNotBrought" xml:space="preserve">
+    <value>Орнатқыштан алынған көшірмедегі сөз тізімдеріңізді оқу мүмкін болмады, сондықтан Navpaky өзінікін қалдырады.</value>
+  </data>
+  <data name="StoreImportStatisticsNotBrought" xml:space="preserve">
+    <value>Орнатқыштан алынған көшірмедегі статистикаңызды оқу мүмкін болмады, сондықтан Navpaky өзінікін қалдырады.</value>
+  </data>
+  <data name="StoreCopyNoticeText" xml:space="preserve">
+    <value>Сізде Microsoft Store дүкенінен алынған Navpaky да бар, ал Navpaky бағдарламасының екі орнатылған көшірмесі қатар жұмыс істей алмайды. Біреуін қалдырыңыз: екіншісін Windows параметрлерінде, Қолданбалар &gt; Орнатылған қолданбалар бөлімінде жойыңыз.</value>
+  </data>
+  <data name="StoreCopyNoticeOpen" xml:space="preserve">
+    <value>«Орнатылған қолданбалар» бөлімін ашу</value>
+  </data>
+  <data name="TwoInstalledCopies" xml:space="preserve">
+    <value>Бұл компьютерде Navpaky бағдарламасының екі орнатылған көшірмесі бар: бірі Navpaky орнатқышынан, екіншісі Microsoft Store дүкенінен. Жұмыс істеп тұрғаны қала береді. Оның орнына осыны пайдалану үшін жұмыс істеп тұрған Navpaky бағдарламасынан шығып, осыны қайта іске қосыңыз. Содан кейін екінші көшірмені Windows параметрлерінде, Қолданбалар &gt; Орнатылған қолданбалар бөлімінде жойыңыз.</value>
+  </data>
+  <data name="StoreImportNotWritten" xml:space="preserve">
+    <value>Navpaky орнатқыштан алынған көшірмеден мыналарды сақтай алмады: {0}. Сондықтан ол көшірмені әзірге қалдырыңыз. Navpaky іске қосылғаннан кейін көшіруді қайта ұсынады.</value>
+  </data>
+  <data name="SignInChangeFailed" xml:space="preserve">
+    <value>Navpaky Windows жүйесіне кіргенде іске қосылуды өзгерте алмады. Қосқышты қайталап көріңіз.</value>
+  </data>
+  <data name="StoreImportNotSaved" xml:space="preserve">
+    <value>Navpaky мыналарды сақтай алмады: {0}. Сондықтан ол әзірге ештеңе көшірген жоқ. Орнатқыштан алынған көшірмені әзірге қалдырыңыз; Navpaky келесі іске қосылғанда көшіруді қайта ұсынады.</value>
+  </data>
+  <data name="StoreRestartFailed" xml:space="preserve">
+    <value>Navpaky өздігінен қайта іске қосыла алмады. Navpaky бағдарламасын «Бастау» мәзірінен іске қосыңыз.</value>
+  </data>
+</root>

@@ -34,6 +34,20 @@ namespace Navpaky.Ui {
           typeof(ToolTip), ToolTip.OpenedEvent, new RoutedEventHandler(UseText));
     }
 
+    // Grunt Grotesk has no Greek and lacks some Kazakh letters; WPF would take just those from
+    // another font.
+    public static FontFamily ForHeading(string text) {
+      return Has(Heading, text) ? Heading : Text;
+    }
+
+    public static bool Has(FontFamily font, string text) {
+      return font.GetTypefaces().Any(face =>
+          !face.IsBoldSimulated
+          && !face.IsObliqueSimulated
+          && face.TryGetGlyphTypeface(out GlyphTypeface glyphs)
+          && text.All(c => char.IsWhiteSpace(c) || glyphs.CharacterToGlyphMap.ContainsKey(c)));
+    }
+
     // Whether both shipped fonts load from the app's resources; `--check-fonts` runs it on the
     // published single-file build in CI.
     public static bool Check() {

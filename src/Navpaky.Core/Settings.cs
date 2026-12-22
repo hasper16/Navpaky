@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization;
 using Navpaky.Core.Detection;
 
 namespace Navpaky.Core {
@@ -148,6 +150,7 @@ namespace Navpaky.Core {
       DiagnosticsConsent DiagnosticsConsent = default,
       DateOnly? LastDigestDay = null,
       bool SetupSignalSent = false,
+      [property: JsonConverter(typeof(Version1LanguageConverter))]
       UiLanguage UiLanguage = UiLanguage.System,
       CursorIndicatorStyle CursorIndicatorStyle = CursorIndicatorStyle.Pill,
       string? InstallFolder = null,
@@ -164,6 +167,21 @@ namespace Navpaky.Core {
     /// </summary>
     /// <value>The schema version. The default is 1.</value>
     public int Version { get; } = 1;
+
+    // The UiLanguage when version 1.0.0 doesn't know it, in a field that version skips (design D3
+    // of add-interface-languages). JSON alone uses it; reading it replaces the UiLanguage.
+    [SuppressMessage(
+        "StyleCop.CSharp.NamingRules",
+        "SA1300:Element should begin with an uppercase letter",
+        Justification = "The naming rule in .editorconfig wants _camelCase here.")]
+    [JsonInclude]
+    [JsonPropertyName("interfaceLanguage")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    [JsonConverter(typeof(LaterLanguageConverter))]
+    internal UiLanguage? _interfaceLanguage {
+      get => Version1LanguageConverter.Knows(UiLanguage) ? null : UiLanguage;
+      init => UiLanguage = value ?? UiLanguage;
+    }
 
     /// <summary>
     /// Returns the settings a newly started Navpaky uses: a Pause until restart has ended.

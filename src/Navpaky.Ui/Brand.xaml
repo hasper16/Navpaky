@@ -8,13 +8,13 @@
                     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                     xmlns:u="clr-namespace:Navpaky.Ui">
 
-  <!-- Grunt Grotesk for headings; Inter for other text is set on every window (BrandFonts). The
-       system face stands in when a font cannot load. -->
-  <FontFamily x:Key="HeadingFontFamily">pack://application:,,,/Navpaky.Ui;component/Fonts/#Grunt Grotesk, Segoe UI Variable Display, Segoe UI</FontFamily>
+  <!-- Grunt Grotesk for headings it has every letter of, otherwise Inter as for other text
+       (BrandFonts). -->
   <Style x:Key="HeadingText" TargetType="TextBlock">
-    <Setter Property="FontFamily" Value="{StaticResource HeadingFontFamily}" />
+    <Setter Property="FontFamily" Value="{Binding Text, RelativeSource={RelativeSource Self}, Converter={x:Static u:HeadingFontConverter.Instance}}" />
     <Setter Property="FontWeight" Value="Bold" />
     <Setter Property="FontSize" Value="20" />
+    <Setter Property="TextWrapping" Value="Wrap" />
     <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
   </Style>
 

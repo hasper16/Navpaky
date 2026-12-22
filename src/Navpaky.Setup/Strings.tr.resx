@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="SetupTitle" xml:space="preserve">
+    <value>Navpaky Kurulumu</value>
+  </data>
+  <data name="SetupHeading" xml:space="preserve">
+    <value>Navpaky’yi yükleyin</value>
+  </data>
+  <data name="SetupTagline" xml:space="preserve">
+    <value>Yanlış düzende yazılan sözcükleri düzeltir.</value>
+  </data>
+  <data name="SetupStep" xml:space="preserve">
+    <value>Adım {0}/{1}</value>
+  </data>
+  <data name="SetupBack" xml:space="preserve">
+    <value>Geri</value>
+  </data>
+  <data name="SetupNext" xml:space="preserve">
+    <value>İleri</value>
+  </data>
+  <data name="SetupInstall" xml:space="preserve">
+    <value>Yükle</value>
+  </data>
+  <data name="SetupFinish" xml:space="preserve">
+    <value>Son</value>
+  </data>
+  <data name="SetupRetry" xml:space="preserve">
+    <value>Yeniden dene</value>
+  </data>
+  <data name="SetupClose" xml:space="preserve">
+    <value>Kapat</value>
+  </data>
+  <data name="LanguageTitle" xml:space="preserve">
+    <value>Navpaky’ye hoş geldiniz</value>
+  </data>
+  <data name="LanguageHint" xml:space="preserve">
+    <value>Kurulumun ve uygulamanın dilini seçin.</value>
+  </data>
+  <data name="UiLanguageSystem" xml:space="preserve">
+    <value>Windows ile aynı</value>
+  </data>
+  <data name="LicenceTitle" xml:space="preserve">
+    <value>Lisans</value>
+  </data>
+  <data name="LicenceHint" xml:space="preserve">
+    <value>Devam etmek için okuyup kabul edin.</value>
+  </data>
+  <data name="LicenceAccept" xml:space="preserve">
+    <value>Lisansı kabul ediyorum</value>
+  </data>
+  <data name="WelcomeBackTitle" xml:space="preserve">
+    <value>Yeniden hoş geldiniz</value>
+  </data>
+  <data name="WelcomeBackHint" xml:space="preserve">
+    <value>Navpaky önceki bir yüklemeden kalan ayarları buldu.</value>
+  </data>
+  <data name="KeepPrevious" xml:space="preserve">
+    <value>Önceki ayarları kullan</value>
+  </data>
+  <data name="KeepHint" xml:space="preserve">
+    <value>Her şey bıraktığınız gibi kalır:</value>
+  </data>
+  <data name="KeptHotkey" xml:space="preserve">
+    <value>Kısayol tuşu: {0}</value>
+  </data>
+  <data name="KeptWords" xml:space="preserve">
+    <value>Öğrenilen sözcükler: {0}</value>
+  </data>
+  <data name="KeptApps" xml:space="preserve">
+    <value>Kendi kuralları olan uygulamalar: {0}</value>
+  </data>
+  <data name="KeptStatistics" xml:space="preserve">
+    <value>İstatistikler</value>
+  </data>
+  <data name="KeptNoDetails" xml:space="preserve">
+    <value>Ayarlar dosyası okunamıyor. Olduğu gibi saklanıyor.</value>
+  </data>
+  <data name="HotkeyDoubleShift" xml:space="preserve">
+    <value>İki kez Shift</value>
+  </data>
+  <data name="HotkeyDoubleCtrl" xml:space="preserve">
+    <value>İki kez Ctrl</value>
+  </data>
+  <data name="HotkeyDoubleAlt" xml:space="preserve">
+    <value>İki kez Alt</value>
+  </data>
+  <data name="HotkeyCtrlSpace" xml:space="preserve">
+    <value>Ctrl + Boşluk</value>
+  </data>
+  <data name="HotkeyWinSpace" xml:space="preserve">
+    <value>Win + Boşluk</value>
+  </data>
+  <data name="HotkeyCustom" xml:space="preserve">
+    <value>özel</value>
+  </data>
+  <data name="StartFresh" xml:space="preserve">
+    <value>Sıfırdan başla</value>
+  </data>
+  <data name="StartFreshHint" xml:space="preserve">
+    <value>İlk yüklemede olduğu gibi, saklanan tüm verileri siler. Kurulumdan sonra karşılama ekranı açılır.</value>
+  </data>
+  <data name="FreshConfirmTitle" xml:space="preserve">
+    <value>Saklanan tüm veriler silinsin mi?</value>
+  </data>
+  <data name="FreshConfirmText" xml:space="preserve">
+    <value>Navpaky önceki yüklemeden kalan her şeyi siler:</value>
+  </data>
+  <data name="FreshConfirmItems" xml:space="preserve">
+    <value>• Ayarlar
+• Öğrenilen ve korumalı sözcükler
+• Uygulama listesi
+• İstatistikler
+• Günlükler</value>
+  </data>
+  <data name="FreshConfirmWarn" xml:space="preserve">
+    <value>Bu işlem geri alınamaz. Veriler yalnızca yükleme başarılı olduktan sonra silinir.</value>
+  </data>
+  <data name="FreshCancel" xml:space="preserve">
+    <value>İptal</value>
+  </data>
+  <data name="FreshDelete" xml:space="preserve">
+    <value>Sil ve devam et</value>
+  </data>
+  <data name="FolderTitle" xml:space="preserve">
+    <value>Yükleme klasörü</value>
+  </data>
+  <data name="FolderHint" xml:space="preserve">
+    <value>Navpaky yalnızca hesabınız için yüklenir.</value>
+  </data>
+  <data name="FolderQuiet" xml:space="preserve">
+    <value>Yönetici hakları gerekmez. Güncellemeler arka planda sessizce yüklenir.</value>
+  </data>
+  <data name="FolderRule" xml:space="preserve">
+    <value>Navpaky her zaman seçtiğiniz klasörün içindeki kendi Navpaky klasörüne yüklenir.</value>
+  </data>
+  <data name="FolderBrowse" xml:space="preserve">
+    <value>Değiştir…</value>
+  </data>
+  <data name="FolderSpace" xml:space="preserve">
+    <value>Yaklaşık {0} gerekir. Bu sürücüdeki boş alan: {1}.</value>
+  </data>
+  <data name="FolderLocked" xml:space="preserve">
+    <value>Navpaky zaten burada yüklü. Taşımak için önce kaldırın.</value>
+  </data>
+  <data name="FolderNotEmpty" xml:space="preserve">
+    <value>Bu klasör boş değil. Boş veya yeni bir klasör seçin.</value>
+  </data>
+  <data name="FolderExtras" xml:space="preserve">
+    <value>Bu klasörde Navpaky’ye ait olmayan dosya ve klasörler de var. Yeniden yükleme bunları siler:</value>
+  </data>
+  <data name="FolderExtrasConfirm" xml:space="preserve">
+    <value>Bunları sil ve yeniden yükle</value>
+  </data>
+  <data name="FolderExtrasMore" xml:space="preserve">
+    <value>ve {0} tane daha</value>
+  </data>
+  <data name="FolderOverlapsData" xml:space="preserve">
+    <value>Bu, Navpaky’nin veri klasörü. Başka bir klasör seçin.</value>
+  </data>
+  <data name="FolderNotWritable" xml:space="preserve">
+    <value>Bu klasör için yönetici hakları gerekir. Profilinizde bir klasör seçin.</value>
+  </data>
+  <data name="FolderNotEnoughSpace" xml:space="preserve">
+    <value>Bu sürücüde yeterli boş alan yok.</value>
+  </data>
+  <data name="FolderModeJustMe" xml:space="preserve">
+    <value>Yalnızca benim için</value>
+  </data>
+  <data name="FolderModeAllUsers" xml:space="preserve">
+    <value>Tüm kullanıcılar için</value>
+  </data>
+  <data name="FolderAllUsers" xml:space="preserve">
+    <value>Yönetici hakları gerekir. Yükleme başladığında Windows bir yöneticinin onayını ister; hesabınız yönetici değilse bir yönetici kendi parolasını yazar. Güncellemek için yeni sihirbazı indirip çalıştırın; bu onayı yeniden ister. İstem yaklaşık 2 dakika sonra kendiliğinden kapanır ve parola alanında o anda açık olan klavye düzeni geçerlidir. Navpaky bu bilgisayardaki tüm hesaplar için Program Files klasörüne yüklenir ve her kullanıcı kendi ayarlarını korur.</value>
+  </data>
+  <data name="FolderModeMine" xml:space="preserve">
+    <value>Navpaky zaten hesabınız için yüklü olduğundan yalnızca sizin için yeniden yüklenebilir.</value>
+  </data>
+  <data name="FolderModeOneFile" xml:space="preserve">
+    <value>Bu indirme Navpaky’yi yalnızca sizin için yükler. Bu bilgisayarın tüm kullanıcıları için yüklemek üzere NavpakySetup.exe dosyasını kullanın.</value>
+  </data>
+  <data name="FolderModeAll" xml:space="preserve">
+    <value>Navpaky bu bilgisayarın tüm kullanıcıları için yüklü olduğundan yalnızca tüm kullanıcılar için yeniden yüklenebilir.</value>
+  </data>
+  <data name="OptionSignInAllUsers" xml:space="preserve">
+    <value>Tüm kullanıcılar için: her kullanıcının ilk oturum açışında etkinleşir ve her kullanıcı bunu kapatabilir.</value>
+  </data>
+  <data name="SizeMegabytes" xml:space="preserve">
+    <value>{0:0} MB</value>
+  </data>
+  <data name="SizeGigabytes" xml:space="preserve">
+    <value>{0:0.#} GB</value>
+  </data>
+  <data name="OptionsTitle" xml:space="preserve">
+    <value>Seçenekler</value>
+  </data>
+  <data name="OptionsHint" xml:space="preserve">
+    <value>Bunları daha sonra Ayarlar’dan değiştirebilirsiniz.</value>
+  </data>
+  <data name="OptionSignInOnlyMe" xml:space="preserve">
+    <value>Yalnızca hesabınız için. Diğer kullanıcılar için hiçbir şey değişmez.</value>
+  </data>
+  <data name="OptionSignIn" xml:space="preserve">
+    <value>Windows’ta oturum açtığımda Navpaky’yi başlat</value>
+  </data>
+  <data name="OptionShortcut" xml:space="preserve">
+    <value>Masaüstü kısayolu oluştur</value>
+  </data>
+  <data name="OptionShortcutHint" xml:space="preserve">
+    <value>Navpaky her zaman Başlat menüsünde ve sistem tepsisindedir.</value>
+  </data>
+  <data name="WasOn" xml:space="preserve">
+    <value>Daha önce açıktı.</value>
+  </data>
+  <data name="WasOff" xml:space="preserve">
+    <value>Daha önce kapalıydı.</value>
+  </data>
+  <data name="InstallingTitle" xml:space="preserve">
+    <value>Yükleniyor</value>
+  </data>
+  <data name="InstallingHint" xml:space="preserve">
+    <value>Bu işlem birkaç saniye sürer.</value>
+  </data>
+  <data name="PhaseCopying" xml:space="preserve">
+    <value>Dosyalar kopyalanıyor…</value>
+  </data>
+  <data name="PhaseApplying" xml:space="preserve">
+    <value>Seçimleriniz uygulanıyor…</value>
+  </data>
+  <data name="PhaseFinishing" xml:space="preserve">
+    <value>Navpaky “Yüklü uygulamalar” listesine kaydediliyor…</value>
+  </data>
+  <data name="InstallFailed" xml:space="preserve">
+    <value>Yükleme başarısız oldu. Her şey eskisi gibi.</value>
+  </data>
+  <data name="InstallStillRunning" xml:space="preserve">
+    <value>Navpaky hâlâ çalışıyor ve kapatılamadı. Hiçbir şey değiştirilmedi.</value>
+  </data>
+  <data name="InstallNotStarted" xml:space="preserve">
+    <value>Yükleme başlatılamadı. Hiçbir şey değiştirilmedi.</value>
+  </data>
+  <data name="InstallNotRegistered" xml:space="preserve">
+    <value>Navpaky’nin dosyaları yüklendi, ancak yükleme tamamlanmadı. Yeniden deneyin.</value>
+  </data>
+  <data name="InstallDataNotRestored" xml:space="preserve">
+    <value>Yükleme tamamlanmadı ve Navpaky’nin dosyaları zaten yerinde olabilir. Önceki verileriniz henüz tam olarak geri yüklenmedi. Geri yüklenene kadar Navpaky’yi kullanmayın. Bu sihirbazı kapatın, Windows’u yeniden başlatın, Navpaky başlarsa çıkış yapın ve sihirbazı yeniden çalıştırın.</value>
+  </data>
+  <data name="InstallBackupLeft" xml:space="preserve">
+    <value>Önceki bir denemeden kalan verilerle hâlâ ilgilenilmesi gerektiğinden yükleme başlatılamadı. Bu deneme hiçbir şeyi değiştirmedi. Windows’u yeniden başlatın, Navpaky başlarsa çıkış yapın ve sihirbazı yeniden çalıştırın.</value>
+  </data>
+  <data name="InstallMayStillRun" xml:space="preserve">
+    <value>Kurulum durmadı ve hâlâ çalışıyor olabilir. Sihirbazı kapatın ve daha sonra yeniden deneyin.</value>
+  </data>
+  <data name="InstallRestarted" xml:space="preserve">
+    <value>Navpaky yeniden başlatıldı.</value>
+  </data>
+  <data name="InstallNotRestarted" xml:space="preserve">
+    <value>Navpaky yükleme için kapatıldı ve yeniden başlatılamadı. Başlat menüsünden başlatın.</value>
+  </data>
+  <data name="InstallLog" xml:space="preserve">
+    <value>Ayrıntılar: {0}</value>
+  </data>
+  <data name="DoneTitle" xml:space="preserve">
+    <value>Navpaky yüklendi</value>
+  </data>
+  <data name="DoneText" xml:space="preserve">
+    <value>Onu sistem tepsisinde ve Başlat menüsünde bulabilirsiniz.</value>
+  </data>
+  <data name="DoneKeep" xml:space="preserve">
+    <value>Önceki ayarlarınız geri geldi. Karşılama ekranı bir daha gösterilmeyecek.</value>
+  </data>
+  <data name="DoneNew" xml:space="preserve">
+    <value>Karşılama ekranı açılır ve Navpaky’nin nasıl çalıştığını gösterir.</value>
+  </data>
+  <data name="DoneStartNow" xml:space="preserve">
+    <value>Navpaky’yi şimdi başlat</value>
+  </data>
+  <data name="FolderModeBoth" xml:space="preserve">
+    <value>Navpaky hem tüm kullanıcılar için hem de yalnızca sizin için yüklü. “Yalnızca benim için” kopyanızı yeniden yükler. “Tüm kullanıcılar için” yalnızca tüm kullanıcılar için olan kopyayı günceller; bir yöneticinin onayı gerekir. Kopyanız, verileriniz ve oturum açılışında başlatma seçiminiz aynı kalır.</value>
+  </data>
+  <data name="FolderModeFresh" xml:space="preserve">
+    <value>“Sıfırdan başla” seçeneğini belirlediğiniz için yalnızca sizin kopyanız yeniden yüklenebilir. Tüm kullanıcılar için olan kopyayı güncellemek üzere geri dönün ve “Önceki ayarları kullan” seçeneğini belirleyin.</value>
+  </data>
+  <data name="DoneAllUsersUpdated" xml:space="preserve">
+    <value>Tüm kullanıcılar için olan kopya güncellendi. Kopyanız, verileriniz ve oturum açılışında başlatma seçiminiz aynı kaldı.</value>
+  </data>
+  <data name="DoneShortcutNotBack" xml:space="preserve">
+    <value>Tüm kullanıcılar için olan kopya güncellendi, ancak Başlat menüsündeki kısayolunuz geri konamadı. Kopyanız, verileriniz ve oturum açılışında başlatma seçiminiz aynı kaldı.</value>
+  </data>
+  <data name="InstallStoreCopyFound" xml:space="preserve">
+    <value>Bu bilgisayarın bir kullanıcısında Microsoft Store’dan gelen Navpaky var. Navpaky’nin yalnızca bir yüklü kopyası olabileceğinden hiçbir şey yüklenmedi. Önce Microsoft Store kopyasını o kullanıcının Windows Ayarları’nda Uygulamalar &gt; Yüklü uygulamalar bölümünden kaldırın.</value>
+  </data>
+  <data name="StoreCopyTitle" xml:space="preserve">
+    <value>Microsoft Store’dan gelen Navpaky yüklü</value>
+  </data>
+  <data name="StoreCopyText" xml:space="preserve">
+    <value>Navpaky’nin yalnızca bir yüklü kopyası olabileceğinden bu yükleyici onu yüklemez. Önce Microsoft Store kopyasını Windows Ayarları’nda Uygulamalar &gt; Yüklü uygulamalar bölümünden kaldırın, ardından bu yükleyiciyi yeniden çalıştırın. Kopya kaldırılınca ayarları, sözcük listeleri ve istatistikleri de silinir.</value>
+  </data>
+  <data name="StoreCopyKeep" xml:space="preserve">
+    <value>Ayarlarımı ve sözcük listelerimi sonraki yükleme için sakla</value>
+  </data>
+  <data name="StoreCopyOpen" xml:space="preserve">
+    <value>“Yüklü uygulamalar” bölümünü aç</value>
+  </data>
+  <data name="StoreCopyClose" xml:space="preserve">
+    <value>Kapat</value>
+  </data>
+  <data name="StoreCopyNotKept" xml:space="preserve">
+    <value>Bu dosyalar zaten vardı ve olduğu gibi bırakıldı: {0}</value>
+  </data>
+  <data name="StoreCopyKeepFailed" xml:space="preserve">
+    <value>Ayarlarınız ve sözcük listeleriniz saklanamadı.</value>
+  </data>
+</root>

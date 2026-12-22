@@ -1,0 +1,325 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="SetupTitle" xml:space="preserve">
+    <value>Инсталиране на Navpaky</value>
+  </data>
+  <data name="SetupHeading" xml:space="preserve">
+    <value>Инсталиране на Navpaky</value>
+  </data>
+  <data name="SetupTagline" xml:space="preserve">
+    <value>Коригира думи, въведени с грешна подредба.</value>
+  </data>
+  <data name="SetupStep" xml:space="preserve">
+    <value>Стъпка {0} от {1}</value>
+  </data>
+  <data name="SetupBack" xml:space="preserve">
+    <value>Назад</value>
+  </data>
+  <data name="SetupNext" xml:space="preserve">
+    <value>Напред</value>
+  </data>
+  <data name="SetupInstall" xml:space="preserve">
+    <value>Инсталиране</value>
+  </data>
+  <data name="SetupFinish" xml:space="preserve">
+    <value>Готово</value>
+  </data>
+  <data name="SetupRetry" xml:space="preserve">
+    <value>Нов опит</value>
+  </data>
+  <data name="SetupClose" xml:space="preserve">
+    <value>Затваряне</value>
+  </data>
+  <data name="LanguageTitle" xml:space="preserve">
+    <value>Добре дошли в Navpaky</value>
+  </data>
+  <data name="LanguageHint" xml:space="preserve">
+    <value>Изберете езика на инсталирането и на приложението.</value>
+  </data>
+  <data name="UiLanguageSystem" xml:space="preserve">
+    <value>Като в Windows</value>
+  </data>
+  <data name="LicenceTitle" xml:space="preserve">
+    <value>Лиценз</value>
+  </data>
+  <data name="LicenceHint" xml:space="preserve">
+    <value>Прочетете го и го приемете, за да продължите.</value>
+  </data>
+  <data name="LicenceAccept" xml:space="preserve">
+    <value>Приемам лиценза</value>
+  </data>
+  <data name="WelcomeBackTitle" xml:space="preserve">
+    <value>Добре дошли отново</value>
+  </data>
+  <data name="WelcomeBackHint" xml:space="preserve">
+    <value>Navpaky намери настройки от предишна инсталация.</value>
+  </data>
+  <data name="KeepPrevious" xml:space="preserve">
+    <value>Използване на предишните настройки</value>
+  </data>
+  <data name="KeepHint" xml:space="preserve">
+    <value>Всичко остава, както сте го оставили:</value>
+  </data>
+  <data name="KeptHotkey" xml:space="preserve">
+    <value>Клавиш за бърз достъп: {0}</value>
+  </data>
+  <data name="KeptWords" xml:space="preserve">
+    <value>Научени думи: {0}</value>
+  </data>
+  <data name="KeptApps" xml:space="preserve">
+    <value>Приложения със собствени правила: {0}</value>
+  </data>
+  <data name="KeptStatistics" xml:space="preserve">
+    <value>Статистика</value>
+  </data>
+  <data name="KeptNoDetails" xml:space="preserve">
+    <value>Файлът с настройки не може да бъде прочетен. Запазва се такъв, какъвто е.</value>
+  </data>
+  <data name="HotkeyDoubleShift" xml:space="preserve">
+    <value>Два пъти Shift</value>
+  </data>
+  <data name="HotkeyDoubleCtrl" xml:space="preserve">
+    <value>Два пъти Ctrl</value>
+  </data>
+  <data name="HotkeyDoubleAlt" xml:space="preserve">
+    <value>Два пъти Alt</value>
+  </data>
+  <data name="HotkeyCtrlSpace" xml:space="preserve">
+    <value>Ctrl + интервал</value>
+  </data>
+  <data name="HotkeyWinSpace" xml:space="preserve">
+    <value>Win + интервал</value>
+  </data>
+  <data name="HotkeyCustom" xml:space="preserve">
+    <value>собствен</value>
+  </data>
+  <data name="StartFresh" xml:space="preserve">
+    <value>Започване начисто</value>
+  </data>
+  <data name="StartFreshHint" xml:space="preserve">
+    <value>Изтрива всички запазени данни, като при първа инсталация. Началният екран се отваря след инсталирането.</value>
+  </data>
+  <data name="FreshConfirmTitle" xml:space="preserve">
+    <value>Да се изтрият ли всички запазени данни?</value>
+  </data>
+  <data name="FreshConfirmText" xml:space="preserve">
+    <value>Navpaky изтрива всичко, останало от предишната инсталация:</value>
+  </data>
+  <data name="FreshConfirmItems" xml:space="preserve">
+    <value>• Настройки
+• Научени и защитени думи
+• Списък с приложения
+• Статистика
+• Регистри</value>
+  </data>
+  <data name="FreshConfirmWarn" xml:space="preserve">
+    <value>Това не може да бъде отменено. Данните се изтриват едва след успешна инсталация.</value>
+  </data>
+  <data name="FreshCancel" xml:space="preserve">
+    <value>Отказ</value>
+  </data>
+  <data name="FreshDelete" xml:space="preserve">
+    <value>Изтриване и продължаване</value>
+  </data>
+  <data name="FolderTitle" xml:space="preserve">
+    <value>Папка за инсталиране</value>
+  </data>
+  <data name="FolderHint" xml:space="preserve">
+    <value>Navpaky се инсталира само за вашия акаунт.</value>
+  </data>
+  <data name="FolderQuiet" xml:space="preserve">
+    <value>Не са необходими администраторски права. Актуализациите се инсталират тихо във фонов режим.</value>
+  </data>
+  <data name="FolderRule" xml:space="preserve">
+    <value>Navpaky винаги се инсталира в своя собствена папка Navpaky вътре в избраната от вас.</value>
+  </data>
+  <data name="FolderBrowse" xml:space="preserve">
+    <value>Промяна…</value>
+  </data>
+  <data name="FolderSpace" xml:space="preserve">
+    <value>Необходими са около {0}. Свободно на това устройство: {1}.</value>
+  </data>
+  <data name="FolderLocked" xml:space="preserve">
+    <value>Navpaky вече е инсталиран тук. За да го преместите, първо го деинсталирайте.</value>
+  </data>
+  <data name="FolderNotEmpty" xml:space="preserve">
+    <value>Тази папка не е празна. Изберете празна или нова папка.</value>
+  </data>
+  <data name="FolderExtras" xml:space="preserve">
+    <value>В тази папка има и файлове и папки, които не са част от Navpaky. Преинсталирането ги изтрива:</value>
+  </data>
+  <data name="FolderExtrasConfirm" xml:space="preserve">
+    <value>Изтриване и преинсталиране</value>
+  </data>
+  <data name="FolderExtrasMore" xml:space="preserve">
+    <value>и още {0}</value>
+  </data>
+  <data name="FolderOverlapsData" xml:space="preserve">
+    <value>Това е папката с данни на Navpaky. Изберете друга папка.</value>
+  </data>
+  <data name="FolderNotWritable" xml:space="preserve">
+    <value>Тази папка изисква администраторски права. Изберете папка в своя профил.</value>
+  </data>
+  <data name="FolderNotEnoughSpace" xml:space="preserve">
+    <value>На това устройство няма достатъчно свободно място.</value>
+  </data>
+  <data name="FolderModeJustMe" xml:space="preserve">
+    <value>Само за мен</value>
+  </data>
+  <data name="FolderModeAllUsers" xml:space="preserve">
+    <value>За всички потребители</value>
+  </data>
+  <data name="FolderAllUsers" xml:space="preserve">
+    <value>Изисква администраторски права. Когато инсталирането започне, Windows иска одобрението на администратор; ако акаунтът ви не е администраторски, администратор въвежда паролата си. За актуализиране изтеглете и стартирайте новия съветник; той отново ще поиска това одобрение. Подканата се затваря сама след около 2 минути, а в полето за парола действа включената в момента клавиатурна подредба. Navpaky се инсталира в Program Files за всеки акаунт на този компютър, а всеки потребител запазва собствените си настройки.</value>
+  </data>
+  <data name="FolderModeMine" xml:space="preserve">
+    <value>Navpaky вече е инсталиран за вашия акаунт, затова може да бъде преинсталиран само за вас.</value>
+  </data>
+  <data name="FolderModeOneFile" xml:space="preserve">
+    <value>Този изтеглен файл инсталира Navpaky само за вас. За да го инсталирате за всички потребители на този компютър, използвайте NavpakySetup.exe.</value>
+  </data>
+  <data name="FolderModeAll" xml:space="preserve">
+    <value>Navpaky е инсталиран за всички потребители на този компютър, затова може да бъде преинсталиран само за всички потребители.</value>
+  </data>
+  <data name="OptionSignInAllUsers" xml:space="preserve">
+    <value>За всички потребители: включва се при първото влизане на всеки потребител и всеки може да го изключи.</value>
+  </data>
+  <data name="SizeMegabytes" xml:space="preserve">
+    <value>{0:0} МБ</value>
+  </data>
+  <data name="SizeGigabytes" xml:space="preserve">
+    <value>{0:0.#} ГБ</value>
+  </data>
+  <data name="OptionsTitle" xml:space="preserve">
+    <value>Опции</value>
+  </data>
+  <data name="OptionsHint" xml:space="preserve">
+    <value>Можете да ги промените по-късно в „Настройки“.</value>
+  </data>
+  <data name="OptionSignInOnlyMe" xml:space="preserve">
+    <value>Само за вашия акаунт. За другите потребители нищо не се променя.</value>
+  </data>
+  <data name="OptionSignIn" xml:space="preserve">
+    <value>Стартиране на Navpaky, когато влизам в Windows</value>
+  </data>
+  <data name="OptionShortcut" xml:space="preserve">
+    <value>Създаване на пряк път на работния плот</value>
+  </data>
+  <data name="OptionShortcutHint" xml:space="preserve">
+    <value>Navpaky винаги е в менюто „Старт“ и в системната област.</value>
+  </data>
+  <data name="WasOn" xml:space="preserve">
+    <value>Преди беше включено.</value>
+  </data>
+  <data name="WasOff" xml:space="preserve">
+    <value>Преди беше изключено.</value>
+  </data>
+  <data name="InstallingTitle" xml:space="preserve">
+    <value>Инсталиране</value>
+  </data>
+  <data name="InstallingHint" xml:space="preserve">
+    <value>Това отнема няколко секунди.</value>
+  </data>
+  <data name="PhaseCopying" xml:space="preserve">
+    <value>Копиране на файловете…</value>
+  </data>
+  <data name="PhaseApplying" xml:space="preserve">
+    <value>Прилагане на вашия избор…</value>
+  </data>
+  <data name="PhaseFinishing" xml:space="preserve">
+    <value>Регистриране на Navpaky в „Инсталирани приложения“…</value>
+  </data>
+  <data name="InstallFailed" xml:space="preserve">
+    <value>Инсталирането не бе успешно. Всичко е както преди.</value>
+  </data>
+  <data name="InstallStillRunning" xml:space="preserve">
+    <value>Navpaky все още работи и не можа да бъде затворен. Нищо не е променено.</value>
+  </data>
+  <data name="InstallNotStarted" xml:space="preserve">
+    <value>Инсталирането не можа да започне. Нищо не е променено.</value>
+  </data>
+  <data name="InstallNotRegistered" xml:space="preserve">
+    <value>Файловете на Navpaky са инсталирани, но инсталирането не завърши. Опитайте отново.</value>
+  </data>
+  <data name="InstallDataNotRestored" xml:space="preserve">
+    <value>Инсталирането не завърши, а файловете на Navpaky може вече да са на мястото си. Предишните ви данни още не са напълно възстановени. Не използвайте Navpaky, докато не бъдат възстановени. Затворете този съветник, рестартирайте Windows, излезте от Navpaky, ако се стартира, и стартирайте съветника отново.</value>
+  </data>
+  <data name="InstallBackupLeft" xml:space="preserve">
+    <value>Инсталирането не можа да започне, защото трябва да се уредят данни от предишен опит. Този опит не промени нищо. Рестартирайте Windows, излезте от Navpaky, ако се стартира, и стартирайте съветника отново.</value>
+  </data>
+  <data name="InstallMayStillRun" xml:space="preserve">
+    <value>Инсталаторът не спря и може още да работи. Затворете съветника и опитайте отново по-късно.</value>
+  </data>
+  <data name="InstallRestarted" xml:space="preserve">
+    <value>Navpaky беше стартиран отново.</value>
+  </data>
+  <data name="InstallNotRestarted" xml:space="preserve">
+    <value>Navpaky беше затворен за инсталирането и не можа да бъде стартиран отново. Стартирайте го от менюто „Старт“.</value>
+  </data>
+  <data name="InstallLog" xml:space="preserve">
+    <value>Подробности: {0}</value>
+  </data>
+  <data name="DoneTitle" xml:space="preserve">
+    <value>Navpaky е инсталиран</value>
+  </data>
+  <data name="DoneText" xml:space="preserve">
+    <value>Ще го намерите в системната област и в менюто „Старт“.</value>
+  </data>
+  <data name="DoneKeep" xml:space="preserve">
+    <value>Предишните ви настройки са възстановени. Началният екран няма да се показва повече.</value>
+  </data>
+  <data name="DoneNew" xml:space="preserve">
+    <value>Отваря се началният екран и показва как работи Navpaky.</value>
+  </data>
+  <data name="DoneStartNow" xml:space="preserve">
+    <value>Стартиране на Navpaky сега</value>
+  </data>
+  <data name="FolderModeBoth" xml:space="preserve">
+    <value>Navpaky е инсталиран за всички потребители, а също и само за вас. „Само за мен“ преинсталира вашето копие. „За всички потребители“ актуализира само копието за всички потребители; нужно е одобрението на администратор. Вашето копие, данни и избор за стартиране при влизане няма да се променят.</value>
+  </data>
+  <data name="FolderModeFresh" xml:space="preserve">
+    <value>Избрахте „Започване начисто“, затова може да бъде преинсталирано само вашето копие. За да актуализирате копието за всички потребители, върнете се и изберете „Използване на предишните настройки“.</value>
+  </data>
+  <data name="DoneAllUsersUpdated" xml:space="preserve">
+    <value>Копието за всички потребители е актуализирано. Вашето копие, данни и избор за стартиране при влизане не са променени.</value>
+  </data>
+  <data name="DoneShortcutNotBack" xml:space="preserve">
+    <value>Копието за всички потребители е актуализирано, но прекият ви път в менюто „Старт“ не можа да бъде възстановен. Вашето копие, данни и избор за стартиране при влизане не са променени.</value>
+  </data>
+  <data name="InstallStoreCopyFound" xml:space="preserve">
+    <value>Потребител на този компютър има Navpaky от Microsoft Store. Navpaky може да има само едно инсталирано копие, затова нищо не е инсталирано. Първо премахнете копието от Microsoft Store в „Настройки“ на Windows на този потребител, в раздела Приложения &gt; Инсталирани приложения.</value>
+  </data>
+  <data name="StoreCopyTitle" xml:space="preserve">
+    <value>Инсталиран е Navpaky от Microsoft Store</value>
+  </data>
+  <data name="StoreCopyText" xml:space="preserve">
+    <value>Navpaky може да има само едно инсталирано копие, затова този инсталатор няма да го инсталира. Първо премахнете копието от Microsoft Store в „Настройки“ на Windows, в раздела Приложения &gt; Инсталирани приложения, а след това стартирайте отново този инсталатор. Премахването му изтрива неговите настройки, списъци с думи и статистика.</value>
+  </data>
+  <data name="StoreCopyKeep" xml:space="preserve">
+    <value>Запазване на моите настройки и списъци с думи за следващата инсталация</value>
+  </data>
+  <data name="StoreCopyOpen" xml:space="preserve">
+    <value>Отваряне на „Инсталирани приложения“</value>
+  </data>
+  <data name="StoreCopyClose" xml:space="preserve">
+    <value>Затваряне</value>
+  </data>
+  <data name="StoreCopyNotKept" xml:space="preserve">
+    <value>Тези файлове вече съществуваха и са оставени без промяна: {0}</value>
+  </data>
+  <data name="StoreCopyKeepFailed" xml:space="preserve">
+    <value>Вашите настройки и списъци с думи не можаха да бъдат запазени.</value>
+  </data>
+</root>

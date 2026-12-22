@@ -48,14 +48,8 @@
   <data name="LanguageHint" xml:space="preserve">
     <value>Choose the language for setup and for the app.</value>
   </data>
-  <data name="LanguageSystem" xml:space="preserve">
+  <data name="UiLanguageSystem" xml:space="preserve">
     <value>Same as Windows</value>
-  </data>
-  <data name="LanguageEnglish" xml:space="preserve">
-    <value>English</value>
-  </data>
-  <data name="LanguageUkrainian" xml:space="preserve">
-    <value>Українська</value>
   </data>
   <data name="LicenceTitle" xml:space="preserve">
     <value>Licence</value>

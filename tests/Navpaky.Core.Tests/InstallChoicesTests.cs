@@ -49,7 +49,7 @@ namespace Navpaky.Core.Tests {
     [InlineData("version", null)]
     [InlineData("attempt", null)]
     [InlineData("attempt", "\"00000000-0000-0000-0000-000000000000\"")]
-    [InlineData("uiLanguage", "\"fr\"")]
+    [InlineData("uiLanguage", "\"xx\"")]
     [InlineData("launchAtSignIn", null)]
     [InlineData("desktopShortcut", null)]
     [InlineData("data", "\"later\"")]

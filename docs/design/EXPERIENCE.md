@@ -12,7 +12,8 @@ Visual tokens live in `DESIGN.md`; this file owns structure and behaviour.
 
 Windows 11 desktop tray app, WPF with WPF UI. Surfaces: tray icon, tray menu (right click),
 quick panel (left click), Settings window, Welcome window, cursor indicator, Statistics window.
-UI languages English and Ukrainian.
+UI languages: the 13 in `localization`, each listed under its own name. Longer texts wrap or widen
+their window; nothing is cut off.
 
 ## Information Architecture
 

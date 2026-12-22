@@ -28,6 +28,34 @@ namespace Navpaky.App.Tests.Localization {
       Assert.Equal(expected, Plural.Select(new CultureInfo("uk-UA"), count).ToString());
     }
 
+    // The forms of 0, 1, 2, 4, 5, 11, 12, 21, 22, 25, 101, 112, 122 and 1,000,000, by CLDR:
+    // o(ne), f(ew), m(any), x (other).
+    [Theory]
+    [InlineData("en", "xoxxxxxxxxxxxx")]
+    [InlineData("de", "xoxxxxxxxxxxxx")]
+    [InlineData("tr", "xoxxxxxxxxxxxx")]
+    [InlineData("el", "xoxxxxxxxxxxxx")]
+    [InlineData("bg", "xoxxxxxxxxxxxx")]
+    [InlineData("kk", "xoxxxxxxxxxxxx")]
+    [InlineData("es", "xoxxxxxxxxxxxm")]
+    [InlineData("it", "xoxxxxxxxxxxxm")]
+    [InlineData("fr", "ooxxxxxxxxxxxm")]
+    [InlineData("pt", "ooxxxxxxxxxxxm")]
+    [InlineData("cs", "xoffxxxxxxxxxx")]
+    [InlineData("pl", "moffmmmmfmmmfm")]
+    [InlineData("uk", "moffmmmofmomfm")]
+    public void EveryLanguageFollowsCldr(string language, string forms) {
+      long[] counts = [0, 1, 2, 4, 5, 11, 12, 21, 22, 25, 101, 112, 122, 1_000_000];
+
+      Assert.Equal(forms, string.Concat(counts.Select(count =>
+          Plural.Select(CultureInfo.GetCultureInfo(language), count) switch {
+            PluralCategory.One => 'o',
+            PluralCategory.Few => 'f',
+            PluralCategory.Many => 'm',
+            _ => 'x',
+          })));
+    }
+
     [Theory]
     [MemberData(nameof(Counts))]
     public void EnglishHasOneOnlyForOne(int count) {

@@ -14,11 +14,6 @@ namespace Navpaky.App.Views {
     public GeneralPage(SettingsViewModel model, Action<SwitchSound> preview, bool dark) {
       InitializeComponent();
       DataContext = model;
-      Languages.ItemsSource = new LocalizedChoice[] {
-        new(UiLanguage.System, "UiLanguageSystem"),
-        new(UiLanguage.English, "UiLanguageEnglish"),
-        new(UiLanguage.Ukrainian, "UiLanguageUkrainian"),
-      };
       Sounds.ItemsSource = new LocalizedChoice[] {
         new(SwitchSound.KeyClick, "SoundKeyClick"),
         new(SwitchSound.SoftTick, "SoundSoftTick"),

@@ -20,7 +20,8 @@ context: |
   Solution layout: Navpaky.Core (pure logic, no Win32, fully unit-testable),
   Navpaky.Win32 (keyboard hook, layouts, input injection, UIA), Navpaky.App (WPF, tray, windows).
 
-  MVP languages: English, Russian, Ukrainian (dictionaries and UI). Dictionary format is extensible.
+  Correction languages: English, Russian, Ukrainian (dictionaries). Dictionary format is extensible.
+  Interface languages: the 13 of the localization spec; no Russian and no Belarusian interface.
 
   Principles:
   - Typed text never leaves the machine; telemetry is opt-in and carries counters only.

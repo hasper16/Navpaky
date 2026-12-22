@@ -1,3 +1,4 @@
+using System.Globalization;
 using Navpaky.App.ViewModels;
 using Navpaky.Core;
 using Navpaky.Core.Detection;
@@ -121,6 +122,19 @@ namespace Navpaky.App.Tests.ViewModels {
       _tray.LanguageCode = "UK";
 
       Assert.Equal("Українська", Panel().LanguageName);
+    }
+
+    [Fact]
+    public void OnTurkishWindowsALanguageKeepsItsOwnCapital() {
+      CultureInfo before = CultureInfo.CurrentCulture;
+      try {
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("tr-TR");
+        _tray.LanguageCode = "IT";
+
+        Assert.Equal("Italiano", Panel().LanguageName);
+      } finally {
+        CultureInfo.CurrentCulture = before;
+      }
     }
 
     private QuickPanelViewModel Panel() {

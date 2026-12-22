@@ -1,0 +1,860 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="TrayOn" xml:space="preserve">
+    <value>Navpaky е включен</value>
+  </data>
+  <data name="TrayPausedMinutes_One" xml:space="preserve">
+    <value>Navpaky е на пауза: остава {0} минута</value>
+  </data>
+  <data name="TrayPausedMinutes_Few" xml:space="preserve">
+    <value>Navpaky е на пауза: остават {0} минути</value>
+  </data>
+  <data name="TrayPausedMinutes_Many" xml:space="preserve">
+    <value>Navpaky е на пауза: остават {0} минути</value>
+  </data>
+  <data name="TrayPausedMinutes_Other" xml:space="preserve">
+    <value>Navpaky е на пауза: остават {0} минути</value>
+  </data>
+  <data name="TrayPausedUntilRestart" xml:space="preserve">
+    <value>Navpaky е на пауза, докато не бъде рестартиран</value>
+  </data>
+  <data name="TrayOff" xml:space="preserve">
+    <value>Автоматичното коригиране е изключено</value>
+  </data>
+  <data name="TraySelfPaused" xml:space="preserve">
+    <value>Navpaky сам премина на пауза: загуби връзката с клавиатурата два пъти. Нов опит след 10 минути.</value>
+  </data>
+  <data name="TurnOffIn" xml:space="preserve">
+    <value>Изключване в {0}</value>
+  </data>
+  <data name="TurnOnIn" xml:space="preserve">
+    <value>Включване в {0}</value>
+  </data>
+  <data name="MenuAutoCorrection" xml:space="preserve">
+    <value>Автоматично коригиране</value>
+  </data>
+  <data name="MenuPause" xml:space="preserve">
+    <value>Пауза</value>
+  </data>
+  <data name="MenuPause15" xml:space="preserve">
+    <value>За 15 минути</value>
+  </data>
+  <data name="MenuPause30" xml:space="preserve">
+    <value>За 30 минути</value>
+  </data>
+  <data name="MenuPause60" xml:space="preserve">
+    <value>За 1 час</value>
+  </data>
+  <data name="MenuPause180" xml:space="preserve">
+    <value>За 3 часа</value>
+  </data>
+  <data name="MenuPauseUntilRestart" xml:space="preserve">
+    <value>До рестартиране на Navpaky</value>
+  </data>
+  <data name="MenuResume" xml:space="preserve">
+    <value>Продължаване</value>
+  </data>
+  <data name="MenuSettings" xml:space="preserve">
+    <value>Настройки</value>
+  </data>
+  <data name="MenuStatistics" xml:space="preserve">
+    <value>Статистика</value>
+  </data>
+  <data name="MenuCheckForUpdates" xml:space="preserve">
+    <value>Проверка за актуализации</value>
+  </data>
+  <data name="MenuCheckingForUpdates" xml:space="preserve">
+    <value>Проверява се за актуализации…</value>
+  </data>
+  <data name="MenuUpToDate" xml:space="preserve">
+    <value>Navpaky е актуален</value>
+  </data>
+  <data name="MenuGetNewVersion" xml:space="preserve">
+    <value>Изтегляне на новата версия</value>
+  </data>
+  <data name="MenuRestartToUpdate" xml:space="preserve">
+    <value>Рестартиране за актуализиране</value>
+  </data>
+  <data name="MenuUpdateCheckFailed" xml:space="preserve">
+    <value>Проверката за актуализации не бе успешна</value>
+  </data>
+  <data name="MenuAbout" xml:space="preserve">
+    <value>Относно Navpaky</value>
+  </data>
+  <data name="MenuQuit" xml:space="preserve">
+    <value>Изход</value>
+  </data>
+  <data name="HotkeyConflictWindows" xml:space="preserve">
+    <value>{0} превключва клавиатурната подредба в Windows. Като клавиш за бърз достъп ще го поеме Navpaky. Използвайте го въпреки това или изберете друг.</value>
+  </data>
+  <data name="HotkeyConflictTaken" xml:space="preserve">
+    <value>{0} вече се използва от друго приложение. Използвайте го въпреки това или изберете друг.</value>
+  </data>
+  <data name="HotkeyDoubleShift" xml:space="preserve">
+    <value>Два пъти Shift</value>
+  </data>
+  <data name="HotkeyDoubleCtrl" xml:space="preserve">
+    <value>Два пъти Ctrl</value>
+  </data>
+  <data name="HotkeyDoubleAlt" xml:space="preserve">
+    <value>Два пъти Alt</value>
+  </data>
+  <data name="KeyCtrl" xml:space="preserve">
+    <value>Ctrl</value>
+  </data>
+  <data name="KeyShift" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="KeyAlt" xml:space="preserve">
+    <value>Alt</value>
+  </data>
+  <data name="KeyWin" xml:space="preserve">
+    <value>Win</value>
+  </data>
+  <data name="KeySpace" xml:space="preserve">
+    <value>Интервал</value>
+  </data>
+  <data name="SettingsTitle" xml:space="preserve">
+    <value>Настройки на Navpaky</value>
+  </data>
+  <data name="PageGeneral" xml:space="preserve">
+    <value>Общи</value>
+  </data>
+  <data name="PageCorrection" xml:space="preserve">
+    <value>Коригиране</value>
+  </data>
+  <data name="PageHotkey" xml:space="preserve">
+    <value>Клавиш за бърз достъп</value>
+  </data>
+  <data name="PageAppsAndWords" xml:space="preserve">
+    <value>Приложения и думи</value>
+  </data>
+  <data name="PageDiagnostics" xml:space="preserve">
+    <value>Диагностика и поверителност</value>
+  </data>
+  <data name="PageAbout" xml:space="preserve">
+    <value>Относно</value>
+  </data>
+  <data name="AutoCheckForUpdates" xml:space="preserve">
+    <value>Автоматична проверка за актуализации</value>
+  </data>
+  <data name="LaunchAtSignIn" xml:space="preserve">
+    <value>Стартиране на Navpaky, когато влизам в Windows</value>
+  </data>
+  <data name="ShowCursorIndicator" xml:space="preserve">
+    <value>Показване на новия език до курсора</value>
+  </data>
+  <data name="ShowCursorIndicatorHint" xml:space="preserve">
+    <value>След като Navpaky превключи подредбата, за момент се появява малък клавиш.</value>
+  </data>
+  <data name="PlaySwitchSound" xml:space="preserve">
+    <value>Възпроизвеждане на звук след корекция</value>
+  </data>
+  <data name="SwitchSoundChoice" xml:space="preserve">
+    <value>Звук</value>
+  </data>
+  <data name="SoundKeyClick" xml:space="preserve">
+    <value>Щракване на клавиш</value>
+  </data>
+  <data name="SoundSoftTick" xml:space="preserve">
+    <value>Тихо тиктакане</value>
+  </data>
+  <data name="SoundChime" xml:space="preserve">
+    <value>Камбанка</value>
+  </data>
+  <data name="PreviewSound" xml:space="preserve">
+    <value>Възпроизвеждане</value>
+  </data>
+  <data name="AutoCorrection" xml:space="preserve">
+    <value>Автоматично коригиране на думи, въведени с грешна подредба</value>
+  </data>
+  <data name="Sensitivity" xml:space="preserve">
+    <value>Чувствителност</value>
+  </data>
+  <data name="SensitivityBalanced" xml:space="preserve">
+    <value>Балансирана</value>
+  </data>
+  <data name="SensitivityBalancedHint" xml:space="preserve">
+    <value>Коригира думи, които явно са въведени с грешна подредба.</value>
+  </data>
+  <data name="SensitivityCautious" xml:space="preserve">
+    <value>Предпазлива</value>
+  </data>
+  <data name="SensitivityCautiousHint" xml:space="preserve">
+    <value>Коригира само когато е много сигурен: по-малко изненади, повече пропуски.</value>
+  </data>
+  <data name="SensitivityAggressive" xml:space="preserve">
+    <value>Смела</value>
+  </data>
+  <data name="SensitivityAggressiveHint" xml:space="preserve">
+    <value>Коригира повече думи, включително кратки; може да коригира по погрешка.</value>
+  </data>
+  <data name="CorrectWhenIPress" xml:space="preserve">
+    <value>Коригиране, когато натисна</value>
+  </data>
+  <data name="TriggerSpace" xml:space="preserve">
+    <value>Интервал</value>
+  </data>
+  <data name="TriggerEnter" xml:space="preserve">
+    <value>Enter</value>
+  </data>
+  <data name="TriggerTab" xml:space="preserve">
+    <value>Tab</value>
+  </data>
+  <data name="SkipAfterManualSwitch" xml:space="preserve">
+    <value>Пропускане на думата, която започвам веднага след собственото си превключване на подредбата</value>
+  </data>
+  <data name="SkipAfterManualSwitchHint" xml:space="preserve">
+    <value>Navpaky не променя следващата дума, ако я започнете до 2 секунди след собственото си превключване на подредбата.</value>
+  </data>
+  <data name="VerifiedReplacement" xml:space="preserve">
+    <value>Проверка на текста преди замяна</value>
+  </data>
+  <data name="VerifiedReplacementHint" xml:space="preserve">
+    <value>Navpaky първо прочита думата отново, когато приложението го позволява.</value>
+  </data>
+  <data name="HotkeyIntro" xml:space="preserve">
+    <value>Натиснете клавиша за бърз достъп, за да коригирате последната дума или избрания текст, или за да превключите подредбата.</value>
+  </data>
+  <data name="HotkeyCustom" xml:space="preserve">
+    <value>Моя собствена комбинация</value>
+  </data>
+  <data name="HotkeyRecord" xml:space="preserve">
+    <value>Записване</value>
+  </data>
+  <data name="HotkeyRecording" xml:space="preserve">
+    <value>Натиснете комбинацията…</value>
+  </data>
+  <data name="HotkeyUseAnyway" xml:space="preserve">
+    <value>Използване въпреки това</value>
+  </data>
+  <data name="HotkeyPickAnother" xml:space="preserve">
+    <value>Избор на друг</value>
+  </data>
+  <data name="ExcludedApps" xml:space="preserve">
+    <value>Приложения, в които Navpaky остава изключен</value>
+  </data>
+  <data name="AddRunningApp" xml:space="preserve">
+    <value>Добавяне на работещо приложение</value>
+  </data>
+  <data name="BrowseForApp" xml:space="preserve">
+    <value>Избор на програма…</value>
+  </data>
+  <data name="ProgramFilter" xml:space="preserve">
+    <value>Програми</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Премахване</value>
+  </data>
+  <data name="Add" xml:space="preserve">
+    <value>Добавяне</value>
+  </data>
+  <data name="ProtectedWords" xml:space="preserve">
+    <value>Думи, които Navpaky никога не коригира</value>
+  </data>
+  <data name="LearnedWords" xml:space="preserve">
+    <value>Думи, които Navpaky е научил</value>
+  </data>
+  <data name="NewWord" xml:space="preserve">
+    <value>Нова дума</value>
+  </data>
+  <data name="WordLanguage" xml:space="preserve">
+    <value>Език</value>
+  </data>
+  <data name="LanguageEnglish" xml:space="preserve">
+    <value>Английски</value>
+  </data>
+  <data name="LanguageRussian" xml:space="preserve">
+    <value>Руски</value>
+  </data>
+  <data name="LanguageUkrainian" xml:space="preserve">
+    <value>Украински</value>
+  </data>
+  <data name="KeyboardWatchdog" xml:space="preserve">
+    <value>Повторно свързване с клавиатурата, когато Windows спре да предава клавишите</value>
+  </data>
+  <data name="RestartAfterFreeze" xml:space="preserve">
+    <value>Рестартиране на Navpaky, ако спре да отговаря два пъти</value>
+  </data>
+  <data name="PrivacyNote" xml:space="preserve">
+    <value>Това, което въвеждате, остава в паметта на Navpaky и никога не се изпраща никъде. Navpaky съхранява на този компютър своите настройки, вашите списъци с думи, броячи и регистър на проблемите с клавиатурата. Въведените думи записва само в регистъра за анализ на думите и само ако го включите.</value>
+  </data>
+  <data name="AboutTagline" xml:space="preserve">
+    <value>Коригира думи, въведени с грешна клавиатурна подредба.</value>
+  </data>
+  <data name="AboutVersion" xml:space="preserve">
+    <value>Версия {0}</value>
+  </data>
+  <data name="RemoveItem" xml:space="preserve">
+    <value>Премахване: {0}</value>
+  </data>
+  <data name="WindowMinimize" xml:space="preserve">
+    <value>Намаляване</value>
+  </data>
+  <data name="WindowMaximize" xml:space="preserve">
+    <value>Увеличаване</value>
+  </data>
+  <data name="WindowClose" xml:space="preserve">
+    <value>Затваряне</value>
+  </data>
+  <data name="StatWordsAnalysed" xml:space="preserve">
+    <value>Анализирани думи</value>
+  </data>
+  <data name="StatCorrections" xml:space="preserve">
+    <value>Корекции</value>
+  </data>
+  <data name="StatAutoCorrections" xml:space="preserve">
+    <value>Автоматични корекции</value>
+  </data>
+  <data name="StatManualCorrections" xml:space="preserve">
+    <value>Ръчни корекции</value>
+  </data>
+  <data name="StatUndos" xml:space="preserve">
+    <value>Отмени</value>
+  </data>
+  <data name="StatUndoShare" xml:space="preserve">
+    <value>Дял на отменените корекции</value>
+  </data>
+  <data name="StatCorrectDecisions" xml:space="preserve">
+    <value>Коригирани думи</value>
+  </data>
+  <data name="StatDeferDecisions" xml:space="preserve">
+    <value>Думи, изчакали следващата дума</value>
+  </data>
+  <data name="StatKeepDecisions" xml:space="preserve">
+    <value>Запазени думи</value>
+  </data>
+  <data name="StatProtectedWordDecisions" xml:space="preserve">
+    <value>Запазени защитени думи</value>
+  </data>
+  <data name="StatMinDuration" xml:space="preserve">
+    <value>Най-бърза корекция</value>
+  </data>
+  <data name="StatMedianDuration" xml:space="preserve">
+    <value>Типична корекция (медиана)</value>
+  </data>
+  <data name="StatMaxDuration" xml:space="preserve">
+    <value>Най-бавна корекция</value>
+  </data>
+  <data name="StatAverageDuration" xml:space="preserve">
+    <value>Средна корекция</value>
+  </data>
+  <data name="StatMilliseconds" xml:space="preserve">
+    <value>{0} ms</value>
+  </data>
+  <data name="StatToday" xml:space="preserve">
+    <value>Днес</value>
+  </data>
+  <data name="StatMonth" xml:space="preserve">
+    <value>Последните 30 дни</value>
+  </data>
+  <data name="StatisticsTitle" xml:space="preserve">
+    <value>Статистика на Navpaky</value>
+  </data>
+  <data name="StatisticsNote" xml:space="preserve">
+    <value>Само бройки: Navpaky никога не съхранява думите зад тези числа.</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Обновяване</value>
+  </data>
+  <data name="StatisticsEnabled" xml:space="preserve">
+    <value>Водене на статистика (само бройки, никога думи)</value>
+  </data>
+  <data name="AnalysisLogEnabled" xml:space="preserve">
+    <value>Водене на регистър за анализ на думите за отстраняване на проблеми</value>
+  </data>
+  <data name="AnalysisLogNote" xml:space="preserve">
+    <value>Регистърът записва думите, които въвеждате, и как Navpaky ги е преценил. Той остава на този компютър, само вашият акаунт в Windows може да го отвори и пази 7 дни. Изключването му го изтрива.</value>
+  </data>
+  <data name="OpenStatistics" xml:space="preserve">
+    <value>Показване на статистиката</value>
+  </data>
+  <data name="OpenExport" xml:space="preserve">
+    <value>Експортиране на диагностика…</value>
+  </data>
+  <data name="ExportTitle" xml:space="preserve">
+    <value>Експортиране на диагностика</value>
+  </data>
+  <data name="ExportNote" xml:space="preserve">
+    <value>Точно този текст ще бъде записан или копиран. Той не съдържа въведени думи, освен ако не добавите регистъра за анализ на думите.</value>
+  </data>
+  <data name="ExportIncludeLog" xml:space="preserve">
+    <value>Добавяне на регистъра за анализ на думите (съдържа думите, които сте въвели)</value>
+  </data>
+  <data name="ExportSave" xml:space="preserve">
+    <value>Записване във файл…</value>
+  </data>
+  <data name="ExportCopy" xml:space="preserve">
+    <value>Копиране</value>
+  </data>
+  <data name="ExportSaved" xml:space="preserve">
+    <value>Записано.</value>
+  </data>
+  <data name="ExportCopied" xml:space="preserve">
+    <value>Копирано в клипборда.</value>
+  </data>
+  <data name="ExportCopyFailed" xml:space="preserve">
+    <value>Копирането не бе успешно: друго приложение използва клипборда. Опитайте отново.</value>
+  </data>
+  <data name="ExportFailed" xml:space="preserve">
+    <value>Файлът не можа да бъде записан.</value>
+  </data>
+  <data name="UninstallTitle" xml:space="preserve">
+    <value>Деинсталиране на Navpaky</value>
+  </data>
+  <data name="UninstallDeleteData" xml:space="preserve">
+    <value>Да се изтрият ли и вашите настройки на Navpaky, списъци с думи, статистика и регистри? Изберете „Не“, за да ги запазите за следваща инсталация.</value>
+  </data>
+  <data name="UninstallDataNotDeleted" xml:space="preserve">
+    <value>Някои данни на Navpaky не можаха да бъдат изтрити, защото ги използва друга програма. Изтрийте ги сами:
+{0}</value>
+  </data>
+  <data name="AlreadyRunning" xml:space="preserve">
+    <value>Navpaky вече работи. За да го стартирате с тези опции, първо излезте от него от системната област.</value>
+  </data>
+  <data name="UninstallStillRunning" xml:space="preserve">
+    <value>Navpaky все още работи и не можа да бъде затворен. Нищо не е премахнато.</value>
+  </data>
+  <data name="UninstallNotStarted" xml:space="preserve">
+    <value>Деинсталирането не можа да започне. Нищо не е премахнато.</value>
+  </data>
+  <data name="UninstallDataKept" xml:space="preserve">
+    <value>Navpaky беше инсталиран отново, затова настройките и списъците му с думи са запазени.</value>
+  </data>
+  <data name="WelcomeTitle" xml:space="preserve">
+    <value>Добре дошли в Navpaky</value>
+  </data>
+  <data name="WelcomeTryItTitle" xml:space="preserve">
+    <value>Опитайте</value>
+  </data>
+  <data name="WelcomeTryIt" xml:space="preserve">
+    <value>Въведете дума с грешна подредба и натиснете интервал. Например при включена подредба English (US) въведете ghbdtn за руското „привет“. Вашите езици: {0}.</value>
+  </data>
+  <data name="WelcomeTryItField" xml:space="preserve">
+    <value>Поле за проба</value>
+  </data>
+  <data name="WelcomeTryItWorked" xml:space="preserve">
+    <value>Работи: Navpaky коригира думата и превключи подредбата.</value>
+  </data>
+  <data name="WelcomeOneLayout" xml:space="preserve">
+    <value>Navpaky се нуждае от поне две клавиатурни подредби на различни езици. Добавете още една в езиковите настройки на Windows.</value>
+  </data>
+  <data name="WelcomeLanguageSettings" xml:space="preserve">
+    <value>Отваряне на езиковите настройки</value>
+  </data>
+  <data name="WelcomeChoicesTitle" xml:space="preserve">
+    <value>Вашият избор</value>
+  </data>
+  <data name="WelcomeTrayTitle" xml:space="preserve">
+    <value>Закачете иконата в системната област</value>
+  </data>
+  <data name="WelcomeTelemetry" xml:space="preserve">
+    <value>Изпращане на анонимни броячи за използване и отчети за сривове</value>
+  </data>
+  <data name="WelcomeTelemetryHint" xml:space="preserve">
+    <value>Броячи, типове грешки и версии. Никога това, което въвеждате, заглавия на прозорци, името ви или пътища до файлове.</value>
+  </data>
+  <data name="WelcomeShortcut" xml:space="preserve">
+    <value>Създаване на пряк път на работния плот</value>
+  </data>
+  <data name="WelcomeShortcutHint" xml:space="preserve">
+    <value>Navpaky винаги е в менюто „Старт“ и в системната област.</value>
+  </data>
+  <data name="WelcomeTrayTip" xml:space="preserve">
+    <value>Windows може да я скрие под „^“. Плъзнете иконата върху лентата на задачите.</value>
+  </data>
+  <data name="WelcomeDone" xml:space="preserve">
+    <value>Готово</value>
+  </data>
+  <data name="CorrectionTipTitle" xml:space="preserve">
+    <value>Navpaky коригира дума</value>
+  </data>
+  <data name="CorrectionTip" xml:space="preserve">
+    <value>Натиснете Ctrl+Z за отмяна.</value>
+  </data>
+  <data name="LocationTitle" xml:space="preserve">
+    <value>Navpaky не е инсталиран</value>
+  </data>
+  <data name="LocationWarning" xml:space="preserve">
+    <value>Navpaky работи от временна папка, ZIP файл или „Изтегляния“. Той ще спре да работи, когато това копие бъде премахнато. Инсталирайте Navpaky, за да продължи да работи и да бъде актуален.</value>
+  </data>
+  <data name="LocationInstall" xml:space="preserve">
+    <value>Инсталиране</value>
+  </data>
+  <data name="LocationNotNow" xml:space="preserve">
+    <value>Не сега</value>
+  </data>
+  <data name="MovedTitle" xml:space="preserve">
+    <value>Файловете на Navpaky са преместени или изтрити</value>
+  </data>
+  <data name="MovedNotice" xml:space="preserve">
+    <value>Navpaky ще работи, докато не излезете от него или не рестартирате компютъра, но няма да се стартира отново. За да продължите да го използвате, инсталирайте Navpaky отново.</value>
+  </data>
+  <data name="MovedClose" xml:space="preserve">
+    <value>Затваряне</value>
+  </data>
+  <data name="CrashReportsEnabled" xml:space="preserve">
+    <value>Изпращане на отчети за сривове и блокиране</value>
+  </data>
+  <data name="UsageDigestEnabled" xml:space="preserve">
+    <value>Изпращане на ежедневни броячи за използване</value>
+  </data>
+  <data name="TelemetryNote" xml:space="preserve">
+    <value>Отчетите съдържат типове грешки, броячи, версии и включени или изключени настройки. Те никога не съдържат това, което въвеждате, заглавия на прозорци, потребителското ви име или пътища до файлове. Изключването на превключвател изтрива това, което още не е изпратено.</value>
+  </data>
+  <data name="ShowWhatWasSent" xml:space="preserve">
+    <value>Показване на изпратеното</value>
+  </data>
+  <data name="NothingSentYet" xml:space="preserve">
+    <value>Все още нищо не е изпратено.</value>
+  </data>
+  <data name="SignUpTitle" xml:space="preserve">
+    <value>Да поддържаме връзка</value>
+  </data>
+  <data name="SignUpEmail" xml:space="preserve">
+    <value>Имейл адрес</value>
+  </data>
+  <data name="SignUpNewVersions" xml:space="preserve">
+    <value>Уведомявайте ме за нови версии</value>
+  </data>
+  <data name="SignUpReportedProblems" xml:space="preserve">
+    <value>Уведомявайте ме за докладваните от мен проблеми</value>
+  </data>
+  <data name="SignUpSubmit" xml:space="preserve">
+    <value>Абониране</value>
+  </data>
+  <data name="SignUpInvalid" xml:space="preserve">
+    <value>Въведете имейл адрес и отметнете поне една опция.</value>
+  </data>
+  <data name="SignUpSending" xml:space="preserve">
+    <value>Изпращане…</value>
+  </data>
+  <data name="SignUpSent" xml:space="preserve">
+    <value>Благодарим! Navpaky не съхранява адреса ви на този компютър.</value>
+  </data>
+  <data name="SignUpFailed" xml:space="preserve">
+    <value>Изпращането не бе успешно. Проверете връзката и опитайте отново.</value>
+  </data>
+  <data name="UiLanguageChoice" xml:space="preserve">
+    <value>Език на интерфейса</value>
+  </data>
+  <data name="UiLanguageSystem" xml:space="preserve">
+    <value>Като в Windows</value>
+  </data>
+  <data name="SoundBandura" xml:space="preserve">
+    <value>Бандура</value>
+  </data>
+  <data name="SoundWoodenSpoons" xml:space="preserve">
+    <value>Дървени лъжици</value>
+  </data>
+  <data name="SoundDrop" xml:space="preserve">
+    <value>Капка</value>
+  </data>
+  <data name="SoundGlass" xml:space="preserve">
+    <value>Стъкло</value>
+  </data>
+  <data name="SoundCymbals" xml:space="preserve">
+    <value>Цимбал</value>
+  </data>
+  <data name="SoundSopilka" xml:space="preserve">
+    <value>Сопилка</value>
+  </data>
+  <data name="SoundJawHarp" xml:space="preserve">
+    <value>Дрънбой</value>
+  </data>
+  <data name="SoundFrameDrum" xml:space="preserve">
+    <value>Рамков барабан</value>
+  </data>
+  <data name="CursorIndicatorStyleChoice" xml:space="preserve">
+    <value>Стил на маркера</value>
+  </data>
+  <data name="IndicatorStylePill" xml:space="preserve">
+    <value>Хапче</value>
+  </data>
+  <data name="IndicatorStyleTag" xml:space="preserve">
+    <value>Етикет</value>
+  </data>
+  <data name="IndicatorStyleUnderline" xml:space="preserve">
+    <value>Подчертаване</value>
+  </data>
+  <data name="WelcomeBack" xml:space="preserve">
+    <value>Назад</value>
+  </data>
+  <data name="WelcomeNext" xml:space="preserve">
+    <value>Напред</value>
+  </data>
+  <data name="WelcomeStep" xml:space="preserve">
+    <value>Стъпка {0} от {1}</value>
+  </data>
+  <data name="MenuWelcome" xml:space="preserve">
+    <value>Първи стъпки</value>
+  </data>
+  <data name="SplashGreeting" xml:space="preserve">
+    <value>Здравейте</value>
+  </data>
+  <data name="QuickCurrentAppTitle" xml:space="preserve">
+    <value>Текущо приложение</value>
+  </data>
+  <data name="QuickPause15" xml:space="preserve">
+    <value>15 мин</value>
+  </data>
+  <data name="QuickPause30" xml:space="preserve">
+    <value>30 мин</value>
+  </data>
+  <data name="QuickPause60" xml:space="preserve">
+    <value>1 ч</value>
+  </data>
+  <data name="QuickPause180" xml:space="preserve">
+    <value>3 ч</value>
+  </data>
+  <data name="QuickCorrectedToday" xml:space="preserve">
+    <value>коригирани днес</value>
+  </data>
+  <data name="QuickUndoneToday" xml:space="preserve">
+    <value>отменени</value>
+  </data>
+  <data name="QuickKept" xml:space="preserve">
+    <value>запазени</value>
+  </data>
+  <data name="QuickHotkeyHint" xml:space="preserve">
+    <value>{0}: коригиране на последната дума</value>
+  </data>
+  <data name="QuickSwitchLayout" xml:space="preserve">
+    <value>Превключване на подредбата</value>
+  </data>
+  <data name="QuickPanelTitle" xml:space="preserve">
+    <value>Бърз панел на Navpaky</value>
+  </data>
+  <data name="SoundNavpaky" xml:space="preserve">
+    <value>Navpaky</value>
+  </data>
+  <data name="WelcomeHeading" xml:space="preserve">
+    <value>Добре дошли в Navpaky</value>
+  </data>
+  <data name="WelcomeTagline" xml:space="preserve">
+    <value>Вие пишете, ние поправяме.</value>
+  </data>
+  <data name="WelcomeWhatTitle" xml:space="preserve">
+    <value>Какво прави Navpaky</value>
+  </data>
+  <data name="WelcomeWhatText" xml:space="preserve">
+    <value>Въвели сте дума с грешна подредба? Navpaky забелязва това, когато натиснете интервал, коригира думата и превключва подредбата.</value>
+  </data>
+  <data name="WelcomeUndoBefore" xml:space="preserve">
+    <value>Не е това? Веднага натиснете</value>
+  </data>
+  <data name="WelcomeUndoAfter" xml:space="preserve">
+    <value>и думата се връща.</value>
+  </data>
+  <data name="WelcomePrivacyField" xml:space="preserve">
+    <value>Това, което въвеждате тук, не отива никъде.</value>
+  </data>
+  <data name="QuickStateOn" xml:space="preserve">
+    <value>Работи</value>
+  </data>
+  <data name="QuickStateOff" xml:space="preserve">
+    <value>Изключен</value>
+  </data>
+  <data name="QuickAutoCorrection" xml:space="preserve">
+    <value>Автоматично коригиране</value>
+  </data>
+  <data name="QuickSound" xml:space="preserve">
+    <value>Звук при превключване</value>
+  </data>
+  <data name="QuickIndicator" xml:space="preserve">
+    <value>Маркер до курсора</value>
+  </data>
+  <data name="QuickCaptionApp" xml:space="preserve">
+    <value>ТЕКУЩО ПРИЛОЖЕНИЕ</value>
+  </data>
+  <data name="QuickCaptionSensitivity" xml:space="preserve">
+    <value>ЧУВСТВИТЕЛНОСТ</value>
+  </data>
+  <data name="QuickCaptionPause" xml:space="preserve">
+    <value>ПАУЗА</value>
+  </data>
+  <data name="QuickSettings" xml:space="preserve">
+    <value>Настройки…</value>
+  </data>
+  <data name="WelcomeHotkeyHint" xml:space="preserve">
+    <value>Ръчно коригиране на последната дума</value>
+  </data>
+  <data name="HotkeyCustomShort" xml:space="preserve">
+    <value>Друг…</value>
+  </data>
+  <data name="HotkeyTwice" xml:space="preserve">
+    <value>×2</value>
+  </data>
+  <data name="DuplicateTitle" xml:space="preserve">
+    <value>Navpaky е инсталиран два пъти</value>
+  </data>
+  <data name="DuplicateOffer" xml:space="preserve">
+    <value>На този компютър има едно копие на Navpaky за всички потребители и друго само за вас. Нужно ви е само едно. Да се премахне ли копието, инсталирано само за вас? След това Navpaky ще работи от копието за всички потребители. Вашите настройки, списъци с думи, статистика и избор за стартиране при влизане няма да се променят. За да актуализирате копието за всички потребители, ще трябва да стартирате съветника за инсталиране и да получите одобрението на администратор.</value>
+  </data>
+  <data name="DuplicateRemove" xml:space="preserve">
+    <value>Премахване на моето копие</value>
+  </data>
+  <data name="DuplicateRemoved" xml:space="preserve">
+    <value>Копието, инсталирано само за вас, е премахнато. Вашите настройки и данни са запазени.</value>
+  </data>
+  <data name="DuplicateChanged" xml:space="preserve">
+    <value>Navpaky не можа да започне премахването. Инсталираните копия може да са се променили. Нищо не е премахнато.</value>
+  </data>
+  <data name="DuplicateNotStarted" xml:space="preserve">
+    <value>Navpaky не можа да стартира копието за всички потребители. Нищо не е премахнато и Navpaky продължава да работи.</value>
+  </data>
+  <data name="DuplicateNotSwitched" xml:space="preserve">
+    <value>Navpaky не можа да премине към копието за всички потребители. Нищо не е премахнато. Ако Navpaky не работи, стартирайте го от менюто „Старт“.</value>
+  </data>
+  <data name="DuplicateStillRunning" xml:space="preserve">
+    <value>Копието, инсталирано само за вас, все още работи, затова нищо не е премахнато. Затворете това копие. Navpaky може отново да предложи премахването му след следващото си стартиране.</value>
+  </data>
+  <data name="DuplicateNotRemoved" xml:space="preserve">
+    <value>Копието, инсталирано само за вас, не можа да бъде премахнато и все още е инсталирано. Navpaky може отново да предложи премахването му след следващото си стартиране.</value>
+  </data>
+  <data name="DuplicateUnconfirmed" xml:space="preserve">
+    <value>Navpaky не можа да потвърди, че копието, инсталирано само за вас, е премахнато. Може да са останали някои негови файлове или премахването да продължава. Използвайте копието за всички потребители. Това премахване не изтрива вашите настройки или данни.</value>
+  </data>
+  <data name="DuplicateOlder" xml:space="preserve">
+    <value>На този компютър има едно копие на Navpaky за всички потребители и друго само за вас. Копието за всички потребители е по-старо, затова Navpaky още не може да предложи премахване на вашето. За да го актуализирате, изтеглете новата версия, стартирайте съветника за инсталиране и изберете „За всички потребители“. Ако предложи „Използване на предишните настройки“, изберете това. Ще ви е нужно одобрението на администратор. След актуализацията и следващото стартиране Navpaky може да предложи да премахне вашето копие.</value>
+  </data>
+  <data name="DuplicateGetNew" xml:space="preserve">
+    <value>Изтегляне на новата версия</value>
+  </data>
+  <data name="PortableLocationTitle" xml:space="preserve">
+    <value>Къде Navpaky да съхранява вашите данни?</value>
+  </data>
+  <data name="PortableLocationIntro" xml:space="preserve">
+    <value>Използвате Navpaky в преносим режим. Изберете къде да се съхраняват вашите настройки, списъци с думи и статистика:</value>
+  </data>
+  <data name="PortableLocationProfile" xml:space="preserve">
+    <value>В моя профил</value>
+  </data>
+  <data name="PortableLocationProfileHint" xml:space="preserve">
+    <value>Съхранява данните в потребителския профил на този компютър, точно като инсталиран Navpaky.</value>
+  </data>
+  <data name="PortableLocationBeside" xml:space="preserve">
+    <value>До Navpaky</value>
+  </data>
+  <data name="PortableLocationBesideHint" xml:space="preserve">
+    <value>Съхранява данните в папка до Navpaky, така че вашите настройки пътуват с него.</value>
+  </data>
+  <data name="PortableLocationContinue" xml:space="preserve">
+    <value>Продължаване</value>
+  </data>
+  <data name="PortableReadOnlyTitle" xml:space="preserve">
+    <value>Преносимата папка е само за четене</value>
+  </data>
+  <data name="PortableReadOnlyNotice" xml:space="preserve">
+    <value>Navpaky не може да записва в преносимата си папка, затова вашите настройки и данни се съхраняват в потребителския ви профил в Windows. Актуализациите са изключени, докато работи от папка само за четене.</value>
+  </data>
+  <data name="PortableDataReadOnlyTitle" xml:space="preserve">
+    <value>Папката с данни е само за четене</value>
+  </data>
+  <data name="PortableDataReadOnlyNotice" xml:space="preserve">
+    <value>Navpaky не може да записва в папката с данни до себе си, затова вашите настройки и данни се съхраняват в потребителския ви профил в Windows.</value>
+  </data>
+  <data name="PortableUpdatesDisabledHint" xml:space="preserve">
+    <value>Актуализациите не са налични, защото в преносимата папка не може да се записва.</value>
+  </data>
+  <data name="PortableDataTitle" xml:space="preserve">
+    <value>Преносими данни</value>
+  </data>
+  <data name="PortableRemoveData" xml:space="preserve">
+    <value>Премахване на данните от този компютър</value>
+  </data>
+  <data name="PortableRemoveDataHintProfile" xml:space="preserve">
+    <value>Изтрива от този компютър вашите настройки, списъци с думи, статистика, регистри и записа за автоматично стартиране на това копие, след което излиза. Преносимата папка остава.</value>
+  </data>
+  <data name="PortableRemoveDataHintBeside" xml:space="preserve">
+    <value>Изтрива папката с данни до Navpaky и записа за автоматично стартиране на това копие, след което излиза. Преносимата папка и самият Navpaky остават.</value>
+  </data>
+  <data name="PortableRemoveDataConfirm" xml:space="preserve">
+    <value>Да се изтрият ли вашите настройки на Navpaky, списъци с думи, изключени приложения, статистика, регистри и записът за автоматично стартиране на това копие? Самата преносима папка остава, а Navpaky ще се затвори.</value>
+  </data>
+  <data name="PortableRemoveDataConfirmProfile" xml:space="preserve">
+    <value>Да се изтрият ли вашите настройки на Navpaky, списъци с думи, изключени приложения, статистика, регистри и записът за автоматично стартиране на това копие? Navpaky, инсталиран на този компютър, съхранява данните си на същото място, затова също ще ги загуби. Самата преносима папка остава, а Navpaky ще се затвори.</value>
+  </data>
+  <data name="PortableRemoveDataConfirmButton" xml:space="preserve">
+    <value>Премахване на данните</value>
+  </data>
+  <data name="PortableRemoveDataNotDeleted" xml:space="preserve">
+    <value>Някои данни на Navpaky не можаха да бъдат изтрити, защото ги използва друга програма. Изтрийте ги сами:
+{0}</value>
+  </data>
+  <data name="PortableRemoveDataStartupFailed" xml:space="preserve">
+    <value>Navpaky не можа да премахне записа си за стартиране при влизане в Windows. Можете да го изключите в Диспечер на задачите → Автоматично стартиращи се приложения.</value>
+  </data>
+  <data name="PortableChoiceSaveFailed" xml:space="preserve">
+    <value>Navpaky не можа да запише избора ви за местоположение на данните. Затворете програмите, които блокират преносимата папка, и опитайте отново.</value>
+  </data>
+  <data name="StoreUpdatesHint" xml:space="preserve">
+    <value>Актуализациите идват от Microsoft Store.</value>
+  </data>
+  <data name="SignInLockedByUserHint" xml:space="preserve">
+    <value>Изключено в Windows. Включете го в „Настройки“ на Windows, в раздела Приложения &gt; Стартиране.</value>
+  </data>
+  <data name="SignInLockedByPolicyHint" xml:space="preserve">
+    <value>Тази настройка се управлява от администратора на компютъра ви.</value>
+  </data>
+  <data name="StoreConflictTitle" xml:space="preserve">
+    <value>Две инсталирани копия на Navpaky</value>
+  </data>
+  <data name="StoreConflictPerUser" xml:space="preserve">
+    <value>Navpaky от инсталатора също е инсталиран за вас, а две инсталирани копия на Navpaky не могат да работят заедно. Премахнете копието от инсталатора: „Настройки“ на Windows ще се отворят на „Инсталирани приложения“, където можете да деинсталирате „Navpaky“.</value>
+  </data>
+  <data name="StoreConflictAllUsers" xml:space="preserve">
+    <value>Navpaky от инсталатора също е инсталиран за всички потребители на този компютър, а две инсталирани копия на Navpaky не могат да работят заедно. Премахнете копието от инсталатора: „Настройки“ на Windows ще се отворят на „Инсталирани приложения“, където можете да деинсталирате „Navpaky“.</value>
+  </data>
+  <data name="StoreConflictAdmin" xml:space="preserve">
+    <value>За премахването му е нужен администратор.</value>
+  </data>
+  <data name="StoreConflictRemove" xml:space="preserve">
+    <value>Премахване на копието от инсталатора</value>
+  </data>
+  <data name="StoreConflictImport" xml:space="preserve">
+    <value>Прехвърляне на моите настройки, списъци с думи и статистика</value>
+  </data>
+  <data name="StoreImportSettingsNotBrought" xml:space="preserve">
+    <value>Настройките ви от копието от инсталатора не можаха да бъдат прочетени, затова Navpaky запазва своите.</value>
+  </data>
+  <data name="StoreImportWordsNotBrought" xml:space="preserve">
+    <value>Списъците ви с думи от копието от инсталатора не можаха да бъдат прочетени, затова Navpaky запазва своите.</value>
+  </data>
+  <data name="StoreImportStatisticsNotBrought" xml:space="preserve">
+    <value>Статистиката ви от копието от инсталатора не можа да бъде прочетена, затова Navpaky запазва своята.</value>
+  </data>
+  <data name="StoreCopyNoticeText" xml:space="preserve">
+    <value>Имате и Navpaky от Microsoft Store, а две инсталирани копия на Navpaky не могат да работят едновременно. Запазете едно: премахнете другото в „Настройки“ на Windows, в раздела Приложения &gt; Инсталирани приложения.</value>
+  </data>
+  <data name="StoreCopyNoticeOpen" xml:space="preserve">
+    <value>Отваряне на „Инсталирани приложения“</value>
+  </data>
+  <data name="TwoInstalledCopies" xml:space="preserve">
+    <value>На този компютър има две инсталирани копия на Navpaky: едно от инсталатора на Navpaky и едно от Microsoft Store. Работещото копие остава активно. За да използвате вместо него това, излезте от работещия Navpaky и стартирайте това копие отново. След това премахнете другото копие в „Настройки“ на Windows, в раздела Приложения &gt; Инсталирани приложения.</value>
+  </data>
+  <data name="StoreImportNotWritten" xml:space="preserve">
+    <value>Navpaky не можа да запише {0} от копието от инсталатора, затова засега запазете това копие. Navpaky ще предложи прехвърлянето отново, след като се стартира.</value>
+  </data>
+  <data name="SignInChangeFailed" xml:space="preserve">
+    <value>Navpaky не можа да промени стартирането при влизане в Windows. Опитайте превключвателя отново.</value>
+  </data>
+  <data name="StoreImportNotSaved" xml:space="preserve">
+    <value>Navpaky не можа да запише {0}, затова още не е прехвърлил нищо. Засега запазете копието от инсталатора; при следващото си стартиране Navpaky ще предложи прехвърлянето отново.</value>
+  </data>
+  <data name="StoreRestartFailed" xml:space="preserve">
+    <value>Navpaky не можа да се рестартира сам. Стартирайте Navpaky от менюто „Старт“.</value>
+  </data>
+</root>

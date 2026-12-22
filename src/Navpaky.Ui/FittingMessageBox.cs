@@ -13,8 +13,9 @@ namespace Navpaky.Ui {
       // A derived type has no default style of its own.
       SetResourceReference(StyleProperty, typeof(MessageBox));
 
-      // WPF UI's 450 splits into equal button columns too narrow for longer labels.
-      MaxWidth = 600;
+      // WPF UI sizes each button from this width; its 450 is too narrow for longer labels, and
+      // 600 cut them in German, French, Italian, Greek, Bulgarian and Kazakh.
+      MaxWidth = 800;
     }
 
     // WPF UI sets the size once, from a measure that ignores the buttons and that layout rounding

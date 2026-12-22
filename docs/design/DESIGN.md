@@ -77,7 +77,9 @@ least 4.5:1 contrast on its surface in both themes.
 ## Typography
 
 - Headings (window titles inside the content, section headers, the welcome greeting, the
-  quick-panel language name): Grunt Grotesk Bold, free under the SIL Open Font License.
+  quick-panel language name): Grunt Grotesk Bold, free under the SIL Open Font License. A heading
+  with a letter it lacks (Greek, some Kazakh) is set whole in Inter, so one heading never mixes
+  two fonts.
 - Everything else: Inter (owner decision), also under the OFL. Both ship with the app together
   with their licence texts; Segoe UI Variable is the fallback.
 - The tray legend and cursor indicator use Segoe UI Variable Display SemiBold so 16 px stays

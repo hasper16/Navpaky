@@ -92,8 +92,8 @@
         </Button>
         <StackPanel VerticalAlignment="Center">
           <TextBlock Text="{Binding LanguageName}" Style="{StaticResource HeadingText}" FontSize="18" />
-          <StackPanel Orientation="Horizontal">
-            <Ellipse Width="7" Height="7" Margin="0,1,6,0" VerticalAlignment="Center">
+          <DockPanel>
+            <Ellipse Width="7" Height="7" Margin="0,5,6,0" VerticalAlignment="Top">
               <Ellipse.Style>
                 <Style TargetType="Ellipse">
                   <Setter Property="Fill" Value="#22A06B" />
@@ -112,9 +112,10 @@
               </Ellipse.Style>
             </Ellipse>
             <TextBlock Text="{Binding StateText}"
+                       TextWrapping="Wrap"
                        FontSize="12.5"
                        Foreground="{DynamicResource BrandTextTertiary}" />
-          </StackPanel>
+          </DockPanel>
         </StackPanel>
       </DockPanel>
 
