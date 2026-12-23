@@ -142,8 +142,12 @@ namespace Navpaky.Core.Detection {
       int first = text.TakeWhile(c => !char.IsLetterOrDigit(c)).Count();
       int last = text.Length - 1 - text.Reverse().TakeWhile(c => !char.IsLetterOrDigit(c)).Count();
       return [.. Enumerable.Range(0, text.Length).Where(i => char.IsDigit(text[i])
-          || (i > first && i < last && (_codeCharacters.Contains(text[i])
-              || (char.IsLower(text[i - 1]) && char.IsUpper(text[i])))))];
+          || (i > first && i < last && IsCodeInside(text, i)))];
+    }
+
+    private static bool IsCodeInside(string text, int i) {
+      return _codeCharacters.Contains(text[i])
+          || (char.IsLower(text[i - 1]) && char.IsUpper(text[i]));
     }
 
     // The same keys can be ordinary text in the other Layout: Kazakh has letters and the full stop
