@@ -1,0 +1,389 @@
+{
+  "layoutId": "0001042B",
+  "keys": [
+    {
+      "scanCode": 2,
+      "normal": ":",
+      "shifted": "1",
+      "capsLock": false,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 3,
+      "normal": "ձ",
+      "shifted": "Ձ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 4,
+      "normal": "յ",
+      "shifted": "Յ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 5,
+      "normal": "՛",
+      "shifted": "3",
+      "capsLock": false,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 6,
+      "normal": ",",
+      "shifted": "4",
+      "capsLock": false,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 7,
+      "normal": "-",
+      "shifted": "9",
+      "capsLock": false,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 8,
+      "normal": ".",
+      "shifted": "և",
+      "capsLock": false,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 9,
+      "normal": "«",
+      "shifted": "(",
+      "capsLock": false,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 10,
+      "normal": "»",
+      "shifted": ")",
+      "capsLock": false,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 11,
+      "normal": "օ",
+      "shifted": "Օ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 12,
+      "normal": "ռ",
+      "shifted": "Ռ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 13,
+      "normal": "ժ",
+      "shifted": "Ժ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 16,
+      "normal": "խ",
+      "shifted": "Խ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 17,
+      "normal": "վ",
+      "shifted": "Վ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 18,
+      "normal": "է",
+      "shifted": "Է",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 19,
+      "normal": "ր",
+      "shifted": "Ր",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 20,
+      "normal": "դ",
+      "shifted": "Դ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 21,
+      "normal": "ե",
+      "shifted": "Ե",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 22,
+      "normal": "ը",
+      "shifted": "Ը",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 23,
+      "normal": "ի",
+      "shifted": "Ի",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 24,
+      "normal": "ո",
+      "shifted": "Ո",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 25,
+      "normal": "բ",
+      "shifted": "Բ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 26,
+      "normal": "չ",
+      "shifted": "Չ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 27,
+      "normal": "ջ",
+      "shifted": "Ջ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 30,
+      "normal": "ա",
+      "shifted": "Ա",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 31,
+      "normal": "ս",
+      "shifted": "Ս",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 32,
+      "normal": "տ",
+      "shifted": "Տ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 33,
+      "normal": "ֆ",
+      "shifted": "Ֆ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 34,
+      "normal": "կ",
+      "shifted": "Կ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 35,
+      "normal": "հ",
+      "shifted": "Հ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 36,
+      "normal": "ճ",
+      "shifted": "Ճ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 37,
+      "normal": "ք",
+      "shifted": "Ք",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 38,
+      "normal": "լ",
+      "shifted": "Լ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 39,
+      "normal": "թ",
+      "shifted": "Թ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 40,
+      "normal": "փ",
+      "shifted": "Փ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 41,
+      "normal": "՝",
+      "shifted": "՜",
+      "capsLock": false,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 43,
+      "normal": "'",
+      "shifted": "՞",
+      "capsLock": false,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 44,
+      "normal": "զ",
+      "shifted": "Զ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 45,
+      "normal": "ց",
+      "shifted": "Ց",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 46,
+      "normal": "գ",
+      "shifted": "Գ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 47,
+      "normal": "ւ",
+      "shifted": "Ւ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 48,
+      "normal": "պ",
+      "shifted": "Պ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 49,
+      "normal": "ն",
+      "shifted": "Ն",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 50,
+      "normal": "մ",
+      "shifted": "Մ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 51,
+      "normal": "շ",
+      "shifted": "Շ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 52,
+      "normal": "ղ",
+      "shifted": "Ղ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 53,
+      "normal": "ծ",
+      "shifted": "Ծ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 86,
+      "normal": "'",
+      "shifted": "՞",
+      "capsLock": false,
+      "deadNormal": false,
+      "deadShifted": false
+    }
+  ]
+}

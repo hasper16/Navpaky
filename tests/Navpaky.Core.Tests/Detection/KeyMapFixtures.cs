@@ -2,10 +2,13 @@ using Navpaky.Core.Detection;
 using Navpaky.Core.Languages;
 
 namespace Navpaky.Core.Tests.Detection {
-  // Key Maps captured from Windows with tools/Navpaky.KeyMapCapture.
+  // Key Maps captured from Windows with the two tools in tools/Navpaky.KeyMapCapture.
   internal static class KeyMapFixtures {
     public static readonly string[] Klids = [
-        "00000409", "00000419", "00000422", "00020422", "00000809"];
+        "00000409", "00000419", "00000422", "00020422", "00000809", "00000423", "00000402",
+        "00010402", "00020402", "00030402", "00040402", "0000043F", "00000437", "00010437",
+        "00020437", "00030437", "00040437", "0000042B", "0001042B", "0002042B", "0003042B",
+        "0000040D", "0002040D", "0003040D", "00020419"];
 
     public static KeyMap EnglishUs { get; } = Load("00000409");
 

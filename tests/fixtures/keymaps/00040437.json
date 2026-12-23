@@ -1,0 +1,389 @@
+{
+  "layoutId": "00040437",
+  "keys": [
+    {
+      "scanCode": 2,
+      "normal": "!",
+      "shifted": "1",
+      "capsLock": false,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 3,
+      "normal": "჻",
+      "shifted": "2",
+      "capsLock": false,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 4,
+      "normal": ",",
+      "shifted": "3",
+      "capsLock": false,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 5,
+      "normal": ";",
+      "shifted": "4",
+      "capsLock": false,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 6,
+      "normal": "%",
+      "shifted": "5",
+      "capsLock": false,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 7,
+      "normal": ":",
+      "shifted": "6",
+      "capsLock": false,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 8,
+      "normal": "?",
+      "shifted": "7",
+      "capsLock": false,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 9,
+      "normal": ".",
+      "shifted": "8",
+      "capsLock": false,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 10,
+      "normal": "(",
+      "shifted": "9",
+      "capsLock": false,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 11,
+      "normal": ")",
+      "shifted": "0",
+      "capsLock": false,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 12,
+      "normal": "-",
+      "shifted": "+",
+      "capsLock": false,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 13,
+      "normal": "“",
+      "shifted": "=",
+      "capsLock": false,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 16,
+      "normal": "ⴙ",
+      "shifted": "Ⴙ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 17,
+      "normal": "ⴎ",
+      "shifted": "Ⴎ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 18,
+      "normal": "ⴓ",
+      "shifted": "Ⴓ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 19,
+      "normal": "ⴛ",
+      "shifted": "Ⴛ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 20,
+      "normal": "ⴝ",
+      "shifted": "Ⴝ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 21,
+      "normal": "ⴒ",
+      "shifted": "Ⴒ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 22,
+      "normal": "ⴇ",
+      "shifted": "Ⴇ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 23,
+      "normal": "ⴌ",
+      "shifted": "Ⴌ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 24,
+      "normal": "ⴅ",
+      "shifted": "Ⴅ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 25,
+      "normal": "ⴘ",
+      "shifted": "Ⴘ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 26,
+      "normal": "ⴉ",
+      "shifted": "Ⴉ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 27,
+      "normal": "ⴕ",
+      "shifted": "Ⴕ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 30,
+      "normal": "ⴞ",
+      "shifted": "Ⴞ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 31,
+      "normal": "ⴈ",
+      "shifted": "Ⴈ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 32,
+      "normal": "ⴀ",
+      "shifted": "Ⴀ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 33,
+      "normal": "ⴄ",
+      "shifted": "Ⴄ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 34,
+      "normal": "ⴍ",
+      "shifted": "Ⴍ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 35,
+      "normal": "ⴃ",
+      "shifted": "Ⴃ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 36,
+      "normal": "ⴋ",
+      "shifted": "Ⴋ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 37,
+      "normal": "ⴑ",
+      "shifted": "Ⴑ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 38,
+      "normal": "ⴐ",
+      "shifted": "Ⴐ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 39,
+      "normal": "ⴁ",
+      "shifted": "Ⴁ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 40,
+      "normal": "ⴂ",
+      "shifted": "Ⴂ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 41,
+      "normal": "„",
+      "shifted": "'",
+      "capsLock": false,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 43,
+      "normal": "/",
+      "shifted": "§",
+      "capsLock": false,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 44,
+      "normal": "ⴟ",
+      "shifted": "Ⴑ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 45,
+      "normal": "ⴠ",
+      "shifted": "Ⴠ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 46,
+      "normal": "ⴗ",
+      "shifted": "Ⴗ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 47,
+      "normal": "ⴖ",
+      "shifted": "Ⴖ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 48,
+      "normal": "ⴏ",
+      "shifted": "Ⴏ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 49,
+      "normal": "ⴆ",
+      "shifted": "Ⴆ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 50,
+      "normal": "ⴚ",
+      "shifted": "Ⴚ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 51,
+      "normal": "ⴊ",
+      "shifted": "Ⴊ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 52,
+      "normal": "ⴔ",
+      "shifted": "Ⴔ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 53,
+      "normal": "ⴜ",
+      "shifted": "Ⴜ",
+      "capsLock": true,
+      "deadNormal": false,
+      "deadShifted": false
+    },
+    {
+      "scanCode": 86,
+      "normal": "\\",
+      "shifted": "/",
+      "capsLock": false,
+      "deadNormal": false,
+      "deadShifted": false
+    }
+  ]
+}
