@@ -171,13 +171,17 @@ namespace Navpaky.Core.Detection {
         string typedLetters,
         RenderingScore typedScore,
         DetectionThresholds thresholds) {
-      return typedScore.Value >= thresholds.GibberishCeiling
-          && SharesScript(word.Layout, typedIn)
-          && IsRare(word)
-          && RenderingScorer.NGramScore(word.Layout.Profile, word.Letters)
-              - RenderingScorer.NGramScore(typedIn.Profile, typedLetters) < _clearNGramMargin
-          && _layouts.Where(layout => SharesScript(layout, typedIn))
-              .Select(layout => layout.Profile.Language).Distinct().Count() > 2;
+      if (typedScore.Value < thresholds.GibberishCeiling
+          || !SharesScript(word.Layout, typedIn)
+          || !IsRare(word)) {
+        return false;
+      }
+
+      double margin = RenderingScorer.NGramScore(word.Layout.Profile, word.Letters)
+          - RenderingScorer.NGramScore(typedIn.Profile, typedLetters);
+      int languages = _layouts.Where(layout => SharesScript(layout, typedIn))
+          .Select(layout => layout.Profile.Language).Distinct().Count();
+      return margin < _clearNGramMargin && languages > 2;
     }
 
     private IEnumerable<Candidate> Candidates(

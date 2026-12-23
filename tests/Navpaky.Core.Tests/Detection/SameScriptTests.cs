@@ -99,9 +99,9 @@ namespace Navpaky.Core.Tests.Detection {
     }
 
     private static string Groups(double share, params string[] groups) {
-      return share == 0
-          ? "{}"
-          : JsonSerializer.Serialize(groups.ToDictionary(group => group, _ => share));
+      return share > 0
+          ? JsonSerializer.Serialize(groups.ToDictionary(group => group, _ => share))
+          : "{}";
     }
 
     private static Decision DecideInRussian(

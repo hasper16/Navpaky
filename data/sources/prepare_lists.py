@@ -59,7 +59,7 @@ def article_lines(path):
             if nested or line.startswith(("{", "|", "!")) or "{{" in line and depth > 0:
                 continue
             line = re.sub(r"\{\{.*?\}\}|&lt;.*?&gt;|https?:\S+", " ", line)
-            line = re.sub(r"\[\[[^\]|]*:[^\]]*\]\]|\[\[[^\]|]*\|", " ", line)
+            line = re.sub(r"\[\[[^\]|:]*:[^\]]*\]\]|\[\[[^\]|]*\|", " ", line)
             yield line
 
 
