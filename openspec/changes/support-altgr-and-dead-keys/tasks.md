@@ -33,7 +33,7 @@ Failing test first in every group. Tests use invented words where the test does 
 
 ## 7. Measurement (design D8)
 
-- [ ] 7.1 Accuracy tool joins Words over a dead key; Russian - Mnemonic measured with English. Verify: `docs/accuracy.md` updated; the present sets do not get worse
+- [x] 7.1 Accuracy tool joins Words over a dead key; Russian - Mnemonic measured with English. Verify: `docs/accuracy.md` updated; the present sets do not get worse
 - [ ] 7.2 Decision speed, memory and Key Map reading time before and after. Verify: figures in the pull request
 
 ## 8. Verification

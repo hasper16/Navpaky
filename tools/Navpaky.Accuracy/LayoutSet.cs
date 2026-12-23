@@ -46,6 +46,7 @@ namespace Navpaky.Accuracy {
         Variant("ka", "00000437"), Variant("ka", "00020437"), Variant("ka", "00030437"),
         Variant("hy", "0003042B"), Variant("hy", "0000042B"), Variant("hy", "0001042B"),
         Variant("he", "0000040D"), Variant("he", "0003040D"),
+        Variant("ru", "00020419"),
         Of(true, "en", "ru", "ka"), Of(true, "en", "ru", "hy"), Of(true, "en", "ru", "he"),
         Of(false, "en", "ru", "be"), Of(false, "en", "ru", "uk", "be"),
         Of(false, "en", "ru", "kk"), Of(false, "en", "ru", "uk", "kk"),

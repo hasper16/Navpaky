@@ -18,6 +18,7 @@ Add `--sample <n>` to read only the first `n` sentences per Language, and `--che
 - **Sets of active Layouts** (`tools/Navpaky.Accuracy/LayoutSet.cs`): English (US), Russian and Ukrainian (Enhanced), the set every version has measured; English with each Layout of each further Language; and Languages people have installed together. The Key Maps come from Windows' own layout files.
 - **Limits**: each correctly typed stream of a set has at most 0.5% false corrections, so one Language cannot hide behind the others, and the set has at least 95% corrections. In a set of Languages that share a script the typed text is often a word itself, so there the corrections are only reported.
 - **No key**: words with a character the Layout cannot type are left out and counted, such as a Latin "i" in a Kazakh sentence. Armenian "։" is typed as a colon where it has no key.
+- **AltGr and dead keys** are typed as a user would type them. A Space that only completes a dead key of the active Layout joins the Word to the next one, as in the app; a user whose own Layout has the dead key types a second Space. A wrong-layout Word with an AltGr key that types nothing in the active Layout is not counted, because that key ends the Word there.
 - **Correctly typed Words**: each sentence typed in its own Layout; Latin words of the technical set typed in English (US). A false correction is any Correction of such a Word.
 - **Wrong-layout Words**: each sentence typed with its own Layout's keys while another Layout is active. A Word counts only when it reads differently there (most Russian words read the same in Ukrainian). It is corrected when a Correction, direct or through deferral, makes it the intended text.
 - **Streams**: each source Language and Layout pair is typed as one continuous stream, so a deferred last Word of a sentence can be confirmed by the next sentence.
@@ -50,19 +51,20 @@ The gibberish ceiling (0.35) barely matters: 0.10 gives 95.93%, 0.50 gives 95.64
 | en+bg | 99.20% | 0.02% | en 0.03% | 0.00% | bg typed in en 98.94% |
 | en+kk | 95.34% | 0.01% | kk 0.03% | 0.00% | kk typed in en 90.10% |
 | en+ka | 96.09% | 0.28% | en 0.35% | 0.00% | ka typed in en 90.51% |
-| en+hy | 96.43% | 0.04% | hy 0.10% | 0.00% | hy typed in en 91.67% |
+| en+hy | 96.43% | 0.03% | hy 0.09% | 0.00% | hy typed in en 91.67% |
 | en+he | 99.08% | 0.02% | he 0.05% | 0.00% | he typed in en 98.71% |
 | en+bg(00000402) | 99.20% | 0.02% | en 0.03% | 0.00% | bg typed in en 98.91% |
 | en+bg(00020402) | 98.40% | 0.03% | bg 0.05% | 0.00% | bg typed in en 97.82% |
 | en+bg(00040402) | 98.06% | 0.02% | bg 0.03% | 0.00% | bg typed in en 97.22% |
 | en+ka(00000437) | 98.43% | 0.01% | ka 0.02% | 0.00% | ka typed in en 96.57% |
-| en+ka(00020437) | 98.06% | 0.07% | ka 0.21% | 0.00% | ka typed in en 95.61% |
+| en+ka(00020437) | 98.09% | 0.07% | ka 0.21% | 0.00% | ka typed in en 95.61% |
 | en+ka(00030437) | 97.55% | 0.12% | ka 0.35% | 0.00% | ka typed in en 93.94% |
-| en+hy(0003042B) | 97.76% | 0.04% | hy 0.11% | 0.00% | hy typed in en 95.10% |
+| en+hy(0003042B) | 97.76% | 0.04% | hy 0.10% | 0.00% | hy typed in en 95.10% |
 | en+hy(0000042B) | 97.90% | 0.02% | hy 0.06% | 0.00% | hy typed in en 96.21% |
 | en+hy(0001042B) | 98.08% | 0.03% | hy 0.06% | 0.00% | hy typed in en 96.39% |
 | en+he(0000040D) | 99.08% | 0.02% | he 0.05% | 0.00% | he typed in en 98.71% |
 | en+he(0003040D) | 99.31% | 0.01% | he 0.02% | 0.27% | he typed in en 98.86% |
+| en+ru(00020419) | 96.49% | 0.03% | ru 0.06% | 0.18% | en typed in ru 95.82% |
 | en+ru+ka | 96.92% | 0.19% | en 0.35% | 0.00% | ka typed in ru 89.08% |
 | en+ru+hy | 97.41% | 0.03% | hy 0.10% | 0.00% | hy typed in en 91.67% |
 | en+ru+he | 99.00% | 0.02% | he 0.05% | 0.00% | he typed in en 98.59% |
@@ -72,11 +74,12 @@ The gibberish ceiling (0.35) barely matters: 0.10 gives 95.93%, 0.50 gives 95.64
 | en+ru+uk+kk | 87.97% | 0.03% | kk 0.08% | 0.00% | ru typed in kk 8.58% |
 | en+ru+bg | 98.44% | 0.02% | en 0.03% | 0.00% | ru typed in bg 95.84% |
 | en+uk+bg | 96.82% | 0.03% | uk 0.07% | 0.00% | uk typed in bg 85.99% |
-| en+ru+uk+be+bg+kk+ka+hy+he | 90.97% | 0.16% | en 0.39% | 0.26% | ru typed in kk 7.66% |
+| en+ru+uk+be+bg+kk+ka+hy+he | 91.14% | 0.16% | en 0.39% | 0.26% | ru typed in kk 7.66% |
 
 What the figures say:
 
 - With English alone, every Language meets both limits in every Layout.
+- Since `support-altgr-and-dead-keys`, words with AltGr or dead keys are typed too, such as an Armenian one that ends with a colon, so "No key" fell and slightly more correctly typed Words are counted. In Russian - Mnemonic "с", "й", "ц" and "ы" are dead keys, and that Layout meets the limits.
 - Between Languages with a shared alphabet, many wrong-layout Words are words as typed and stay. Russian typed in the Kazakh Layout is corrected least: that Layout has every Russian letter, so most such text is right as typed or differs only in punctuation. Correctly typed text stays below 0.5% in every Language.
 - With three or more Languages of one script active, a rare word waits for the next Word (design D13 of `add-typing-languages`). This brings the technical text of the two sets with Belarusian beside Russian and Ukrainian from 0.52% to 0.26% and costs at most 0.55 points of corrections. The words that wait include everyday ones: the Ukrainian list comes from Wikipedia, where "привіт" is rare.
 - The rules for letters on digit, slash and Shift keys were chosen while watching these figures, so the held-out text is not fully unseen by the rules. The word lists do not contain it.

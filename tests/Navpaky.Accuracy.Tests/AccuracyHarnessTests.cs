@@ -67,6 +67,38 @@ namespace Navpaky.Accuracy.Tests {
       Assert.Equal(1, report.Positives);
     }
 
+    // "с" is a dead key in Russian - Mnemonic, so the Space after "ыес" only completes it.
+    [Fact]
+    public void SpaceThatCompletesADeadKeyJoinsTheNextWord() {
+      LayoutSet mnemonic = LayoutSet.Others.Single(set => set.Name == "en+ru(00020419)");
+      AccuracyReport report = Create(mnemonic).Run(
+          [new Passage(Language.English, "yes hello")], [], Sensitivity.Balanced);
+
+      Assert.Equal(2, report.Positives);
+      Assert.Equal(2, report.Corrected);
+    }
+
+    [Fact]
+    public void WordThatEndsWithADeadKeyIsTypedWithTwoSpaces() {
+      LayoutSet mnemonic = LayoutSet.Others.Single(set => set.Name == "en+ru(00020419)");
+      AccuracyReport report = Create(mnemonic).Run(
+          [new Passage(Language.Russian, "нас привет")], [], Sensitivity.Balanced);
+
+      Assert.Equal(2, report.Negatives);
+      Assert.Equal(0, report.FalseCorrections);
+    }
+
+    // The colon needs AltGr, which types nothing in English (US) and so ends the Word there.
+    [Fact]
+    public void WordTheWrongLayoutCannotShowIsNotCounted() {
+      LayoutSet armenian = LayoutSet.Others.Single(set => set.Name == "en+hy");
+      AccuracyReport report = Create(armenian).Run(
+          [new Passage(Language.Armenian, "ես:")], [], Sensitivity.Balanced);
+
+      Assert.Equal(1, report.Negatives);
+      Assert.Equal(0, report.Positives);
+    }
+
     [Fact]
     public void MeasuresDecisionLatency() {
       AccuracyReport report = _harness.Run(
