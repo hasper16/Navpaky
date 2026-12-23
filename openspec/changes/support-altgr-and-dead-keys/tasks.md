@@ -39,4 +39,4 @@ Failing test first in every group. Tests use invented words where the test does 
 ## 8. Verification
 
 - [x] 8.1 User guide, architecture, language profiles, roadmap, ADR 0006; by-hand checks in `deferred-by-hand.md`. Verify: no document says AltGr or dead keys get no Rendering
-- [ ] 8.2 `openspec validate support-altgr-and-dead-keys --strict`, Release build and full Release tests, security review, ponytail review. Verify: recorded in the pull request
+- [x] 8.2 `openspec validate support-altgr-and-dead-keys --strict`, Release build and full Release tests, security review, ponytail review. Verify: recorded in the pull request

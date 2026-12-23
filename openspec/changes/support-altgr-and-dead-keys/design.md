@@ -121,5 +121,5 @@ Settings, word lists and statistics do not change. `incidents.jsonl` can hold th
 ## Risks / Trade-offs
 
 - Undocumented details of the file → checked against `ToUnicodeEx`; any mismatch falls back to today's behaviour.
-- A Word that ends in a waiting dead key is corrected one Word later, or not at all → accepted.
+- A Word that ends in a waiting dead key is corrected one Word later, or not at all → accepted. When a Space completes the accent, the hook does not hold the Space after it, so that Word gets no automatic Correction; the Hotkey still corrects it.
 - German, Polish and the other Layouts cannot be loaded on the development PC → tests that load them run in CI only; the file reader is tested everywhere.

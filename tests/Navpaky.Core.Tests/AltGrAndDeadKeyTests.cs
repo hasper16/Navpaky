@@ -1,5 +1,6 @@
 using Navpaky.Core.Detection;
 using Navpaky.Core.Tests.Detection;
+using Navpaky.Core.Words;
 using Xunit;
 
 namespace Navpaky.Core.Tests {
@@ -73,10 +74,31 @@ namespace Navpaky.Core.Tests {
       Assert.Equal("dogs'", KeyMapFixtures.UsInternational.RenderOnScreen(typist.Engine.Word));
       Assert.Empty(_evaluated);
 
-      typist.Hold(KeyKind.Space);
+      // The hook holds a Trigger Key only right after a character key, so not this one.
+      typist.Press(KeyKind.Space);
 
       Assert.Empty(typist.Engine.Word);
-      Assert.Equal(["dogs'"], _evaluated);
+      Assert.Empty(_evaluated);
+    }
+
+    // Two words are one Word in Spanish, where the first ends with a dead key. The word lists
+    // still get single words.
+    [Fact]
+    public void WordsJoinedByADeadKeyAreLearnedApart() {
+      Typist typist = JoinedAfterHotkey();
+
+      Assert.Equal(
+          ["добрах", "плимо"],
+          typist.Engine.Words.Snapshot().Learned.Select(word => word.Text).Order());
+    }
+
+    [Fact]
+    public void UndoneWordWithACompletedDeadKeyIsProtectedWithoutASpace() {
+      Typist typist = JoinedAfterHotkey().RequestUndo().Finish();
+
+      WordListsDocument lists = typist.Engine.Words.Snapshot();
+      Assert.Empty(lists.Learned);
+      Assert.DoesNotContain(' ', Assert.Single(lists.Protected).Text);
     }
 
     [Fact]
@@ -140,6 +162,13 @@ namespace Navpaky.Core.Tests {
       Assert.Equal(
           [new ReplaceText("talá", "tal'a"), new ReplaceText("tal'a ", "talá ")],
           typist.Actions.OfType<ReplaceText>());
+    }
+
+    // "добрах плимо" typed in the Spanish Layout and corrected with the Hotkey.
+    private static Typist JoinedAfterHotkey() {
+      return new Typist(new Settings())
+          .Install(KeyMapFixtures.Spanish, KeyMapFixtures.UkrainianEnhanced)
+          .Type("lj,hf[").Hold(KeyKind.Space).Type("gkbvj").Hotkey().Finish();
     }
 
     // Keeps every Word and notes how it reads in the current Layout.
