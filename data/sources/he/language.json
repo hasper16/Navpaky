@@ -1,0 +1,7 @@
+{
+  "code": "he",
+  "displayName": "Hebrew",
+  "alphabet": "אבגדהוזחטיךכלםמןנסעףפץצקרשת",
+  "layoutIds": ["0002040D", "0000040D", "0003040D"],
+  "frequencyList": "he_full_top100k.txt"
+}

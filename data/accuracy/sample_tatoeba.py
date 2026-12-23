@@ -1,20 +1,21 @@
 """Draws the held-out sentence samples in this folder from Tatoeba per-language exports.
 
-Usage: python -I -X utf8 sample_tatoeba.py <export folder> <output folder>
-The export folder holds eng_sentences.tsv, rus_sentences.tsv and ukr_sentences.tsv
-(id, language, text per line). The same exports give the same samples.
+Usage: python -I -X utf8 sample_tatoeba.py <export folder> <output folder> [<code>...]
+The export folder holds <Tatoeba code>_sentences.tsv (id, language, text per line) for each
+Language named, or for all of them. The same exports give the same samples.
 """
 import random
 import sys
 
 SAMPLE_SIZE = 3000
 SEED = 2026
-LANGUAGES = {"eng": "en", "rus": "ru", "ukr": "uk"}
+LANGUAGES = {"en": "eng", "ru": "rus", "uk": "ukr", "be": "bel", "bg": "bul", "he": "heb",
+             "hy": "hye", "ka": "kat", "kk": "kaz"}
 
 
-def main(source, target):
-    for tatoeba, code in LANGUAGES.items():
-        with open(f"{source}/{tatoeba}_sentences.tsv", encoding="utf-8") as f:
+def main(source, target, codes):
+    for code in codes or LANGUAGES:
+        with open(f"{source}/{LANGUAGES[code]}_sentences.tsv", encoding="utf-8") as f:
             rows = [line.rstrip("\n").split("\t") for line in f]
         rows = sorted(
             (int(row[0]), row[2]) for row in rows
@@ -26,4 +27,4 @@ def main(source, target):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1], sys.argv[2])
+    main(sys.argv[1], sys.argv[2], sys.argv[3:])

@@ -1,0 +1,7 @@
+{
+  "code": "kk",
+  "displayName": "Kazakh",
+  "alphabet": "аәбвгғдеёжзийкқлмнңоөпрстуұүфхһцчшщъыіьэюя",
+  "layoutIds": ["0000043F"],
+  "frequencyList": "kkwiki-20261201_top100k.txt"
+}

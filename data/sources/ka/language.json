@@ -1,0 +1,7 @@
+{
+  "code": "ka",
+  "displayName": "Georgian",
+  "alphabet": "აბგდევზთიკლმნოპჟრსტუფქღყშჩცძწჭხჯჰ",
+  "layoutIds": ["00010437", "00000437", "00020437", "00030437"],
+  "frequencyList": "kawiki-20261201_top100k.txt"
+}

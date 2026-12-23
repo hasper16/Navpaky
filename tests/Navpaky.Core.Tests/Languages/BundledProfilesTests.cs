@@ -9,10 +9,10 @@ namespace Navpaky.Core.Tests.Languages {
         LanguageSet.LoadBundled(DateTimeOffset.UnixEpoch);
 
     [Fact]
-    public void AllThreeLoadWithoutIncidents() {
+    public void AllLoadWithoutIncidents() {
       Assert.Empty(_load.Incidents);
       Assert.Equal(
-          [Language.English, Language.Russian, Language.Ukrainian],
+          Enum.GetValues<Language>(),
           _load.Languages.Profiles.Select(p => p.Language));
     }
 

@@ -26,6 +26,19 @@ namespace Navpaky.Core.Tests.Languages {
       Assert.Equal("м'ярк", WordNormaliser.Normalise(word));
     }
 
+    // "Երևան" and "ինչու" come from the spec; the rest is invented.
+    [Theory]
+    [InlineData("ЍЗОР", "изор")]
+    [InlineData("ԵՐԵՎԱՆ", "երեվան")]
+    [InlineData("Երևան", "երեվան")]
+    [InlineData("զորեւ", "զորեվ")]
+    [InlineData("ինչո՞ւ", "ինչու")]
+    [InlineData("զո՛րի՜ն", "զորին")]
+    [InlineData("ג׳ום", "ג'ום")]
+    public void UnifiesSpellingsOfOneWord(string word, string expected) {
+      Assert.Equal(expected, WordNormaliser.Normalise(word));
+    }
+
     [Fact]
     public void LeavesOtherLettersAlone() {
       Assert.Equal("ї-ґє", WordNormaliser.Normalise("Ї-Ґє"));

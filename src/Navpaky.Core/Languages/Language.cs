@@ -20,5 +20,29 @@ namespace Navpaky.Core.Languages {
     /// <summary>Ukrainian.</summary>
     [JsonStringEnumMemberName("uk")]
     Ukrainian,
+
+    /// <summary>Belarusian.</summary>
+    [JsonStringEnumMemberName("be")]
+    Belarusian,
+
+    /// <summary>Bulgarian.</summary>
+    [JsonStringEnumMemberName("bg")]
+    Bulgarian,
+
+    /// <summary>Kazakh in the Cyrillic script.</summary>
+    [JsonStringEnumMemberName("kk")]
+    Kazakh,
+
+    /// <summary>Georgian.</summary>
+    [JsonStringEnumMemberName("ka")]
+    Georgian,
+
+    /// <summary>Armenian.</summary>
+    [JsonStringEnumMemberName("hy")]
+    Armenian,
+
+    /// <summary>Hebrew.</summary>
+    [JsonStringEnumMemberName("he")]
+    Hebrew,
   }
 }
