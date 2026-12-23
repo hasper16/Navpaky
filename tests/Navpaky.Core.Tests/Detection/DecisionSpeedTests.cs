@@ -22,10 +22,12 @@ namespace Navpaky.Core.Tests.Detection {
         times.Add(Stopwatch.GetElapsedTime(start));
       }
 
+      // A busy machine interrupts some of the runs, so the slowest ones measure the machine; a
+      // slower Decision moves the median. The accuracy tool reports p99.
       times.Sort();
+      TimeSpan median = times[_runs / 2];
       Assert.True(
-          times[(_runs * 99) / 100] < TimeSpan.FromMilliseconds(5),
-          $"p99 was {times[(_runs * 99) / 100].TotalMilliseconds} ms");
+          median < TimeSpan.FromMilliseconds(5), $"The median was {median.TotalMilliseconds} ms");
     }
   }
 }
