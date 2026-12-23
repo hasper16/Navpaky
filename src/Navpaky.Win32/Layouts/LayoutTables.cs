@@ -72,7 +72,8 @@ namespace Navpaky.Win32.Layouts {
 
       int modifiers = (keystroke.Shift ? _shift : 0) | (keystroke.AltGr ? _altGr : 0);
       long address = row.Address;
-      if (keystroke.CapsLock && (row.Attributes & _ownCapsLockRow) != 0) {
+      if (keystroke.CapsLock && !keystroke.AltGr && (row.Attributes & _ownCapsLockRow) != 0) {
+        // Windows ignores this row with AltGr; many files have only zeros there.
         address += row.Size;
       } else if (keystroke.CapsLock
           && (row.Attributes & (keystroke.AltGr ? _capsLockAltGr : _capsLock)) != 0) {

@@ -70,7 +70,8 @@ def character(rows, states, key, modifier, caps_lock=False):
     if key not in rows:
         return "", False
     attributes, values, following = rows[key]
-    if caps_lock and attributes & OWN_CAPS_ROW:
+    # Windows ignores this row with AltGr; many files have only zeros there.
+    if caps_lock and not modifier & ALTGR and attributes & OWN_CAPS_ROW:
         values = following
     elif caps_lock and attributes & (CAPS_LOCK_ALTGR if modifier & ALTGR else CAPS_LOCK):
         modifier ^= SHIFT

@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Text.Json;
 using Navpaky.Core.Detection;
 using Navpaky.Core.Languages;
 using Navpaky.Win32.Layouts;
@@ -23,6 +24,7 @@ namespace Navpaky.Win32.Tests.Layouts {
     [InlineData("00000415")]
     [InlineData("00020409")]
     [InlineData("00020419")]
+    [InlineData("0002040D")]
     public void WindowsTypesWhatTheKeyMapSays(string klid) {
       Assert.True(LayoutId.TryParse(klid, out LayoutId layout));
       List<LayoutFileProblem> problems = [];
@@ -34,7 +36,10 @@ namespace Navpaky.Win32.Tests.Layouts {
           Environment.NewLine,
           KeyMapFixtures.Load(klid).Entries.Zip(map.Entries)
               .Where(key => key.First != key.Second)
-              .Select(key => $"Expected {key.First}, Windows has {key.Second}"));
+              .Select(key => $"""
+                  Expected {JsonSerializer.Serialize(key.First)}
+                  Windows {JsonSerializer.Serialize(key.Second)}
+                  """));
       Assert.True(differences.Length == 0, differences);
       Assert.Empty(problems);
       Assert.Equal(KeyMapJson.Write(KeyMapFixtures.Load(klid)), KeyMapJson.Write(map));
