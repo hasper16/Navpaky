@@ -12,6 +12,7 @@ namespace Navpaky.Win32.Layouts {
   internal sealed class LayoutImage {
     private const int _maxExports = 64;
     private const int _codeLength = 8;
+    private static readonly byte[] _loadTable = [0x48, 0x8D, 0x05];
     private static readonly byte[] _descriptorName = [.. "KbdLayerDescriptor\0"u8];
 
     private readonly byte[] _file;
@@ -46,7 +47,7 @@ namespace Navpaky.Win32.Layouts {
     public long TablesAddress() {
       long code = AddressOfDescriptor();
       ReadOnlySpan<byte> bytes = Read(code, _codeLength);
-      if (!bytes[..3].SequenceEqual((ReadOnlySpan<byte>)[0x48, 0x8D, 0x05]) || bytes[7] != 0xC3) {
+      if (!bytes.StartsWith(_loadTable) || bytes[7] != 0xC3) {
         throw new LayoutFileException(LayoutFileProblem.UnknownForm);
       }
 

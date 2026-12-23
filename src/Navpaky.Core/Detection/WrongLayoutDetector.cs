@@ -179,6 +179,17 @@ namespace Navpaky.Core.Detection {
           : char.IsDigit(code) && !char.IsDigit(c));
     }
 
+    private static Candidate? CandidateIn(
+        DetectionLayout layout, IReadOnlyList<Keystroke> word) {
+      if (layout.KeyMap.RenderKeys(word) is not { } keys) {
+        return null;
+      }
+
+      string text = keys.Text;
+      (string letters, RenderingScore score) = ScoreText(text, layout.Profile, layout.Learned);
+      return new Candidate(layout, keys, text, letters, score);
+    }
+
     // No word list is complete, and each further Language with the same script makes it likelier
     // that a right word missing from its own list is a rare word of another one.
     private bool MayBeCoincidence(
@@ -202,14 +213,8 @@ namespace Navpaky.Core.Detection {
 
     private IEnumerable<Candidate> Candidates(
         IReadOnlyList<Keystroke> word, DetectionLayout typedIn) {
-      foreach (DetectionLayout layout in _layouts.Where(layout => layout != typedIn)) {
-        if (layout.KeyMap.RenderKeys(word) is { } keys) {
-          string text = keys.Text;
-          (string letters, RenderingScore score) =
-              ScoreText(text, layout.Profile, layout.Learned);
-          yield return new Candidate(layout, keys, text, letters, score);
-        }
-      }
+      return _layouts.Where(layout => layout != typedIn)
+          .Select(layout => CandidateIn(layout, word)).OfType<Candidate>();
     }
 
     private sealed record Candidate(

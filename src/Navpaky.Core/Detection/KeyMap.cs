@@ -239,26 +239,21 @@ namespace Navpaky.Core.Detection {
 
     // The simplest way to type each text wins, and a dead key is the last resort.
     private FrozenDictionary<string, Keystroke[]> IndexByText(bool capsLock) {
-      var byText = new Dictionary<string, Keystroke[]>();
       Keystroke[] keystrokes = [.. _layers.SelectMany(held => Entries.Select(entry =>
           new Keystroke(entry.ScanCode, held.Shift, capsLock, held.AltGr)))];
-      foreach (Keystroke keystroke in keystrokes) {
-        if (TextOf(keystroke) is { Text.Length: > 0, Dead: false } typed) {
-          byText.TryAdd(typed.Text, [keystroke]);
-        }
-      }
-
-      Keystroke[] direct = [.. byText.Values.Select(keys => keys[0])];
-      foreach (Keystroke deadKey in keystrokes.Where(IsDeadKey)) {
-        string accent = _byScanCode[deadKey.ScanCode].TextOf(deadKey).Text;
-        foreach (Keystroke next in direct.Append(SpaceLike(deadKey))) {
-          if (CombinationOf(accent, TextOf(next)!.Value.Text) is { Length: > 0 } combined) {
-            byText.TryAdd(combined, [deadKey, next]);
-          }
-        }
-      }
-
-      return byText.ToFrozenDictionary();
+      (string Text, Keystroke[] Keys)[] direct = [.. keystrokes
+          .Where(keystroke => TextOf(keystroke) is { Text.Length: > 0, Dead: false })
+          .Select(keystroke => (TextOf(keystroke)!.Value.Text, Keys: new[] { keystroke }))
+          .DistinctBy(typed => typed.Text)];
+      var combined =
+          from deadKey in keystrokes.Where(IsDeadKey)
+          let accent = _byScanCode[deadKey.ScanCode].TextOf(deadKey).Text
+          from next in direct.Select(typed => typed.Keys[0]).Append(SpaceLike(deadKey))
+          let text = CombinationOf(accent, TextOf(next)!.Value.Text)
+          where !string.IsNullOrEmpty(text)
+          select (Text: text, Keys: new[] { deadKey, next });
+      return direct.Concat(combined).DistinctBy(typed => typed.Text)
+          .ToFrozenDictionary(typed => typed.Text, typed => typed.Keys);
     }
   }
 }

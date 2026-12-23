@@ -54,12 +54,8 @@ namespace Navpaky.Core.Tests.Detection {
     public void TypedTextRendersBack(string klid, string text) {
       KeyMap map = KeyMapFixtures.Load(klid);
 
-      foreach (bool capsLock in new[] { false, true }) {
-        IReadOnlyList<Keystroke>? word = map.Type(text, capsLock);
-
-        Assert.NotNull(word);
-        Assert.Equal(text, map.Render(word));
-      }
+      Assert.Equal(text, map.Render(map.Type(text, capsLock: false)!));
+      Assert.Equal(text, map.Render(map.Type(text, capsLock: true)!));
     }
 
     [Theory]

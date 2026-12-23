@@ -49,13 +49,16 @@ namespace Navpaky.Win32.Tests.Layouts {
       Keystroke space = new(0x39, false, false);
       Keystroke[] all = [.. map.Entries.SelectMany(entry => Enumerable.Range(0, 4).Select(held =>
           new Keystroke(entry.ScanCode, (held & 1) != 0, false, (held & 2) != 0)))];
-      foreach (Keystroke deadKey in all.Where(map.IsDeadKey)) {
-        foreach (Keystroke next in all.Append(space)) {
-          // No Rendering means Navpaky leaves the Word alone, so there is nothing to compare.
-          if (map.RenderOnScreen([deadKey, next]) is { } expected) {
-            Assert.Equal(expected, Press(hkl, deadKey) + Press(hkl, next));
-          }
-        }
+
+      // No Rendering means Navpaky leaves the Word alone, so there is nothing to compare.
+      var pairs =
+          from deadKey in all.Where(map.IsDeadKey)
+          from next in all.Append(space)
+          let expected = map.RenderOnScreen([deadKey, next])
+          where expected is not null
+          select (deadKey, next, expected);
+      foreach (var (deadKey, next, expected) in pairs) {
+        Assert.Equal(expected, Press(hkl, deadKey) + Press(hkl, next));
       }
     }
 

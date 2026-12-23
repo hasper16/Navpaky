@@ -127,7 +127,8 @@ namespace Navpaky.Win32.Tests.Layouts {
     [Fact]
     public void FileWithOtherCodeIsRejected() {
       byte[] file = [.. _spanishFile];
-      int code = file.AsSpan().IndexOf((ReadOnlySpan<byte>)[0x48, 0x8D, 0x05]);
+      byte[] start = [0x48, 0x8D, 0x05];
+      int code = file.AsSpan().IndexOf(start);
       file[code + 7] = 0x90;
 
       Assert.Null(LayoutFile.Parse(file, _spanish.Entries, out LayoutFileProblem? problem));
