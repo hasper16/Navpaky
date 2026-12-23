@@ -103,7 +103,8 @@
       "shifted": "ы",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "capsLockedShifted": "Ы"
     },
     {
       "scanCode": 17,
@@ -199,7 +200,9 @@
       "shifted": "ѝ",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "capsLocked": "Ь",
+      "capsLockedShifted": "Ѝ"
     },
     {
       "scanCode": 31,

@@ -63,7 +63,8 @@
       "shifted": "*",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "₽"
     },
     {
       "scanCode": 10,
@@ -279,7 +280,8 @@
       "shifted": "Ь",
       "capsLock": true,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "’"
     },
     {
       "scanCode": 41,
@@ -287,7 +289,9 @@
       "shifted": "Ъ",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "¨",
+      "deadAltGr": true
     },
     {
       "scanCode": 43,
@@ -384,6 +388,120 @@
       "capsLock": false,
       "deadNormal": false,
       "deadShifted": false
+    }
+  ],
+  "deadKeys": [
+    {
+      "accent": "¨",
+      "combinations": {
+        " ": "¨",
+        "¨": "`",
+        "А": "Э",
+        "Б": "Ъ",
+        "Г": "Ѓ",
+        "Е": "Ё",
+        "З": "Ж",
+        "И": "Ї",
+        "О": "Ё",
+        "С": "Ш",
+        "У": "Ю",
+        "Ц": "Ч",
+        "Ш": "Щ",
+        "Ы": "Ў",
+        "а": "э",
+        "б": "ъ",
+        "г": "ѓ",
+        "е": "ё",
+        "з": "ж",
+        "и": "ї",
+        "о": "ё",
+        "с": "ш",
+        "у": "ю",
+        "ц": "ч",
+        "ш": "щ",
+        "ы": "ў"
+      }
+    },
+    {
+      "accent": "Й",
+      "combinations": {
+        " ": "Й",
+        "А": "Я",
+        "Е": "Э",
+        "О": "Ё",
+        "У": "Ю",
+        "а": "Я",
+        "е": "Э",
+        "о": "Ё",
+        "у": "Ю"
+      }
+    },
+    {
+      "accent": "С",
+      "combinations": {
+        " ": "С",
+        "Х": "Ш",
+        "Ц": "Щ",
+        "х": "Ш",
+        "ц": "Щ"
+      }
+    },
+    {
+      "accent": "Ц",
+      "combinations": {
+        " ": "Ц",
+        "Х": "Ч",
+        "х": "Ч"
+      }
+    },
+    {
+      "accent": "Ы",
+      "combinations": {
+        " ": "Ы",
+        "А": "Я",
+        "Е": "Э",
+        "О": "Ё",
+        "У": "Ю",
+        "а": "Я",
+        "е": "Э",
+        "о": "Ё",
+        "у": "Ю"
+      }
+    },
+    {
+      "accent": "й",
+      "combinations": {
+        " ": "й",
+        "а": "я",
+        "е": "э",
+        "о": "ё",
+        "у": "ю"
+      }
+    },
+    {
+      "accent": "с",
+      "combinations": {
+        " ": "с",
+        "х": "ш",
+        "ц": "щ"
+      }
+    },
+    {
+      "accent": "ц",
+      "combinations": {
+        " ": "ц",
+        "х": "ч"
+      }
+    },
+    {
+      "accent": "ы",
+      "combinations": {
+        " ": "ы",
+        "а": "я",
+        "е": "э",
+        "о": "ё",
+        "у": "ю"
+      }
     }
   ]
 }

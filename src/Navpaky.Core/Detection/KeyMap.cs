@@ -1,6 +1,5 @@
 using System.Collections.Frozen;
 using System.Globalization;
-using System.Text;
 using Navpaky.Core.Languages;
 
 namespace Navpaky.Core.Detection {
@@ -8,20 +7,44 @@ namespace Navpaky.Core.Detection {
   /// Holds what every printable key types in one Layout.
   /// </summary>
   public sealed class KeyMap {
+    private const ushort _spaceScanCode = 0x39;
+    private const string _space = " ";
+
+    // The simplest first.
+    private static readonly (bool Shift, bool AltGr)[] _layers = [
+        (false, false), (true, false), (false, true), (true, true)];
+
     private readonly FrozenDictionary<ushort, KeyMapEntry> _byScanCode;
-    private readonly FrozenDictionary<string, Keystroke> _byText;
+    private readonly FrozenDictionary<string, FrozenDictionary<string, string>> _combinations;
+
+    // Only harnesses and a converted selection type with Caps Lock.
+    private readonly Lazy<FrozenDictionary<string, Keystroke[]>> _byText;
+    private readonly Lazy<FrozenDictionary<string, Keystroke[]>> _byTextWithCapsLock;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="KeyMap" /> class.
     /// </summary>
     /// <param name="layout">The Layout the keys belong to.</param>
     /// <param name="entries">The keys, one entry per scan code.</param>
-    /// <exception cref="ArgumentException">Two entries share a scan code.</exception>
-    public KeyMap(LayoutId layout, IEnumerable<KeyMapEntry> entries) {
+    /// <param name="deadKeys">
+    /// The dead keys, one per accent, or <see langword="null" /> when there are none or their
+    /// combinations are unknown. The default is <see langword="null" />.
+    /// </param>
+    /// <exception cref="ArgumentException">
+    /// Two entries share a scan code, or two dead keys share an accent.
+    /// </exception>
+    public KeyMap(
+        LayoutId layout,
+        IEnumerable<KeyMapEntry> entries,
+        IEnumerable<DeadKey>? deadKeys = null) {
       Layout = layout;
+      DeadKeys = [.. deadKeys ?? []];
       Entries = [.. entries.OrderBy(entry => entry.ScanCode)];
       _byScanCode = Entries.ToFrozenDictionary(entry => entry.ScanCode);
-      _byText = IndexByText(Entries);
+      _combinations = DeadKeys.ToFrozenDictionary(
+          deadKey => deadKey.Accent, deadKey => deadKey.Combinations.ToFrozenDictionary());
+      _byText = new(() => IndexByText(capsLock: false));
+      _byTextWithCapsLock = new(() => IndexByText(capsLock: true));
     }
 
     /// <summary>
@@ -35,37 +58,99 @@ namespace Navpaky.Core.Detection {
     public IReadOnlyList<KeyMapEntry> Entries { get; }
 
     /// <summary>
+    /// Gets the dead keys whose combinations are known.
+    /// </summary>
+    public IReadOnlyList<DeadKey> DeadKeys { get; }
+
+    /// <summary>
     /// Returns the Rendering of a Word in this Layout.
     /// </summary>
     /// <remarks>
-    /// Caps Lock swaps Shift only on keys it affects, as Windows does.
+    /// Caps Lock affects each key as it does in Windows. A dead key combines with the character
+    /// after it; one at the end gives its accent.
     /// </remarks>
     /// <param name="word">The Keystrokes of the Word.</param>
     /// <returns>
-    /// The Rendering, or <see langword="null" /> when a Keystroke uses AltGr, hits a dead key or a
-    /// key this Layout does not list.
+    /// The Rendering, or <see langword="null" /> when Navpaky cannot tell what a Keystroke types:
+    /// a key this Layout does not list, AltGr with a key that types nothing or a combining mark
+    /// with it, or a dead key with unknown combinations.
     /// </returns>
     public string? Render(IReadOnlyList<Keystroke> word) {
-      var text = new StringBuilder(word.Count);
-      foreach (Keystroke keystroke in word) {
-        if (keystroke.AltGr || !_byScanCode.TryGetValue(keystroke.ScanCode, out KeyMapEntry? key)) {
+      return RenderKeys(word)?.Text;
+    }
+
+    /// <summary>
+    /// Returns the text a Word shows when this Layout is the one it is typed in.
+    /// </summary>
+    /// <param name="word">The Keystrokes of the Word.</param>
+    /// <returns>
+    /// The Rendering, or <see langword="null" /> when there is none or its last dead key still
+    /// waits for the next character, so its accent is not on screen.
+    /// </returns>
+    public string? RenderOnScreen(IReadOnlyList<Keystroke> word) {
+      return RenderKeys(word) is { Waiting: null } typed ? typed.Text : null;
+    }
+
+    /// <summary>
+    /// Returns what each Keystroke of a Word types in this Layout.
+    /// </summary>
+    /// <param name="word">The Keystrokes of the Word.</param>
+    /// <returns>
+    /// The texts, or <see langword="null" /> when the Word has no Rendering.
+    /// </returns>
+    internal TypedKeys? RenderKeys(IReadOnlyList<Keystroke> word) {
+      var texts = new string?[word.Count];
+      string? accent = null;
+      for (int i = 0; i < word.Count; i++) {
+        if (TextOf(word[i]) is not (string text, bool dead)) {
           return null;
         }
 
-        bool shifted = keystroke.Shift ^ (keystroke.CapsLock && key.CapsLock);
-        if (shifted ? key.DeadShifted : key.DeadNormal) {
-          return null;
-        }
+        if (accent is not null) {
+          if (Combine(accent, text, dead) is not { Length: > 0 } combined) {
+            return null;
+          }
 
-        text.Append(shifted ? key.Shifted : key.Normal);
+          (texts[i], accent) = (combined, null);
+        } else if (dead) {
+          accent = text;
+        } else {
+          texts[i] = text;
+        }
       }
 
-      return text.ToString();
+      if (accent is null) {
+        return new TypedKeys(texts, null);
+      }
+
+      return CombinationOf(accent, _space) is { Length: > 0 } waiting
+          ? new TypedKeys(texts, waiting)
+          : null;
+    }
+
+    /// <summary>
+    /// Returns whether a Keystroke types text or is a dead key in this Layout.
+    /// </summary>
+    internal bool TypesText(Keystroke keystroke) {
+      return _byScanCode.TryGetValue(keystroke.ScanCode, out KeyMapEntry? key)
+          && key.TextOf(keystroke).Text.Length > 0;
+    }
+
+    /// <summary>
+    /// Returns whether a Keystroke is a dead key in this Layout.
+    /// </summary>
+    internal bool IsDeadKey(Keystroke keystroke) {
+      return _byScanCode.TryGetValue(keystroke.ScanCode, out KeyMapEntry? key)
+          && key.TextOf(keystroke).Dead;
     }
 
     /// <summary>
     /// Returns the Keystrokes that type a text in this Layout.
     /// </summary>
+    /// <remarks>
+    /// An accent that only a dead key types gets a Space where it would combine with the next
+    /// character; at the end of the text it is left waiting.
+    /// </remarks>
     /// <param name="text">The text to type.</param>
     /// <param name="capsLock">
     /// <see langword="true" /> to type with Caps Lock on; otherwise, <see langword="false" />.
@@ -74,32 +159,100 @@ namespace Navpaky.Core.Detection {
     /// The Keystrokes, or <see langword="null" /> when a character has no key in this Layout.
     /// </returns>
     internal IReadOnlyList<Keystroke>? Type(string text, bool capsLock) {
+      FrozenDictionary<string, Keystroke[]> byText =
+          (capsLock ? _byTextWithCapsLock : _byText).Value;
       var word = new List<Keystroke>(text.Length);
       TextElementEnumerator characters = StringInfo.GetTextElementEnumerator(text);
       while (characters.MoveNext()) {
-        if (!_byText.TryGetValue(characters.GetTextElement(), out Keystroke keystroke)) {
+        if (!byText.TryGetValue(characters.GetTextElement(), out Keystroke[]? keys)) {
           return null;
         }
 
-        bool flipsWithCapsLock = capsLock && _byScanCode[keystroke.ScanCode].CapsLock;
-        word.Add(keystroke with {
-          Shift = keystroke.Shift ^ flipsWithCapsLock,
-          CapsLock = capsLock,
-        });
+        if (EndsWithSpace(word) && !Combines(word[^2], keys[0])) {
+          word.RemoveAt(word.Count - 1);
+        }
+
+        word.AddRange(keys);
+      }
+
+      if (EndsWithSpace(word)) {
+        word.RemoveAt(word.Count - 1);
       }
 
       return word;
     }
 
-    private static FrozenDictionary<string, Keystroke> IndexByText(
-        IEnumerable<KeyMapEntry> entries) {
-      var byText = new Dictionary<string, Keystroke>();
-      foreach (KeyMapEntry entry in entries.Where(entry => !entry.DeadNormal)) {
-        byText.TryAdd(entry.Normal, new Keystroke(entry.ScanCode, Shift: false, CapsLock: false));
+    // Only a dead key gets a Space in Type.
+    private static bool EndsWithSpace(List<Keystroke> word) {
+      return word.Count > 0 && word[^1].ScanCode == _spaceScanCode;
+    }
+
+    // Backspace after a combining mark may remove the mark alone, and an invisible character
+    // cannot be checked on screen.
+    private static bool IsMark(string text) {
+      return text.Any(c => CharUnicodeInfo.GetUnicodeCategory(c) is
+          UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark
+          or UnicodeCategory.EnclosingMark or UnicodeCategory.Format);
+    }
+
+    private static Keystroke SpaceLike(Keystroke keystroke) {
+      return new Keystroke(_spaceScanCode, Shift: false, keystroke.CapsLock);
+    }
+
+    // What a key types, or null when Navpaky cannot tell or could not follow it.
+    private (string Text, bool Dead)? TextOf(Keystroke keystroke) {
+      if (keystroke is { ScanCode: _spaceScanCode, AltGr: false }) {
+        return (_space, false);
       }
 
-      foreach (KeyMapEntry entry in entries.Where(entry => !entry.DeadShifted)) {
-        byText.TryAdd(entry.Shifted, new Keystroke(entry.ScanCode, Shift: true, CapsLock: false));
+      if (!_byScanCode.TryGetValue(keystroke.ScanCode, out KeyMapEntry? key)) {
+        return null;
+      }
+
+      (string Text, bool Dead) typed = key.TextOf(keystroke);
+      return keystroke.AltGr && (typed.Text.Length == 0 || IsMark(typed.Text)) ? null : typed;
+    }
+
+    private string? CombinationOf(string accent, string next) {
+      return _combinations.TryGetValue(accent, out FrozenDictionary<string, string>? known)
+          ? known.GetValueOrDefault(next)
+          : null;
+    }
+
+    // What a waiting dead key and the next key give together; null or empty when unknown.
+    private string? Combine(string accent, string next, bool nextIsDead) {
+      if (next.Length == 0 || !_combinations.ContainsKey(accent)) {
+        return null;
+      }
+
+      return CombinationOf(accent, next) ?? (nextIsDead ? null : accent + next);
+    }
+
+    // Whether the next key changes what a dead key gives, compared with a Space between them.
+    private bool Combines(Keystroke deadKey, Keystroke next) {
+      return RenderKeys([deadKey, next]) is not { Waiting: null } together
+          || RenderKeys([deadKey, SpaceLike(deadKey), next])?.Text != together.Text;
+    }
+
+    // The simplest way to type each text wins, and a dead key is the last resort.
+    private FrozenDictionary<string, Keystroke[]> IndexByText(bool capsLock) {
+      var byText = new Dictionary<string, Keystroke[]>();
+      Keystroke[] keystrokes = [.. _layers.SelectMany(held => Entries.Select(entry =>
+          new Keystroke(entry.ScanCode, held.Shift, capsLock, held.AltGr)))];
+      foreach (Keystroke keystroke in keystrokes) {
+        if (TextOf(keystroke) is { Text.Length: > 0, Dead: false } typed) {
+          byText.TryAdd(typed.Text, [keystroke]);
+        }
+      }
+
+      Keystroke[] direct = [.. byText.Values.Select(keys => keys[0])];
+      foreach (Keystroke deadKey in keystrokes.Where(IsDeadKey)) {
+        string accent = _byScanCode[deadKey.ScanCode].TextOf(deadKey).Text;
+        foreach (Keystroke next in direct.Append(SpaceLike(deadKey))) {
+          if (CombinationOf(accent, TextOf(next)!.Value.Text) is { Length: > 0 } combined) {
+            byText.TryAdd(combined, [deadKey, next]);
+          }
+        }
       }
 
       return byText.ToFrozenDictionary();

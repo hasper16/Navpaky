@@ -63,7 +63,8 @@
       "shifted": "*",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "₽"
     },
     {
       "scanCode": 10,

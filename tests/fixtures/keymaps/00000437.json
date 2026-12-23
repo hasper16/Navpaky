@@ -135,7 +135,8 @@
       "shifted": "ე",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "ჱ"
     },
     {
       "scanCode": 21,
@@ -183,7 +184,8 @@
       "shifted": "ხ",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "ჴ"
     },
     {
       "scanCode": 27,
@@ -199,7 +201,8 @@
       "shifted": "ფ",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "ჶ"
     },
     {
       "scanCode": 31,
@@ -215,7 +218,8 @@
       "shifted": "ვ",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "ჳ"
     },
     {
       "scanCode": 33,
@@ -343,7 +347,8 @@
       "shifted": "ი",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "ჲ"
     },
     {
       "scanCode": 50,
@@ -375,7 +380,8 @@
       "shifted": "ჰ",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "ჵ"
     },
     {
       "scanCode": 86,

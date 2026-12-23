@@ -13,8 +13,9 @@ import sys
 import winreg
 
 NO_CHARACTER, DEAD_KEY, LIGATURE = 0xF000, 0xF001, 0xF002
-CAPS_LOCK, OWN_CAPS_ROW = 0x1, 0x2
-NORMAL, SHIFT = 0, 1
+CAPS_LOCK, OWN_CAPS_ROW, CAPS_LOCK_ALTGR = 0x1, 0x2, 0x4
+NORMAL, SHIFT, ALTGR = 0, 1, 6
+INVALID_STATE, CHAINED = 0x0F, 0x1
 
 # KeyMapReader.PrintableScanCodes, in the order of the fixtures.
 SCAN_CODES = sorted([0x29, *range(0x02, 0x0E), *range(0x10, 0x1C), 0x2B, *range(0x1E, 0x29),
@@ -71,14 +72,45 @@ def character(rows, states, key, modifier, caps_lock=False):
     attributes, values, following = rows[key]
     if caps_lock and attributes & OWN_CAPS_ROW:
         values = following
-    elif caps_lock and attributes & CAPS_LOCK:
+    elif caps_lock and attributes & (CAPS_LOCK_ALTGR if modifier & ALTGR else CAPS_LOCK):
         modifier ^= SHIFT
-    value = values[states[modifier]] if states[modifier] < len(values) else NO_CHARACTER
+    state = states[modifier] if modifier < len(states) else INVALID_STATE
+    value = values[state] if state != INVALID_STATE and state < len(values) else NO_CHARACTER
     if value == LIGATURE:
         raise ValueError("A key types more than one character.")
     if value == DEAD_KEY:
-        return chr(following[states[modifier]]), True
-    return ("" if value == NO_CHARACTER else chr(value)), False
+        return chr(following[state]), True
+    # A control character ends no Word, but it is no text either.
+    return ("" if value == NO_CHARACTER or value < 0x20 or value == 0x7F else chr(value)), False
+
+
+def caps_lock_texts(rows, states, key, layer):
+    """Whether Caps Lock swaps Shift, and its texts where that does not describe them."""
+    plain, shifted, locked, locked_shifted = [
+        character(rows, states, key, layer | shift, caps_lock)
+        for caps_lock in (False, True) for shift in (NORMAL, SHIFT)]
+    swaps = locked[0] == shifted[0] and locked[0] != plain[0]
+    own = []
+    for actual, expected in ((locked, shifted if swaps else plain),
+                             (locked_shifted, plain if swaps else shifted)):
+        if actual != expected and actual[1]:
+            raise ValueError("A key is a dead key only with Caps Lock.")
+        own.append(None if actual == expected else actual[0])
+    return plain, shifted, swaps, *own
+
+
+def read_dead_keys(tables, accents):
+    """The combinations of each accent; an empty text for one that waits for a third key."""
+    dead_keys = {accent: {} for accent in sorted(accents)}
+    entry = tables.dead_keys
+    while entry and (word(entry) or word(entry + 2)):
+        accent = chr(word(entry + 2))
+        if accent in dead_keys:
+            composed = "" if word(entry + 6) & CHAINED else chr(word(entry + 4))
+            dead_keys[accent].setdefault(chr(word(entry)), composed)
+        entry += 8
+    return [{"accent": accent, "combinations": dict(sorted(combinations.items()))}
+            for accent, combinations in dead_keys.items()]
 
 
 def read_layout(klid):
@@ -87,18 +119,31 @@ def read_layout(klid):
     tables = KbdTables.from_address(library.KbdLayerDescriptor())
     states = [byte(tables.modifiers + 10 + i) for i in range(word(tables.modifiers + 8) + 1)]
     rows = read_rows(tables)
-    keys = []
+    keys, accents = [], set()
     for scan_code in SCAN_CODES:
         key = (word(tables.virtual_keys + 2 * scan_code) & 0xFF
                if scan_code < tables.virtual_key_count else 0)
-        normal, dead_normal = character(rows, states, key, NORMAL)
-        shifted, dead_shifted = character(rows, states, key, SHIFT)
-        locked, _ = character(rows, states, key, NORMAL, caps_lock=True)
-        keys.append({
-            "scanCode": scan_code, "normal": normal, "shifted": shifted,
-            "capsLock": locked == shifted and locked != normal,
-            "deadNormal": dead_normal, "deadShifted": dead_shifted})
-    return {"layoutId": klid, "keys": keys}
+        normal, shifted, swaps, locked, locked_shifted = caps_lock_texts(
+            rows, states, key, NORMAL)
+        altgr, shifted_altgr, swaps_altgr, locked_altgr, locked_shifted_altgr = caps_lock_texts(
+            rows, states, key, ALTGR)
+        accents |= {text for text, dead in (normal, shifted, altgr, shifted_altgr) if dead}
+        entry = {
+            "scanCode": scan_code, "normal": normal[0], "shifted": shifted[0],
+            "capsLock": swaps, "deadNormal": normal[1], "deadShifted": shifted[1]}
+        optional = {
+            "altGr": altgr[0] or None, "shiftedAltGr": shifted_altgr[0] or None,
+            "capsLockAltGr": swaps_altgr, "deadAltGr": altgr[1],
+            "deadShiftedAltGr": shifted_altgr[1], "capsLocked": locked,
+            "capsLockedShifted": locked_shifted, "capsLockedAltGr": locked_altgr,
+            "capsLockedShiftedAltGr": locked_shifted_altgr}
+        # As System.Text.Json writes them: a missing text or a false flag is left out.
+        entry |= {name: value for name, value in optional.items()
+                  if value is not None and value is not False}
+        keys.append(entry)
+    layout = {"layoutId": klid, "keys": keys}
+    dead_keys = read_dead_keys(tables, accents)
+    return layout | {"deadKeys": dead_keys} if dead_keys else layout
 
 
 def main(folder, klids):

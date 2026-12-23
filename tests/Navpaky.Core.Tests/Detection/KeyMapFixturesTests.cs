@@ -14,8 +14,8 @@ namespace Navpaky.Core.Tests.Detection {
       Assert.Equal(KeyMapFixtures.Id(klid), map.Layout);
       Assert.Equal(48, map.Entries.Count);
 
-      // Some keys of the Georgian and Armenian Layouts type nothing.
-      if (map.Layout.LanguageId is not (0x437 or 0x42B)) {
+      // Some keys of the Georgian, Armenian and French Layouts type nothing.
+      if (map.Layout.LanguageId is not (0x437 or 0x42B or 0x40C)) {
         Assert.All(map.Entries, entry => {
           Assert.NotEmpty(entry.Normal);
           Assert.NotEmpty(entry.Shifted);
@@ -23,15 +23,12 @@ namespace Navpaky.Core.Tests.Detection {
       }
     }
 
-    // Design of add-typing-languages: no ordinary word needs AltGr or a dead key. The Kazakh
-    // Layout lacks "ё", which lookups read as "е".
+    // The Kazakh Layout lacks "ё", which lookups read as "е".
     [Fact]
     public void EveryListedLayoutTypesTheWholeAlphabet() {
       foreach (LanguageProfile profile in DetectionWorld.Bundled.LoadAll()) {
         foreach (LayoutId layout in profile.LayoutIds) {
-          // Russian - Mnemonic types some letters with dead keys, which a Word cannot hold yet.
-          if (layout.Value == 0x00020419
-              || !File.Exists(KeyMapFixtures.PathOf($"{layout.Value:X8}"))) {
+          if (!File.Exists(KeyMapFixtures.PathOf($"{layout.Value:X8}"))) {
             continue;
           }
 
@@ -41,6 +38,27 @@ namespace Navpaky.Core.Tests.Detection {
 
           Assert.True(untyped.Length == 0, $"{layout.Value:X8} lacks {untyped}");
         }
+      }
+    }
+
+    // Design of support-altgr-and-dead-keys: the alphabets of the next Languages.
+    [Theory]
+    [InlineData("00000415", "ąćęłńóśźżĄĆĘŁŃÓŚŹŻ")]
+    [InlineData("00000405", "áčďéěíňóřšťúůýžÁČĎÉĚÍŇÓŘŠŤÚŮÝŽ")]
+    [InlineData("00000408", "αβγδεζηθικλμνξοπρστυφχψωςάέήίόύώϊϋΐΰΆΈΉΊΌΎΏ")]
+    [InlineData("00000407", "äöüßÄÖÜáéèà")]
+    [InlineData("0000040A", "ñáéíóúüçÑÁÉÍÓÚÜÇ")]
+    [InlineData("0000040C", "àâçéèêëîïôùûüÂÊËÎÏÔÛÜ")]
+    [InlineData("00020409", "áéíóúñçãõâêôü")]
+    [InlineData("00020419", "абвгдеёжзийклмнопрстуфхцчшщъыьэюя")]
+    public void TypedTextRendersBack(string klid, string text) {
+      KeyMap map = KeyMapFixtures.Load(klid);
+
+      foreach (bool capsLock in new[] { false, true }) {
+        IReadOnlyList<Keystroke>? word = map.Type(text, capsLock);
+
+        Assert.NotNull(word);
+        Assert.Equal(text, map.Render(word));
       }
     }
 

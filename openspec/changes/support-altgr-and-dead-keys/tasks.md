@@ -8,13 +8,13 @@ Failing test first in every group. Tests use invented words where the test does 
 
 ## 2. Key Map content (design D1)
 
-- [ ] 2.1 `KeyMapEntry`, `DeadKey` and `KeyMapJson` hold AltGr, Caps Lock texts and combinations. Verify: round-trip tests; a file without the new fields reads and writes as before
-- [ ] 2.2 `read_layout_tables.py` captures them; fixtures regenerated, and new ones for Polish (Programmers), Czech, Greek, German, Spanish, French and US-International. Verify: the direct characters of the old fixtures are unchanged
+- [x] 2.1 `KeyMapEntry`, `DeadKey` and `KeyMapJson` hold AltGr, Caps Lock texts and combinations. Verify: round-trip tests; a file without the new fields reads and writes as before
+- [x] 2.2 `read_layout_tables.py` captures them; fixtures regenerated, and new ones for Polish (Programmers), Czech, Greek, German, Spanish, French and US-International. Verify: the direct characters of the old fixtures are unchanged
 
 ## 3. Rendering (design D3)
 
-- [ ] 3.1 `KeyMap` renders AltGr, Caps Lock texts and dead keys, per Keystroke. Verify: tests per rule of D3 on the fixtures
-- [ ] 3.2 `KeyMap.Type` returns keys with AltGr and dead keys. Verify: every letter of each alphabet types and renders back, Russian - Mnemonic included
+- [x] 3.1 `KeyMap` renders AltGr, Caps Lock texts and dead keys, per Keystroke. Verify: tests per rule of D3 on the fixtures
+- [x] 3.2 `KeyMap.Type` returns keys with AltGr and dead keys. Verify: every letter of each alphabet types and renders back, Russian - Mnemonic included
 
 ## 4. Reading Layouts (design D2)
 
