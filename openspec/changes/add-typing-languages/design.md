@@ -1,0 +1,128 @@
+# Design
+
+## Context
+
+A Language is an enum value, a folder in `data/sources`, a generated profile and one or more Layouts. The detector renders a Word in every active Layout and scores each Rendering. Three things were built for English, Russian and Ukrainian alone: all profiles are read at start, the code-like rule looks at the typed text only, and the accuracy tool has one fixed set of Layouts.
+
+No Win32 or UIA API is added. Detection and profile loading run on the worker thread, as now.
+
+## Evidence: the Windows Layouts
+
+Read from the layout tables of Windows 11 build 26300 (`KbdLayerDescriptor` in `System32\kbd*.dll`), in a script's own process: no Layout was loaded, installed or changed. The same reader gives exactly the five Key Maps already captured in `tests/fixtures/keymaps`. "Default" is the input profile Windows sets up for the Language ([Microsoft Learn](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/default-input-locales-for-windows-language-packs)).
+
+| Language | Layout | KLID | Used | Letters on digit or code keys, or typed with Shift |
+|---|---|---|---|---|
+| Belarusian | Belarusian (default) | 00000423 | yes | none |
+| Bulgarian | Bulgarian (default) | 00030402 | yes | б on `/` |
+| Bulgarian | Bulgarian (Typewriter) | 00000402 | yes | б on `/` |
+| Bulgarian | Bulgarian (Phonetic) | 00020402 | yes | ь on `\` |
+| Bulgarian | Bulgarian (Phonetic Traditional) | 00040402 | yes | ю on `\` |
+| Bulgarian | Bulgarian (Latin) | 00010402 | **no** | types Latin letters only (it is the US table) |
+| Kazakh | Kazakh (default) | 0000043F | yes | ә і ң ғ ү ұ қ on 2 3 4 5 8 9 0 |
+| Georgian | Georgian (QWERTY) (default) | 00010437 | yes | თ ჟ ღ შ ჩ ძ ჭ with Shift |
+| Georgian | Georgian | 00000437 | yes | ჰ on `/` |
+| Georgian | Georgian (Ergonomic) | 00020437 | yes | წ on `/` |
+| Georgian | Georgian Ministry of Education and Science Schools | 00030437 | yes | ძ on `/` |
+| Georgian | Georgian (Old Alphabets) | 00040437 | **no** | types the historical alphabets, not modern letters |
+| Armenian | Armenian Phonetic (default) | 0002042B | yes | է թ փ ձ ջ և ր չ ճ on 1 2 3 4 5 7 8 9 0, շ on `\` |
+| Armenian | Armenian Typewriter (second default) | 0003042B | yes | ֆ ձ օ on 1 2 0, ռ on `/`, և with Shift |
+| Armenian | Armenian Eastern | 0000042B | yes | ձ յ օ on 2 3 0, ծ on `/`, և with Shift |
+| Armenian | Armenian Western | 0001042B | yes | as Eastern |
+| Hebrew | Hebrew (Standard) (default) | 0002040D | yes | none; Shift types Latin capitals |
+| Hebrew | Hebrew | 0000040D | yes | as above |
+| Hebrew | Hebrew (Standard, 2018) | 0003040D | yes | as above |
+
+Every Layout marked "yes" types the whole modern alphabet of its Language with at most Shift, and none has a dead key. The one gap is "ё" on the Kazakh Layout, which lookups treat as "е". AltGr gives only niqqud, historical letters, currency signs and Latin punctuation, so no ordinary word needs N6.
+
+## Goals / Non-Goals
+
+**Goals:** each shipped Language meets the limits with English; the figures of English, Russian and Ukrainian do not get worse; an inactive Language costs next to nothing.
+
+**Non-Goals:** AltGr and dead keys; Hebrew vowel points and acronyms with a quotation mark inside; a separate profile for Western Armenian spelling; a separate table for Caps Lock with Shift, which Hebrew Layouts have.
+
+## Decisions
+
+### D1. Word data
+Requirements: a stated licence that allows GPL-3.0-or-later and the Store, a fixed version, and text of the Language itself.
+
+| Language | First choice | Why |
+|---|---|---|
+| Bulgarian, Hebrew | FrequencyWords, OpenSubtitles 2018, the commit already pinned | same source as English and Russian, everyday language |
+| Georgian | FrequencyWords `ka_full` or OPUS wikimedia, whichever covers more of the Language | both are small |
+| Belarusian, Kazakh, Armenian | OPUS wikimedia v20230407 frequency list | FrequencyWords has no Belarusian, and only about 0.1 MB each for Kazakh and Armenian |
+
+OPUS wikimedia holds Wikipedia articles made with the translation tool and is CC BY-SA 4.0 (its `info.yaml`, `README` and `LICENSE`). Its compressed text is 13 MB for Belarusian, 8 MB for Armenian, 5.5 MB for Georgian and 5 MB for Kazakh, against 143 MB for Ukrainian. **This may be too little for languages with many word forms.** The fallback is our own count over the Wikipedia dump of 2026-12-01, made by a script in `data/sources`. It is used only for a Language that misses the gate.
+
+Rejected: Leipzig Corpora, whose server and terms page did not answer, so the licence is not confirmed; wikipedia-word-frequency, which has none of the six Languages; web-crawled lists, whose texts have no clear licence.
+
+`short-words.txt` is drawn from the frequency list and then curated. No native speaker has reviewed it; `SOURCES.md` says so and `deferred-by-hand.md` asks for a review.
+
+### D2. Held-out text
+Tatoeba, as for the first three: 14,430 Belarusian, 25,732 Bulgarian, 213,114 Hebrew, 52,231 Eastern Armenian, 7,767 Georgian and 4,596 Kazakh sentences on 2026-12-23. The sampler takes 3,000 of two words or more per Language. It learns to draw one Language at a time, so the English, Russian and Ukrainian samples stay as they are.
+
+### D3. The accuracy gate, fixed before measuring
+All under Balanced Sensitivity:
+
+1. **{English, X}** for each new Language X in its default Layout, and in every other Layout of the table: at most 0.5% false corrections and at least 95% corrections, over both directions.
+2. **{English, Russian, Ukrainian}**: the existing report; no figure gets worse.
+3. **Sets with a shared script**, where two Languages of the set can read the same Word: {en, ru, be}, {en, ru, uk, be}, {en, ru, kk}, {en, ru, bg}, {en, uk, bg}, {en, ru, uk, kk}, and all nine. Each correctly typed stream has at most 0.5% false corrections. The share of corrections is reported, not limited.
+4. **Sets with Russian beside another script**: {en, ru, ka}, {en, ru, hy}, {en, ru, he}: as in 1.
+
+Point 3 is not a softer rule for the new Languages. Russian typed in a Ukrainian Layout is corrected 57.8% of the time today and Ukrainian in Russian 73.3%, because the typed text is often a word itself. The present 95.8% comes from pooling these streams with English.
+
+Extra streams: sentences of one Language typed correctly in the Layout of another that has the same letters (Russian in the Kazakh Layout), and the technical set with every new Language active. Words with a character the Layout has no key for are counted and printed; today they vanish. CI checks points 1 to 4 on a sample.
+
+A Language that misses the gate after the fallback data is reported with its figures and does not ship.
+
+### D4. Code-like Words
+The typed text still decides first, but a digit, one of `@ / \ _ : #`, or a capital after a small letter is no evidence of code towards a target Layout in which that key, as pressed, types a letter. If any such character is left, that target is dropped. If a target remains only thanks to this rule, its Rendering must be a common word. A Word with no letter in the typed text is always kept, so "1" stays "1" although that key types the Armenian word "է".
+
+Alternative: drop the rule when a Language with letters on the digit row is active. Rejected: "mp3" and "x64" need it then too.
+
+### D5. Evidence between same-script Layouts
+The current check compares the whole Renderings. The comma key of the Kazakh Layout types "6" in Russian, so a Russian word typed correctly there would become "привет6". The check compares the letters after trimming and normalising.
+
+### D6. Which Layouts belong to a Language
+A Layout maps to a profile by its KLID, or by its language id when unlisted. It is used only when its Key Map types at least half of the profile's alphabet without AltGr or a dead key (design decision). This leaves out both Layouts marked "no", and any home-made Latin Layout for such a Language. Russian - Mnemonic types 24 of 33 letters and stays as it is today.
+
+### D7. Normalising
+One form for data and lookups, as now, with:
+- "ё" as "е" in every Language: Belarusian and Kazakh have it too, and the Kazakh Layout lacks it;
+- Bulgarian "ѝ" as "и";
+- Armenian "և" and "եւ" as "եվ", because capitals are written "ԵՎ", and the marks ՞ ՛ ՜, which stand inside a word, removed;
+- Hebrew "׳" as an apostrophe.
+
+Hebrew final letters are letters of their own on the keyboard and in the lists, so they need nothing. Case conversion is invariant; Georgian has no capitals in use, and a test makes sure that the name of the Georgian Layout does not get one.
+
+The rule that accepts a split English contraction ("don" + "t") applies to every profile. The key W types an apostrophe in Hebrew, so the rule moves to the profiles whose list splits at the apostrophe, unless the measurements show that it does no harm.
+
+### D8. Reading profiles when they are needed
+The generator also writes `index.json`: each Language with its KLIDs. `LanguageSet` maps Layouts by the index and reads a profile the first time its Language becomes active, on the worker thread, and keeps it. A profile that fails is skipped with an Incident at that moment. Telemetry uses the index alone; today it reads all profiles a second time to count Languages.
+
+Alternative: read everything, as now. Rejected: start-up work and memory would roughly triple for people who type two Languages.
+
+### D9. Version 1.0.0
+Version 1.0.0 throws the whole of `words.json` away over an unknown Language.
+- `learned` keeps to `en`, `ru` and `uk`. Learned Words of other Languages go to a new optional list, `learnedMore`, which 1.0.0 skips. The same writer makes the export file.
+- Entries of a Language this version does not know are skipped one by one, in both lists, so N7 needs nothing new.
+- The import reads both lists, and its limits count both.
+- What remains: 1.0.0 drops `learnedMore` when it next saves its word lists. Its own settings and words are not affected.
+
+Settings and statistics name no Language. Incidents keep it as text, which 1.0.0 reads. Tests hold all three.
+
+### D10. Right-to-left text
+A Correction deletes as many characters as were typed and sends the new ones in typing order, which is also how Hebrew text is stored. Nothing in the replacement depends on the direction on screen. What cannot be tested here, the look of the caret mark and of mixed lines in real apps, goes to `deferred-by-hand.md`.
+
+### D11. Size and speed
+Measured before and after: installer and Store package, memory with two and with nine active Languages, time from start to the first usable Decision, and the Decision itself. The Decision speed test uses all nine.
+
+### D12. Key Map fixtures
+The script that read the tables goes to `tools/Navpaky.KeyMapCapture` with a check against a captured Key Map, and writes the new fixtures. The C# tool cannot do it here: it loads the Layout into the session, which would touch this PC's Layouts.
+
+## Risks / Trade-offs
+
+- [Too little text for Kazakh, Armenian and Georgian] → the fallback of D1, then the gate.
+- [Belarusian or Bulgarian with Russian and Ukrainian corrects words that are right] → the per-stream limit of D3.3.
+- [Common words that look like code, such as "2e"] → only common words count, and short Words wait for the next Word.
+- [No native speaker has reviewed the short words or the Language names] → stated, with a by-hand check.
+- [Western Armenian spelling is less often recognised] → stated in the user guide; Learned Words help.

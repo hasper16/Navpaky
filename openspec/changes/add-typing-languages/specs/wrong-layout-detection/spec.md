@@ -1,0 +1,69 @@
+## MODIFIED Requirements
+
+### Requirement: Keep Words that look like code, numbers or addresses
+Navpaky SHALL keep a Word containing digits, a Word containing any of `@ / \ _ : #` with another character on each side, or a Word with an upper-case letter that follows a lower-case one and is not the last character. Punctuation at the edges of a Word does not make it look like code (design decision: the Russian period, comma and quote keys type `/`, `?` and `@` in English (US)).
+
+A digit, such a character or such an upper-case letter SHALL NOT keep the Word from becoming its Rendering in another active Layout when each of them comes from a key that types a letter in that Layout, the Rendering is a word of its Language, and the Word as typed has at least one letter (design decision: Kazakh and Armenian Layouts have letters on the digit keys, Bulgarian has "б" on the slash key, and Georgian (QWERTY) types seven letters with Shift).
+
+#### Scenario: Email address
+- **WHEN** the user types "user@example.com"
+- **THEN** the Decision is to keep it
+
+#### Scenario: Identifier
+- **WHEN** the user types "getValue"
+- **THEN** the Decision is to keep it
+
+#### Scenario: Sentence end typed in the wrong Layout
+- **WHEN** the current Layout is English (US) and the user types "ltkf/"
+- **THEN** the Decision is to correct it to "дела." in Russian
+
+#### Scenario: Letters on the digit keys
+- **WHEN** the current Layout is English (US), Kazakh is active and the user types "c2ktv"
+- **THEN** the Decision is to correct it to "сәлем" in Kazakh
+
+#### Scenario: Letter typed with Shift
+- **WHEN** the current Layout is English (US), Georgian (QWERTY) is active and the user types "naSromi"
+- **THEN** the Decision is to correct it to "ნაშრომი" in Georgian
+
+#### Scenario: Code with digits
+- **WHEN** English (US) and Kazakh are active and the user types "mp3" or "x64" in English (US)
+- **THEN** the Decision is to keep it
+
+#### Scenario: Number whose key types a word
+- **WHEN** English (US) and Armenian Phonetic are active and the user types "1" in English (US)
+- **THEN** the Decision is to keep it, although the key types the word "է" in Armenian
+
+### Requirement: Stricter rules between same-script Layouts
+Between two Layouts whose Languages share a script (such as Russian, Ukrainian, Belarusian, Bulgarian and Kazakh), Navpaky SHALL correct only when the Word contains a key that produces different letters in the two Layouts, the target Rendering is a common word, and the current Rendering is not a word. A key that produces different punctuation or digits, but no different letters, SHALL NOT count.
+
+#### Scenario: Ukrainian typed in Russian Layout
+- **WHEN** the current Layout is Russian and the user types "привыт"
+- **THEN** the Decision is to correct it to "привіт" in Ukrainian
+
+#### Scenario: No differing key
+- **WHEN** a Word typed in the Russian Layout uses only keys that give the same letters in Ukrainian
+- **THEN** the Decision is to keep it
+
+#### Scenario: Only the punctuation differs
+- **WHEN** the current Layout is Kazakh, Russian is active and the user types "привет,"
+- **THEN** the Decision is to keep it
+
+### Requirement: Decision speed
+Navpaky SHALL reach a Decision within 5 ms for a Word of up to 30 Keystrokes on a typical laptop CPU (design decision).
+
+#### Scenario: Long word
+- **WHEN** a Word of 30 Keystrokes is evaluated with nine active Languages
+- **THEN** the Decision is returned within 5 ms
+
+### Requirement: Measured accuracy
+Default thresholds SHALL be chosen so that, on the project's held-out accuracy corpus under Balanced Sensitivity, at most 0.5% of correctly typed Words are corrected and at least 95% of wrong-layout Words end up as the intended text, directly or through deferral (design decision). A wrong-layout Word counts only when its Rendering in the Layout it was typed in differs from the intended text.
+
+The limits SHALL hold for English, Russian and Ukrainian together, and for each other Language together with English in every Layout its Language Profile lists. When Languages that share a script are active together, at most 0.5% of the correctly typed Words of each of them SHALL be corrected. A Language that does not meet the limits SHALL NOT ship.
+
+#### Scenario: Accuracy run
+- **WHEN** the accuracy harness runs on the held-out corpus with Balanced Sensitivity
+- **THEN** it reports a false-correction rate of at most 0.5% and a correction rate of at least 95%
+
+#### Scenario: Languages that share a script
+- **WHEN** the accuracy harness runs with English, Russian and Belarusian active
+- **THEN** at most 0.5% of the correctly typed Words of each Language are corrected
