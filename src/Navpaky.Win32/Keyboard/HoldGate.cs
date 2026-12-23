@@ -148,11 +148,7 @@ namespace Navpaky.Win32.Keyboard {
         _ => Decide(down, virtualKey, tick, hasRoom),
       };
       if (holding is not (Holding.None or Holding.Swallowed)) {
-        if (_lastHeld <= Volatile.Read(ref _released)) {
-          _holdStart = tick;
-        }
-
-        _lastHeld = sequence;
+        NoteHeld(sequence, tick);
       }
 
       if (modifier != Modifier.None) {
@@ -197,6 +193,14 @@ namespace Navpaky.Win32.Keyboard {
     private static Modifier ReleasedBy(Modifier modifier) {
       const Modifier leftControl = Modifier.ControlLeft | Modifier.AddedControl;
       return (modifier & leftControl) != 0 ? leftControl : modifier;
+    }
+
+    private void NoteHeld(long sequence, long tick) {
+      if (_lastHeld <= Volatile.Read(ref _released)) {
+        _holdStart = tick;
+      }
+
+      _lastHeld = sequence;
     }
 
     private Holding Decide(bool down, ushort virtualKey, long tick, bool hasRoom) {

@@ -89,36 +89,45 @@ namespace Navpaky.Core {
       };
     }
 
+    // The index of the first key of the last character; null when Backspace leaves a part of it.
+    private static int? StartOfLastCharacter(TypedKeys typed) {
+      int last = typed.Texts.Count - 1;
+
+      // A waiting dead key is on no screen yet, and Backspace takes it alone.
+      if (typed.Waiting is not null) {
+        return last;
+      }
+
+      // Keys that typed nothing go along with the character before them.
+      while (last > 0 && typed.Texts[last] is { Length: 0 }) {
+        last--;
+      }
+
+      // An accent and a letter that did not combine: one of the two stays on screen.
+      if (typed.Texts[last] is { Length: > 1 } text
+          && new StringInfo(text).LengthInTextElements > 1) {
+        return null;
+      }
+
+      return last > 0 && typed.Texts[last - 1] is null ? last - 1 : last;
+    }
+
     private void RemoveLastCharacter(KeyMap? layout) {
-      int last = _keystrokes.Count - 1;
+      int? start = _keystrokes.Count - 1;
       if (layout?.RenderKeys(_keystrokes) is { } typed) {
-        // A waiting dead key is on no screen yet, and Backspace takes it alone.
-        if (typed.Waiting is null) {
-          // Keys that typed nothing go along with the character before them.
-          while (last > 0 && typed.Texts[last] is { Length: 0 }) {
-            last--;
-          }
-
-          // An accent and a letter that did not combine: one of the two stays on screen.
-          if (typed.Texts[last] is { Length: > 1 } text
-              && new StringInfo(text).LengthInTextElements > 1) {
-            Spoil();
-            return;
-          }
-
-          if (last > 0 && typed.Texts[last - 1] is null) {
-            last--;
-          }
-        }
+        start = StartOfLastCharacter(typed);
       } else if (layout is not null && _keystrokes.Exists(layout.IsDeadKey)) {
         // Without the combinations of a dead key nobody can tell what is left on screen.
-        Spoil();
-        return;
+        start = null;
       } else {
         // An unknown key typed one character.
       }
 
-      _keystrokes.RemoveRange(last, _keystrokes.Count - last);
+      if (start is { } first) {
+        _keystrokes.RemoveRange(first, _keystrokes.Count - first);
+      } else {
+        Spoil();
+      }
     }
   }
 }
