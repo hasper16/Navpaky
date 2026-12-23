@@ -23,6 +23,7 @@ namespace Navpaky.Core.Tests.Words {
         """{"protected":[],"learned":[]}""",
         """{"version":1,"protected":[]}""",
         """{"version":1,"protected":{},"learned":[]}""",
+        """{"version":1,"protected":[],"learned":[],"learnedMore":{}}""",
         """{"version":1,"protected":[[[[[[[[[[]]]]]]]]]],"learned":[]}""",
     ];
 
@@ -117,6 +118,29 @@ namespace Navpaky.Core.Tests.Words {
     }
 
     [Fact]
+    public void LearnedWordsOfMoreLanguagesAreRead() {
+      WordListFile? file = ReadText("""
+          {"version":1,"protected":[],"learned":[{"text":"блорп","language":"uk"}],
+           "learnedMore":[{"text":"ზორბი","language":"ka"},{"text":"zorbit","language":"xx"}]}
+          """);
+
+      Assert.Equal(1, file?.Rejected);
+      Assert.Equal(
+          [Language.Ukrainian, Language.Georgian],
+          file!.Lists.Learned.Select(word => word.Language));
+    }
+
+    [Fact]
+    public void ExportedFileKeepsEveryLanguage() {
+      LearnedWord[] learned = [.. Enum.GetValues<Language>()
+          .Select(language => new LearnedWord("zorbit", language, WordSource.User, _now))];
+
+      byte[] json = WordListFile.Write(new WordListsDocument([], learned), _now);
+
+      Assert.Equal(learned, ReadBytes(json)?.Lists.Learned);
+    }
+
+    [Fact]
     public void ByteOrderMarkIsSkipped() {
       byte[] json = [.. Encoding.UTF8.Preamble,
           .. Encoding.UTF8.GetBytes("""{"version":1,"protected":[],"learned":[]}""")];
@@ -130,6 +154,8 @@ namespace Navpaky.Core.Tests.Words {
 
       Assert.NotNull(ReadText($$"""{"version":1,"protected":[{{words}}],"learned":[]}"""));
       Assert.Null(ReadText($$"""{"version":1,"protected":[{{words}}],"learned":[{{_valid}}]}"""));
+      Assert.Null(ReadText(
+          $$"""{"version":1,"protected":[{{words}}],"learned":[],"learnedMore":[{{_valid}}]}"""));
     }
 
     // The stream can't tell its length, as a pipe or a file that grows while it is read.

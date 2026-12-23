@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
-using System.Text.Json.Serialization.Metadata;
 using Navpaky.Core.Languages;
 
 namespace Navpaky.Core.Words {
@@ -119,16 +118,17 @@ namespace Navpaky.Core.Words {
           || number != _version
           || ListOf(root, "protected") is not { } words
           || ListOf(root, "learned") is not { } learned
-          || words.GetArrayLength() + learned.GetArrayLength() > _maxEntries) {
+          || !TryGetMore(root, out JsonElement[] more)
+          || words.GetArrayLength() + learned.GetArrayLength() + more.Length > _maxEntries) {
         return null;
       }
 
       ProtectedWord[] validWords = [.. words.EnumerateArray()
           .Select(entry => ProtectedOf(entry, now)).OfType<ProtectedWord>()];
-      LearnedWord[] validLearned = [.. learned.EnumerateArray()
+      LearnedWord[] validLearned = [.. learned.EnumerateArray().Concat(more)
           .Select(entry => LearnedOf(entry, now)).OfType<LearnedWord>()];
       int rejected = words.GetArrayLength() - validWords.Length
-          + learned.GetArrayLength() - validLearned.Length;
+          + learned.GetArrayLength() + more.Length - validLearned.Length;
       return new WordListFile(new WordListsDocument(validWords, validLearned), rejected);
     }
 
@@ -137,6 +137,21 @@ namespace Navpaky.Core.Words {
           && list.ValueKind == JsonValueKind.Array
               ? list
               : null;
+    }
+
+    // Versions up to 1.0.0 write no such list.
+    private static bool TryGetMore(JsonElement root, out JsonElement[] entries) {
+      entries = [];
+      if (!root.TryGetProperty("learnedMore", out _)) {
+        return true;
+      }
+
+      if (ListOf(root, "learnedMore") is not { } list) {
+        return false;
+      }
+
+      entries = [.. list.EnumerateArray()];
+      return true;
     }
 
     private static ProtectedWord? ProtectedOf(JsonElement entry, DateTimeOffset now) {
@@ -149,7 +164,7 @@ namespace Navpaky.Core.Words {
       return TextOf(entry) is { } text
           && SourceOf(entry) is { } source
           && entry.TryGetProperty("language", out JsonElement name)
-          && ValueOf(name, WordListsJsonContext.Default.Language) is { } language
+          && WordListsJson.ValueOf(name, WordListsJsonContext.Default.Language) is { } language
               ? new LearnedWord(text, language, source, now)
               : null;
     }
@@ -175,23 +190,8 @@ namespace Navpaky.Core.Words {
     // An entry without a source was written by hand, so by the user.
     private static WordSource? SourceOf(JsonElement entry) {
       return entry.TryGetProperty("source", out JsonElement name)
-          ? ValueOf(name, WordListsJsonContext.Default.WordSource)
+          ? WordListsJson.ValueOf(name, WordListsJsonContext.Default.WordSource)
           : WordSource.User;
-    }
-
-    // The enum converters also take numbers, even ones that name no value.
-    private static T? ValueOf<T>(JsonElement name, JsonTypeInfo<T> type)
-        where T : struct, Enum {
-      if (name.ValueKind != JsonValueKind.String) {
-        return null;
-      }
-
-      try {
-        T value = name.Deserialize(type);
-        return Enum.IsDefined(value) ? value : null;
-      } catch (JsonException) {
-        return null;
-      }
     }
 
     // Null for text that is no valid Unicode, such as half a surrogate pair.

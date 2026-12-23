@@ -6,6 +6,7 @@ namespace Navpaky.Core.Words {
       PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
       WriteIndented = true)]
   [JsonSerializable(typeof(WordListsJson.WordListsFile))]
+  [JsonSerializable(typeof(LearnedWord))]
   [JsonSerializable(typeof(Language))]
   [JsonSerializable(typeof(WordSource))]
   internal sealed partial class WordListsJsonContext : JsonSerializerContext {
