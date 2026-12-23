@@ -1,3 +1,4 @@
+using System.Globalization;
 using Navpaky.Core.Detection;
 
 namespace Navpaky.Core {
@@ -29,7 +30,9 @@ namespace Navpaky.Core {
     // Password Field.
     public bool Unconfirmed { get; private set; }
 
-    public void Add(KeyDown keyDown) {
+    // Takes the Key Map of the current Layout, if known, to tell which Keystrokes typed the
+    // character that Backspace removes.
+    public void Add(KeyDown keyDown, KeyMap? layout) {
       if (EndsWord(keyDown)) {
         Clear();
         return;
@@ -42,7 +45,7 @@ namespace Navpaky.Core {
       if (keyDown.Kind == KeyKind.Character) {
         _keystrokes.Add(keyDown.Keystroke);
       } else if (keyDown.Kind == KeyKind.Backspace && _keystrokes.Count > 0) {
-        _keystrokes.RemoveAt(_keystrokes.Count - 1);
+        RemoveLastCharacter(layout);
       } else {
         // Modifiers and other keys pressed alone neither build nor end the Word.
       }
@@ -84,6 +87,38 @@ namespace Navpaky.Core {
         KeyKind.Modifier => false,
         _ => (keyDown.Modifiers & _shortcutModifiers) != 0,
       };
+    }
+
+    private void RemoveLastCharacter(KeyMap? layout) {
+      int last = _keystrokes.Count - 1;
+      if (layout?.RenderKeys(_keystrokes) is { } typed) {
+        // A waiting dead key is on no screen yet, and Backspace takes it alone.
+        if (typed.Waiting is null) {
+          // Keys that typed nothing go along with the character before them.
+          while (last > 0 && typed.Texts[last] is { Length: 0 }) {
+            last--;
+          }
+
+          // An accent and a letter that did not combine: one of the two stays on screen.
+          if (typed.Texts[last] is { Length: > 1 } text
+              && new StringInfo(text).LengthInTextElements > 1) {
+            Spoil();
+            return;
+          }
+
+          if (last > 0 && typed.Texts[last - 1] is null) {
+            last--;
+          }
+        }
+      } else if (layout is not null && _keystrokes.Exists(layout.IsDeadKey)) {
+        // Without the combinations of a dead key nobody can tell what is left on screen.
+        Spoil();
+        return;
+      } else {
+        // An unknown key typed one character.
+      }
+
+      _keystrokes.RemoveRange(last, _keystrokes.Count - last);
     }
   }
 }

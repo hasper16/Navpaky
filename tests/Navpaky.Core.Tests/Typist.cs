@@ -73,6 +73,14 @@ namespace Navpaky.Core.Tests {
       return this;
     }
 
+    // The key that types the letter in English (US), pressed with AltGr.
+    public Typist AltGr(char letter) {
+      Keystroke keystroke = KeyMapFixtures.EnglishUs.Type(letter.ToString(), false)![0];
+      Send(new KeyDown(
+          Next(), keystroke with { AltGr = true }, KeyKind.Character, KeyModifiers.None));
+      return this;
+    }
+
     public Typist Press(KeyKind kind, KeyModifiers modifiers = KeyModifiers.None) {
       Send(new KeyDown(Next(), new Keystroke(0x01, false, false), kind, modifiers));
       return this;

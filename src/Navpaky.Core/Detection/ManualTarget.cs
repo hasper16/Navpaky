@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using Navpaky.Core.Languages;
 
 namespace Navpaky.Core.Detection {
@@ -24,7 +25,7 @@ namespace Navpaky.Core.Detection {
         }
 
         double score = profileFor(map.Layout) is { } profile
-            ? RenderingScorer.Score(profile, WrongLayoutDetector.TrimToLetters(text, profile)).Value
+            ? WrongLayoutDetector.ScoreText(text, profile, FrozenSet<string>.Empty).Score.Value
             : _unscored;
         if (score > bestScore) {
           (best, bestScore) = (new TargetRendering(map.Layout, text), score);

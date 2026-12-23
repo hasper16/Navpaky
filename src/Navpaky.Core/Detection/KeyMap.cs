@@ -92,6 +92,13 @@ namespace Navpaky.Core.Detection {
     }
 
     /// <summary>
+    /// Returns the Space that completes a dead key, pressed right after a Keystroke.
+    /// </summary>
+    internal static Keystroke SpaceLike(Keystroke keystroke) {
+      return new Keystroke(_spaceScanCode, Shift: false, keystroke.CapsLock);
+    }
+
+    /// <summary>
     /// Returns what each Keystroke of a Word types in this Layout.
     /// </summary>
     /// <param name="word">The Keystrokes of the Word.</param>
@@ -193,10 +200,6 @@ namespace Navpaky.Core.Detection {
       return text.Any(c => CharUnicodeInfo.GetUnicodeCategory(c) is
           UnicodeCategory.NonSpacingMark or UnicodeCategory.SpacingCombiningMark
           or UnicodeCategory.EnclosingMark or UnicodeCategory.Format);
-    }
-
-    private static Keystroke SpaceLike(Keystroke keystroke) {
-      return new Keystroke(_spaceScanCode, Shift: false, keystroke.CapsLock);
     }
 
     // What a key types, or null when Navpaky cannot tell or could not follow it.

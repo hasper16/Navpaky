@@ -23,9 +23,9 @@ Failing test first in every group. Tests use invented words where the test does 
 
 ## 5. The Word as keys (design D4, D6)
 
-- [ ] 5.1 Space, Backspace, waiting dead keys and AltGr shortcuts in the engine. Verify: a test per scenario of `keyboard-capture` and `text-replacement`
-- [ ] 5.2 Detector: code by Keystroke, joined Words, Layouts that type their Language with dead keys. Verify: a test per scenario; the accuracy figures of the present sets stay
-- [ ] 5.3 Selection conversion and Manual Correction. Verify: scenarios of `manual-correction`; Undo and earlier Words with combined characters
+- [x] 5.1 Space, Backspace, waiting dead keys and AltGr shortcuts in the engine. Verify: a test per scenario of `keyboard-capture` and `text-replacement`
+- [x] 5.2 Detector: code by Keystroke, joined Words, Layouts that type their Language with dead keys. Verify: a test per scenario; the accuracy figures of the present sets stay
+- [x] 5.3 Selection conversion and Manual Correction. Verify: scenarios of `manual-correction`; Undo and earlier Words with combined characters
 
 ## 6. Hook (design D6)
 
