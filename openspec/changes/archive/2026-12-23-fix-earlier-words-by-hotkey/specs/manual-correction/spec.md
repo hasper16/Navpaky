@@ -8,7 +8,7 @@ When there is no current Word, no recent Word and no readable selection, the Hot
 - **THEN** the Layout becomes Russian and no text changes
 
 ### Requirement: Hotkey after a Correction reverts it
-When the Hotkey is performed after a Correction under the same conditions as an Undo with Ctrl+Z (within the Undo Window, before any other key, not after an Enter-triggered Correction), Navpaky SHALL revert that Correction as an Undo. While the user has chosen "Fix the previous word", this SHALL NOT apply after a Manual Correction of a Word (requirement "Repeated Hotkey fixes earlier Words"); after an Auto Correction and after a converted selection it still applies. Otherwise the Hotkey acts as described above.
+When the Hotkey is performed after a Correction under the same conditions as an Undo with Ctrl+Z (within the Undo Window, before any other key, not after an Enter-triggered Correction), Navpaky SHALL revert that Correction as an Undo. After a Manual Correction of a Word this SHALL NOT apply while the user has chosen "Fix the previous word". Otherwise the Hotkey acts as described above.
 
 #### Scenario: Hotkey reverts
 - **WHEN** Auto Correction changed "ghbdtn " to "привет " and the user performs the Hotkey
@@ -23,6 +23,10 @@ When the Hotkey is performed after a Correction under the same conditions as an 
 - **WHEN** the user has not changed what a repeated Hotkey does, types "ghbdtn vbh" and performs the Hotkey twice
 - **THEN** the text reads "ghbdtn vbh" again and the Layout is English (US)
 
+#### Scenario: Converted selection with the other choice
+- **WHEN** the user has chosen "Fix the previous word", converted a selected "ghbdtn vbh" with the Hotkey and performs the Hotkey again
+- **THEN** the text reads "ghbdtn vbh" again
+
 #### Scenario: Auto Correction with the other choice
 - **WHEN** the user has chosen "Fix the previous word", Auto Correction changed "ghbdtn " to "привет " and the user performs the Hotkey
 - **THEN** the text reads "ghbdtn " and the Layout is English (US)
@@ -30,7 +34,7 @@ When the Hotkey is performed after a Correction under the same conditions as an 
 ## ADDED Requirements
 
 ### Requirement: Repeated Hotkey fixes earlier Words
-The user SHALL be able to choose what the Hotkey does when performed again after a Manual Correction of a Word: undo the Correction (default) or fix the previous Word (owner decision). With "Fix the previous word", Navpaky SHALL correct the nearest earlier Word still remembered (spec `keyboard-capture`), and each further press SHALL go one Word further back. Any key, click, focus change or 10 seconds without a Correction (design decision) SHALL end the sequence.
+The user SHALL be able to choose what a Hotkey repeated after a Manual Correction of a Word does: undo the Correction (default) or fix the previous Word (owner decision). With "Fix the previous word", Navpaky SHALL correct the nearest earlier Word still remembered (spec `keyboard-capture`), and each further press SHALL go one Word further back. A click, a focus change, 10 seconds without a Correction (design decision) or any key except the Hotkey and an Undo SHALL end the sequence.
 
 #### Scenario: Three Words
 - **WHEN** the user has chosen "Fix the previous word", types "ghbdtn yt vbh" in English (US) and performs the Hotkey three times
@@ -63,11 +67,15 @@ During the sequence, when no earlier Word is left, or the text before the caret 
 - **THEN** the last Word stays corrected and nothing else changes
 
 ### Requirement: Layout while going back
-A Correction of an earlier Word SHALL leave the Layout as the first Manual Correction of the sequence set it, because the user goes on typing after the last Word (design decision). An Undo of it SHALL leave the Layout too.
+A Correction of an earlier Word SHALL leave the current Layout as it is, because the user goes on typing after the last Word (design decision). An Undo of it SHALL leave the Layout too.
 
 #### Scenario: Earlier Word of another Layout
 - **WHEN** English, Russian and Ukrainian are active, and the user corrects the last Word to Russian and then an earlier one to Ukrainian
 - **THEN** the Layout is Russian
+
+#### Scenario: First Correction undone
+- **WHEN** the user types "ghbdtn vbh" in English (US), performs the Hotkey, presses Ctrl+Z and performs the Hotkey again
+- **THEN** the text reads "привет vbh" and the Layout stays English (US)
 
 ### Requirement: Each earlier Word counts as one Manual Correction
 Statistics and word learning SHALL treat each Correction of an earlier Word as a Manual Correction of that Word alone, and its Undo as an Undo of that Word alone.
