@@ -126,13 +126,7 @@ namespace Navpaky.Win32.Replacement {
 
       _mismatchExpected = null;
 
-      // A longer text differs or takes long more easily, so a text that must match is always
-      // read and never counts against the app.
-      bool check = replace.MustMatch
-          || (Verify
-              && !_slowApps.HasStruckOut(appId)
-              && !_unreadableApps.HasStruckOut(appId));
-      ITextBeforeCaret? reader = check ? _reader : null;
+      ITextBeforeCaret? reader = replace.MustMatch || IsChecked(appId) ? _reader : null;
       ReplacementResult? staleBeforeSelect = null;
       Func<bool> stillValid = () => {
         staleBeforeSelect = recheck();
@@ -145,8 +139,8 @@ namespace Navpaky.Win32.Replacement {
           canSelect: target == TextTarget.Editable,
           replace.MustMatch,
           out MismatchKind mismatch);
-      if (reader is { TimedOut: true } && !replace.MustMatch) {
-        _slowApps.Record(appId);
+      if (reader is { TimedOut: true }) {
+        Strike(_slowApps, appId, replace);
       }
 
       switch (method) {
@@ -155,10 +149,7 @@ namespace Navpaky.Win32.Replacement {
           return ReplacementResult.Mismatch;
         case ReplacementMethod.Unrelated:
           (_mismatchExpected, _mismatchKind) = (replace.Expected, mismatch);
-          if (!replace.MustMatch) {
-            _unreadableApps.Record(appId);
-          }
-
+          Strike(_unreadableApps, appId, replace);
           return ReplacementResult.Mismatch;
         case ReplacementMethod.Unread:
           return ReplacementResult.Unread;
@@ -258,6 +249,18 @@ namespace Navpaky.Win32.Replacement {
     public void ForgetTexts() {
       _mismatchExpected = null;
       _reader.ForgetText();
+    }
+
+    // A longer text differs or takes long more easily, so a text that must match never counts
+    // against the app.
+    private static void Strike(AppStrikes apps, string appId, ReplaceText replace) {
+      if (!replace.MustMatch) {
+        apps.Record(appId);
+      }
+    }
+
+    private bool IsChecked(string appId) {
+      return Verify && !_slowApps.HasStruckOut(appId) && !_unreadableApps.HasStruckOut(appId);
     }
 
     // Design D4 of add-manual-correction: each part after a space waits a moment, as Notepad
