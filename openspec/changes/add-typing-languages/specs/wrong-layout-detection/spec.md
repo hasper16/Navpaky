@@ -3,7 +3,10 @@
 ### Requirement: Keep Words that look like code, numbers or addresses
 Navpaky SHALL keep a Word containing digits, a Word containing any of `@ / \ _ : #` with another character on each side, or a Word with an upper-case letter that follows a lower-case one and is not the last character. Punctuation at the edges of a Word does not make it look like code (design decision: the Russian period, comma and quote keys type `/`, `?` and `@` in English (US)).
 
-A digit, such a character or such an upper-case letter SHALL NOT keep the Word from becoming its Rendering in another active Layout when each of them comes from a key that types a letter in that Layout, the Rendering is a word of its Language, and the Word as typed has at least one letter (design decision: Kazakh and Armenian Layouts have letters on the digit keys, Bulgarian has "б" on the slash key, and Georgian (QWERTY) types seven letters with Shift).
+Such a Word SHALL still become its Rendering in another active Layout when that Rendering is a word of its Language and none of these places looks like code there: a digit is a letter or punctuation, one of `@ / \ _ : #` is a letter, and an upper-case letter is a letter that is not upper-case (design decision: Kazakh and Armenian Layouts have letters and punctuation on the digit keys, Bulgarian has "б" on the slash key, and Georgian (QWERTY) types seven letters with Shift).
+
+- When the only such place is a last digit that is punctuation in the other Layout, the Rendering need not be a word: the Word is evaluated like one without the digit.
+- A Word of digits without any letter SHALL never be corrected on its own. When its Rendering is a word, it is deferred at every Sensitivity (design decision: the 1 key types "է", "is", in Armenian Phonetic).
 
 #### Scenario: Email address
 - **WHEN** the user types "user@example.com"
@@ -31,10 +34,16 @@ A digit, such a character or such an upper-case letter SHALL NOT keep the Word f
 
 #### Scenario: Number whose key types a word
 - **WHEN** English (US) and Armenian Phonetic are active and the user types "1" in English (US)
-- **THEN** the Decision is to keep it, although the key types the word "է" in Armenian
+- **THEN** the Decision is to defer it: it becomes "է" only when the next Word is corrected to Armenian
+
+#### Scenario: Full stop on a digit key
+- **WHEN** the current Layout is English (US), Kazakh is active and the user types "c2ktv7"
+- **THEN** the Decision is to correct it to "сәлем." in Kazakh
 
 ### Requirement: Stricter rules between same-script Layouts
 Between two Layouts whose Languages share a script (such as Russian, Ukrainian, Belarusian, Bulgarian and Kazakh), Navpaky SHALL correct only when the Word contains a key that produces different letters in the two Layouts, the target Rendering is a common word, and the current Rendering is not a word. A key that produces different punctuation or digits, but no different letters, SHALL NOT count.
+
+A Word whose letters are also a word of another active Language, all of whose letters the current Layout's Language has, SHALL count as a word as typed, towards every Layout (design decision: people type Russian in the Kazakh Layout).
 
 #### Scenario: Ukrainian typed in Russian Layout
 - **WHEN** the current Layout is Russian and the user types "привыт"
@@ -47,6 +56,10 @@ Between two Layouts whose Languages share a script (such as Russian, Ukrainian, 
 #### Scenario: Only the punctuation differs
 - **WHEN** the current Layout is Kazakh, Russian is active and the user types "привет,"
 - **THEN** the Decision is to keep it
+
+#### Scenario: Russian typed in the Kazakh Layout
+- **WHEN** the current Layout is Kazakh, English (US) and Russian are active, and the user types a Russian word whose keys also spell an English word
+- **THEN** the Decision is to defer it, not to correct it
 
 ### Requirement: Decision speed
 Navpaky SHALL reach a Decision within 5 ms for a Word of up to 30 Keystrokes on a typical laptop CPU (design decision).

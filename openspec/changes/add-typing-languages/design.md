@@ -48,10 +48,11 @@ Requirements: a stated licence that allows GPL-3.0-or-later and the Store, a fix
 | Language | First choice | Why |
 |---|---|---|
 | Bulgarian, Hebrew | FrequencyWords, OpenSubtitles 2018, the commit already pinned | same source as English and Russian, everyday language |
-| Georgian | FrequencyWords `ka_full` or OPUS wikimedia, whichever covers more of the Language | both are small |
-| Belarusian, Kazakh, Armenian | OPUS wikimedia v20230407 frequency list | FrequencyWords has no Belarusian, and only about 0.1 MB each for Kazakh and Armenian |
+| Belarusian, Kazakh, Armenian, Georgian | OPUS wikimedia v20230407 frequency list | FrequencyWords has no Belarusian, only about 0.1 MB each for Kazakh and Armenian, and a Georgian list broken into word fragments |
 
 OPUS wikimedia holds Wikipedia articles made with the translation tool and is CC BY-SA 4.0 (its `info.yaml`, `README` and `LICENSE`). Its compressed text is 13 MB for Belarusian, 8 MB for Armenian, 5.5 MB for Georgian and 5 MB for Kazakh, against 143 MB for Ukrainian. **This may be too little for languages with many word forms.** The fallback is our own count over the Wikipedia dump of 2026-12-01, made by a script in `data/sources`. It is used only for a Language that misses the gate.
+
+**Result:** Belarusian passed with the OPUS list. Kazakh, Georgian and Armenian missed the gate and use the Wikipedia dump, which covers 5 to 10 points more of the held-out words.
 
 Rejected: Leipzig Corpora, whose server and terms page did not answer, so the licence is not confirmed; wikipedia-word-frequency, which has none of the six Languages; web-crawled lists, whose texts have no clear licence.
 
@@ -70,17 +71,23 @@ All under Balanced Sensitivity:
 
 Point 3 is not a softer rule for the new Languages. Russian typed in a Ukrainian Layout is corrected 57.8% of the time today and Ukrainian in Russian 73.3%, because the typed text is often a word itself. The present 95.8% comes from pooling these streams with English.
 
-Extra streams: sentences of one Language typed correctly in the Layout of another that has the same letters (Russian in the Kazakh Layout), and the technical set with every new Language active. Words with a character the Layout has no key for are counted and printed; today they vanish. CI checks points 1 to 4 on a sample.
+Extra streams: sentences of one Language typed correctly in the Layout of another that has the same letters (Russian in the Kazakh Layout), and the technical set with every new Language active. Words with a character the Layout has no key for are counted and printed; today they vanish. Armenian (Eastern) and (Western) have no key for the full stop "։", so the harness types a colon there, as people do. CI checks points 1 to 4 on a sample.
 
 A Language that misses the gate after the fallback data is reported with its figures and does not ship.
 
 ### D4. Code-like Words
-The typed text still decides first, but a digit, one of `@ / \ _ : #`, or a capital after a small letter is no evidence of code towards a target Layout in which that key, as pressed, types a letter. If any such character is left, that target is dropped. If a target remains only thanks to this rule, its Rendering must be a common word. A Word with no letter in the typed text is always kept, so "1" stays "1" although that key types the Armenian word "է".
+The typed text still decides first, but each place that looks like code is checked in the target Layout: a digit may be a letter or punctuation there, one of `@ / \ _ : #` must be a letter, and a capital after a small letter must be a letter that is not a capital. If any place still looks like code, that target is dropped. If a target remains only thanks to this rule, its Rendering must be a common word.
+
+Two additions come from the measurements:
+- One last digit that is punctuation in the target needs no common word. The full stop is on a digit key in Kazakh, Armenian and two Georgian Layouts, and a sentence end that is kept would drop the Words waiting before it. This gives Georgian 4 points.
+- A number whose keys type a word waits for the next Word and is never corrected alone, at any Sensitivity. "է" ("is") is on the 1 key of Armenian Phonetic and is one of the most common words. A number becomes a word only together with the wrong-layout Word after it. This gives Armenian Phonetic 3 points.
 
 Alternative: drop the rule when a Language with letters on the digit row is active. Rejected: "mp3" and "x64" need it then too.
 
 ### D5. Evidence between same-script Layouts
 The current check compares the whole Renderings. The comma key of the Kazakh Layout types "6" in Russian, so a Russian word typed correctly there would become "привет6". The check compares the letters after trimming and normalising.
+
+Russian is also typed in the Kazakh Layout, which has all its letters. Such a Word counts as a word as typed, so it is not corrected to an English word on the same keys. The rule needs the whole alphabet: applied to any same-script pair it costs English, Russian and Ukrainian 0.02 points. It brings the false corrections of that stream from 1.9% to under 0.1% with all nine Languages.
 
 ### D6. Which Layouts belong to a Language
 A Layout maps to a profile by its KLID, or by its language id when unlisted. It is used only when its Key Map types at least half of the profile's alphabet without AltGr or a dead key (design decision). This leaves out both Layouts marked "no", and any home-made Latin Layout for such a Language. Russian - Mnemonic types 24 of 33 letters and stays as it is today.

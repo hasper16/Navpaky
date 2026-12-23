@@ -15,9 +15,13 @@ namespace Navpaky.Core.Detection {
     /// <summary>
     /// Initializes a new instance of the <see cref="WrongLayoutDetector" /> class.
     /// </summary>
+    /// <remarks>
+    /// A Layout that types less than half of its Language's alphabet, such as Bulgarian (Latin),
+    /// is left out: it is neither the source nor the target of a Correction.
+    /// </remarks>
     /// <param name="layouts">The active Layouts with the profiles of their Languages.</param>
     public WrongLayoutDetector(IEnumerable<DetectionLayout> layouts) {
-      _layouts = [.. layouts];
+      _layouts = [.. layouts.Where(TypesItsLanguage)];
     }
 
     /// <summary>
@@ -35,23 +39,32 @@ namespace Navpaky.Core.Detection {
       DetectionLayout? typedIn =
           _layouts.FirstOrDefault(layout => layout.KeyMap.Layout == current);
       string? typed = typedIn?.KeyMap.Render(word);
-      if (typedIn is null || typed is null || LooksLikeCode(typed)) {
+      if (typedIn is null || typed is null) {
         return Decision.Keep;
       }
 
-      RenderingScore typedScore = RenderingScorer.Score(
-          typedIn.Profile, TrimToLetters(typed, typedIn.Profile), typedIn.Learned);
-      List<Candidate> candidates = [.. Candidates(word, typedIn)
+      string typedLetters = TrimToLetters(typed, typedIn.Profile);
+      RenderingScore typedScore =
+          RenderingScorer.Score(typedIn.Profile, typedLetters, typedIn.Learned);
+      int[] codeAt = CodeAt(typed);
+      List<Candidate> renderings = [.. Candidates(word, typedIn)];
+
+      bool isWordAsTyped = typedScore.IsWord
+          || renderings.Any(candidate => IsTypedRightIn(candidate, typedIn, typedLetters));
+      List<Candidate> candidates = [.. renderings
           .Where(candidate => candidate.Score.Value >= thresholds.GibberishCeiling
-              && IsEvidence(candidate, typedIn, typed))
+              && IsEvidence(candidate, typedIn, typedLetters)
+              && (codeAt.Length == 0 || ReadsCodeAsText(candidate, typed, codeAt)))
           .OrderByDescending(candidate => candidate.Score.Value)];
       List<Candidate> words = [.. candidates.Where(candidate => candidate.Score.IsWord)];
-      if (candidates.Count == 0 || (typedScore.IsWord && words.Count == 0)) {
+      if (candidates.Count == 0 || (isWordAsTyped && words.Count == 0)) {
         return Decision.Keep;
       }
 
-      // Ambiguous Word: the next Word shows which Layout the user is typing in.
-      if (typedScore.IsWord || IsAmbiguous(words)) {
+      // Ambiguous Word: the next Word shows which Layout the user is typing in. A number is one,
+      // because the 1 key types a word in Armenian (Phonetic).
+      bool isNumber = codeAt.Length > 0 && !typed.Any(char.IsLetter);
+      if (isWordAsTyped || isNumber || IsAmbiguous(words)) {
         return Decision.Defer([.. words.Select(candidate => candidate.Target)]);
       }
 
@@ -76,20 +89,61 @@ namespace Navpaky.Core.Detection {
       return words.Select(candidate => candidate.Letters).Distinct().Skip(1).Any();
     }
 
-    // Russian and Ukrainian share most letters, so a Rendering there is only evidence when a key
-    // differs and the result is a word (spec: stricter rules between same-script Layouts).
-    private static bool IsEvidence(Candidate candidate, DetectionLayout typedIn, string typed) {
-      bool sharesScript =
-          typedIn.Profile.Alphabet.AsSpan().ContainsAny(candidate.Layout.Profile.Alphabet);
-      return !sharesScript || (candidate.Score.IsWord && candidate.Text != typed);
+    // Russian is also typed in the Kazakh Layout, which has all its letters. Ukrainian is not typed
+    // in the Russian Layout, so a Ukrainian word there is a coincidence.
+    private static bool IsTypedRightIn(
+        Candidate candidate, DetectionLayout typedIn, string typedLetters) {
+      return candidate.Score.IsWord
+          && candidate.Letters == typedLetters
+          && candidate.Layout.Profile.Alphabet.All(typedIn.Profile.Alphabet.Contains);
     }
 
-    private static bool LooksLikeCode(string text) {
-      string core = text.Trim([.. text.Where(c => !char.IsLetterOrDigit(c))]);
-      return text.Any(char.IsDigit)
-          || core.Any(_codeCharacters.Contains)
-          || Enumerable.Range(1, Math.Max(0, core.Length - 2))
-              .Any(i => char.IsLower(core[i - 1]) && char.IsUpper(core[i]));
+    private static bool TypesItsLanguage(DetectionLayout layout) {
+      var typed = layout.KeyMap.Entries
+          .SelectMany(entry => new[] {
+              entry.DeadNormal ? string.Empty : entry.Normal,
+              entry.DeadShifted ? string.Empty : entry.Shifted,
+          })
+          .ToHashSet(StringComparer.Ordinal);
+      string alphabet = layout.Profile.Alphabet;
+      return alphabet.Count(letter => typed.Contains(letter.ToString())) * 2 >= alphabet.Length;
+    }
+
+    // Russian and Ukrainian share most letters, so a Rendering there is only evidence when a key
+    // types another letter and the result is a word (spec: stricter rules between same-script
+    // Layouts). Punctuation may differ in text that is right: the Kazakh comma is a Russian 6.
+    private static bool IsEvidence(
+        Candidate candidate, DetectionLayout typedIn, string typedLetters) {
+      bool sharesScript =
+          typedIn.Profile.Alphabet.AsSpan().ContainsAny(candidate.Layout.Profile.Alphabet);
+      return !sharesScript || (candidate.Score.IsWord && candidate.Letters != typedLetters);
+    }
+
+    // Where the text looks like code, a number or an address: digits, and inside it code
+    // characters and capitals after a small letter.
+    private static int[] CodeAt(string text) {
+      int first = text.TakeWhile(c => !char.IsLetterOrDigit(c)).Count();
+      int last = text.Length - 1 - text.Reverse().TakeWhile(c => !char.IsLetterOrDigit(c)).Count();
+      return [.. Enumerable.Range(0, text.Length).Where(i => char.IsDigit(text[i])
+          || (i > first && i < last && (_codeCharacters.Contains(text[i])
+              || (char.IsLower(text[i - 1]) && char.IsUpper(text[i])))))];
+    }
+
+    // The same keys can be ordinary text in the other Layout: Kazakh has letters and the full stop
+    // on the digit keys, and Georgian (QWERTY) types some letters with Shift. Only a word there
+    // outweighs the look of code, except for one last digit that is punctuation there. Other code
+    // characters must be letters there, or an e-mail address could pass as a word.
+    private static bool ReadsCodeAsText(Candidate candidate, string typed, int[] codeAt) {
+      if (candidate.Text.Length != typed.Length) {
+        return false;
+      }
+
+      bool isLastMark = codeAt is [int at] && at == typed.Length - 1 && typed.Any(char.IsLetter)
+          && !char.IsLetter(candidate.Text[at]);
+      return (candidate.Score.IsWord || isLastMark)
+          && codeAt.All(i => char.IsLetter(candidate.Text[i])
+              ? !(char.IsUpper(typed[i]) && char.IsUpper(candidate.Text[i]))
+              : char.IsDigit(typed[i]) && !char.IsDigit(candidate.Text[i]));
     }
 
     private IEnumerable<Candidate> Candidates(
