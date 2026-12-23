@@ -38,7 +38,7 @@ namespace Navpaky.Core.Tests {
 
     [Fact]
     public void LanguageProfilesLoad() {
-      Assert.NotEmpty(LanguageSet.LoadBundled(DateTimeOffset.UnixEpoch).Languages.Profiles);
+      Assert.NotEmpty(LanguageSet.Bundled(_ => { }).LoadAll());
     }
   }
 }

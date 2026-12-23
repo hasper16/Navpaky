@@ -121,10 +121,9 @@ namespace Navpaky.App.Telemetry {
       _signUpPost.Dispose();
     }
 
-    // Read once for the one-time setup signal; the worker keeps its own copy.
+    // For the one-time setup signal; it needs only the index, which reports no skipped profile.
     private static Func<LayoutId, Language?> LanguageOf() {
-      LanguageSet languages = LanguageSet.LoadBundled(DateTimeOffset.UtcNow).Languages;
-      return layout => languages.ProfileFor(layout)?.Language;
+      return LanguageSet.Bundled(_ => { }).LanguageOf;
     }
 
     private void ReportFreeze(string thread, int managedThreadId) {

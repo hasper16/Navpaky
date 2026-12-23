@@ -15,9 +15,9 @@ Failing test first in every group. Tests use invented words where the test does 
 
 ## 3. Compatibility and loading, no new data (design D8, D9)
 
-- [ ] 3.1 `learnedMore` in `words.json` and the export; unknown Languages skipped per entry. Verify: a reader with 1.0.0's rules reads the new file and keeps every word it knows; load, peek, import with its limits, and the Store import are covered
-- [ ] 3.2 `index.json` and profiles read on activation; Incident when one fails; telemetry by the index. Verify: a test opens only the profiles of installed Layouts; the generator stays byte-stable
-- [ ] 3.3 Settings, statistics and the Incident log with a new Language. Verify: tests read them with 1.0.0's rules
+- [x] 3.1 `learnedMore` in `words.json` and the export; unknown Languages skipped per entry. Verify: a reader with 1.0.0's rules reads the new file and keeps every word it knows; load, peek, import with its limits, and the Store import are covered
+- [x] 3.2 `index.json` and profiles read on activation; Incident when one fails; telemetry by the index. Verify: a test opens only the profiles of installed Layouts; the generator stays byte-stable
+- [x] 3.3 The Incident log with a new Language; settings and statistics name no Language. Verify: a test reads the entry, and the log reader has not changed since 1.0.0
 
 ## 4. Accuracy tool (design D3)
 

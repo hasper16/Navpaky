@@ -20,7 +20,7 @@ namespace Navpaky.Accuracy {
       _typists = typists;
       _detector = new WrongLayoutDetector(typists.Select(typist => new DetectionLayout(
           typist.KeyMap,
-          profiles.Profiles.Single(profile => profile.Language == typist.Language))));
+          profiles.LoadAll().Single(profile => profile.Language == typist.Language))));
     }
 
     /// <summary>

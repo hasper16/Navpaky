@@ -5,7 +5,7 @@ namespace Navpaky.Core.Tests.Detection {
   // Bundled profiles with captured Key Maps: English (US), Russian and Ukrainian.
   internal static class DetectionWorld {
     private static readonly LanguageSet _bundled =
-        LanguageSet.LoadBundled(DateTimeOffset.UnixEpoch).Languages;
+        LanguageSet.Bundled(_ => { });
 
     public static LanguageSet Bundled => _bundled;
 
@@ -30,7 +30,7 @@ namespace Navpaky.Core.Tests.Detection {
     }
 
     private static LanguageProfile Profile(Language language) {
-      return _bundled.Profiles.Single(profile => profile.Language == language);
+      return _bundled.LoadAll().Single(profile => profile.Language == language);
     }
   }
 }

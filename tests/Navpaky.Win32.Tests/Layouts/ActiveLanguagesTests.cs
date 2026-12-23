@@ -8,7 +8,7 @@ namespace Navpaky.Win32.Tests.Layouts {
   public sealed class ActiveLanguagesTests {
     private readonly List<uint> _handles = [0x04090409, 0x04190419];
     private readonly Engine _engine =
-        new(LanguageSet.LoadBundled(DateTimeOffset.UnixEpoch).Languages);
+        new(LanguageSet.Bundled(_ => { }));
 
     [Fact]
     public void EnglishAndRussianLayoutsActivateOnlyEnglishAndRussian() {

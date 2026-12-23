@@ -27,7 +27,7 @@ namespace Navpaky.Core.Tests.Detection {
     // Layout lacks "ё", which lookups read as "е".
     [Fact]
     public void EveryListedLayoutTypesTheWholeAlphabet() {
-      foreach (LanguageProfile profile in DetectionWorld.Bundled.Profiles) {
+      foreach (LanguageProfile profile in DetectionWorld.Bundled.LoadAll()) {
         foreach (LayoutId layout in profile.LayoutIds) {
           // Russian - Mnemonic types some letters with dead keys, which a Word cannot hold yet.
           if (layout.Value == 0x00020419

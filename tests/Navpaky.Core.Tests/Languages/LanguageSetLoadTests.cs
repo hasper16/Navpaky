@@ -4,8 +4,6 @@ using static Navpaky.Core.Tests.Languages.TestProfiles;
 
 namespace Navpaky.Core.Tests.Languages {
   public sealed class LanguageSetLoadTests {
-    private static readonly DateTimeOffset _now = new(2026, 11, 8, 12, 0, 0, TimeSpan.Zero);
-
     public static TheoryData<string, Func<Stream>> BadUkrainianSources => new() {
       { "corrupt JSON", () => Stream("{ \"format\": 1, ") },
       { "wrong code", () => Stream(Json("ru", "00000422")) },
@@ -15,33 +13,58 @@ namespace Navpaky.Core.Tests.Languages {
 
     [Theory]
     [MemberData(nameof(BadUkrainianSources))]
-    public void BadProfileIsSkippedWithAnIncident(string reason, Func<Stream> ukrainian) {
+    public void BadProfileIsSkippedAndReportedOnce(string reason, Func<Stream> ukrainian) {
       Assert.NotEmpty(reason);
 
-      LanguageSetLoad load = LanguageSet.Load(
+      var skipped = new List<Language>();
+      var languages = new LanguageSet(
           [
-              new(Language.English, () => Stream(Json("en", "00000409"))),
-              new(Language.Russian, () => Stream(Json("ru", "00000419"))),
-              new(Language.Ukrainian, ukrainian),
+              new(Language.English, Set(EnglishUs), () => Stream(Json("en", "00000409"))),
+              new(Language.Russian, Set(Russian), () => Stream(Json("ru", "00000419"))),
+              new(Language.Ukrainian, Set(Ukrainian), ukrainian),
           ],
-          _now);
+          skipped.Add);
+      Assert.Empty(skipped);
 
+      languages.Activate([EnglishUs, Russian, Ukrainian]);
       IReadOnlyList<LanguageProfile> active =
-          load.Languages.Activate([EnglishUs, Russian, Ukrainian]);
+          languages.Activate([EnglishUs, Russian, Ukrainian]);
+
       Assert.Equal([Language.English, Language.Russian], active.Select(p => p.Language));
-      Incident incident = Assert.Single(load.Incidents);
-      Assert.Equal(IncidentType.LanguageProfileSkipped, incident.Type);
-      Assert.Equal(_now, incident.Time);
-      Assert.Equal([Language.Ukrainian], incident.Details);
+      Assert.Null(languages.ProfileFor(Ukrainian));
+      Assert.Equal([Language.Ukrainian], skipped);
     }
 
     [Fact]
-    public void GoodProfilesLoadWithoutIncidents() {
-      LanguageSetLoad load = LanguageSet.Load(
-          [new(Language.English, () => Stream(Json("en", "00000409")))], _now);
+    public void OnlyProfilesOfInstalledLayoutsAreReadAndOnlyOnce() {
+      var opened = new List<Language>();
+      var languages = new LanguageSet(
+          [
+              Counted(Language.English, EnglishUs, Json("en", "00000409"), opened),
+              Counted(Language.Russian, Russian, Json("ru", "00000419"), opened),
+              Counted(Language.Ukrainian, Ukrainian, Json("uk", "00000422"), opened),
+          ],
+          _ => { });
 
-      Assert.Single(load.Languages.Profiles);
-      Assert.Empty(load.Incidents);
+      Assert.Equal(Language.Ukrainian, languages.LanguageOf(Ukrainian));
+      Assert.Empty(opened);
+
+      languages.Activate([EnglishUs, Russian]);
+      languages.Activate([EnglishUs, Russian]);
+
+      Assert.Equal([Language.English, Language.Russian], opened);
+    }
+
+    private static LanguageSource Counted(
+        Language language, LayoutId layout, string json, List<Language> opened) {
+      return new LanguageSource(language, Set(layout), () => {
+        opened.Add(language);
+        return Stream(json);
+      });
+    }
+
+    private static HashSet<LayoutId> Set(LayoutId layout) {
+      return [layout];
     }
   }
 }

@@ -31,6 +31,8 @@ namespace Navpaky.ProfileBuilder.Tests {
       int exitCode = BuildCommand.Run(_sources, _output, TextWriter.Null, TextWriter.Null);
 
       Assert.Equal(0, exitCode);
+      using FileStream index = File.OpenRead(Path.Join(_output, "index.json"));
+      Assert.Equal(Language.English, Assert.Single(LanguageProfileJson.ReadIndex(index)).Code);
       using FileStream stream = File.OpenRead(Path.Join(_output, "en.json"));
       LanguageProfile profile = LanguageProfileLoader.Load(stream);
       Assert.True(profile.ContainsCommonWord("Blim"));

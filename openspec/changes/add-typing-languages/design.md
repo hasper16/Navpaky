@@ -115,7 +115,7 @@ Version 1.0.0 throws the whole of `words.json` away over an unknown Language.
 - The import reads both lists, and its limits count both.
 - What remains: 1.0.0 drops `learnedMore` when it next saves its word lists. Its own settings and words are not affected.
 
-Settings and statistics name no Language. Incidents keep it as text, which 1.0.0 reads. Tests hold all three.
+Settings and statistics name no Language. Incidents keep it as text, which 1.0.0 reads. Tests hold the word lists and the Incident log.
 
 ### D10. Right-to-left text
 A Correction deletes as many characters as were typed and sends the new ones in typing order, which is also how Hebrew text is stored. Nothing in the replacement depends on the direction on screen. What cannot be tested here, the look of the caret mark and of mixed lines in real apps, goes to `deferred-by-hand.md`.

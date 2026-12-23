@@ -5,15 +5,21 @@ using static Navpaky.Core.Tests.Languages.TestProfiles;
 namespace Navpaky.Core.Tests.Languages {
   // Spec examples of language-profiles; these real words come from the spec, not from users.
   public sealed class BundledProfilesTests {
-    private static readonly LanguageSetLoad _load =
-        LanguageSet.LoadBundled(DateTimeOffset.UnixEpoch);
+    private static readonly LanguageSet _languages = LanguageSet.Bundled(
+        language => Assert.Fail($"The profile of {language} was skipped."));
 
     [Fact]
-    public void AllLoadWithoutIncidents() {
-      Assert.Empty(_load.Incidents);
-      Assert.Equal(
-          Enum.GetValues<Language>(),
-          _load.Languages.Profiles.Select(p => p.Language));
+    public void EveryLanguageHasAProfile() {
+      Assert.Equal(Enum.GetValues<Language>(), _languages.LoadAll().Select(p => p.Language));
+    }
+
+    [Fact]
+    public void IndexListsTheLayoutsOfEachProfile() {
+      foreach (LanguageProfile profile in _languages.LoadAll()) {
+        Assert.All(
+            profile.LayoutIds,
+            layout => Assert.Equal(profile.Language, _languages.LanguageOf(layout)));
+      }
     }
 
     [Fact]
@@ -35,13 +41,13 @@ namespace Navpaky.Core.Tests.Languages {
 
     [Fact]
     public void UkrainianIsInactiveWithoutAUkrainianLayout() {
-      IReadOnlyList<LanguageProfile> active = _load.Languages.Activate([EnglishUs, Russian]);
+      IReadOnlyList<LanguageProfile> active = _languages.Activate([EnglishUs, Russian]);
 
       Assert.Equal([Language.English, Language.Russian], active.Select(p => p.Language));
     }
 
     private static LanguageProfile Profile(Language language) {
-      return _load.Languages.Profiles.Single(p => p.Language == language);
+      return _languages.LoadAll().Single(p => p.Language == language);
     }
   }
 }

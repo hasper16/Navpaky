@@ -79,7 +79,7 @@ namespace Navpaky.Accuracy.Tests {
     private static AccuracyHarness Create(LayoutSet set) {
       return AccuracyHarness.Create(
           set,
-          LanguageSet.LoadBundled(DateTimeOffset.UnixEpoch).Languages,
+          LanguageSet.Bundled(_ => { }),
           Path.Join(AppContext.BaseDirectory, "fixtures", "keymaps"));
     }
   }

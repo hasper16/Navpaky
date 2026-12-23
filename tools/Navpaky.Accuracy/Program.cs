@@ -36,7 +36,8 @@ namespace Navpaky.Accuracy {
       var inputs = new Inputs(
           Corpus.ReadNatural(args[0], sample),
           Corpus.ReadTechnical(args[0]),
-          LanguageSet.LoadBundled(DateTimeOffset.UtcNow).Languages,
+          LanguageSet.Bundled(language =>
+              throw new InvalidDataException($"The profile of {language} is broken.")),
           args[1]);
       int setAt = Array.IndexOf(args, "--set");
       string? only = setAt >= 0 ? args.ElementAtOrDefault(setAt + 1) : null;
