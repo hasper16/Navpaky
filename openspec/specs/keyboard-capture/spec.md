@@ -193,7 +193,7 @@ Only while the user has chosen "Fix the previous word", Navpaky SHALL remember t
 - **THEN** no earlier Words are remembered, and the last Word can still be corrected
 
 ### Requirement: Earlier Words are forgotten when the text is uncertain
-Navpaky SHALL forget all earlier Words when it can no longer be sure that they stand right before the caret: a mouse click, a focus change or loss, a pause of more than 2 seconds between Keystrokes, Enter, Tab, a key that moves the caret, Delete, a Backspace beyond the current Word, a shortcut, a Layout Switch by the user, input it lost, cannot keep or cannot read, a third Space in a row, and a replacement that was not applied. It MUST NOT remember any in a Password Field or an elevated window.
+Navpaky SHALL forget all earlier Words when they may no longer stand right before the caret: a mouse click, a focus change or loss, a pause of more than 2 seconds between Keystrokes, Enter, Tab, a caret key, Delete, a Backspace beyond the current Word, a shortcut (except the Hotkey and an Undo), a Layout Switch by the user, input it lost, cannot keep or cannot read, a third Space in a row, and a replacement that was not applied. It MUST NOT keep any in a Password Field or an elevated window.
 
 #### Scenario: Click
 - **WHEN** the user types "ghbdtn vbh", clicks, types "yt" and performs the Hotkey twice

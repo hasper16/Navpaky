@@ -67,7 +67,7 @@ When the focused control exposes its text, Navpaky SHALL check that the text imm
 - **THEN** Navpaky replaces the Word by erasing and retyping it
 
 ### Requirement: Unreliable text readback
-When the text a control returns before the caret ends with the Word but is longer than asked, Navpaky SHALL replace a Word right before the caret by retyping, never by selecting. When an app twice returns text that shows no Word at the caret, Navpaky SHALL cancel those Corrections and then replace by retyping, without the check, in that app until Navpaky restarts (design decision; the original also falls back to retyping where its in-place path does not work).
+When the text a control returns before the caret ends with the Word but is longer than asked, Navpaky SHALL replace a Word right before the caret by retyping, never by selecting. When an app twice returns text that shows no Word at the caret, Navpaky SHALL cancel those Corrections and then retype such a Word without the check in that app until Navpaky restarts (design decision; the original also falls back to retyping where its in-place path does not work).
 
 #### Scenario: Control returns more than the Word
 - **WHEN** the focused control returns "x ghbdtn" when asked for the text just before the caret, which ends with "ghbdtn"
