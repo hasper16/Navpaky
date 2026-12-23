@@ -39,4 +39,4 @@ Failing test first in every group. Tests use invented words where the test does 
 ## 7. Verification
 
 - [x] 7.1 Package size, memory and start-up before and after; Decision speed with nine Languages. Verify: figures in the pull request
-- [ ] 7.2 `openspec validate add-typing-languages --strict`, Release build and full Release tests, security review, ponytail review. Verify: recorded in the pull request
+- [x] 7.2 `openspec validate add-typing-languages --strict`, Release build and full Release tests, security review, ponytail review. Verify: recorded in the pull request
