@@ -47,6 +47,12 @@ namespace Navpaky.Accuracy {
     /// </summary>
     public double CorrectionRate => Rate(Corrected, Positives);
 
+    /// <summary>
+    /// Gets the highest share of corrected Words among the correctly typed streams.
+    /// </summary>
+    public double WorstFalseCorrectionRate =>
+        Streams.Where(s => !s.IsPositive).Select(s => s.Share).DefaultIfEmpty().Max();
+
     private static double Rate(int hits, int words) {
       return words == 0 ? 0 : (double)hits / words;
     }

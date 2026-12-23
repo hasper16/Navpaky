@@ -7,17 +7,11 @@ namespace Navpaky.Accuracy {
   /// Types the corpus word by word through the detector and counts false and missed corrections.
   /// </summary>
   /// <remarks>
-  /// Active Layouts are English (US), Russian and Ukrainian (Enhanced); the last types the
-  /// Ukrainian apostrophe. Each stream runs as continuous typing, so a deferred last Word of a
-  /// sentence can be confirmed by the next sentence.
+  /// Each stream runs as continuous typing, so a deferred last Word of a sentence can be confirmed
+  /// by the next sentence.
   /// </remarks>
   internal sealed class AccuracyHarness {
     private const int _worstCount = 50;
-
-    private static readonly (Language Language, string Code, string Klid)[] _typingLayouts = [
-        (Language.English, "en", "00000409"),
-        (Language.Russian, "ru", "00000419"),
-        (Language.Ukrainian, "uk", "00020422")];
 
     private readonly WrongLayoutDetector _detector;
     private readonly IReadOnlyList<Typist> _typists;
@@ -30,15 +24,17 @@ namespace Navpaky.Accuracy {
     }
 
     /// <summary>
-    /// Creates a harness from the bundled profiles and captured Key Maps.
+    /// Creates a harness for a set of Layouts from their captured Key Maps.
     /// </summary>
+    /// <param name="set">The Layouts that are active.</param>
+    /// <param name="profiles">The Language Profiles.</param>
     /// <param name="keyMapFolder">The folder that holds the Key Map files.</param>
     /// <returns>The harness.</returns>
-    public static AccuracyHarness Create(string keyMapFolder) {
-      Typist[] typists = [.. _typingLayouts.Select(layout => new Typist(
+    public static AccuracyHarness Create(
+        LayoutSet set, LanguageSet profiles, string keyMapFolder) {
+      Typist[] typists = [.. set.Layouts.Select(layout => new Typist(
           layout.Language, layout.Code, ReadKeyMap(keyMapFolder, layout.Klid)))];
-      return new AccuracyHarness(
-          typists, LanguageSet.LoadBundled(DateTimeOffset.UtcNow).Languages);
+      return new AccuracyHarness(typists, profiles);
     }
 
     /// <summary>
@@ -68,14 +64,18 @@ namespace Navpaky.Accuracy {
         }
       }
 
-      IEnumerable<TypedWord> technicalWords = technical.SelectMany(
-          passage => Words(passage).Select(word => {
-            Typist typist = _typists.Single(t => t.Language == (word.Any(char.IsAsciiLetter)
-                ? Language.English
-                : passage.Language));
-            return Typed(word, typist, typist);
-          }));
-      tally.Stream("technical", isPositive: false, technicalWords);
+      // The Kazakh Layout has every Russian letter but "ё", so people type Russian in it too.
+      Typist? russian = _typists.FirstOrDefault(typist => typist.Language == Language.Russian);
+      Typist? kazakh = _typists.FirstOrDefault(typist => typist.Language == Language.Kazakh);
+      if (russian is not null && kazakh is not null) {
+        tally.Stream(
+            "ru typed correctly in kk",
+            isPositive: false,
+            natural.Where(p => p.Language == Language.Russian).SelectMany(Words)
+                .Select(word => Typed(word, kazakh, kazakh)));
+      }
+
+      tally.Stream("technical", isPositive: false, technical.SelectMany(TechnicalWords));
       return tally.Report(_worstCount);
     }
 
@@ -88,10 +88,25 @@ namespace Navpaky.Accuracy {
       return passage.Text.Replace('’', '\'').Split(' ', StringSplitOptions.RemoveEmptyEntries);
     }
 
-    private static TypedWord Typed(string word, Typist typist, Typist current) {
+    // Armenian (Eastern) and (Western) have no key for the full stop "։"; people type a colon.
+    private static TypedWord Typed(string source, Typist typist, Typist current) {
+      string word = typist.KeyMap.Type("։", capsLock: false) is null
+          ? source.Replace('։', ':')
+          : source;
       IReadOnlyList<Keystroke>? keys = typist.KeyMap.Type(word, capsLock: false);
       string? shown = keys is null ? null : current.KeyMap.Render(keys);
       return new TypedWord(word, keys, shown, current.KeyMap.Layout, typist.KeyMap.Layout);
+    }
+
+    // Latin words are typed in English (US); words of a Language outside the set are left out.
+    private IEnumerable<TypedWord> TechnicalWords(Passage passage) {
+      foreach (string word in Words(passage)) {
+        Language language =
+            word.Any(char.IsAsciiLetter) ? Language.English : passage.Language;
+        if (_typists.FirstOrDefault(typist => typist.Language == language) is { } typist) {
+          yield return Typed(word, typist, typist);
+        }
+      }
     }
 
     private sealed record Typist(Language Language, string Code, KeyMap KeyMap);
@@ -183,7 +198,8 @@ namespace Navpaky.Accuracy {
           }
         }
 
-        return new StreamResult(name, positive, words, hits);
+        return new StreamResult(
+            name, positive, words, hits, history.Count(word => word.Keys is null));
       }
 
       private void Note(string problem) {

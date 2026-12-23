@@ -6,7 +6,9 @@ namespace Navpaky.Accuracy {
   /// </summary>
   internal static class Corpus {
     private static readonly (Language Language, string Code)[] _languages = [
-        (Language.English, "en"), (Language.Russian, "ru"), (Language.Ukrainian, "uk")];
+        (Language.English, "en"), (Language.Russian, "ru"), (Language.Ukrainian, "uk"),
+        (Language.Belarusian, "be"), (Language.Bulgarian, "bg"), (Language.Kazakh, "kk"),
+        (Language.Georgian, "ka"), (Language.Armenian, "hy"), (Language.Hebrew, "he")];
 
     /// <summary>
     /// Reads the held-out sentences of every Language.

@@ -24,12 +24,12 @@ namespace Navpaky.Accuracy {
           $"Decision latency: p50 {report.LatencyP50.TotalMilliseconds:F3} ms, "
           + $"p99 {report.LatencyP99.TotalMilliseconds:F3} ms");
       output.WriteLine();
-      output.WriteLine("| Stream | Words | Corrected | Share |");
-      output.WriteLine("|---|---:|---:|---:|");
+      output.WriteLine("| Stream | Words | Corrected | Share | No key |");
+      output.WriteLine("|---|---:|---:|---:|---:|");
       foreach (StreamResult stream in report.Streams) {
-        double share = stream.Words == 0 ? 0 : (double)stream.Hits / stream.Words;
         output.WriteLine(
-            $"| {stream.Name} | {stream.Words} | {stream.Hits} | {share:P2} |");
+            $"| {stream.Name} | {stream.Words} | {stream.Hits} | {stream.Share:P2} | "
+            + $"{stream.Untypable} |");
       }
 
       output.WriteLine();
