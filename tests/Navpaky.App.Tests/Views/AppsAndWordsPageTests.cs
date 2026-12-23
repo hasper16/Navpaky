@@ -1,10 +1,13 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using Navpaky.App.Localization;
 using Navpaky.App.ViewModels;
 using Navpaky.App.Views;
 using Navpaky.Core;
+using Navpaky.Core.Languages;
 using Navpaky.Core.Tests;
 using Navpaky.Core.Words;
 using Xunit;
@@ -49,6 +52,20 @@ namespace Navpaky.App.Tests.Views {
 
       Assert.Equal(Visibility.Collapsed, before);
       Assert.Equal(Visibility.Visible, after);
+    }
+
+    [Fact]
+    public void EveryLanguageCanTakeALearnedWord() {
+      LocalizedChoice[] choices = [];
+      Sta.Run(() => {
+        Sta.EnsureApplication();
+        Open(page => choices =
+            [.. ((ComboBox)page.FindName("LearnedLanguage")).Items.Cast<LocalizedChoice>()]);
+      });
+
+      Assert.Equal(Enum.GetValues<Language>().Cast<object>(), choices.Select(c => c.Value));
+      Assert.All(choices, choice => Assert.NotNull(
+          Strings.ResourceManager.GetString(choice.Key, CultureInfo.InvariantCulture)));
     }
 
     // An exported word that an import refuses would be lost on the way to another PC.

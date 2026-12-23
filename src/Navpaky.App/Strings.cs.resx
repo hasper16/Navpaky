@@ -294,6 +294,24 @@
   <data name="LanguageUkrainian" xml:space="preserve">
     <value>Ukrajinština</value>
   </data>
+  <data name="LanguageBelarusian" xml:space="preserve">
+    <value>Běloruština</value>
+  </data>
+  <data name="LanguageBulgarian" xml:space="preserve">
+    <value>Bulharština</value>
+  </data>
+  <data name="LanguageKazakh" xml:space="preserve">
+    <value>Kazaština</value>
+  </data>
+  <data name="LanguageGeorgian" xml:space="preserve">
+    <value>Gruzínština</value>
+  </data>
+  <data name="LanguageArmenian" xml:space="preserve">
+    <value>Arménština</value>
+  </data>
+  <data name="LanguageHebrew" xml:space="preserve">
+    <value>Hebrejština</value>
+  </data>
   <data name="KeyboardWatchdog" xml:space="preserve">
     <value>Znovu se připojit ke klávesnici, když Windows přestanou předávat stisky kláves</value>
   </data>

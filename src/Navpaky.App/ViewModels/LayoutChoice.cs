@@ -56,10 +56,17 @@ namespace Navpaky.App.ViewModels {
       return string.IsNullOrEmpty(text) ? name : $"{name} – {text}";
     }
 
-    // Its own capital, not the interface's: Turkish would make "italiano" "İtaliano".
+    // Its own capital, not the interface's: Turkish would make "italiano" "İtaliano". Georgian
+    // writes no capital at the start of a word, although Unicode has one.
     private static string NameOf(CultureInfo culture, string code) {
       string name = culture.NativeName;
-      return name.Length == 0 ? code : culture.TextInfo.ToUpper(name[0]) + name[1..];
+      if (name.Length == 0) {
+        return code;
+      }
+
+      return name[0] is >= '\u10D0' and <= '\u10FF'
+          ? name
+          : culture.TextInfo.ToUpper(name[0]) + name[1..];
     }
   }
 }

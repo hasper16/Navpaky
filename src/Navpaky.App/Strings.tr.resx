@@ -294,6 +294,24 @@
   <data name="LanguageUkrainian" xml:space="preserve">
     <value>Ukraynaca</value>
   </data>
+  <data name="LanguageBelarusian" xml:space="preserve">
+    <value>Belarusça</value>
+  </data>
+  <data name="LanguageBulgarian" xml:space="preserve">
+    <value>Bulgarca</value>
+  </data>
+  <data name="LanguageKazakh" xml:space="preserve">
+    <value>Kazakça</value>
+  </data>
+  <data name="LanguageGeorgian" xml:space="preserve">
+    <value>Gürcüce</value>
+  </data>
+  <data name="LanguageArmenian" xml:space="preserve">
+    <value>Ermenice</value>
+  </data>
+  <data name="LanguageHebrew" xml:space="preserve">
+    <value>İbranice</value>
+  </data>
   <data name="KeyboardWatchdog" xml:space="preserve">
     <value>Windows tuşları iletmeyi bıraktığında klavyeye yeniden bağlan</value>
   </data>

@@ -33,7 +33,7 @@ Failing test first in every group. Tests use invented words where the test does 
 
 ## 6. User-facing places
 
-- [ ] 6.1 Language names in Settings in 13 interface languages, and the Georgian Layout name. Verify: the text checker and the fit tests pass
+- [x] 6.1 Language names in Settings in 13 interface languages, and the Georgian Layout name. Verify: the text checker and the fit tests pass
 - [ ] 6.2 READMEs, user guide, `store-submission.md`, `language-profiles.md`, `accuracy.md`, `GLOSSARY.md`, `openspec/config.yaml`, roadmap; by-hand checks for right-to-left text and native-speaker review. Verify: no document still names three Languages as the whole list
 
 ## 7. Verification
