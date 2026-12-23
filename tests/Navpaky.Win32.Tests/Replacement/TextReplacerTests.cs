@@ -490,6 +490,36 @@ namespace Navpaky.Win32.Tests.Replacement {
       Assert.DoesNotContain(_sent[^1], input => input.Anonymous.ki.wScan == 'м');
     }
 
+    // Going back types the text after the Word again; whatever then gets the focus or the caret
+    // must not receive the rest of it.
+    [Theory]
+    [InlineData("click")]
+    [InlineData("another window")]
+    [InlineData("another control")]
+    public void InterruptedStepBackTypesNothingMore(string cause) {
+      var control = new FakeControl("ghbdtn yt vbh");
+      ReplacementResult? moved = null;
+      Action<TimeSpan> interrupt = _ => {
+        moved = cause switch {
+          "click" => ReplacementResult.Interrupted,
+          "another window" => ReplacementResult.FocusMoved,
+          _ => null,
+        };
+        control.FocusMoved = cause == "another control";
+      };
+      var replacer = new TextReplacer(
+          control, true, () => [], Send, () => TextTarget.Editable, interrupt);
+
+      ReplacementResult result = replacer.Replace(
+          new ReplaceText("ghbdtn yt vbh", "привет yt vbh", MustMatch: true),
+          _editor,
+          () => null,
+          () => moved);
+
+      Assert.Equal(ReplacementResult.Cut, result);
+      Assert.Equal(2 * "привет ".Length, Assert.Single(_sent).Length);
+    }
+
     private static bool IsPress(INPUT input, VIRTUAL_KEY key) {
       return input.Anonymous.ki.wVk == key
           && (input.Anonymous.ki.dwFlags & KEYBD_EVENT_FLAGS.KEYEVENTF_KEYUP) == 0;

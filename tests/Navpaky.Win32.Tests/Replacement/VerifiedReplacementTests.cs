@@ -190,7 +190,7 @@ namespace Navpaky.Win32.Tests.Replacement {
 
       public bool SelectionPending { get; init; }
 
-      public bool FocusMoved { get; init; }
+      public bool FocusMoved { get; set; }
 
       public Deselection? Deselected { get; private set; }
 

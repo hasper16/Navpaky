@@ -318,6 +318,22 @@ namespace Navpaky.Core.Tests {
       Assert.IsType<ReplaceText>(Assert.Single(screen.Typist.Actions.Skip(before)));
     }
 
+    // The host reports a step it had to stop, then the click or the new focus that stopped it.
+    [Theory]
+    [InlineData("click")]
+    [InlineData("focus")]
+    public void InterruptedStepForgetsTheEarlierWords(string cause) {
+      Screen screen = new Screen(_manual).Type("ghbdtn yt vbh").Hotkey();
+      screen.Typist.Hotkey().Finish(applied: false);
+      Cross(cause, screen);
+      Assert.Null(screen.Engine.EarlierWordsExpiry);
+      int before = screen.Typist.Actions.Count;
+
+      screen.Typist.Hotkey().RequestUndo();
+
+      Assert.DoesNotContain(screen.Typist.Actions.Skip(before), action => action is ReplaceText);
+    }
+
     [Fact]
     public void KeyTypedInBetweenStartsOver() {
       Screen screen = new Screen(_manual).Type("ghbdtn vbh").Hotkey().Type(" yt").Hotkey();

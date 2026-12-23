@@ -27,4 +27,4 @@ Every task starts with its failing test. Commit per group.
 
 - [x] 5.1 User guide, privacy, architecture, glossary, roadmap row N4. Verify: every changed fact matches the code.
 - [x] 5.2 Desktop checks in `docs/manual-tests/deferred-by-hand.md`. Verify: one entry per behavior no test covers.
-- [ ] 5.3 Release build without warnings, all tests, `openspec validate --strict`.
+- [x] 5.3 Release build without warnings, all tests, `openspec validate --strict`.
