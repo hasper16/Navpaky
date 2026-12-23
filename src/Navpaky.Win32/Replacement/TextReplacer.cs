@@ -252,6 +252,14 @@ namespace Navpaky.Win32.Replacement {
           : null;
     }
 
+    /// <summary>
+    /// Forgets the texts of the latest replacement; call it once a mismatch is described.
+    /// </summary>
+    public void ForgetTexts() {
+      _mismatchExpected = null;
+      _reader.ForgetText();
+    }
+
     // Design D4 of add-manual-correction: each part after a space waits a moment, as Notepad
     // garbles what follows a space in the same burst. Returns null when every part went out;
     // otherwise why typing stopped, after pressing the held modifiers again, as only the last

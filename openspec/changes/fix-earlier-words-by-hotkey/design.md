@@ -70,9 +70,11 @@ An Undo protects the Word and a step learns an unknown Rendering, as for any Man
 
 ### D6. No check, no change
 
-`ReplaceText` gets `MustMatch`, set for a step back and for its Undo. With it, `TextReplacer` always reads the text, whatever the setting "Verified replacement" and the app's strikes say, and changes something only when the text before the caret ends with what it expects. A control that gives no text yields the new result `Unread` and nothing changes. A mismatch is cancelled and recorded as today, but is no strike: a longer text differs more easily (the app may have changed any Word in it), and two strikes would turn the check off for every later Correction in that app.
+`ReplaceText` gets `MustMatch`, set for a step back and for its Undo. With it, `TextReplacer` always reads the text, whatever the setting "Verified replacement" and the app's strikes say, and changes something only when the text before the caret ends with what it expects. A control that gives no text, or a wider stretch than asked (cut to its beginning, so its end need not be at the caret), yields the new result `Unread` and nothing changes. A mismatch is cancelled and recorded as today, but is no strike: a longer text differs more easily (the app may have changed any Word in it), and two strikes would turn the check off for every later Correction in that app.
 
 Consequence: going back works only in apps that expose their text through UI Automation. Alternative: retype without a check, as for a single Word. Rejected: an app that autocorrected or completed something in between would get wrong text, and the owner asked to do nothing then.
+
+The worker clears the text it read and expected (`ForgetTexts`) once a mismatch is described, so no copy outlives the replacement. If a click or focus change stops the Undo of a step half-way, its Ctrl+Z is not passed on: it could undo something in another window. For every other Undo that stays as today.
 
 `TextPattern` calls and `SendInput` stay on the worker thread, within the existing 50 ms budget and 100 ms landing limit.
 

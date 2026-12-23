@@ -43,7 +43,7 @@ The language of Navpaky's own windows is a separate choice: Settings → General
 
 ## Several words in the wrong layout
 
-When Navpaky left several words in a row uncorrected, choose Settings → Hotkey → "When I press the Hotkey again" → **Fix the previous word**. The first press corrects the last word, as before; press again right away and Navpaky corrects the word before it, then the one before that.
+To correct several words in a row with the Hotkey, first choose Settings → Hotkey → "When I press the Hotkey again" → **Fix the previous word**. It works for words you type from then on. The first press corrects the last word, as before; press again right away and Navpaky corrects the word before it, then the one before that.
 
 - Example: you type "ghbdtn yt vbh" in English (US). Three presses turn it into "ghbdtn yt мир", "ghbdtn не мир" and "привет не мир".
 - The words after the corrected one, the spaces and the layout you go on typing in stay as they are.

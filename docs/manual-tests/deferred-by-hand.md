@@ -835,6 +835,9 @@ Written against the `change/fix-earlier-words-by-hotkey` branch. Unit tests cove
 - [ ] **Typing and clicking during a long step.** Type ten short Words, press the Hotkey until the first is reached, and type "f" during the last steps. Repeat and click elsewhere in the text instead.
   Expected: "f" comes after the whole text. After the click nothing is typed at the new caret; note whether Words after the corrected one are missing (known limit, design "Risks") and whether the app's undo brings them back.
   Observed:
+- [ ] **Leaving during the Undo of a long step.** Correct the first of ten Words by going back, press Ctrl+Z and switch to another window at once with the mouse.
+  Expected: the other window gets neither text nor the Ctrl+Z.
+  Observed:
 - [ ] **What ends it.** Between two presses click, press an arrow, wait 11 s, or switch the Layout with Windows' shortcut.
   Expected: the next press does not touch the earlier Words.
   Observed:

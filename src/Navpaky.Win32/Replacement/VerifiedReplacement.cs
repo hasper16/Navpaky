@@ -80,6 +80,11 @@ namespace Navpaky.Win32.Replacement {
         return mustMatch ? ReplacementMethod.Unread : ReplacementMethod.Retype;
       }
 
+      // A wider range is cut to its beginning, so its end need not be at the caret.
+      if (mustMatch && before.Length > expected.Length) {
+        return ReplacementMethod.Unread;
+      }
+
       if (!string.Equals(before, expected, StringComparison.Ordinal)) {
         return Classify(reader, before, expected, out mismatch);
       }

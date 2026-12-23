@@ -236,7 +236,8 @@ namespace Navpaky.Core {
     /// <param name="inputEvent">The input to respond to.</param>
     /// <returns>The actions to execute in order; empty when nothing should happen.</returns>
     public IReadOnlyList<EngineAction> Handle(InputEvent inputEvent) {
-      if (inputEvent.Timestamp >= EarlierWordsExpiry) {
+      // A Correction under way renews or empties them when it finishes.
+      if (_pending is null && inputEvent.Timestamp >= EarlierWordsExpiry) {
         ForgetEarlierWords();
       }
 
@@ -623,10 +624,9 @@ namespace Navpaky.Core {
       _earlier.Clear();
       _goingBackIn = null;
 
-      // A step back keeps the Words after its own for the Undo.
-      if (_lastCorrection is { StaysIn: not null }) {
-        _lastCorrection = null;
-      }
+      // The Undo of a step back needs the text after its Word, so it goes too; any other keeps
+      // only its own text.
+      _lastCorrection = _lastCorrection is { StaysIn: null } last ? last with { Words = [] } : null;
     }
 
     // A key Navpaky does not keep may begin a newer Word, or ends one it did not see whole.

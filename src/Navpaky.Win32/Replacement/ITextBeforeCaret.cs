@@ -52,6 +52,11 @@ namespace Navpaky.Win32.Replacement {
     ReplacementTrace Describe(string expected);
 
     /// <summary>
+    /// Forgets the text the latest <see cref="Read" /> returned.
+    /// </summary>
+    void ForgetText();
+
+    /// <summary>
     /// Reads the characters just before the caret.
     /// </summary>
     /// <param name="length">The number of characters to read.</param>

@@ -335,6 +335,17 @@ namespace Navpaky.Core.Tests {
     }
 
     [Fact]
+    public void StepThatFinishesAfterTheTenSecondsKeepsTheWords() {
+      Screen screen = new Screen(_manual).Type("ghbdtn yt vbh").Hotkey();
+      screen.Typist.Wait(TimeSpan.FromSeconds(9.9)).Hotkey()
+          .Wait(TimeSpan.FromSeconds(0.3)).Finish().Hotkey();
+
+      Assert.Equal(
+          new ReplaceText("ghbdtn не мир", "привет не мир", MustMatch: true),
+          screen.Typist.Actions[^1]);
+    }
+
+    [Fact]
     public void KeyTypedInBetweenStartsOver() {
       Screen screen = new Screen(_manual).Type("ghbdtn vbh").Hotkey().Type(" yt").Hotkey();
 

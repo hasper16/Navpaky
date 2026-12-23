@@ -490,6 +490,32 @@ namespace Navpaky.Win32.Tests.Replacement {
       Assert.DoesNotContain(_sent[^1], input => input.Anonymous.ki.wScan == 'м');
     }
 
+    // A provider that widens the range is cut to a prefix, whose end need not be the caret.
+    [Fact]
+    public void TextThatMustMatchIsLeftWhenTheReadIsLonger() {
+      TextReplacer replacer = Replacer(new FakeControl(" ghbdtn vbh"), verify: true);
+      var replace = new ReplaceText("ghbdtn vbh", "привет vbh");
+      Assert.Equal(ReplacementResult.Retyped, replacer.Replace(replace, _editor));
+      _sent.Clear();
+
+      ReplacementResult result = replacer.Replace(replace with { MustMatch = true }, _editor);
+
+      Assert.Equal(ReplacementResult.Unread, result);
+      Assert.Empty(_sent);
+    }
+
+    [Fact]
+    public void ForgottenTextsCannotBeDescribed() {
+      var control = new FakeControl("dtnxyz");
+      TextReplacer replacer = Replacer(control, verify: true);
+      replacer.Replace(new ReplaceText("ghbdtn", "привет"), _editor);
+
+      replacer.ForgetTexts();
+
+      Assert.Null(replacer.DescribeMismatch());
+      Assert.True(control.TextForgotten);
+    }
+
     // Going back types the text after the Word again; whatever then gets the focus or the caret
     // must not receive the rest of it.
     [Theory]
