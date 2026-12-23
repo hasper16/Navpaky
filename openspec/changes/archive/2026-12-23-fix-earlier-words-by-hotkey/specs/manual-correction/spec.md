@@ -8,7 +8,7 @@ When there is no current Word, no recent Word and no readable selection, the Hot
 - **THEN** the Layout becomes Russian and no text changes
 
 ### Requirement: Hotkey after a Correction reverts it
-When the Hotkey is performed after a Correction under the same conditions as an Undo with Ctrl+Z (within the Undo Window, before any other key, not after an Enter-triggered Correction), Navpaky SHALL revert that Correction as an Undo. While the user has chosen "Fix the previous word", this SHALL NOT apply after a Manual Correction of a Word (requirement "Repeated Hotkey fixes earlier Words"); after an Auto Correction and after a converted selection it still applies. Otherwise the Hotkey acts as described above.
+When the Hotkey is performed after a Correction under the same conditions as an Undo with Ctrl+Z (within the Undo Window, before any other key, not after an Enter-triggered Correction), Navpaky SHALL revert that Correction as an Undo. After a Manual Correction of a Word this SHALL NOT apply while the user has chosen "Fix the previous word". Otherwise the Hotkey acts as described above.
 
 #### Scenario: Hotkey reverts
 - **WHEN** Auto Correction changed "ghbdtn " to "привет " and the user performs the Hotkey
@@ -23,6 +23,10 @@ When the Hotkey is performed after a Correction under the same conditions as an 
 - **WHEN** the user has not changed what a repeated Hotkey does, types "ghbdtn vbh" and performs the Hotkey twice
 - **THEN** the text reads "ghbdtn vbh" again and the Layout is English (US)
 
+#### Scenario: Converted selection with the other choice
+- **WHEN** the user has chosen "Fix the previous word", converted a selected "ghbdtn vbh" with the Hotkey and performs the Hotkey again
+- **THEN** the text reads "ghbdtn vbh" again
+
 #### Scenario: Auto Correction with the other choice
 - **WHEN** the user has chosen "Fix the previous word", Auto Correction changed "ghbdtn " to "привет " and the user performs the Hotkey
 - **THEN** the text reads "ghbdtn " and the Layout is English (US)
@@ -30,7 +34,7 @@ When the Hotkey is performed after a Correction under the same conditions as an 
 ## ADDED Requirements
 
 ### Requirement: Repeated Hotkey fixes earlier Words
-The user SHALL be able to choose what the Hotkey does when performed again after a Manual Correction of a Word: undo the Correction (default) or fix the previous Word (owner decision). With "Fix the previous word", Navpaky SHALL correct the nearest earlier Word still remembered (spec `keyboard-capture`), and each further press SHALL go one Word further back. Any key, click, focus change or 10 seconds without a Correction (design decision) SHALL end the sequence.
+The user SHALL be able to choose what the Hotkey does when performed again after a Manual Correction of a Word: undo the Correction (default) or fix the previous Word (owner decision). With "Fix the previous word", Navpaky SHALL correct the nearest earlier Word still remembered (spec `keyboard-capture`), and each further press SHALL go one Word further back. Any key except the Ctrl+Z of an Undo, a click, a focus change or 10 seconds without a Correction (design decision) SHALL end the sequence.
 
 #### Scenario: Three Words
 - **WHEN** the user has chosen "Fix the previous word", types "ghbdtn yt vbh" in English (US) and performs the Hotkey three times

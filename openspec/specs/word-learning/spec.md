@@ -17,11 +17,15 @@ Navpaky SHALL NOT auto-correct a Word whose Rendering in the current Layout matc
 - **THEN** neither Word is corrected
 
 ### Requirement: Manual Correction ignores protection
-The Hotkey SHALL correct a Protected Word when the user asks for it explicitly.
+The Hotkey SHALL correct a Protected Word when the user asks for it explicitly, right after typing it. When a repeated Hotkey goes back over earlier Words, it SHALL pass over Protected Words (design decision), because the press is aimed at the Words around them.
 
 #### Scenario: User insists
 - **WHEN** "ntcn" is a Protected Word and the user performs the Hotkey after typing it
 - **THEN** the Word is corrected
+
+#### Scenario: Protected Word on the way back
+- **WHEN** a repeated Hotkey fixes the previous Word, "ntcn" is a Protected Word, and the user types "ghbdtn ntcn vbh" and performs the Hotkey twice
+- **THEN** the text reads "привет ntcn мир"
 
 ### Requirement: Protection learned from repeated Undos
 When the user undoes a Correction, Navpaky SHALL add the Word to the Protected Words, as the original does after one Undo. Words shorter than 3 letters SHALL NOT be protected automatically (the original skips short words; the length is a design decision).
