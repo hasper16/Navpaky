@@ -37,7 +37,7 @@ Navpaky knows English, Russian, Ukrainian, Belarusian, Bulgarian, Kazakh, Georgi
 
 - Navpaky needs at least two layouts in different languages, such as English (US) and Ukrainian.
 - With three or more, such as English, Russian and Ukrainian, the Hotkey always moves the word to another layout, the one it reads best in: "ghbdsn" typed in English (US) becomes "привіт" in Ukrainian.
-- Some of these languages share most of their letters, such as Russian, Ukrainian, Belarusian, Bulgarian and Kazakh. When the text you typed is itself a word in the current layout's language, Navpaky leaves it alone, so between such languages it corrects fewer words by itself. The Hotkey corrects the rest.
+- Some of these languages share most of their letters, such as Russian, Ukrainian, Belarusian, Bulgarian and Kazakh. When the text you typed is itself a word in the current layout's language, Navpaky leaves it alone, so between such languages it corrects fewer words by itself. With three or more of them installed, a rare word also waits for the next word. The Hotkey corrects the rest.
 - In the Armenian layouts and some others, letters sit on the number row. A number you type in another layout stays a number: Navpaky waits for the next word before it takes digits for letters.
 - When there is nothing to correct, the Hotkey switches to the next installed layout, as Windows does. With Win+Space as the Hotkey, Navpaky's switch replaces the one Windows would make.
 

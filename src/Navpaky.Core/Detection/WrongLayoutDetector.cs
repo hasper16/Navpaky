@@ -10,6 +10,10 @@ namespace Navpaky.Core.Detection {
   public sealed class WrongLayoutDetector {
     private const string _codeCharacters = @"@/\_:#";
 
+    // Tuned on text outside the accuracy corpus (design D13).
+    private const int _rareRank = 20_000;
+    private const double _clearNGramMargin = 0.5;
+
     private readonly IReadOnlyList<DetectionLayout> _layouts;
 
     /// <summary>
@@ -64,7 +68,9 @@ namespace Navpaky.Core.Detection {
       // Ambiguous Word: the next Word shows which Layout the user is typing in. A number is one,
       // because the 1 key types a word in Armenian (Phonetic).
       bool isNumber = codeAt.Length > 0 && !typed.Any(char.IsLetter);
-      if (isWordAsTyped || isNumber || IsAmbiguous(words)) {
+      bool isCoincidence = words.Count > 0
+          && MayBeCoincidence(words[0], typedIn, typedLetters, typedScore, thresholds);
+      if (isWordAsTyped || isNumber || IsAmbiguous(words) || isCoincidence) {
         return Decision.Defer([.. words.Select(candidate => candidate.Target)]);
       }
 
@@ -116,9 +122,18 @@ namespace Navpaky.Core.Detection {
     // Layouts). Punctuation may differ in text that is right: the Kazakh comma is a Russian 6.
     private static bool IsEvidence(
         Candidate candidate, DetectionLayout typedIn, string typedLetters) {
-      bool sharesScript =
-          typedIn.Profile.Alphabet.AsSpan().ContainsAny(candidate.Layout.Profile.Alphabet);
-      return !sharesScript || (candidate.Score.IsWord && candidate.Letters != typedLetters);
+      return !SharesScript(candidate.Layout, typedIn)
+          || (candidate.Score.IsWord && candidate.Letters != typedLetters);
+    }
+
+    private static bool IsRare(Candidate word) {
+      return word.Layout.Profile.CommonWordRanks.TryGetValue(word.Letters, out int rank)
+          && rank >= _rareRank
+          && !word.Layout.Learned.Contains(word.Letters);
+    }
+
+    private static bool SharesScript(DetectionLayout one, DetectionLayout other) {
+      return one.Profile.Alphabet.AsSpan().ContainsAny(other.Profile.Alphabet);
     }
 
     // Where the text looks like code, a number or an address: digits, and inside it code
@@ -146,6 +161,23 @@ namespace Navpaky.Core.Detection {
           && codeAt.All(i => char.IsLetter(candidate.Text[i])
               ? !(char.IsUpper(typed[i]) && char.IsUpper(candidate.Text[i]))
               : char.IsDigit(typed[i]) && !char.IsDigit(candidate.Text[i]));
+    }
+
+    // No word list is complete, and each further Language with the same script makes it likelier
+    // that a right word missing from its own list is a rare word of another one.
+    private bool MayBeCoincidence(
+        Candidate word,
+        DetectionLayout typedIn,
+        string typedLetters,
+        RenderingScore typedScore,
+        DetectionThresholds thresholds) {
+      return typedScore.Value >= thresholds.GibberishCeiling
+          && SharesScript(word.Layout, typedIn)
+          && IsRare(word)
+          && RenderingScorer.NGramScore(word.Layout.Profile, word.Letters)
+              - RenderingScorer.NGramScore(typedIn.Profile, typedLetters) < _clearNGramMargin
+          && _layouts.Where(layout => SharesScript(layout, typedIn))
+              .Select(layout => layout.Profile.Language).Distinct().Count() > 2;
     }
 
     private IEnumerable<Candidate> Candidates(

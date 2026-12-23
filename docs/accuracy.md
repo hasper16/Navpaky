@@ -67,17 +67,18 @@ The gibberish ceiling (0.35) barely matters: 0.10 gives 95.93%, 0.50 gives 95.64
 | en+ru+hy | 97.41% | 0.03% | hy 0.10% | 0.00% | hy typed in en 91.67% |
 | en+ru+he | 99.00% | 0.02% | he 0.05% | 0.00% | he typed in en 98.59% |
 | en+ru+be | 94.92% | 0.09% | be 0.22% | 0.35% | be typed in ru 59.40% |
-| en+ru+uk+be | 90.63% | 0.16% | be 0.42% | 0.52% | ru typed in uk 56.39% |
+| en+ru+uk+be | 90.08% | 0.11% | be 0.27% | 0.26% | ru typed in uk 52.92% |
 | en+ru+kk | 90.22% | 0.02% | kk 0.10% | 0.00% | ru typed in kk 10.16% |
-| en+ru+uk+kk | 88.19% | 0.04% | kk 0.12% | 0.00% | ru typed in kk 8.58% |
+| en+ru+uk+kk | 87.97% | 0.03% | kk 0.08% | 0.00% | ru typed in kk 8.58% |
 | en+ru+bg | 98.44% | 0.02% | en 0.03% | 0.00% | ru typed in bg 95.84% |
 | en+uk+bg | 96.82% | 0.03% | uk 0.07% | 0.00% | uk typed in bg 85.99% |
-| en+ru+uk+be+bg+kk+ka+hy+he | 91.08% | 0.19% | be 0.43% | 0.52% | ru typed in kk 7.66% |
+| en+ru+uk+be+bg+kk+ka+hy+he | 90.97% | 0.16% | en 0.39% | 0.26% | ru typed in kk 7.66% |
 
 What the figures say:
 
 - With English alone, every Language meets both limits in every Layout.
 - Between Languages with a shared alphabet, many wrong-layout Words are words as typed and stay. Russian typed in the Kazakh Layout is corrected least: that Layout has every Russian letter, so most such text is right as typed or differs only in punctuation. Correctly typed text stays below 0.5% in every Language.
+- With three or more Languages of one script active, a rare word waits for the next Word (design D13 of `add-typing-languages`). This brings the technical text of the two sets with Belarusian beside Russian and Ukrainian from 0.52% to 0.26% and costs at most 0.55 points of corrections. The words that wait include everyday ones: the Ukrainian list comes from Wikipedia, where "привіт" is rare.
 - The rules for letters on digit, slash and Shift keys were chosen while watching these figures, so the held-out text is not fully unseen by the rules. The word lists do not contain it.
 
 ## Latest report: English, Russian and Ukrainian

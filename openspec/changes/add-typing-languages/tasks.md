@@ -28,8 +28,8 @@ Failing test first in every group. Tests use invented words where the test does 
 - [x] 5.1 Word lists, held-out samples, `language.json`, short words, both `SOURCES.md` files with licence, version and SHA-256. Verify: the generator accepts the record, and sampling again gives the same files
 - [x] 5.2 Normalising. Verify: tests for ё, ѝ, և, the Armenian marks and the Hebrew apostrophe
 - [x] 5.3 `Language` values and profiles. Verify: profile tests per Language; generation is byte-stable
-- [ ] 5.4 Measure, use the fallback data where the gate fails, tune. Verify: the accuracy tool passes for every shipped Language; the others are reported
-- [ ] 5.5 Accuracy sets in CI. Verify: the CI command passes locally on its sample
+- [x] 5.4 Measure, use the fallback data where the gate fails, tune. Verify: the accuracy tool passes for every shipped Language; the others are reported
+- [x] 5.5 Accuracy sets in CI. Verify: the CI command passes locally on its sample
 
 ## 6. User-facing places
 

@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Navpaky.Core.Detection;
 using Navpaky.Core.Languages;
 using Navpaky.Core.Tests.Languages;
@@ -8,6 +9,7 @@ namespace Navpaky.Core.Tests.Detection {
   // "привыт" comes from the spec; the other words are invented.
   public sealed class SameScriptTests {
     private const string _cyrillic = "абвгдежзийклмнопрстуфхцчшщьыэюяіїє";
+    private const int _rareRank = 20_000;
 
     [Fact]
     public void UkrainianTypedInRussianLayoutIsCorrected() {
@@ -32,6 +34,76 @@ namespace Navpaky.Core.Tests.Detection {
       Assert.Equal(Decision.Keep, DecideInRussian(detector, "сыпо", Sensitivity.Aggressive));
     }
 
+    // "сыпо" could be a Russian word that its list lacks; "сіпо" is a word of the Ukrainian list.
+    [Fact]
+    public void RareWordWaitsWhenTwoOtherLanguagesShareTheScript() {
+      Assert.Equal(
+          Decision.Defer(KeyMapFixtures.Ukrainian.Layout, "сіпо"),
+          DecideAmongThree(_rareRank, russianShare: 0.5));
+    }
+
+    [Fact]
+    public void RareWordIsCorrectedWhenOneOtherLanguageSharesTheScript() {
+      var detector = new WrongLayoutDetector([Russian(0.5), Ukrainian(_rareRank)]);
+
+      AssertCorrected(DecideInRussian(detector, "сыпо", Sensitivity.Balanced));
+    }
+
+    [Fact]
+    public void CommonWordIsCorrectedAmongThree() {
+      AssertCorrected(DecideAmongThree(_rareRank - 1, russianShare: 0.5));
+    }
+
+    [Fact]
+    public void LearnedWordIsCorrectedAmongThree() {
+      AssertCorrected(DecideAmongThree(_rareRank, russianShare: 0.5, "сіпо"));
+    }
+
+    // Letter groups that Russian lacks, or has far less often than Ukrainian, are evidence enough.
+    [Theory]
+    [InlineData(0)]
+    [InlineData(0.2)]
+    public void RareWordThatReadsClearlyBetterIsCorrectedAmongThree(double russianShare) {
+      AssertCorrected(DecideAmongThree(_rareRank, russianShare));
+    }
+
+    private static void AssertCorrected(Decision decision) {
+      Assert.Equal(Decision.Correct(KeyMapFixtures.Ukrainian.Layout, "сіпо"), decision);
+    }
+
+    private static Decision DecideAmongThree(
+        int rank, double russianShare, params string[] learned) {
+      var belarusian = new DetectionLayout(
+          KeyMapFixtures.Load("00000423"), Invented("be", "00000423", "дорба", "{}"));
+      var detector = new WrongLayoutDetector(
+          [
+              Russian(russianShare),
+              Ukrainian(rank) with { Learned = learned.ToHashSet() },
+              belarusian,
+          ]);
+      return DecideInRussian(detector, "сыпо", Sensitivity.Balanced);
+    }
+
+    private static DetectionLayout Russian(double share) {
+      return new DetectionLayout(KeyMapFixtures.Russian, Invented(
+          "ru", "00000419", "дорба", Groups(share, "сы", "ып", "по"), Groups(share, "сып", "ыпо")));
+    }
+
+    // "сіпо" at the given place of the word list, after other invented words.
+    private static DetectionLayout Ukrainian(int rank) {
+      IEnumerable<string> before =
+          from a in _cyrillic from b in _cyrillic from c in _cyrillic select $"{a}{b}{c}";
+      string words = string.Join("\", \"", before.Take(rank).Append("сіпо"));
+      return new DetectionLayout(KeyMapFixtures.Ukrainian, Invented(
+          "uk", "00000422", words, Groups(0.5, "сі", "іп", "по"), Groups(0.5, "сіп", "іпо")));
+    }
+
+    private static string Groups(double share, params string[] groups) {
+      return share == 0
+          ? "{}"
+          : JsonSerializer.Serialize(groups.ToDictionary(group => group, _ => share));
+    }
+
     private static Decision DecideInRussian(
         WrongLayoutDetector detector, string typed, Sensitivity sensitivity) {
       return detector.Decide(
@@ -46,13 +118,14 @@ namespace Navpaky.Core.Tests.Detection {
     }
 
     private static LanguageProfile Invented(
-        string code, string klid, string word, string bigrams) {
+        string code, string klid, string word, string bigrams,
+        string trigrams = """{ "сіп": 0.5, "іпо": 0.5 }""") {
       return TestProfiles.Load($$"""
           {
             "format": 1, "code": "{{code}}", "displayName": "{{code}}",
             "layoutIds": ["{{klid}}"], "alphabet": "{{_cyrillic}}",
             "words1": [], "words2": [], "commonWords": ["{{word}}"],
-            "bigrams": {{bigrams}}, "trigrams": { "сіп": 0.5, "іпо": 0.5 }
+            "bigrams": {{bigrams}}, "trigrams": {{trigrams}}
           }
           """);
     }

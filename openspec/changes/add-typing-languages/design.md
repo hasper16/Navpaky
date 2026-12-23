@@ -128,6 +128,36 @@ Measured before and after: installer and Store package, memory with two and with
 ### D12. Key Map fixtures
 The script that read the tables goes to `tools/Navpaky.KeyMapCapture` with a check against a captured Key Map, and writes the new fixtures. The C# tool cannot do it here: it loads the Layout into the session, which would touch this PC's Layouts.
 
+### D13. A rare word of a same-script Language waits
+A right word that its own list lacks can be a rare word of another Language with the same script. The Word is then corrected wrongly at once. With each further such Language this gets likelier: before this rule, the technical text of {en, ru, uk, be} and of all nine was at 0.52%, over the limit of D3.
+
+When the typed text is no word but reads as plausible text, and the target shares its script, the Word waits for the next one if all of this holds:
+- the active Layouts type at least three Languages of that script;
+- the target word is at place 20,000 or later in its list and is no Learned Word;
+- the target reads better than the typed text by less than 0.5 in the mean log share of letter groups.
+
+It is corrected if the next Word is corrected to the same Layout. The rule holds at every Sensitivity: between same-script Layouts, evidence never depended on it.
+
+Both numbers are new. D4 calls every listed word common, so it had no cut-off to reuse. They were chosen on text outside the accuracy corpus: Tatoeba sentences that the corpus does not hold (for English, Russian and Ukrainian, random words of the source lists) and 5,000 words per Language that stand in the source list below the part the profile keeps. The choice was the cheapest point of the grid with at most 0.5% false corrections of such missing words in {en, ru, uk, be}. With all nine active that artificial text stays at 0.81% (0.95% before), mostly from pairs that share no script; it is a stress test, not a limit.
+
+Candidates on the accuracy corpus, Balanced, corrections / false corrections in points. All but the last apply whenever two Languages share a script:
+
+| Set | Before | Rare target dropped | Every target waits | Rare target waits | Target that reads no better waits | Rare and not clearly better waits | The same, from three Languages (chosen) |
+|---|---|---|---|---|---|---|---|
+| en+ru+uk | 95.79 / 0.03 | 95.13 / 0.01 | 91.88 / 0.01 | 95.24 / 0.01 | 94.98 / 0.02 | 95.54 / 0.01 | 95.79 / 0.03 |
+| en+ru+be | 94.92 / 0.09 | 93.81 / 0.05 | 89.79 / 0.03 | 93.95 / 0.05 | 94.11 / 0.05 | 94.64 / 0.06 | 94.92 / 0.09 |
+| en+ru+uk+be | 90.63 / 0.16 | 88.47 / 0.07 | 80.55 / 0.04 | 88.86 / 0.07 | 89.03 / 0.08 | 90.08 / 0.09 | 90.08 / 0.11 |
+| en+ru+kk | 90.22 / 0.02 | 89.93 / 0.01 | 88.98 / 0.01 | 90.06 / 0.01 | 90.00 / 0.02 | 90.19 / 0.02 | 90.22 / 0.02 |
+| en+ru+uk+kk | 88.19 / 0.04 | 87.14 / 0.03 | 83.48 / 0.01 | 87.52 / 0.02 | 87.40 / 0.03 | 87.97 / 0.03 | 87.97 / 0.03 |
+| en+ru+bg | 98.44 / 0.02 | 98.26 / 0.02 | 97.64 / 0.02 | 98.42 / 0.02 | 98.40 / 0.02 | 98.43 / 0.02 | 98.44 / 0.02 |
+| en+uk+bg | 96.82 / 0.03 | 96.46 / 0.03 | 95.84 / 0.03 | 96.78 / 0.03 | 96.71 / 0.03 | 96.81 / 0.03 | 96.82 / 0.03 |
+| all nine | 91.08 / 0.19 | 90.49 / 0.15 | 88.65 / 0.12 | 90.69 / 0.15 | 90.74 / 0.15 | 90.97 / 0.16 | 90.97 / 0.16 |
+| technical, en+ru+uk+be | 4 of 771 | 0 | 0 | 0 | 2 | 2 | 2 |
+
+The limit to three Languages came after the first look at the corpus, when a test showed that "привыт" no longer became "привіт" in {en, ru, uk}. The Ukrainian list comes from Wikipedia, so everyday words stand low in it ("привіт" at 43,482). That set meets its limits without the rule, and D3.2 lets none of its figures get worse. Neither number changed.
+
+What remains: with three such Languages active, words like "привіт" wait, and stay as typed when nothing follows. A Ukrainian list of everyday language would remove most of that cost. The case the rule came from is only half solved: typed in the Russian Layout the technical word now stays, but typed in the Ukrainian one it reads clearly better as Belarusian (by 1.0) and is still corrected, two Words of 771.
+
 ## Risks / Trade-offs
 
 - [Too little text for Kazakh, Armenian and Georgian] → the fallback of D1, then the gate.
