@@ -652,11 +652,65 @@ namespace Navpaky.App {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Armenian.
+        /// </summary>
+        public static string LanguageArmenian {
+            get {
+                return ResourceManager.GetString("LanguageArmenian", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Belarusian.
+        /// </summary>
+        public static string LanguageBelarusian {
+            get {
+                return ResourceManager.GetString("LanguageBelarusian", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Bulgarian.
+        /// </summary>
+        public static string LanguageBulgarian {
+            get {
+                return ResourceManager.GetString("LanguageBulgarian", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to English.
         /// </summary>
         public static string LanguageEnglish {
             get {
                 return ResourceManager.GetString("LanguageEnglish", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Georgian.
+        /// </summary>
+        public static string LanguageGeorgian {
+            get {
+                return ResourceManager.GetString("LanguageGeorgian", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hebrew.
+        /// </summary>
+        public static string LanguageHebrew {
+            get {
+                return ResourceManager.GetString("LanguageHebrew", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Kazakh.
+        /// </summary>
+        public static string LanguageKazakh {
+            get {
+                return ResourceManager.GetString("LanguageKazakh", resourceCulture);
             }
         }
         

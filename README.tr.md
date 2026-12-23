@@ -39,9 +39,9 @@ Yanlış klavye düzeninin açık olduğunu fark etmeden bütün bir sözcüğü
 yazmaya devam edebilirsiniz. Navpaky, Windows sistem tepsisinde sessizce durur ve arka planda
 çalışır.
 
-Navpaky; İngilizce, Rusça ve Ukraynaca arasında düzeltme yapar. Pencereleri ve yükleyicisi 13
-dildedir: İngilizce, Ukraynaca, Çekçe, Almanca, İspanyolca, Fransızca, İtalyanca, Lehçe, Portekizce,
-Türkçe, Yunanca, Bulgarca ve Kazakça.
+Navpaky; İngilizce, Rusça, Ukraynaca, Belarusça, Bulgarca, Kazakça, Gürcüce, Ermenice ve İbranice
+arasında düzeltme yapar. Pencereleri ve yükleyicisi 13 dildedir: İngilizce, Ukraynaca, Çekçe,
+Almanca, İspanyolca, Fransızca, İtalyanca, Lehçe, Portekizce, Türkçe, Yunanca, Bulgarca ve Kazakça.
 
 ## Yükleme
 
@@ -73,9 +73,9 @@ istatistiklerini aktarmayı önerir.
    ne yaptığı, denemek için bir alan ve ilk seçimleriniz.
    [Daha fazla bilgi](docs/user-guide.md#first-start-the-welcome-window) (İngilizce); simge
    menüsündeki **İlk adımlar** ile istediğiniz zaman yeniden açabilirsiniz.
-2. **Düzenlerinizi denetleyin.** Navpaky, Windows'ta yüklü İngilizce, Rusça ve Ukraynaca klavye
-   düzenleri arasında düzeltme yapar ve bunlardan en az ikisine gerek duyar; bkz.
-   [diller ve düzenler](docs/user-guide.md#languages-and-keyboard-layouts) (İngilizce).
+2. **Düzenlerinizi denetleyin.** Navpaky, bu dokuz dilin Windows'ta yüklü klavye düzenleri arasında
+   düzeltme yapar ve bunlardan en az ikisinin düzenine gerek duyar; bkz. [diller ve
+   düzenler](docs/user-guide.md#languages-and-keyboard-layouts) (İngilizce).
 3. **Simgeyi bulun.** Navpaky, sistem tepsisinde yazdığınız dili gösteren küçük bir tuş görüntüler,
    örneğin “EN”. Windows 11 bunu okun altına gizleyebilir;
    [kullanım kılavuzu](docs/user-guide.md#the-tray-icon) nasıl görünür tutulacağını gösterir.

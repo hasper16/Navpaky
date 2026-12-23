@@ -148,6 +148,13 @@ namespace Navpaky.App.Tests.ViewModels {
       Assert.True(Panel(_us, _ukrainian).HasLayoutChoice);
     }
 
+    // Georgian has capital forms in Unicode, but nobody writes a name with one.
+    [Fact]
+    public void GeorgianNameHasNoCapital() {
+      Assert.Equal("ქართული", LayoutChoice.LanguageName("KA"));
+      Assert.Equal("Հայերեն", LayoutChoice.LanguageName("HY"));
+    }
+
     [Fact]
     public void LayoutsAreNamedByLanguage() {
       Assert.Equal(["English", "Українська"], Names(Panel(_us, _ukrainian)));

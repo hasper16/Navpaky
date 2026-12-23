@@ -41,7 +41,7 @@ Every `IncidentType` value, the component that records it, and the design name.
 
 | `IncidentType` | Recorded by | Design name | When |
 |---|---|---|---|
-| `LanguageProfileSkipped` | worker start-up (`LanguageSet.LoadBundled`) | — | a bundled Language Profile failed to load |
+| `LanguageProfileSkipped` | the first time a Language is active (`LanguageSet.Bundled`) | — | a bundled Language Profile failed to load |
 | `SlowHookCallback` | `SlowCallbackMeter` | slow callback | a hook callback took over 1 ms; at most one per 10 minutes |
 | `SwitchNotLanded` | `LayoutSwitcher` | `switch-not-landed` | a requested Layout Switch did not land within 500 ms |
 | `HookReinstalled` | `HookWatchdog` | `hook-reinstalled` | the session saw input the hooks missed for over 1.5 s |

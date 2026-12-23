@@ -294,6 +294,24 @@
   <data name="LanguageUkrainian" xml:space="preserve">
     <value>Ucraino</value>
   </data>
+  <data name="LanguageBelarusian" xml:space="preserve">
+    <value>Bielorusso</value>
+  </data>
+  <data name="LanguageBulgarian" xml:space="preserve">
+    <value>Bulgaro</value>
+  </data>
+  <data name="LanguageKazakh" xml:space="preserve">
+    <value>Kazako</value>
+  </data>
+  <data name="LanguageGeorgian" xml:space="preserve">
+    <value>Georgiano</value>
+  </data>
+  <data name="LanguageArmenian" xml:space="preserve">
+    <value>Armeno</value>
+  </data>
+  <data name="LanguageHebrew" xml:space="preserve">
+    <value>Ebraico</value>
+  </data>
   <data name="KeyboardWatchdog" xml:space="preserve">
     <value>Riconnetti alla tastiera quando Windows smette di inviare i tasti</value>
   </data>

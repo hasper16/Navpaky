@@ -1,0 +1,7 @@
+{
+  "code": "bg",
+  "displayName": "Bulgarian",
+  "alphabet": "абвгдежзийклмнопрстуфхцчшщъьюя",
+  "layoutIds": ["00030402", "00000402", "00020402", "00040402"],
+  "frequencyList": "bg_full_top100k.txt"
+}

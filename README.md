@@ -38,9 +38,9 @@ Typed a whole word before noticing the wrong keyboard layout was on? Navpaky (Uk
 "vice versa") fixes it for you: `ghbdtn` becomes `привет`, and the layout switches so you can keep
 typing. It sits quietly in the Windows notification area and works in the background.
 
-It corrects between English, Russian and Ukrainian. Its own windows and the installer speak 13
-languages: English, Ukrainian, Czech, German, Spanish, French, Italian, Polish, Portuguese, Turkish,
-Greek, Bulgarian and Kazakh.
+It corrects between English, Russian, Ukrainian, Belarusian, Bulgarian, Kazakh, Georgian, Armenian
+and Hebrew. Its own windows and the installer speak 13 languages: English, Ukrainian, Czech, German,
+Spanish, French, Italian, Polish, Portuguese, Turkish, Greek, Bulgarian and Kazakh.
 
 ## Install
 
@@ -70,9 +70,9 @@ copy offers to bring over the settings, word lists and statistics of a copy inst
    field to try it, and your first choices.
    [More about it](docs/user-guide.md#first-start-the-welcome-window); reopen it any time with
    **First steps** in the tray menu.
-2. **Check your layouts.** Navpaky corrects between the English, Russian and Ukrainian keyboard
-   layouts installed in Windows and needs at least two of them;
-   [languages and layouts](docs/user-guide.md#languages-and-keyboard-layouts) explains how.
+2. **Check your layouts.** Navpaky corrects between the keyboard layouts of these nine languages
+   installed in Windows and needs layouts of at least two of them; [languages and
+   layouts](docs/user-guide.md#languages-and-keyboard-layouts) explains how.
 3. **Find the icon.** Navpaky shows a small key in the notification area with the language you type
    in, such as "EN". Windows 11 may hide it under the arrow;
    [the user guide](docs/user-guide.md#the-tray-icon) shows how to keep it in sight.

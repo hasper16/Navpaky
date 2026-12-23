@@ -49,7 +49,7 @@ namespace Navpaky.Core.Tests.Languages {
     [Theory]
     [InlineData("\"format\": 1", "\"format\": 2")]
     [InlineData("\"code\": \"ru\"", "\"code\": \"de\"")]
-    [InlineData("\"code\": \"ru\"", "\"code\": 7")]
+    [InlineData("\"code\": \"ru\"", "\"code\": 99")]
     [InlineData("\"alphabet\": \"абв\"", "\"alphabet\": null")]
     [InlineData("\"00010419\"", "\"10419\"")]
     [InlineData("\"00010419\"", "\"0001041G\"")]

@@ -75,10 +75,16 @@ Version 1.1.0 (owner decision, 2026-12-22) follows the v1.0.0 release. Its chang
 | N2 | `add-interface-languages` | localization, install-wizard: the interface in German, Polish, Spanish, French, Kazakh, Czech, Italian, Portuguese, Turkish, Greek and Bulgarian, with a README translation for each | N1 |
 | N3 | `improve-quick-panel-and-word-lists` | tray-and-settings, word-learning, statistics-and-diagnostics: the word lists can be exported, imported and searched; the quick panel can leave the current Word alone from now on, switch straight to a chosen Layout, show the week's total and the time saved, and pause Navpaky for a day | N2 |
 | N4 | `fix-earlier-words-by-hotkey` | manual-correction, text-replacement, keyboard-capture, word-learning, tray-and-settings: a setting for what the Hotkey does when pressed again after a Manual Correction: undo the Correction (default) or fix the previous Word, one Word further back with each press. After an Auto Correction it still undoes, and Ctrl+Z undoes with either choice. The earlier Words are kept in memory only, for a short time | N3 |
-| N5 | `add-typing-languages` | language-profiles, wrong-layout-detection: the first batch of further languages that Navpaky corrects while typing; its proposal names them | N4 |
+| N5 | `add-typing-languages` | language-profiles, wrong-layout-detection: the first batch of further languages that Navpaky corrects while typing: Belarusian, Bulgarian, Kazakh, Georgian, Armenian and Hebrew | N4 |
 | N6 | `support-altgr-and-dead-keys` | keyboard-capture, wrong-layout-detection, language-profiles: Words typed with AltGr or dead keys get a Rendering in each Layout | N5 |
 | N7 | `add-more-typing-languages` | language-profiles, wrong-layout-detection: the second batch of languages that Navpaky corrects while typing: first Polish, Czech, Greek, German, Spanish, French, Italian, Portuguese and Turkish, then other European languages whose measured accuracy is good enough. Thai and Korean are not in 1.1.0 | N6 |
 | N8 | `correct-typos` | auto-correction, tray-and-settings: Navpaky can also correct typos in a Word, without a Layout Switch: swapped neighbouring letters, and three kinds marked experimental: a neighbouring key, a missing space between Words, and the Ukrainian е/и mix-up. Each kind has its own switch, all off by default; decisions use only the word data shipped with Navpaky, and typed Words are not recorded | N7 |
+
+After 1.1.0 (proposals, not scheduled):
+
+| # | Change | Capability | Depends on |
+|---|---|---|---|
+| P1 | `study-macos-and-linux` | A study before any code: which parts carry over (`Navpaky.Core` is pure .NET; `Navpaky.Win32` and the WPF interface do not), how each system lets an app read keys, retype text and switch the Layout (macOS privacy permissions; X11 and Wayland on Linux), the choice of UI framework, packaging, signing and updates, and test machines. It ends in an ADR and a proposed order of changes; the owner then decides whether and where to start | 1.1.0 released |
 
 T1 can run in parallel with changes 12–15: it touches no file under `src/`, `tests/` or `tools/Navpaky.DesktopChecks/`. Its global installs reach only sessions started after them, so implementers already at work keep their tools until their change ends.
 

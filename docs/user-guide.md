@@ -33,10 +33,12 @@ Closing the window at any step counts as finishing it, so it does not open again
 
 ## Languages and keyboard layouts
 
-Navpaky knows English, Russian and Ukrainian. It works with the keyboard layouts you have installed in Windows, so there is no list of languages to tick in Navpaky: a language counts while at least one of its layouts is installed. Add or remove layouts in Windows language settings; Navpaky notices without a restart. Layouts of other languages, such as German, are left out of automatic correction: Navpaky never corrects a word from or to them on its own. The Hotkey still converts to or from them when you ask.
+Navpaky knows English, Russian, Ukrainian, Belarusian, Bulgarian, Kazakh, Georgian, Armenian and Hebrew. It works with the keyboard layouts you have installed in Windows, so there is no list of languages to tick in Navpaky: a language counts while at least one of its layouts is installed. Add or remove layouts in Windows language settings; Navpaky notices without a restart. Layouts of other languages, such as German, are left out of automatic correction: Navpaky never corrects a word from or to them on its own. The Hotkey still converts to or from them when you ask.
 
 - Navpaky needs at least two layouts in different languages, such as English (US) and Ukrainian.
 - With three or more, such as English, Russian and Ukrainian, the Hotkey always moves the word to another layout, the one it reads best in: "ghbdsn" typed in English (US) becomes "привіт" in Ukrainian.
+- Some of these languages share most of their letters, such as Russian, Ukrainian, Belarusian, Bulgarian and Kazakh. When the text you typed is itself a word in the current layout's language, Navpaky leaves it alone, so between such languages it corrects fewer words by itself. With three or more of them installed, a rare word also waits for the next word. The Hotkey corrects the rest.
+- In the Armenian layouts and some others, letters sit on the number row. A number you type in another layout stays a number: Navpaky waits for the next word before it takes digits for letters.
 - When there is nothing to correct, the Hotkey switches to the next installed layout, as Windows does. With Win+Space as the Hotkey, Navpaky's switch replaces the one Windows would make.
 
 The language of Navpaky's own windows is a separate choice: Settings → General → **Interface language**, with **Same as Windows** and 13 languages under their own names: English, Українська, Čeština, Deutsch, Español, Français, Italiano, Polski, Português, Türkçe, Ελληνικά, Български and Қазақ тілі. A choice applies at once. Same as Windows means the Windows display language when it is one of the 13, Ukrainian when Windows is in Russian, and English otherwise.

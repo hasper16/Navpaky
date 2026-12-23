@@ -32,13 +32,16 @@ namespace Navpaky.Core.Tests.Diagnostics {
       Assert.Empty(entry.Details);
     }
 
-    [Fact]
-    public void DetailsAreKeptAsEnumNames() {
+    // Plain text, so version 1.0.0 also reads the name of a Language it does not have.
+    [Theory]
+    [InlineData(Language.Russian, "Language.Russian")]
+    [InlineData(Language.Georgian, "Language.Georgian")]
+    public void DetailsAreKeptAsEnumNames(Language language, string expected) {
       var log = new IncidentLog(_folder);
 
-      log.Append(new Incident(_monday, IncidentType.LanguageProfileSkipped, [Language.Russian]));
+      log.Append(new Incident(_monday, IncidentType.LanguageProfileSkipped, [language]));
 
-      Assert.Equal(["Language.Russian"], Assert.Single(log.Read()).Details);
+      Assert.Equal([expected], Assert.Single(log.Read()).Details);
     }
 
     [Fact]

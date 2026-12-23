@@ -21,7 +21,8 @@ namespace Navpaky.ProfileBuilder {
     private const string _shortWordsFile = "short-words.txt";
 
     /// <summary>
-    /// Checks the sources record, then writes <c>&lt;code&gt;.json</c> for each Language folder.
+    /// Checks the sources record, then writes <c>&lt;code&gt;.json</c> for each Language folder
+    /// and the index of them all.
     /// </summary>
     /// <param name="sourcesFolder">The folder with one subfolder per Language.</param>
     /// <param name="outputFolder">The folder to write the profiles to.</param>
@@ -39,14 +40,26 @@ namespace Navpaky.ProfileBuilder {
       Directory.CreateDirectory(outputFolder);
       IEnumerable<string> folders =
           Directory.GetDirectories(sourcesFolder).Order(StringComparer.Ordinal);
-      foreach (string path in folders.Select(folder => BuildOne(folder, outputFolder))) {
-        log.WriteLine($"Wrote {path}");
+      var documents = new List<LanguageProfileDocument>();
+      foreach (LanguageProfileDocument document in folders.Select(BuildOne)) {
+        documents.Add(document);
+        string name = LanguageProfileJson.FileNameOf(document.Code);
+        WriteFile(Path.Join(outputFolder, name), LanguageProfileJson.Write(document), log);
       }
 
+      WriteFile(
+          Path.Join(outputFolder, LanguageProfileJson.IndexFileName),
+          LanguageProfileJson.WriteIndex(documents),
+          log);
       return Success;
     }
 
-    private static string BuildOne(string folder, string outputFolder) {
+    private static void WriteFile(string path, string text, TextWriter log) {
+      File.WriteAllText(path, text, new UTF8Encoding(false));
+      log.WriteLine($"Wrote {path}");
+    }
+
+    private static LanguageProfileDocument BuildOne(string folder) {
       LanguageDefinition definition;
       using (FileStream stream = File.OpenRead(Path.Join(folder, _definitionFile))) {
         definition = JsonSerializer.Deserialize(
@@ -60,14 +73,11 @@ namespace Navpaky.ProfileBuilder {
             $"frequencyList in {folder} must be a file name in the same folder.");
       }
 
-      LanguageProfileDocument document = ProfileGenerator.Build(
+      return ProfileGenerator.Build(
           definition,
           File.ReadLines(Path.Join(folder, definition.FrequencyList)),
           File.ReadLines(Path.Join(folder, _shortWordsFile)),
           new BuildOptions());
-      string path = Path.Join(outputFolder, LanguageProfileJson.FileNameOf(definition.Code));
-      File.WriteAllText(path, LanguageProfileJson.Write(document), new UTF8Encoding(false));
-      return path;
     }
   }
 }

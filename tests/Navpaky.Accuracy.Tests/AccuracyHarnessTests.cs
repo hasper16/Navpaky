@@ -5,8 +5,7 @@ using Xunit;
 namespace Navpaky.Accuracy.Tests {
   // Spec examples of wrong-layout-detection; real words come from the spec, not from users.
   public sealed class AccuracyHarnessTests {
-    private static readonly AccuracyHarness _harness = AccuracyHarness.Create(
-        Path.Join(AppContext.BaseDirectory, "fixtures", "keymaps"));
+    private static readonly AccuracyHarness _harness = Create(LayoutSet.Baseline);
 
     [Fact]
     public void CountsCorrectedWrongLayoutWords() {
@@ -57,6 +56,17 @@ namespace Navpaky.Accuracy.Tests {
       Assert.Equal(2, report.Corrected);
     }
 
+    // Armenian (Eastern) has no key for the full stop "։", so people type a colon.
+    [Fact]
+    public void ArmenianFullStopIsTypedAsAColonWhereItHasNoKey() {
+      LayoutSet eastern = LayoutSet.Others.Single(set => set.Name == "en+hy(0000042B)");
+      AccuracyReport report = Create(eastern).Run(
+          [new Passage(Language.Armenian, "բարի։")], [], Sensitivity.Balanced);
+
+      Assert.Equal(1, report.Negatives);
+      Assert.Equal(1, report.Positives);
+    }
+
     [Fact]
     public void MeasuresDecisionLatency() {
       AccuracyReport report = _harness.Run(
@@ -64,6 +74,13 @@ namespace Navpaky.Accuracy.Tests {
 
       Assert.True(report.LatencyP99 >= report.LatencyP50);
       Assert.True(report.LatencyP50 > TimeSpan.Zero);
+    }
+
+    private static AccuracyHarness Create(LayoutSet set) {
+      return AccuracyHarness.Create(
+          set,
+          LanguageSet.Bundled(_ => { }),
+          Path.Join(AppContext.BaseDirectory, "fixtures", "keymaps"));
     }
   }
 }

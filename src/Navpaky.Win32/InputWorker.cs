@@ -644,13 +644,9 @@ namespace Navpaky.Win32 {
     }
 
     private void LoadLanguages() {
-      LanguageSetLoad load = LanguageSet.LoadBundled(_time.GetUtcNow());
-      foreach (Incident incident in load.Incidents) {
-        _recordIncident(incident);
-      }
-
       _engine = new Engine(
-          load.Languages,
+          LanguageSet.Bundled(language => _recordIncident(new Incident(
+              _time.GetUtcNow(), IncidentType.LanguageProfileSkipped, [language]))),
           Volatile.Read(ref _latestSettings),
           _time,
           _evaluate,

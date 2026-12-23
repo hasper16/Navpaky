@@ -7,6 +7,7 @@ namespace Navpaky.Core.Languages {
       RespectRequiredConstructorParameters = true)]
   [JsonSerializable(typeof(Language))]
   [JsonSerializable(typeof(LanguageProfileDocument))]
+  [JsonSerializable(typeof(IReadOnlyList<LanguageIndexEntry>))]
   internal sealed partial class LanguageProfileJsonContext : JsonSerializerContext {
   }
 }

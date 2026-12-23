@@ -1,0 +1,7 @@
+{
+  "code": "be",
+  "displayName": "Belarusian",
+  "alphabet": "абвгдеёжзійклмнопрстуўфхцчшыьэюя",
+  "layoutIds": ["00000423"],
+  "frequencyList": "opus-wikimedia-v20230407_top100k.txt"
+}

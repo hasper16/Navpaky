@@ -26,12 +26,9 @@ namespace Navpaky.App.Views {
       Files.DataContext = transfer;
       Apps.DataContext = apps;
       DataContext = words;
-      LearnedLanguage.ItemsSource = new LocalizedChoice[] {
-        new(WordLanguage.English, "LanguageEnglish"),
-        new(WordLanguage.Russian, "LanguageRussian"),
-        new(WordLanguage.Ukrainian, "LanguageUkrainian"),
-      };
-
+      LearnedLanguage.ItemsSource = Enum.GetValues<WordLanguage>()
+          .Select(language => new LocalizedChoice(language, LearnedEntry.KeyOf(language)))
+          .ToArray();
       LearnedLanguage.SelectedIndex = 0;
       AddRunning.Click += (_, _) => ShowRunningApps();
       Browse.Click += (_, _) => BrowseForApp();

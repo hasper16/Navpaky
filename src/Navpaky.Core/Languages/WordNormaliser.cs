@@ -8,8 +8,9 @@ namespace Navpaky.Core.Languages {
   /// </remarks>
   public static class WordNormaliser {
     /// <summary>
-    /// Returns the normalised form of a word: lower case, Russian "ё" as "е", and every apostrophe
-    /// variant as <c>'</c>.
+    /// Returns the normalised form of a word: lower case, "ё" as "е", Bulgarian "ѝ" as "и",
+    /// every apostrophe variant as <c>'</c>, and Armenian "և" as its capitals are written, without
+    /// the marks that Armenian puts inside a word.
     /// </summary>
     /// <param name="word">The word to normalise.</param>
     /// <returns>The normalised word.</returns>
@@ -17,7 +18,14 @@ namespace Navpaky.Core.Languages {
       return word.ToLowerInvariant()
           .Replace('ё', 'е')
           .Replace('’', '\'')
-          .Replace('ʼ', '\'');
+          .Replace('ʼ', '\'')
+          .Replace('׳', '\'')
+          .Replace('ѝ', 'и')
+          .Replace("և", "եվ", StringComparison.Ordinal)
+          .Replace("եւ", "եվ", StringComparison.Ordinal)
+          .Replace("՞", string.Empty, StringComparison.Ordinal)
+          .Replace("՛", string.Empty, StringComparison.Ordinal)
+          .Replace("՜", string.Empty, StringComparison.Ordinal);
     }
   }
 }

@@ -1,57 +1,59 @@
 namespace Navpaky.Core.Languages {
   /// <summary>
-  /// Holds the loaded Language Profiles and decides which Languages the installed Layouts make
-  /// active.
+  /// Decides which Languages the installed Layouts make active, and reads a Language Profile the
+  /// first time its Language is needed.
   /// </summary>
   public sealed class LanguageSet {
+    private readonly IReadOnlyList<Entry> _entries;
+
     /// <summary>
-    /// Initializes a new instance of the <see cref="LanguageSet" /> class.
+    /// Initializes a new instance of the <see cref="LanguageSet" /> class with loaded profiles.
     /// </summary>
     /// <param name="profiles">The loaded Language Profiles.</param>
     public LanguageSet(IEnumerable<LanguageProfile> profiles) {
-      Profiles = [.. profiles];
+      _entries = [.. profiles.Select(profile => new Entry(
+          profile.Language, profile.LayoutIds, new Lazy<LanguageProfile?>(profile)))];
     }
 
     /// <summary>
-    /// Gets the loaded Language Profiles.
+    /// Initializes a new instance of the <see cref="LanguageSet" /> class with profiles to read
+    /// when they are needed.
     /// </summary>
-    public IReadOnlyList<LanguageProfile> Profiles { get; }
-
-    /// <summary>
-    /// Loads the Language Profiles shipped inside Navpaky, skipping each one that cannot be read or
-    /// fails validation.
-    /// </summary>
-    /// <param name="now">The time to stamp on Incidents.</param>
-    /// <returns>The loaded profiles and an Incident for each skipped one.</returns>
-    public static LanguageSetLoad LoadBundled(DateTimeOffset now) {
-      return Load(
-          Enum.GetValues<Language>().Select(language => KeyValuePair.Create(
-              language, (Func<Stream>)(() => OpenBundled(language)))),
-          now);
-    }
-
-    /// <summary>
-    /// Loads Language Profiles, skipping each one that cannot be read or fails validation.
-    /// </summary>
-    /// <param name="sources">
-    /// The Language each file must describe and a way to open the file.
+    /// <param name="sources">The files of the Language Profiles.</param>
+    /// <param name="skipped">
+    /// Receives, once, each Language whose profile cannot be read or fails validation. That
+    /// Language stays inactive.
     /// </param>
-    /// <param name="now">The time to stamp on Incidents.</param>
-    /// <returns>The loaded profiles and an Incident for each skipped one.</returns>
-    public static LanguageSetLoad Load(
-        IEnumerable<KeyValuePair<Language, Func<Stream>>> sources, DateTimeOffset now) {
-      var profiles = new List<LanguageProfile>();
-      var incidents = new List<Incident>();
-      foreach ((Language language, Func<Stream> open) in sources) {
-        LanguageProfile? profile = TryLoad(language, open);
-        if (profile is null) {
-          incidents.Add(new Incident(now, IncidentType.LanguageProfileSkipped, [language]));
-        } else {
-          profiles.Add(profile);
-        }
-      }
+    public LanguageSet(IEnumerable<LanguageSource> sources, Action<Language> skipped) {
+      _entries = [.. sources.Select(source => new Entry(
+          source.Language,
+          source.LayoutIds,
+          new Lazy<LanguageProfile?>(() => Read(source, skipped))))];
+    }
 
-      return new LanguageSetLoad(new LanguageSet(profiles), incidents);
+    /// <summary>
+    /// Returns the Languages shipped inside Navpaky; only their index is read now.
+    /// </summary>
+    /// <param name="skipped">
+    /// Receives, once, each Language whose profile cannot be read or fails validation.
+    /// </param>
+    /// <returns>The set.</returns>
+    public static LanguageSet Bundled(Action<Language> skipped) {
+      using Stream index = OpenBundled(LanguageProfileJson.IndexFileName);
+      return new LanguageSet(
+          LanguageProfileJson.ReadIndex(index).Select(entry => new LanguageSource(
+              entry.Code,
+              LanguageProfileLoader.ParseLayoutIds(entry.LayoutIds),
+              () => OpenBundled(LanguageProfileJson.FileNameOf(entry.Code)))),
+          skipped);
+    }
+
+    /// <summary>
+    /// Returns every Language Profile that can be read, reading those not needed until now.
+    /// </summary>
+    /// <returns>The profiles, in the order of the set.</returns>
+    public IReadOnlyList<LanguageProfile> LoadAll() {
+      return [.. _entries.Select(entry => entry.Profile.Value).OfType<LanguageProfile>()];
     }
 
     /// <summary>
@@ -61,10 +63,11 @@ namespace Navpaky.Core.Languages {
     /// Call it again whenever the installed Layouts change; it keeps no state.
     /// </remarks>
     /// <param name="installedLayouts">The Layouts installed for the current user.</param>
-    /// <returns>The active profiles, in load order.</returns>
+    /// <returns>The active profiles, in the order of the set.</returns>
     public IReadOnlyList<LanguageProfile> Activate(IEnumerable<LayoutId> installedLayouts) {
-      var active = installedLayouts.Select(ProfileFor).OfType<LanguageProfile>().ToHashSet();
-      return [.. Profiles.Where(active.Contains)];
+      var active = installedLayouts.Select(EntryFor).OfType<Entry>().ToHashSet();
+      return [.. _entries.Where(active.Contains)
+          .Select(entry => entry.Profile.Value).OfType<LanguageProfile>()];
     }
 
     /// <summary>
@@ -76,29 +79,54 @@ namespace Navpaky.Core.Languages {
     /// </remarks>
     /// <param name="layout">The Layout to map.</param>
     /// <returns>
-    /// The profile, or <see langword="null" /> when no profile covers the Layout.
+    /// The profile, or <see langword="null" /> when no profile covers the Layout or it was
+    /// skipped.
     /// </returns>
     public LanguageProfile? ProfileFor(LayoutId layout) {
-      return Profiles.FirstOrDefault(profile => profile.LayoutIds.Contains(layout))
-          ?? Profiles.FirstOrDefault(profile => profile.LayoutIds.Any(
+      return EntryFor(layout)?.Profile.Value;
+    }
+
+    /// <summary>
+    /// Returns the Language a Layout types, as <see cref="ProfileFor" /> maps it, without reading
+    /// its profile.
+    /// </summary>
+    /// <param name="layout">The Layout to map.</param>
+    /// <returns>
+    /// The Language, or <see langword="null" /> when no profile covers the Layout.
+    /// </returns>
+    public Language? LanguageOf(LayoutId layout) {
+      return EntryFor(layout)?.Language;
+    }
+
+    private static Stream OpenBundled(string fileName) {
+      string name = $"Navpaky.Core.Profiles.{fileName}";
+      return typeof(LanguageSet).Assembly.GetManifestResourceStream(name)
+          ?? throw new FileNotFoundException("The file is not bundled.", name);
+    }
+
+    private static LanguageProfile? Read(LanguageSource source, Action<Language> skipped) {
+      try {
+        using Stream stream = source.Open();
+        LanguageProfile profile = LanguageProfileLoader.Load(stream);
+        if (profile.Language == source.Language) {
+          return profile;
+        }
+      } catch (Exception e)
+          when (e is ProfileLoadException or IOException or UnauthorizedAccessException) {
+        // Skipped below, like a profile of another Language.
+      }
+
+      skipped(source.Language);
+      return null;
+    }
+
+    private Entry? EntryFor(LayoutId layout) {
+      return _entries.FirstOrDefault(entry => entry.LayoutIds.Contains(layout))
+          ?? _entries.FirstOrDefault(entry => entry.LayoutIds.Any(
               listed => listed.LanguageId == layout.LanguageId));
     }
 
-    private static Stream OpenBundled(Language language) {
-      string name = $"Navpaky.Core.Profiles.{LanguageProfileJson.FileNameOf(language)}";
-      return typeof(LanguageSet).Assembly.GetManifestResourceStream(name)
-          ?? throw new FileNotFoundException("The Language Profile is not bundled.", name);
-    }
-
-    private static LanguageProfile? TryLoad(Language language, Func<Stream> open) {
-      try {
-        using Stream stream = open();
-        LanguageProfile profile = LanguageProfileLoader.Load(stream);
-        return profile.Language == language ? profile : null;
-      } catch (Exception e)
-          when (e is ProfileLoadException or IOException or UnauthorizedAccessException) {
-        return null;
-      }
-    }
+    private sealed record Entry(
+        Language Language, IReadOnlySet<LayoutId> LayoutIds, Lazy<LanguageProfile?> Profile);
   }
 }

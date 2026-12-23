@@ -25,6 +25,25 @@ namespace Navpaky.Core.Languages {
       return ToProfile(document);
     }
 
+    /// <summary>
+    /// Returns the Layouts that a list of KLIDs names.
+    /// </summary>
+    /// <param name="texts">The KLIDs, each of 8 hexadecimal digits.</param>
+    /// <returns>The Layouts.</returns>
+    /// <exception cref="ProfileLoadException">
+    /// The list is empty or holds something else.
+    /// </exception>
+    internal static FrozenSet<LayoutId> ParseLayoutIds(IReadOnlyList<string> texts) {
+      if (texts.Count == 0) {
+        throw new ProfileLoadException("The profile lists no Layout ids.");
+      }
+
+      return texts.Select(text => LayoutId.TryParse(text, out LayoutId id)
+              ? id
+              : throw new ProfileLoadException("A Layout id is not an 8-digit KLID."))
+          .ToFrozenSet();
+    }
+
     private static LanguageProfile ToProfile(LanguageProfileDocument document) {
       if (document.Format != LanguageProfileDocument.CurrentFormat) {
         throw new ProfileLoadException($"Format {document.Format} is not supported.");
@@ -44,17 +63,6 @@ namespace Navpaky.Core.Languages {
           RankCommonWords(document.CommonWords),
           NormaliseKeys(document.Bigrams),
           NormaliseKeys(document.Trigrams));
-    }
-
-    private static FrozenSet<LayoutId> ParseLayoutIds(IReadOnlyList<string> texts) {
-      if (texts.Count == 0) {
-        throw new ProfileLoadException("The profile lists no Layout ids.");
-      }
-
-      return texts.Select(text => LayoutId.TryParse(text, out LayoutId id)
-              ? id
-              : throw new ProfileLoadException("A Layout id is not an 8-digit KLID."))
-          .ToFrozenSet();
     }
 
     private static FrozenSet<string> NormaliseAll(IEnumerable<string> words) {

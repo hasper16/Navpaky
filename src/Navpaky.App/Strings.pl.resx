@@ -294,6 +294,24 @@
   <data name="LanguageUkrainian" xml:space="preserve">
     <value>ukraiński</value>
   </data>
+  <data name="LanguageBelarusian" xml:space="preserve">
+    <value>białoruski</value>
+  </data>
+  <data name="LanguageBulgarian" xml:space="preserve">
+    <value>bułgarski</value>
+  </data>
+  <data name="LanguageKazakh" xml:space="preserve">
+    <value>kazachski</value>
+  </data>
+  <data name="LanguageGeorgian" xml:space="preserve">
+    <value>gruziński</value>
+  </data>
+  <data name="LanguageArmenian" xml:space="preserve">
+    <value>ormiański</value>
+  </data>
+  <data name="LanguageHebrew" xml:space="preserve">
+    <value>hebrajski</value>
+  </data>
   <data name="KeyboardWatchdog" xml:space="preserve">
     <value>Łącz ponownie z klawiaturą, gdy Windows przestanie przekazywać naciśnięcia klawiszy</value>
   </data>

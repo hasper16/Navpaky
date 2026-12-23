@@ -10,7 +10,7 @@ From the repository root:
 dotnet run --project tools/Navpaky.ProfileBuilder -c Release -- data/sources src/Navpaky.Core/Profiles
 ```
 
-The run takes a few seconds and rewrites `src/Navpaky.Core/Profiles/<code>.json` for each Language folder in `data/sources/`. The output is byte-identical for the same inputs, so on an unchanged checkout `git status` stays clean afterwards. A diff therefore always comes from a changed source, short-word list, `language.json` or generator.
+The run takes a few seconds and rewrites `src/Navpaky.Core/Profiles/<code>.json` for each Language folder in `data/sources/`, and `index.json`, which maps Layouts to Languages. The output is byte-identical for the same inputs, so on an unchanged checkout `git status` stays clean afterwards. A diff therefore always comes from a changed source, short-word list, `language.json` or generator.
 
 The generator stops with exit code 1, before writing anything, when `data/sources/SOURCES.md` does not name a file of `data/sources/` in backticks. Record every new file there with its origin and licence first.
 
@@ -29,7 +29,7 @@ data/sources/
 
 | Field | Meaning |
 |---|---|
-| `code` | ISO 639-1 code; one of the `Language` enum values (`en`, `ru`, `uk`) |
+| `code` | ISO 639-1 code; one of the `Language` enum values, such as `en` |
 | `displayName` | English name of the Language |
 | `alphabet` | Letters of the Language; words with any other character are dropped |
 | `layoutIds` | Windows Layout ids (KLIDs) that type the Language |
@@ -65,7 +65,9 @@ UTF-8 JSON without a byte-order mark, two-space indent, LF line ends, letters un
 | `bigrams` | Letter pair → share of all letter pairs |
 | `trigrams` | Letter triple → share of all letter triples |
 
-Every field is required and none may be `null`. `LanguageProfileLoader` validates a file, normalises its words and loads them into frozen sets and dictionaries; a file that fails throws `ProfileLoadException`. `LanguageSet.LoadBundled` skips such a profile and records a `LanguageProfileSkipped` Incident that names its Language.
+Every field is required and none may be `null`. `LanguageProfileLoader` validates a file, normalises its words and loads them into frozen sets and dictionaries; a file that fails throws `ProfileLoadException`.
+
+`index.json` lists the `code` and `layoutIds` of every profile. `LanguageSet.Bundled` reads only the index; a profile is read the first time one of its Layouts is active and kept from then on. A profile that fails is skipped, and a `LanguageProfileSkipped` Incident names its Language.
 
 ## Active Languages
 
@@ -75,4 +77,6 @@ Every field is required and none may be `null`. `LanguageProfileLoader` validate
 
 1. Add a value to the `Language` enum with its ISO 639-1 code.
 2. Add `data/sources/<code>/` with `language.json`, `short-words.txt` and an openly licensed frequency list, and record each file in `SOURCES.md`.
-3. Run the regenerate command above and commit the new profile.
+3. Run the regenerate command above and commit the new profile and `index.json`.
+4. Capture or write the Key Map of every Layout in `layoutIds` (`tests/fixtures/keymaps`), add held-out sentences to `data/accuracy/`, add the Language's sets to `tools/Navpaky.Accuracy/LayoutSet.cs` and measure it (`docs/accuracy.md`). A Language that misses the limits does not ship.
+5. Add its name as `Language<Name>` to every `Strings*.resx` of `Navpaky.App`, and to the lists of Languages in the READMEs, the user guide, the Store listing and `GLOSSARY.md`.

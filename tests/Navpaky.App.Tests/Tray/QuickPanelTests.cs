@@ -206,11 +206,16 @@ namespace Navpaky.App.Tests.Tray {
           Left = -20_000,
           ShowActivated = false,
         };
+
+        // Another window may take the focus at any moment, and the panel closes when it does.
+        bool isChecking = true;
+        panel.Closing += (_, e) => e.Cancel = isChecking;
         panel.Show();
         try {
           Sta.Flush();
           check(panel, model, tray);
         } finally {
+          isChecking = false;
           panel.Close();
           Localizer.Instance.Use(before);
         }

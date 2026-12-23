@@ -39,9 +39,10 @@ Ein ganzes Wort getippt und erst dann bemerkt, dass das falsche Tastaturlayout a
 Layout wechselt, sodass Sie einfach weitertippen können. Navpaky sitzt still im Infobereich von
 Windows und arbeitet im Hintergrund.
 
-Navpaky korrigiert zwischen Englisch, Russisch und Ukrainisch. Seine Fenster und das
-Installationsprogramm gibt es in 13 Sprachen: Englisch, Ukrainisch, Tschechisch, Deutsch, Spanisch,
-Französisch, Italienisch, Polnisch, Portugiesisch, Türkisch, Griechisch, Bulgarisch und Kasachisch.
+Navpaky korrigiert zwischen Englisch, Russisch, Ukrainisch, Belarussisch, Bulgarisch, Kasachisch,
+Georgisch, Armenisch und Hebräisch. Seine Fenster und das Installationsprogramm gibt es in 13
+Sprachen: Englisch, Ukrainisch, Tschechisch, Deutsch, Spanisch, Französisch, Italienisch, Polnisch,
+Portugiesisch, Türkisch, Griechisch, Bulgarisch und Kasachisch.
 
 ## Installation
 
@@ -74,8 +75,8 @@ installierten Kopie zu übernehmen.
    was Navpaky macht, ein Feld zum Ausprobieren und Ihre erste Auswahl.
    [Mehr dazu](docs/user-guide.md#first-start-the-welcome-window) (auf Englisch); über **Erste
    Schritte** im Menü des Symbols öffnen Sie es jederzeit wieder.
-2. **Prüfen Sie Ihre Layouts.** Navpaky korrigiert zwischen den in Windows installierten englischen,
-   russischen und ukrainischen Tastaturlayouts und benötigt mindestens zwei davon; mehr unter
+2. **Prüfen Sie Ihre Layouts.** Navpaky korrigiert zwischen den in Windows installierten
+   Tastaturlayouts dieser neun Sprachen und benötigt Layouts für mindestens zwei davon; mehr unter
    [Sprachen und Layouts](docs/user-guide.md#languages-and-keyboard-layouts) (auf Englisch).
 3. **Finden Sie das Symbol.** Navpaky zeigt im Infobereich eine kleine Taste mit der Sprache, in der
    Sie gerade tippen, zum Beispiel „EN“. Windows 11 blendet sie eventuell unter dem Pfeil aus;

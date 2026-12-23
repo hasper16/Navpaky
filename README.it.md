@@ -39,9 +39,9 @@ Navpaky (in ucraino «навпаки», «al contrario») la corregge per te: `g
 layout cambia, così puoi continuare a scrivere. Resta discretamente nell'area di notifica di Windows
 e lavora in background.
 
-Navpaky corregge tra inglese, russo e ucraino. Le sue finestre e il programma di installazione sono
-in 13 lingue: inglese, ucraino, ceco, tedesco, spagnolo, francese, italiano, polacco, portoghese,
-turco, greco, bulgaro e kazako.
+Navpaky corregge tra inglese, russo, ucraino, bielorusso, bulgaro, kazako, georgiano, armeno ed
+ebraico. Le sue finestre e il programma di installazione sono in 13 lingue: inglese, ucraino, ceco,
+tedesco, spagnolo, francese, italiano, polacco, portoghese, turco, greco, bulgaro e kazako.
 
 ## Installazione
 
@@ -74,9 +74,9 @@ statistiche di una copia installata da GitHub.
    fa Navpaky, un campo per provarlo e le tue prime scelte.
    [Ulteriori informazioni](docs/user-guide.md#first-start-the-welcome-window) (in inglese); puoi
    riaprirla in qualsiasi momento con **Primi passi** nel menu dell'icona.
-2. **Controlla i layout.** Navpaky corregge tra i layout di tastiera inglese, russo e ucraino
-   installati in Windows e ha bisogno di almeno due di essi; vedi
-   [lingue e layout](docs/user-guide.md#languages-and-keyboard-layouts) (in inglese).
+2. **Controlla i layout.** Navpaky corregge tra i layout di tastiera di queste nove lingue
+   installati in Windows e ha bisogno dei layout di almeno due di esse; vedi [lingue e
+   layout](docs/user-guide.md#languages-and-keyboard-layouts) (in inglese).
 3. **Trova l'icona.** Navpaky mostra nell'area di notifica un piccolo tasto con la lingua in cui
    scrivi, per esempio «EN». Windows 11 può nasconderlo sotto la freccia;
    [la guida per l'utente](docs/user-guide.md#the-tray-icon) mostra come tenerlo in vista.
