@@ -11,10 +11,6 @@ namespace Navpaky.Accuracy {
     private const int _usageError = 2;
     private const int _limitsBroken = 1;
 
-    // Spec: at most 0.5% false corrections and at least 95% corrections under Balanced.
-    private const double _maxFalseCorrectionRate = 0.005;
-    private const double _minCorrectionRate = 0.95;
-
     private static int Main(string[] args) {
       CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
       if (args.Length < 2) {
@@ -85,20 +81,12 @@ namespace Navpaky.Accuracy {
       foreach (Sensitivity sensitivity in sensitivities) {
         AccuracyReport report = harness.Run(inputs.Natural, inputs.Technical, sensitivity);
         ReportWriter.Write(report, output);
-        within = within && (sensitivity != Sensitivity.Balanced || IsWithinLimits(set, report));
+        within = within && (sensitivity != Sensitivity.Balanced || set.IsMetBy(report));
       }
 
       output.WriteLine($"{set.Name}: {(within ? "within the limits" : "LIMITS BROKEN")}");
       output.WriteLine();
       return within;
-    }
-
-    private static bool IsWithinLimits(LayoutSet set, AccuracyReport report) {
-      double worst = set.LimitsCorrections
-          ? report.FalseCorrectionRate
-          : report.WorstFalseCorrectionRate;
-      return worst <= _maxFalseCorrectionRate
-          && (!set.LimitsCorrections || report.CorrectionRate >= _minCorrectionRate);
     }
 
     private sealed record Inputs(

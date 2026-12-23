@@ -4,7 +4,7 @@ Failing test first in every group. Tests use invented words where the test does 
 
 ## 1. Accuracy check
 
-- [ ] 1.1 `--check` applies the 0.5% limit to each correctly typed stream of every set. Verify: a test with one stream over the limit fails before the change; the figures stay
+- [x] 1.1 `--check` applies the 0.5% limit to each correctly typed stream of every set. Verify: a test with one stream over the limit fails before the change; the figures stay
 
 ## 2. Key Map content (design D1)
 
