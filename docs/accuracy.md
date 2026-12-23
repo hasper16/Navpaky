@@ -10,12 +10,14 @@ From the repository root:
 dotnet run --project tools/Navpaky.Accuracy -c Release -- data/accuracy tests/fixtures/keymaps
 ```
 
-Add `--sample <n>` to read only the first `n` sentences per Language, and `--check` to exit with code 1 when Balanced breaks the spec limits (CI runs both). The counts are deterministic; the latency figures depend on the machine.
+Add `--sample <n>` to read only the first `n` sentences per Language, and `--check` to exit with code 1 when Balanced breaks the spec limits (CI runs both). `--set <name>` measures one set of Layouts, such as `en+he`. The counts are deterministic; the latency figures depend on the machine.
 
 ## What it measures
 
 - **Corpus**: 3,000 Tatoeba sentences per Language and a technical, mixed-language set (`data/accuracy/SOURCES.md`). None of it is used to build Language Profiles.
-- **Active Layouts**: English (US), Russian, Ukrainian (Enhanced), from the captured Key Maps.
+- **Sets of active Layouts** (`tools/Navpaky.Accuracy/LayoutSet.cs`): English (US), Russian and Ukrainian (Enhanced), the set every version has measured; English with each Layout of each further Language; and Languages people have installed together. The Key Maps come from Windows' own layout files.
+- **Limits**: a set has at most 0.5% false corrections and at least 95% corrections. In a set of Languages that share a script the typed text is often a word itself, so there the corrections are only reported, and each correctly typed stream has at most 0.5% false corrections.
+- **No key**: words with a character the Layout cannot type are left out and counted, such as a Latin "i" in a Kazakh sentence. Armenian "։" is typed as a colon where it has no key.
 - **Correctly typed Words**: each sentence typed in its own Layout; Latin words of the technical set typed in English (US). A false correction is any Correction of such a Word.
 - **Wrong-layout Words**: each sentence typed with its own Layout's keys while another Layout is active. A Word counts only when it reads differently there (most Russian words read the same in Ukrainian). It is corrected when a Correction, direct or through deferral, makes it the intended text.
 - **Streams**: each source Language and Layout pair is typed as one continuous stream, so a deferred last Word of a sentence can be confirmed by the next sentence.
@@ -33,29 +35,71 @@ Add `--sample <n>` to read only the first `n` sentences per Language, and `--che
 | Split English contractions are words | 92.36% | 0.03% |
 | Valid current word with another word Rendering defers | 95.08% | 0.03% |
 | Balanced defers weak letter evidence | 95.80% | 0.03% |
+| Letters on digit, slash and Shift keys; six more Languages (`add-typing-languages`) | 95.79% | 0.03% |
 
 The gibberish ceiling (0.35) barely matters: 0.10 gives 95.93%, 0.50 gives 95.64%, with the same false corrections, so it keeps its initial value. Most remaining misses are Russian typed in a Ukrainian Layout (and back), where the typed text is often itself a word ("ті" for "ты"), and short Words whose run the next Word does not confirm.
 
-## Latest report
+## Every set, Balanced
+
+"Worst Language" is the highest share of correctly typed Words corrected in one Language's text; "Weakest pair" is the wrong-layout stream corrected least.
+
+| Set | Corrections | False corrections | Worst Language | Technical text | Weakest pair |
+|---|---:|---:|---|---:|---|
+| en+ru+uk | 95.79% | 0.03% | uk 0.07% | 0.00% | ru typed in uk 57.81% |
+| en+be | 97.97% | 0.03% | be 0.07% | 0.00% | be typed in en 96.06% |
+| en+bg | 99.20% | 0.02% | en 0.03% | 0.27% | bg typed in en 98.94% |
+| en+kk | 95.34% | 0.01% | kk 0.03% | 0.00% | kk typed in en 90.10% |
+| en+ka | 96.09% | 0.28% | en 0.35% | 0.00% | ka typed in en 90.51% |
+| en+hy | 96.43% | 0.04% | hy 0.10% | 0.00% | hy typed in en 91.67% |
+| en+he | 99.03% | 0.02% | he 0.05% | 0.00% | he typed in en 98.71% |
+| en+bg(00000402) | 99.20% | 0.02% | en 0.03% | 0.27% | bg typed in en 98.91% |
+| en+bg(00020402) | 98.40% | 0.03% | bg 0.05% | 0.00% | bg typed in en 97.82% |
+| en+bg(00040402) | 98.06% | 0.02% | bg 0.03% | 0.00% | bg typed in en 97.22% |
+| en+ka(00000437) | 98.43% | 0.01% | ka 0.02% | 0.00% | ka typed in en 96.57% |
+| en+ka(00020437) | 98.06% | 0.07% | ka 0.21% | 0.00% | ka typed in en 95.61% |
+| en+ka(00030437) | 97.30% | 0.34% | ka 0.35% | 0.54% | ka typed in en 93.95% |
+| en+hy(0003042B) | 97.76% | 0.04% | hy 0.11% | 0.00% | hy typed in en 95.10% |
+| en+hy(0000042B) | 97.90% | 0.02% | hy 0.06% | 0.00% | hy typed in en 96.21% |
+| en+hy(0001042B) | 98.08% | 0.03% | hy 0.06% | 0.00% | hy typed in en 96.39% |
+| en+he(0000040D) | 99.03% | 0.02% | he 0.05% | 0.00% | he typed in en 98.71% |
+| en+he(0003040D) | 99.27% | 0.01% | he 0.02% | 0.27% | he typed in en 98.86% |
+| en+ru+ka | 96.92% | 0.19% | en 0.35% | 0.00% | ka typed in ru 89.08% |
+| en+ru+hy | 97.41% | 0.03% | hy 0.10% | 0.00% | hy typed in en 91.67% |
+| en+ru+he | 98.94% | 0.02% | he 0.05% | 0.00% | he typed in en 98.59% |
+| en+ru+be | 94.92% | 0.09% | be 0.22% | 0.35% | be typed in ru 59.40% |
+| en+ru+uk+be | 90.63% | 0.16% | be 0.42% | 0.52% | ru typed in uk 56.39% |
+| en+ru+kk | 90.22% | 0.02% | kk 0.10% | 0.00% | ru typed in kk 10.16% |
+| en+ru+uk+kk | 88.19% | 0.04% | kk 0.12% | 0.00% | ru typed in kk 8.58% |
+| en+ru+bg | 98.43% | 0.02% | en 0.03% | 0.18% | ru typed in bg 95.80% |
+| en+uk+bg | 96.80% | 0.04% | uk 0.08% | 0.18% | uk typed in bg 85.90% |
+| en+ru+uk+be+bg+kk+ka+hy+he | 90.85% | 0.21% | be 0.48% | 0.65% | ru typed in kk 7.55% |
+
+What the figures say:
+
+- With English alone, every Language meets both limits in every Layout.
+- Between Languages with a shared alphabet, many wrong-layout Words are words as typed and stay. Russian typed in the Kazakh Layout is corrected least: that Layout has every Russian letter, so most such text is right as typed or differs only in punctuation. Correctly typed text stays below 0.5% in every Language.
+- The rules for letters on digit, slash and Shift keys were chosen while watching these figures, so the held-out text is not fully unseen by the rules. The word lists do not contain it.
+
+## Latest report: English, Russian and Ukrainian
 
 ### Cautious
 
-False corrections: 1 of 55609 correctly typed Words (0.00 %)
-Corrections: 79880 of 84158 wrong-layout Words (94.92 %)
-Decision latency: p50 0.005 ms, p99 0.016 ms
+False corrections: 1 of 55610 correctly typed Words (0.00 %)
+Corrections: 79880 of 84160 wrong-layout Words (94.91 %)
+Decision latency: p50 0.010 ms, p99 0.050 ms
 
-| Stream | Words | Corrected | Share |
-|---|---:|---:|---:|
-| en typed correctly | 23050 | 0 | 0.00 % |
-| en typed in ru | 23025 | 22911 | 99.50 % |
-| en typed in uk | 23025 | 22894 | 99.43 % |
-| ru typed correctly | 16963 | 0 | 0.00 % |
-| ru typed in en | 16889 | 16698 | 98.87 % |
-| ru typed in uk | 2740 | 1394 | 50.88 % |
-| uk typed correctly | 14825 | 1 | 0.01 % |
-| uk typed in en | 14789 | 13792 | 93.26 % |
-| uk typed in ru | 3690 | 2191 | 59.38 % |
-| technical | 771 | 0 | 0.00 % |
+| Stream | Words | Corrected | Share | No key |
+|---|---:|---:|---:|---:|
+| en typed correctly | 23050 | 0 | 0.00 % | 22 |
+| en typed in ru | 23025 | 22911 | 99.50 % | 22 |
+| en typed in uk | 23025 | 22894 | 99.43 % | 22 |
+| ru typed correctly | 16963 | 0 | 0.00 % | 130 |
+| ru typed in en | 16889 | 16698 | 98.87 % | 130 |
+| ru typed in uk | 2740 | 1394 | 50.88 % | 130 |
+| uk typed correctly | 14826 | 1 | 0.01 % | 124 |
+| uk typed in en | 14790 | 13792 | 93.25 % | 124 |
+| uk typed in ru | 3691 | 2191 | 59.36 % | 124 |
+| technical | 771 | 0 | 0.00 % | 0 |
 
 Most frequent problems:
 
@@ -114,22 +158,22 @@ Most frequent problems:
 
 ### Balanced
 
-False corrections: 16 of 55609 correctly typed Words (0.03 %)
-Corrections: 80621 of 84158 wrong-layout Words (95.80 %)
-Decision latency: p50 0.002 ms, p99 0.005 ms
+False corrections: 16 of 55610 correctly typed Words (0.03 %)
+Corrections: 80621 of 84160 wrong-layout Words (95.79 %)
+Decision latency: p50 0.005 ms, p99 0.025 ms
 
-| Stream | Words | Corrected | Share |
-|---|---:|---:|---:|
-| en typed correctly | 23050 | 0 | 0.00 % |
-| en typed in ru | 23025 | 22911 | 99.50 % |
-| en typed in uk | 23025 | 22894 | 99.43 % |
-| ru typed correctly | 16963 | 5 | 0.03 % |
-| ru typed in en | 16889 | 16702 | 98.89 % |
-| ru typed in uk | 2740 | 1584 | 57.81 % |
-| uk typed correctly | 14825 | 11 | 0.07 % |
-| uk typed in en | 14789 | 13827 | 93.50 % |
-| uk typed in ru | 3690 | 2703 | 73.25 % |
-| technical | 771 | 0 | 0.00 % |
+| Stream | Words | Corrected | Share | No key |
+|---|---:|---:|---:|---:|
+| en typed correctly | 23050 | 0 | 0.00 % | 22 |
+| en typed in ru | 23025 | 22911 | 99.50 % | 22 |
+| en typed in uk | 23025 | 22894 | 99.43 % | 22 |
+| ru typed correctly | 16963 | 5 | 0.03 % | 130 |
+| ru typed in en | 16889 | 16702 | 98.89 % | 130 |
+| ru typed in uk | 2740 | 1584 | 57.81 % | 130 |
+| uk typed correctly | 14826 | 11 | 0.07 % | 124 |
+| uk typed in en | 14790 | 13827 | 93.49 % | 124 |
+| uk typed in ru | 3691 | 2703 | 73.23 % | 124 |
+| technical | 771 | 0 | 0.00 % | 0 |
 
 Most frequent problems:
 
@@ -188,22 +232,22 @@ Most frequent problems:
 
 ### Aggressive
 
-False corrections: 50 of 55609 correctly typed Words (0.09 %)
-Corrections: 81429 of 84158 wrong-layout Words (96.76 %)
-Decision latency: p50 0.002 ms, p99 0.004 ms
+False corrections: 51 of 55610 correctly typed Words (0.09 %)
+Corrections: 81429 of 84160 wrong-layout Words (96.75 %)
+Decision latency: p50 0.006 ms, p99 0.030 ms
 
-| Stream | Words | Corrected | Share |
-|---|---:|---:|---:|
-| en typed correctly | 23050 | 5 | 0.02 % |
-| en typed in ru | 23025 | 22851 | 99.24 % |
-| en typed in uk | 23025 | 22836 | 99.18 % |
-| ru typed correctly | 16963 | 11 | 0.06 % |
-| ru typed in en | 16889 | 16663 | 98.66 % |
-| ru typed in uk | 2740 | 2000 | 72.99 % |
-| uk typed correctly | 14825 | 28 | 0.19 % |
-| uk typed in en | 14789 | 14261 | 96.43 % |
-| uk typed in ru | 3690 | 2818 | 76.37 % |
-| technical | 771 | 6 | 0.78 % |
+| Stream | Words | Corrected | Share | No key |
+|---|---:|---:|---:|---:|
+| en typed correctly | 23050 | 5 | 0.02 % | 22 |
+| en typed in ru | 23025 | 22851 | 99.24 % | 22 |
+| en typed in uk | 23025 | 22836 | 99.18 % | 22 |
+| ru typed correctly | 16963 | 11 | 0.06 % | 130 |
+| ru typed in en | 16889 | 16663 | 98.66 % | 130 |
+| ru typed in uk | 2740 | 2000 | 72.99 % | 130 |
+| uk typed correctly | 14826 | 29 | 0.20 % | 124 |
+| uk typed in en | 14790 | 14261 | 96.42 % | 124 |
+| uk typed in ru | 3691 | 2818 | 76.35 % | 124 |
+| technical | 771 | 6 | 0.78 % | 0 |
 
 Most frequent problems:
 
@@ -259,5 +303,3 @@ Most frequent problems:
     5  miss   uk typed in ru: "всы" kept, meant "всі"
     5  miss   uk typed in ru: "думаэте," kept, meant "думаєте,"
 ```
-
-Balanced is within the spec limits.

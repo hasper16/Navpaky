@@ -34,9 +34,9 @@ Failing test first in every group. Tests use invented words where the test does 
 ## 6. User-facing places
 
 - [x] 6.1 Language names in Settings in 13 interface languages, and the Georgian Layout name. Verify: the text checker and the fit tests pass
-- [ ] 6.2 READMEs, user guide, `store-submission.md`, `language-profiles.md`, `accuracy.md`, `GLOSSARY.md`, `openspec/config.yaml`, roadmap; by-hand checks for right-to-left text and native-speaker review. Verify: no document still names three Languages as the whole list
+- [x] 6.2 READMEs, user guide, `store-submission.md`, `language-profiles.md`, `accuracy.md`, `GLOSSARY.md`, `openspec/config.yaml`, roadmap; by-hand checks for right-to-left text and native-speaker review. Verify: no document still names three Languages as the whole list
 
 ## 7. Verification
 
-- [ ] 7.1 Package size, memory and start-up before and after; Decision speed with nine Languages. Verify: figures in the pull request
+- [x] 7.1 Package size, memory and start-up before and after; Decision speed with nine Languages. Verify: figures in the pull request
 - [ ] 7.2 `openspec validate add-typing-languages --strict`, Release build and full Release tests, security review, ponytail review. Verify: recorded in the pull request
