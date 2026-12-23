@@ -10,7 +10,7 @@ From the repository root:
 dotnet run --project tools/Navpaky.Accuracy -c Release -- data/accuracy tests/fixtures/keymaps
 ```
 
-Add `--sample <n>` to read only the first `n` sentences per Language, and `--check` to exit with code 1 when Balanced breaks the spec limits (CI runs both). `--set <name>` measures one set of Layouts, such as `en+he`. The counts are deterministic; the latency figures depend on the machine.
+Add `--sample <n>` to read only the first `n` sentences per Language, and `--check` to exit with code 1 when Balanced breaks the spec limits. CI checks the full corpus, because a small sample can break the limit of one Language by chance. `--set <name>` measures one set of Layouts, such as `en+he`. The counts are deterministic; the latency figures depend on the machine.
 
 ## What it measures
 

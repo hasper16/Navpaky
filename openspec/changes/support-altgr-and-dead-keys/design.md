@@ -30,6 +30,7 @@ Read on Windows 11 build 26300 from `System32\kbd*.dll`, without loading a Layou
 - No key of these Layouts gives several characters.
 - Every dead key of these Layouts has an entry for Space, usually its own accent. Czech ˙ gives "·".
 - Present Layouts gain AltGr text too: ґ in Ukrainian, vowel points in Hebrew. The Hebrew Layouts and three Bulgarian ones have their own Caps Lock text.
+- Windows ignores the row with a key's own Caps Lock text while AltGr is held, as CI showed for Czech and Hebrew. Many files have only zeros there.
 - In each of the 203 Layout files present, `KbdLayerDescriptor` is `lea rax, [table]; ret`.
 
 ### Windows' documented behaviour
@@ -105,7 +106,7 @@ All of this is a few comparisons in `HoldGate` and `RawInputTranslator`; the cal
 Navpaky makes no replacement while it knows a dead key is waiting, so injected text cannot meet one. Keys pressed during a replacement are held and sent after it, dead keys included. What an application does with Backspace or injected text while a dead key waits can only be seen on a real desktop.
 
 ### D8. Accuracy tool
-A Word whose Space completes a dead key is joined with the next one, as when typing. Russian - Mnemonic is measured with English. `--check` applies the 0.5% limit to each correctly typed stream of every set.
+A Word whose Space completes a dead key is joined with the next one, as when typing. Russian - Mnemonic is measured with English. `--check` applies the 0.5% limit to each correctly typed stream of every set. CI runs it on the full corpus: on 500 sentences, 9 of 1,754 Georgian Words (0.51%) broke the limit by chance, against 0.35% of all.
 
 ### D9. Compatibility
 Settings, word lists and statistics do not change. `incidents.jsonl` can hold the new type; the log reader of version 1.0.0 skips a line it does not know and keeps the others.
