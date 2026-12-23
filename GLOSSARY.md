@@ -31,7 +31,7 @@ _Avoid_: secure input
 ## Languages
 
 **Language**:
-A natural language Navpaky can recognise (English, Russian, Ukrainian).
+A natural language Navpaky can recognise (English, Russian, Ukrainian, Belarusian, Bulgarian, Kazakh, Georgian, Armenian, Hebrew).
 _Avoid_: locale, culture
 
 **Language Profile**:

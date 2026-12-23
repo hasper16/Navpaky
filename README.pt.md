@@ -39,9 +39,9 @@ Uma palavra inteira escrita antes de notar que o layout de teclado errado estava
 que a escrita continue. Ele fica discretamente na área de notificação do Windows e trabalha em
 segundo plano.
 
-O Navpaky corrige entre inglês, russo e ucraniano. Suas janelas e o instalador estão em 13 idiomas:
-inglês, ucraniano, tcheco, alemão, espanhol, francês, italiano, polonês, português, turco, grego,
-búlgaro e cazaque.
+O Navpaky corrige entre inglês, russo, ucraniano, bielorrusso, búlgaro, cazaque, georgiano, armênio
+e hebraico. Suas janelas e o instalador estão em 13 idiomas: inglês, ucraniano, tcheco, alemão,
+espanhol, francês, italiano, polonês, português, turco, grego, búlgaro e cazaque.
 
 ## Instalação
 
@@ -73,9 +73,9 @@ estatísticas de uma cópia instalada do GitHub.
    faz, um campo para experimentar e as primeiras escolhas.
    [Mais informações](docs/user-guide.md#first-start-the-welcome-window) (em inglês); para reabri-la
    a qualquer momento, use **Primeiros passos** no menu do ícone.
-2. **Verifique os layouts.** O Navpaky corrige entre os layouts de teclado inglês, russo e ucraniano
-   instalados no Windows e precisa de pelo menos dois deles; veja
-   [idiomas e layouts](docs/user-guide.md#languages-and-keyboard-layouts) (em inglês).
+2. **Verifique os layouts.** O Navpaky corrige entre os layouts de teclado desses nove idiomas
+   instalados no Windows e precisa dos layouts de pelo menos dois deles; veja [idiomas e
+   layouts](docs/user-guide.md#languages-and-keyboard-layouts) (em inglês).
 3. **Encontre o ícone.** O Navpaky mostra na área de notificação uma pequena tecla com o idioma em
    uso, por exemplo “EN”. O Windows 11 pode ocultá-la sob a seta;
    [o guia do usuário](docs/user-guide.md#the-tray-icon) mostra como mantê-la à vista.

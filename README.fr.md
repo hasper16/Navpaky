@@ -39,9 +39,10 @@ active ? Navpaky (en ukrainien «навпаки», « à l’envers ») le co
 `привет`, et la disposition change pour que vous puissiez continuer. Navpaky reste discrètement dans
 la zone de notification de Windows et travaille en arrière-plan.
 
-Navpaky corrige entre l’anglais, le russe et l’ukrainien. Ses fenêtres et le programme
-d’installation existent en 13 langues : anglais, ukrainien, tchèque, allemand, espagnol, français,
-italien, polonais, portugais, turc, grec, bulgare et kazakh.
+Navpaky corrige entre l’anglais, le russe, l’ukrainien, le biélorusse, le bulgare, le kazakh, le
+géorgien, l’arménien et l’hébreu. Ses fenêtres et le programme d’installation existent en 13
+langues : anglais, ukrainien, tchèque, allemand, espagnol, français, italien, polonais, portugais,
+turc, grec, bulgare et kazakh.
 
 ## Installation
 
@@ -75,9 +76,9 @@ statistiques d’une copie installée depuis GitHub.
    que fait Navpaky, un champ pour l’essayer et vos premiers choix.
    [En savoir plus](docs/user-guide.md#first-start-the-welcome-window) (en anglais) ; rouvrez-la à
    tout moment avec **Premiers pas** dans le menu de l’icône.
-2. **Vérifiez vos dispositions.** Navpaky corrige entre les dispositions de clavier anglaise, russe
-   et ukrainienne installées dans Windows et en nécessite au moins deux ; voir
-   [langues et dispositions](docs/user-guide.md#languages-and-keyboard-layouts) (en anglais).
+2. **Vérifiez vos dispositions.** Navpaky corrige entre les dispositions de clavier de ces neuf
+   langues installées dans Windows et nécessite celles d’au moins deux d’entre elles ; voir [langues
+   et dispositions](docs/user-guide.md#languages-and-keyboard-layouts) (en anglais).
 3. **Trouvez l’icône.** Navpaky affiche dans la zone de notification une petite touche avec la
    langue dans laquelle vous tapez, par exemple « EN ». Windows 11 peut la masquer sous la flèche ;
    [le guide de l’utilisateur](docs/user-guide.md#the-tray-icon) montre comment la garder visible.

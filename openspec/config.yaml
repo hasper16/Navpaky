@@ -20,7 +20,8 @@ context: |
   Solution layout: Navpaky.Core (pure logic, no Win32, fully unit-testable),
   Navpaky.Win32 (keyboard hook, layouts, input injection, UIA), Navpaky.App (WPF, tray, windows).
 
-  Correction languages: English, Russian, Ukrainian (dictionaries). Dictionary format is extensible.
+  Correction languages: English, Russian, Ukrainian, Belarusian, Bulgarian, Kazakh, Georgian,
+  Armenian, Hebrew (one Language Profile each, docs/language-profiles.md).
   Interface languages: the 13 of the localization spec; no Russian and no Belarusian interface.
 
   Principles:

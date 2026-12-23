@@ -39,9 +39,10 @@ ukraińsku «навпаки», „na odwrót”) poprawi je za Ciebie: `ghbdtn` 
 przełączy, więc możesz pisać dalej. Navpaky siedzi cicho w zasobniku systemowym Windows i działa w
 tle.
 
-Navpaky poprawia słowa między angielskim, rosyjskim i ukraińskim. Jego okna i instalator są dostępne
-w 13 językach: angielskim, ukraińskim, czeskim, niemieckim, hiszpańskim, francuskim, włoskim,
-polskim, portugalskim, tureckim, greckim, bułgarskim i kazachskim.
+Navpaky poprawia słowa między angielskim, rosyjskim, ukraińskim, białoruskim, bułgarskim,
+kazachskim, gruzińskim, ormiańskim i hebrajskim. Jego okna i instalator są dostępne w 13 językach:
+angielskim, ukraińskim, czeskim, niemieckim, hiszpańskim, francuskim, włoskim, polskim,
+portugalskim, tureckim, greckim, bułgarskim i kazachskim.
 
 ## Instalacja
 
@@ -73,9 +74,9 @@ zainstalowanej z GitHuba.
    robi Navpaky, pole do wypróbowania i pierwsze wybory.
    [Więcej](docs/user-guide.md#first-start-the-welcome-window) (po angielsku); otworzysz je ponownie
    w każdej chwili przez **Pierwsze kroki** w menu ikony.
-2. **Sprawdź układy.** Navpaky poprawia słowa między angielskim, rosyjskim i ukraińskim układem
-   klawiatury zainstalowanym w Windows i potrzebuje co najmniej dwóch z nich; więcej:
-   [języki i układy](docs/user-guide.md#languages-and-keyboard-layouts) (po angielsku).
+2. **Sprawdź układy.** Navpaky poprawia słowa między zainstalowanymi w Windows układami klawiatury
+   tych dziewięciu języków i potrzebuje układów co najmniej dwóch z nich; więcej: [języki i
+   układy](docs/user-guide.md#languages-and-keyboard-layouts) (po angielsku).
 3. **Znajdź ikonę.** Navpaky pokazuje w zasobniku systemowym mały klawisz z językiem, w którym
    piszesz, na przykład „EN”. Windows 11 może go ukryć pod strzałką;
    [podręcznik](docs/user-guide.md#the-tray-icon) pokazuje, jak zachować go na widoku.

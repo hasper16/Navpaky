@@ -38,9 +38,10 @@ Napsali jste celé slovo, než jste si všimli, že je zapnuté špatné rozlož
 (ukrajinsky «навпаки», „naopak“) to opraví za vás: z `ghbdtn` se stane `привет` a rozložení se
 přepne, takže můžete psát dál. Navpaky tiše sedí v oznamovací oblasti Windows a pracuje na pozadí.
 
-Navpaky opravuje mezi angličtinou, ruštinou a ukrajinštinou. Jeho okna a instalační program jsou ve
-13 jazycích: v angličtině, ukrajinštině, češtině, němčině, španělštině, francouzštině, italštině,
-polštině, portugalštině, turečtině, řečtině, bulharštině a kazaštině.
+Navpaky opravuje mezi angličtinou, ruštinou, ukrajinštinou, běloruštinou, bulharštinou, kazaštinou,
+gruzínštinou, arménštinou a hebrejštinou. Jeho okna a instalační program jsou ve 13 jazycích: v
+angličtině, ukrajinštině, češtině, němčině, španělštině, francouzštině, italštině, polštině,
+portugalštině, turečtině, řečtině, bulharštině a kazaštině.
 
 ## Instalace
 
@@ -72,9 +73,9 @@ GitHubu.
    vyzkoušení a vaše první volby.
    [Více informací](docs/user-guide.md#first-start-the-welcome-window) (anglicky); kdykoli ho znovu
    otevřete příkazem **První kroky** v nabídce ikony.
-2. **Zkontrolujte rozložení.** Navpaky opravuje mezi anglickým, ruským a ukrajinským rozložením
-   klávesnice nainstalovaným ve Windows a potřebuje alespoň dvě z nich; více viz
-   [jazyky a rozložení](docs/user-guide.md#languages-and-keyboard-layouts) (anglicky).
+2. **Zkontrolujte rozložení.** Navpaky opravuje mezi rozloženími klávesnice těchto devíti jazyků
+   nainstalovanými ve Windows a potřebuje rozložení alespoň dvou z nich; více viz [jazyky a
+   rozložení](docs/user-guide.md#languages-and-keyboard-layouts) (anglicky).
 3. **Najděte ikonu.** Navpaky ukazuje v oznamovací oblasti malou klávesu s jazykem, kterým právě
    píšete, například „EN“. Windows 11 ji může skrýt pod šipkou;
    [příručka](docs/user-guide.md#the-tray-icon) ukazuje, jak ji mít stále na očích.

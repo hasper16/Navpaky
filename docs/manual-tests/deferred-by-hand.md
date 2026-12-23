@@ -850,3 +850,29 @@ Written against the `change/fix-earlier-words-by-hotkey` branch. Unit tests cove
 - [ ] **Older version.** With "Fix the previous word" chosen, quit Navpaky 1.1.0 and start a portable v1.0.0 on the same account.
   Expected: v1.0.0 keeps every setting it has, and a second press undoes.
   Observed:
+
+## add-typing-languages
+
+Written against the `change/add-typing-languages` branch. Unit tests cover the Key Maps, the Language Profiles, the detection rules and the word lists' format; `tools/Navpaky.Accuracy` measures detection on held-out text. Nothing below was run on a real desktop yet, because these Layouts are not installed on the development PC. Use a test account or a virtual machine, add each Layout in Windows' language settings, and take the wrong-layout text by typing a word of that Language with English (US) current.
+
+- [ ] **Each new Language.** With English (US) and the Layout (Belarusian, Bulgarian, Kazakh, Georgian, Armenian, Hebrew) installed, type a common word of the Language in English (US) and press Space, then an English word in the other Layout and press Space. Do it in Notepad, a field in Edge or Chrome, and Word.
+  Expected: both words are corrected and the Layout switches; Ctrl+Z puts the word back. The tray icon shows the Language's code.
+  Observed:
+- [ ] **Right-to-left text.** With Hebrew, correct a word at the start, in the middle and at the end of a line that also holds an English word, in Notepad with right-to-left reading order on and off, in Word and in a browser field. Repeat with the Hotkey, with a selection, and with "Fix the previous word" over three words.
+  Expected: exactly the wrong word changes, the text around it and the caret's place in typing order stay, and Undo restores it.
+  Observed:
+- [ ] **Letters on the number row.** With an Armenian Layout, type a word whose first letter is on a digit key while English (US) is current. Then type "2026", "3.5" and "12:30" in English (US), each followed by an English word.
+  Expected: the word is corrected, at the latest with the next word; the numbers stay.
+  Observed:
+- [ ] **Layouts sharing letters.** With Russian, Ukrainian and Belarusian installed, write several correct sentences in each.
+  Expected: no Correction of a right word that you would call wrong behaviour; note any that happens by its kind, not its text.
+  Observed:
+- [ ] **Names in Settings.** Open Settings → Apps and words in each interface language, open the field that adds a Learned Word and choose each Language; look at the quick panel with Georgian, Armenian and Hebrew installed.
+  Expected: every name fits and reads right; the Georgian Layout is "ქართული".
+  Observed:
+- [ ] **Native-speaker review.** A speaker of each new Language reads its one- and two-letter words (`data/sources/<code>/short-words.txt`), and speakers of the interface languages read the six new Language names.
+  Expected: no word that isn't one, none of the common ones missing.
+  Observed:
+- [ ] **Older version.** With Learned Words in a new Language, quit Navpaky 1.1.0 and start a portable v1.0.0 on the same account; also import a list exported by 1.1.0 there.
+  Expected: v1.0.0 keeps the English, Russian and Ukrainian words, the Protected Words and every setting. It does not know the other words and drops them when it next saves the list.
+  Observed:
