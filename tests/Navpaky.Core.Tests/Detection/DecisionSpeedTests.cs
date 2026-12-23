@@ -7,18 +7,24 @@ namespace Navpaky.Core.Tests.Detection {
   public sealed class DecisionSpeedTests {
     private const int _runs = 1000;
 
-    [Fact]
-    public void ThirtyKeystrokeWordIsDecidedWithinFiveMilliseconds() {
-      // 30 keys, three active Languages (spec: Decision speed).
+    // 30 keys (spec: Decision speed).
+    [Theory]
+    [InlineData("00000409", "00000419", "00000422")]
+    [InlineData(
+        "00000409", "00000419", "00020422", "00000423", "00030402", "0000043F", "00010437",
+        "0002042B", "0002040D")]
+    public void ThirtyKeystrokeWordIsDecidedWithinFiveMilliseconds(params string[] klids) {
+      var detector = new WrongLayoutDetector(klids.Select(klid => new DetectionLayout(
+          KeyMapFixtures.Load(klid), Bundled.ProfileFor(KeyMapFixtures.Id(klid))!)));
       IReadOnlyList<Keystroke> word =
           Keys(KeyMapFixtures.EnglishUs, "ghbdtnvbhghbdtnvbhghbdtnvbhghb");
       Assert.Equal(30, word.Count);
-      Detector.Decide(word, KeyMapFixtures.EnglishUs.Layout, Sensitivity.Balanced);
+      detector.Decide(word, KeyMapFixtures.EnglishUs.Layout, Sensitivity.Balanced);
 
       var times = new List<TimeSpan>(_runs);
       for (int i = 0; i < _runs; i++) {
         long start = Stopwatch.GetTimestamp();
-        Detector.Decide(word, KeyMapFixtures.EnglishUs.Layout, Sensitivity.Balanced);
+        detector.Decide(word, KeyMapFixtures.EnglishUs.Layout, Sensitivity.Balanced);
         times.Add(Stopwatch.GetElapsedTime(start));
       }
 
