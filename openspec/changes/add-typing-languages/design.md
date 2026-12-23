@@ -99,6 +99,8 @@ One form for data and lookups, as now, with:
 - Armenian "և" and "եւ" as "եվ", because capitals are written "ԵՎ", and the marks ՞ ՛ ՜, which stand inside a word, removed;
 - Hebrew "׳" as an apostrophe.
 
+Only characters that are no letters are dropped at the edges before scoring, as the spec always said; the code also dropped letters the Language lacks. English, Russian and Ukrainian Layouts have none, but the Bulgarian Layout types "э" and "ы", and one Georgian Layout keeps "J", so "Jira" read as "ირა".
+
 Hebrew final letters are letters of their own on the keyboard and in the lists, so they need nothing. Case conversion is invariant; Georgian has no capitals in use, and a test makes sure that the name of the Georgian Layout does not get one.
 
 The rule that accepts a split English contraction ("don" + "t") applies to every profile. The key W types an apostrophe in Hebrew, so the rule moves to the profiles whose list splits at the apostrophe, unless the measurements show that it does no harm.

@@ -47,32 +47,32 @@ The gibberish ceiling (0.35) barely matters: 0.10 gives 95.93%, 0.50 gives 95.64
 |---|---:|---:|---|---:|---|
 | en+ru+uk | 95.79% | 0.03% | uk 0.07% | 0.00% | ru typed in uk 57.81% |
 | en+be | 97.97% | 0.03% | be 0.07% | 0.00% | be typed in en 96.06% |
-| en+bg | 99.20% | 0.02% | en 0.03% | 0.27% | bg typed in en 98.94% |
+| en+bg | 99.20% | 0.02% | en 0.03% | 0.00% | bg typed in en 98.94% |
 | en+kk | 95.34% | 0.01% | kk 0.03% | 0.00% | kk typed in en 90.10% |
 | en+ka | 96.09% | 0.28% | en 0.35% | 0.00% | ka typed in en 90.51% |
 | en+hy | 96.43% | 0.04% | hy 0.10% | 0.00% | hy typed in en 91.67% |
-| en+he | 99.03% | 0.02% | he 0.05% | 0.00% | he typed in en 98.71% |
-| en+bg(00000402) | 99.20% | 0.02% | en 0.03% | 0.27% | bg typed in en 98.91% |
+| en+he | 99.08% | 0.02% | he 0.05% | 0.00% | he typed in en 98.71% |
+| en+bg(00000402) | 99.20% | 0.02% | en 0.03% | 0.00% | bg typed in en 98.91% |
 | en+bg(00020402) | 98.40% | 0.03% | bg 0.05% | 0.00% | bg typed in en 97.82% |
 | en+bg(00040402) | 98.06% | 0.02% | bg 0.03% | 0.00% | bg typed in en 97.22% |
 | en+ka(00000437) | 98.43% | 0.01% | ka 0.02% | 0.00% | ka typed in en 96.57% |
 | en+ka(00020437) | 98.06% | 0.07% | ka 0.21% | 0.00% | ka typed in en 95.61% |
-| en+ka(00030437) | 97.30% | 0.34% | ka 0.35% | 0.54% | ka typed in en 93.95% |
+| en+ka(00030437) | 97.55% | 0.12% | ka 0.35% | 0.00% | ka typed in en 93.94% |
 | en+hy(0003042B) | 97.76% | 0.04% | hy 0.11% | 0.00% | hy typed in en 95.10% |
 | en+hy(0000042B) | 97.90% | 0.02% | hy 0.06% | 0.00% | hy typed in en 96.21% |
 | en+hy(0001042B) | 98.08% | 0.03% | hy 0.06% | 0.00% | hy typed in en 96.39% |
-| en+he(0000040D) | 99.03% | 0.02% | he 0.05% | 0.00% | he typed in en 98.71% |
-| en+he(0003040D) | 99.27% | 0.01% | he 0.02% | 0.27% | he typed in en 98.86% |
+| en+he(0000040D) | 99.08% | 0.02% | he 0.05% | 0.00% | he typed in en 98.71% |
+| en+he(0003040D) | 99.31% | 0.01% | he 0.02% | 0.27% | he typed in en 98.86% |
 | en+ru+ka | 96.92% | 0.19% | en 0.35% | 0.00% | ka typed in ru 89.08% |
 | en+ru+hy | 97.41% | 0.03% | hy 0.10% | 0.00% | hy typed in en 91.67% |
-| en+ru+he | 98.94% | 0.02% | he 0.05% | 0.00% | he typed in en 98.59% |
+| en+ru+he | 99.00% | 0.02% | he 0.05% | 0.00% | he typed in en 98.59% |
 | en+ru+be | 94.92% | 0.09% | be 0.22% | 0.35% | be typed in ru 59.40% |
 | en+ru+uk+be | 90.63% | 0.16% | be 0.42% | 0.52% | ru typed in uk 56.39% |
 | en+ru+kk | 90.22% | 0.02% | kk 0.10% | 0.00% | ru typed in kk 10.16% |
 | en+ru+uk+kk | 88.19% | 0.04% | kk 0.12% | 0.00% | ru typed in kk 8.58% |
-| en+ru+bg | 98.43% | 0.02% | en 0.03% | 0.18% | ru typed in bg 95.80% |
-| en+uk+bg | 96.80% | 0.04% | uk 0.08% | 0.18% | uk typed in bg 85.90% |
-| en+ru+uk+be+bg+kk+ka+hy+he | 90.85% | 0.21% | be 0.48% | 0.65% | ru typed in kk 7.55% |
+| en+ru+bg | 98.44% | 0.02% | en 0.03% | 0.00% | ru typed in bg 95.84% |
+| en+uk+bg | 96.82% | 0.03% | uk 0.07% | 0.00% | uk typed in bg 85.99% |
+| en+ru+uk+be+bg+kk+ka+hy+he | 91.08% | 0.19% | be 0.43% | 0.52% | ru typed in kk 7.66% |
 
 What the figures say:
 
@@ -86,7 +86,7 @@ What the figures say:
 
 False corrections: 1 of 55610 correctly typed Words (0.00 %)
 Corrections: 79880 of 84160 wrong-layout Words (94.91 %)
-Decision latency: p50 0.010 ms, p99 0.050 ms
+Decision latency: p50 0.009 ms, p99 0.088 ms
 
 | Stream | Words | Corrected | Share | No key |
 |---|---:|---:|---:|---:|
@@ -160,7 +160,7 @@ Most frequent problems:
 
 False corrections: 16 of 55610 correctly typed Words (0.03 %)
 Corrections: 80621 of 84160 wrong-layout Words (95.79 %)
-Decision latency: p50 0.005 ms, p99 0.025 ms
+Decision latency: p50 0.008 ms, p99 0.053 ms
 
 | Stream | Words | Corrected | Share | No key |
 |---|---:|---:|---:|---:|
@@ -234,7 +234,7 @@ Most frequent problems:
 
 False corrections: 51 of 55610 correctly typed Words (0.09 %)
 Corrections: 81429 of 84160 wrong-layout Words (96.75 %)
-Decision latency: p50 0.006 ms, p99 0.030 ms
+Decision latency: p50 0.007 ms, p99 0.049 ms
 
 | Stream | Words | Corrected | Share | No key |
 |---|---:|---:|---:|---:|

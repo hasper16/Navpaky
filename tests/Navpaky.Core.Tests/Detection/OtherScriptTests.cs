@@ -56,6 +56,19 @@ namespace Navpaky.Core.Tests.Detection {
       AssertDecision("зобар", Typed(bulgarian, "зобар"), _english, bulgarian);
     }
 
+    // "э" is on the V key of the Bulgarian Layout and "J" on the J key with Shift of a Georgian
+    // one, but neither Language has the letter, so the text is no word there.
+    [Fact]
+    public void ForeignLetterAtTheEdgeIsNoPunctuation() {
+      DetectionLayout bulgarian = Invented(
+          "bg", "00030402", "абвгдежзийклмнопрстуфхцчшщъьюя", "зобар");
+      DetectionLayout georgian = Invented(
+          "ka", "00030437", "აბგდევზთიკლმნოპჟრსტუფქღყშჩცძწჭხჯჰ", "ნაშრომი");
+
+      AssertDecision(null, Typed(bulgarian, "зобарэ"), _english, bulgarian);
+      AssertDecision(null, "J" + Typed(georgian, "ნაშრომი"), _english, georgian);
+    }
+
     [Fact]
     public void LetterTypedWithShiftIsNoCode() {
       DetectionLayout georgian = Invented(

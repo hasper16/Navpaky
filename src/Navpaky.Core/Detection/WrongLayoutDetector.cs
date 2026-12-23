@@ -79,9 +79,11 @@ namespace Navpaky.Core.Detection {
     }
 
     // Punctuation at the edges is typed with the Correction but says nothing about the Language.
+    // A letter that the Language lacks is no punctuation: with it the text is no word there.
     internal static string TrimToLetters(string rendering, LanguageProfile profile) {
       string normalised = WordNormaliser.Normalise(rendering);
-      return normalised.Trim([.. normalised.Where(c => !profile.Alphabet.Contains(c))]);
+      return normalised.Trim([.. normalised
+          .Where(c => !char.IsLetter(c) && !profile.Alphabet.Contains(c))]);
     }
 
     // Two Languages with the same word give the same text, so only distinct words conflict.

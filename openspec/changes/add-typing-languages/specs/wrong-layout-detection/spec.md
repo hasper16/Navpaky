@@ -1,5 +1,16 @@
 ## MODIFIED Requirements
 
+### Requirement: Punctuation at the edges of a Word
+Characters at the start or end of a Rendering that are not letters SHALL be rendered from their Keystrokes like letters but SHALL be ignored when the Rendering is scored (design decision). A letter that the Language does not have is a letter: a Rendering with one is not a word of that Language.
+
+#### Scenario: Exclamation mark after a wrong-layout Word
+- **WHEN** the current Layout is English (US) and the user types "ghbdtn!"
+- **THEN** the Decision is to correct it to "привет!" in Russian
+
+#### Scenario: Letter of another Language at the edge
+- **WHEN** a Bulgarian Rendering is a common word followed by "э", which Bulgarian does not have
+- **THEN** the Rendering is not a word
+
 ### Requirement: Keep Words that look like code, numbers or addresses
 Navpaky SHALL keep a Word containing digits, a Word containing any of `@ / \ _ : #` with another character on each side, or a Word with an upper-case letter that follows a lower-case one and is not the last character. Punctuation at the edges of a Word does not make it look like code (design decision: the Russian period, comma and quote keys type `/`, `?` and `@` in English (US)).
 
