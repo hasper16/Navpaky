@@ -29,8 +29,7 @@ namespace Navpaky.Win32.Layouts {
     public static IReadOnlyList<DeadKey>? ReadDeadKeys(
         LayoutId layout, IReadOnlyList<KeyMapEntry> keys, out LayoutFileProblem? problem) {
       try {
-        IReadOnlyList<DeadKey>? deadKeys = Parse(Load(NameOf(layout)), keys, out problem);
-        return deadKeys;
+        return Parse(Load(NameOf(layout)), keys, out problem);
       } catch (LayoutFileException e) {
         problem = e.Problem;
       } catch (Exception e) when (e is IOException or UnauthorizedAccessException
