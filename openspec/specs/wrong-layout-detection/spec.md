@@ -17,7 +17,7 @@ For a finished Word, Navpaky SHALL compute its Rendering in each Layout of an ac
 - **THEN** the Russian Rendering is "без"
 
 ### Requirement: Correct a clear wrong-layout Word
-Navpaky SHALL decide to correct a Word when its Rendering in another active Layout is a common word of that Layout's Language and its Rendering in the current Layout is not a word of the current Language, unless a Keep rule applies (code, numbers and addresses, valid words, unrecognisable Words), the Word is an Ambiguous Word or a short Word, or its Sensitivity needs more evidence (requirements below).
+Navpaky SHALL decide to correct a Word when its Rendering in another active Layout is a common word of that Layout's Language and its Rendering in the current Layout is not a word of the current Language, unless a Keep rule applies (code, numbers and addresses, valid words, unrecognisable Words), the Word is an Ambiguous Word or a short Word, the stricter rules between same-script Layouts hold it back, or its Sensitivity needs more evidence (requirements below).
 
 #### Scenario: English typed as Russian
 - **WHEN** the current Layout is Russian and the user types "руддщ"
@@ -53,14 +53,23 @@ When no Rendering in another active Layout scores as plausible text in its Langu
 - **THEN** the Decision is to keep it
 
 ### Requirement: Punctuation at the edges of a Word
-Characters at the start or end of a Rendering that are not letters SHALL be rendered from their Keystrokes like letters but SHALL be ignored when the Rendering is scored (design decision).
+Characters at the start or end of a Rendering that are not letters SHALL be rendered from their Keystrokes like letters but SHALL be ignored when the Rendering is scored (design decision). A letter that the Language does not have is a letter: a Rendering with one is not a word of that Language.
 
 #### Scenario: Exclamation mark after a wrong-layout Word
 - **WHEN** the current Layout is English (US) and the user types "ghbdtn!"
 - **THEN** the Decision is to correct it to "привет!" in Russian
 
+#### Scenario: Letter of another Language at the edge
+- **WHEN** a Bulgarian Rendering is a common word followed by "э", which Bulgarian does not have
+- **THEN** the Rendering is not a word
+
 ### Requirement: Keep Words that look like code, numbers or addresses
 Navpaky SHALL keep a Word containing digits, a Word containing any of `@ / \ _ : #` with another character on each side, or a Word with an upper-case letter that follows a lower-case one and is not the last character. Punctuation at the edges of a Word does not make it look like code (design decision: the Russian period, comma and quote keys type `/`, `?` and `@` in English (US)).
+
+Such a Word SHALL still become its Rendering in another active Layout when that Rendering is a word of its Language and none of these places looks like code there: a digit is a letter or punctuation, one of `@ / \ _ : #` is a letter, and an upper-case letter is a letter that is not upper-case (design decision: Kazakh and Armenian Layouts have letters and punctuation on the digit keys, Bulgarian has "б" on the slash key, and Georgian (QWERTY) types seven letters with Shift).
+
+- When the only such place is a last digit that is punctuation in the other Layout, the Rendering need not be a word: the Word is evaluated like one without the digit.
+- A Word of digits without any letter SHALL never be corrected on its own. When its Rendering is a word, it is deferred at every Sensitivity (design decision: the 1 key types "է", "is", in Armenian Phonetic).
 
 #### Scenario: Email address
 - **WHEN** the user types "user@example.com"
@@ -74,6 +83,26 @@ Navpaky SHALL keep a Word containing digits, a Word containing any of `@ / \ _ :
 - **WHEN** the current Layout is English (US) and the user types "ltkf/"
 - **THEN** the Decision is to correct it to "дела." in Russian
 
+#### Scenario: Letters on the digit keys
+- **WHEN** the current Layout is English (US), Kazakh is active and the user types "c2ktv"
+- **THEN** the Decision is to correct it to "сәлем" in Kazakh
+
+#### Scenario: Letter typed with Shift
+- **WHEN** the current Layout is English (US), Georgian (QWERTY) is active and the user types "naSromi"
+- **THEN** the Decision is to correct it to "ნაშრომი" in Georgian
+
+#### Scenario: Code with digits
+- **WHEN** English (US) and Kazakh are active and the user types "mp3" or "x64" in English (US)
+- **THEN** the Decision is to keep it
+
+#### Scenario: Number whose key types a word
+- **WHEN** English (US) and Armenian Phonetic are active and the user types "1" in English (US)
+- **THEN** the Decision is to defer it: it becomes "է" only when the next Word is corrected to Armenian
+
+#### Scenario: Full stop on a digit key
+- **WHEN** the current Layout is English (US), Kazakh is active and the user types "c2ktv7"
+- **THEN** the Decision is to correct it to "сәлем." in Kazakh
+
 ### Requirement: Preserve letter case
 A correction SHALL produce the Rendering with the same Shift and Caps Lock state per key, so capitalisation follows what the user typed.
 
@@ -86,7 +115,7 @@ A correction SHALL produce the Rendering with the same Shift and Caps Lock state
 - **THEN** the correction text is "ПРИВЕТ"
 
 ### Requirement: Sensitivity levels
-Navpaky SHALL support three Sensitivity levels; they apply only when no Keep rule applies and the Word is not an Ambiguous Word, which is deferred. Cautious corrects only on a common-word match and defers otherwise. Balanced (default) corrects on a common-word match and defers when only letter-frequency evidence exists. Aggressive also corrects on strong letter-frequency evidence.
+Navpaky SHALL support three Sensitivity levels. They apply only when no Keep rule applies and no rule defers the Word at every Sensitivity (Ambiguous Words, numbers, rare same-script words). Cautious corrects only on a common-word match and defers otherwise. Balanced (default) corrects on a common-word match and defers when only letter-frequency evidence exists. Aggressive also corrects on strong letter-frequency evidence. Between same-script Layouts, letter frequency alone is no evidence.
 
 #### Scenario: Rare word under Cautious
 - **WHEN** Sensitivity is Cautious and a wrong-layout Word's target Rendering is plausible text but not a common word
@@ -97,7 +126,7 @@ Navpaky SHALL support three Sensitivity levels; they apply only when no Keep rul
 - **THEN** the Decision is to correct it
 
 ### Requirement: Short words need confirmation
-Outside Aggressive Sensitivity, when no Keep condition applies, a Word of one or two letters SHALL NOT be corrected on its own; it SHALL be deferred. Under Aggressive, it SHALL be corrected when its target Rendering is a valid short word and its current Rendering is not.
+Outside Aggressive Sensitivity, when no Keep condition applies, a Word of one or two letters SHALL NOT be corrected on its own; it SHALL be deferred. Under Aggressive, it SHALL be corrected when its target Rendering is a valid short word, its current Rendering is not, and no rule defers it at every Sensitivity (requirement "Sensitivity levels").
 
 #### Scenario: Short word under Balanced
 - **WHEN** Sensitivity is Balanced and the user types "yt" in English (US)
@@ -123,26 +152,52 @@ The deferred Words waiting together SHALL be corrected with the next Word when t
 - **THEN** both deferred Words are kept as typed and only the next Word is corrected
 
 ### Requirement: Stricter rules between same-script Layouts
-Between two Layouts whose Languages share a script (Russian and Ukrainian), Navpaky SHALL correct only when the Word contains a key that produces different letters in the two Layouts, the target Rendering is a common word, and the current Rendering is not a word.
+Between two Layouts whose Languages share a script (such as Russian, Ukrainian, Belarusian, Bulgarian and Kazakh), Navpaky SHALL correct only when the Word contains a key that produces different letters in the two Layouts, the target Rendering is a common word, and the current Rendering is not a word. A key that produces different punctuation or digits, but no different letters, SHALL NOT count.
+
+A Word whose letters are also a word of another active Language, all of whose letters the current Layout's Language has, SHALL count as a word as typed, towards every Layout (design decision: people type Russian in the Kazakh Layout).
+
+When the active Layouts type three or more Languages of the current Layout's script, a Word SHALL be deferred instead of corrected, at every Sensitivity, if its current Rendering is plausible text and its target Rendering in a Language of that script is a rare word that does not read clearly better by letter frequency. A Learned Word SHALL NOT count as rare. (Design decision: a right word missing from its own list can be a rare word of a similar Language.)
 
 #### Scenario: Ukrainian typed in Russian Layout
-- **WHEN** the current Layout is Russian and the user types "привыт"
+- **WHEN** English (US), Russian and Ukrainian are active, the current Layout is Russian and the user types "привыт"
 - **THEN** the Decision is to correct it to "привіт" in Ukrainian
 
 #### Scenario: No differing key
 - **WHEN** a Word typed in the Russian Layout uses only keys that give the same letters in Ukrainian
 - **THEN** the Decision is to keep it
 
+#### Scenario: Only the punctuation differs
+- **WHEN** the current Layout is Kazakh, Russian is active and the user types "привет,"
+- **THEN** the Decision is to keep it
+
+#### Scenario: Russian typed in the Kazakh Layout
+- **WHEN** the current Layout is Kazakh, English (US) and Russian are active, and the user types a Russian word whose keys also spell an English word
+- **THEN** the Decision is to defer it, not to correct it
+
+#### Scenario: Rare word among three similar Languages
+- **WHEN** Russian, Ukrainian and Belarusian are active, and a Word typed in the Russian Layout is no Russian word but reads as plausible Russian, and as a rare Ukrainian word
+- **THEN** the Decision is to defer it
+
+#### Scenario: Rare word the user taught Navpaky
+- **WHEN** the same Word is a Learned Word of Ukrainian
+- **THEN** the Decision is to correct it to the Ukrainian word
+
 ### Requirement: Decision speed
 Navpaky SHALL reach a Decision within 5 ms for a Word of up to 30 Keystrokes on a typical laptop CPU (design decision).
 
 #### Scenario: Long word
-- **WHEN** a Word of 30 Keystrokes is evaluated with three active Languages
+- **WHEN** a Word of 30 Keystrokes is evaluated with nine active Languages
 - **THEN** the Decision is returned within 5 ms
 
 ### Requirement: Measured accuracy
 Default thresholds SHALL be chosen so that, on the project's held-out accuracy corpus under Balanced Sensitivity, at most 0.5% of correctly typed Words are corrected and at least 95% of wrong-layout Words end up as the intended text, directly or through deferral (design decision). A wrong-layout Word counts only when its Rendering in the Layout it was typed in differs from the intended text.
 
+The limits SHALL hold for English, Russian and Ukrainian together, and for each other Language together with English in every Layout its Language Profile lists. When Languages that share a script are active together, at most 0.5% of the correctly typed Words of each of them SHALL be corrected. A Language that does not meet the limits SHALL NOT ship.
+
 #### Scenario: Accuracy run
 - **WHEN** the accuracy harness runs on the held-out corpus with Balanced Sensitivity
 - **THEN** it reports a false-correction rate of at most 0.5% and a correction rate of at least 95%
+
+#### Scenario: Languages that share a script
+- **WHEN** the accuracy harness runs with English, Russian and Belarusian active
+- **THEN** at most 0.5% of the correctly typed Words of each Language are corrected

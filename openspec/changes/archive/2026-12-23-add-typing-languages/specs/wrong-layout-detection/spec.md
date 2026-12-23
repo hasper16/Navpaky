@@ -101,3 +101,36 @@ The limits SHALL hold for English, Russian and Ukrainian together, and for each 
 #### Scenario: Languages that share a script
 - **WHEN** the accuracy harness runs with English, Russian and Belarusian active
 - **THEN** at most 0.5% of the correctly typed Words of each Language are corrected
+
+### Requirement: Correct a clear wrong-layout Word
+Navpaky SHALL decide to correct a Word when its Rendering in another active Layout is a common word of that Layout's Language and its Rendering in the current Layout is not a word of the current Language, unless a Keep rule applies (code, numbers and addresses, valid words, unrecognisable Words), the Word is an Ambiguous Word or a short Word, the stricter rules between same-script Layouts hold it back, or its Sensitivity needs more evidence (requirements below).
+
+#### Scenario: English typed as Russian
+- **WHEN** the current Layout is Russian and the user types "руддщ"
+- **THEN** the Decision is to correct it to "hello" in English (US)
+
+#### Scenario: Russian typed as English
+- **WHEN** the current Layout is English (US) and the user types "ghbdtn"
+- **THEN** the Decision is to correct it to "привет" in Russian
+
+### Requirement: Sensitivity levels
+Navpaky SHALL support three Sensitivity levels. They apply only when no Keep rule applies and no rule defers the Word at every Sensitivity (Ambiguous Words, numbers, rare same-script words). Cautious corrects only on a common-word match and defers otherwise. Balanced (default) corrects on a common-word match and defers when only letter-frequency evidence exists. Aggressive also corrects on strong letter-frequency evidence. Between same-script Layouts, letter frequency alone is no evidence.
+
+#### Scenario: Rare word under Cautious
+- **WHEN** Sensitivity is Cautious and a wrong-layout Word's target Rendering is plausible text but not a common word
+- **THEN** the Decision is to defer it
+
+#### Scenario: Rare word under Aggressive
+- **WHEN** Sensitivity is Aggressive and a wrong-layout Word's target Rendering is not a common word but its letter-frequency score clears the Aggressive threshold
+- **THEN** the Decision is to correct it
+
+### Requirement: Short words need confirmation
+Outside Aggressive Sensitivity, when no Keep condition applies, a Word of one or two letters SHALL NOT be corrected on its own; it SHALL be deferred. Under Aggressive, it SHALL be corrected when its target Rendering is a valid short word, its current Rendering is not, and no rule defers it at every Sensitivity (requirement "Sensitivity levels").
+
+#### Scenario: Short word under Balanced
+- **WHEN** Sensitivity is Balanced and the user types "yt" in English (US)
+- **THEN** the Decision is to defer it
+
+#### Scenario: Short word under Aggressive
+- **WHEN** Sensitivity is Aggressive and the user types "yt" in English (US)
+- **THEN** the Decision is to correct it to "не"
