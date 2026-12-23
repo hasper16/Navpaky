@@ -29,6 +29,13 @@ namespace Navpaky.Win32.Tests.Layouts {
 
       KeyMap map = KeyMapReader.Read(layout, problems.Add);
 
+      // Names every key at once, because nobody can repeat this on a developer's PC.
+      string differences = string.Join(
+          Environment.NewLine,
+          KeyMapFixtures.Load(klid).Entries.Zip(map.Entries)
+              .Where(key => key.First != key.Second)
+              .Select(key => $"Expected {key.First}, Windows has {key.Second}"));
+      Assert.True(differences.Length == 0, differences);
       Assert.Empty(problems);
       Assert.Equal(KeyMapJson.Write(KeyMapFixtures.Load(klid)), KeyMapJson.Write(map));
       using UnloadKeyboardLayoutSafeHandle hkl =
