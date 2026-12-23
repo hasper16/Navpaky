@@ -48,6 +48,7 @@ Every `IncidentType` value, the component that records it, and the design name.
 | `SelfPaused` | `HookWatchdog` | self-pause | two hook failures within 10 minutes |
 | `InputFrozen` | `FreezeWatchdog` | freeze | the worker stalled over 5 s with input waiting, without a restart |
 | `FreezeRestart` | `FreezeWatchdog` | `freeze-restart` | a second freeze within an hour restarted Navpaky |
+| `LayoutFileUnreadable` | the first time a Layout with dead keys is installed (`KeyMapReader`) | — | its dead-key combinations could not be read from its file; the details name the reason |
 
 Incidents carry enum details only, so typed text cannot reach them. Every Incident is traced and appended to `incidents.jsonl` (the last 500) by one background writer (`QueuedIncidentLog`), so recording never blocks the thread that reports it.
 

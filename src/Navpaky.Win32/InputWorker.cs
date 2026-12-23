@@ -867,7 +867,7 @@ namespace Navpaky.Win32 {
     private KeyMap? KeyMapOf(LayoutId layout) {
       if (!_keyMaps.TryGetValue(layout, out KeyMap? map)) {
         try {
-          map = IsInputMethod(layout) ? null : KeyMapReader.Read(layout);
+          map = IsInputMethod(layout) ? null : KeyMapReader.Read(layout, ReportLayoutFile);
         } catch (Win32Exception) {
           // A Layout Windows cannot load types nothing Navpaky can read back.
           map = null;
@@ -877,6 +877,11 @@ namespace Navpaky.Win32 {
       }
 
       return map;
+    }
+
+    private void ReportLayoutFile(LayoutFileProblem problem) {
+      _recordIncident(new Incident(
+          _time.GetUtcNow(), IncidentType.LayoutFileUnreadable, [problem]));
     }
 
     private bool PumpOrQuit() {

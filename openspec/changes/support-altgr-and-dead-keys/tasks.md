@@ -18,8 +18,8 @@ Failing test first in every group. Tests use invented words where the test does 
 
 ## 4. Reading Layouts (design D2)
 
-- [ ] 4.1 Layout file reader. Verify: it gives the fixtures' tables from this PC's files; truncated, corrupted, path-carrying, Arm64 and 32-bit cases return a cause and never throw or loop
-- [ ] 4.2 `KeyMapReader` reads AltGr and Caps Lock, compares, and reports `LayoutFileUnreadable`. Verify: fixture tests for loaded Layouts; tests for the new Layouts in CI, with Windows' real answers for dead key + letter, Space, Backspace and another dead key
+- [x] 4.1 Layout file reader. Verify: it gives the fixtures' tables from this PC's files; truncated, corrupted, path-carrying, Arm64 and 32-bit cases return a cause and never throw or loop
+- [x] 4.2 `KeyMapReader` reads AltGr and Caps Lock, compares, and reports `LayoutFileUnreadable`. Verify: fixture tests for loaded Layouts; tests for the new Layouts in CI, with Windows' real answers for dead key + letter, Space, Backspace and another dead key
 
 ## 5. The Word as keys (design D4, D6)
 

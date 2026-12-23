@@ -79,5 +79,11 @@ namespace Navpaky.Core {
     /// a GitHub copy. Details: the Win32 error code.
     /// </summary>
     PackageCheckFailed,
+
+    /// <summary>
+    /// The combinations of a Layout's dead keys could not be read from its file, so Words typed
+    /// with them get no Correction. Details: the reason.
+    /// </summary>
+    LayoutFileUnreadable,
   }
 }

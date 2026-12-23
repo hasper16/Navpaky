@@ -85,7 +85,7 @@ namespace Navpaky.Core.Detection {
     /// <returns>
     /// The text, empty when the key types nothing, and whether it is the accent of a dead key.
     /// </returns>
-    internal (string Text, bool Dead) TextOf(Keystroke keystroke) {
+    public (string Text, bool Dead) TextOf(Keystroke keystroke) {
       if (keystroke.CapsLock && OwnCapsLockText(keystroke) is { } own) {
         return (own, false);
       }
