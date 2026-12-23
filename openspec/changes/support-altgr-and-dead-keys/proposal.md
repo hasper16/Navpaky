@@ -27,6 +27,7 @@ None.
 - `layout-management`: what a Key Map holds, and how the Layout's own file is read safely.
 - `keyboard-capture`: which keys build and end a Word with AltGr and dead keys; Backspace.
 - `wrong-layout-detection`: Renderings with AltGr and dead keys; Words joined by a dead key.
+- `language-profiles`: a Layout that types its Language with AltGr or dead keys takes part in Corrections.
 - `text-replacement`: no replacement while a dead key waits.
 - `manual-correction`: a selection is converted as a run of keys; a custom Hotkey against AltGr.
 

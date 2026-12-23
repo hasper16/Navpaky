@@ -34,9 +34,9 @@ Failing test first in every group. Tests use invented words where the test does 
 ## 7. Measurement (design D8)
 
 - [x] 7.1 Accuracy tool joins Words over a dead key; Russian - Mnemonic measured with English. Verify: `docs/accuracy.md` updated; the present sets do not get worse
-- [ ] 7.2 Decision speed, memory and Key Map reading time before and after. Verify: figures in the pull request
+- [x] 7.2 Decision speed, memory and Key Map reading time before and after. Verify: figures in the pull request
 
 ## 8. Verification
 
-- [ ] 8.1 User guide, architecture, language profiles, roadmap, ADR 0006; by-hand checks in `deferred-by-hand.md`. Verify: no document says AltGr or dead keys get no Rendering
+- [x] 8.1 User guide, architecture, language profiles, roadmap, ADR 0006; by-hand checks in `deferred-by-hand.md`. Verify: no document says AltGr or dead keys get no Rendering
 - [ ] 8.2 `openspec validate support-altgr-and-dead-keys --strict`, Release build and full Release tests, security review, ponytail review. Verify: recorded in the pull request
