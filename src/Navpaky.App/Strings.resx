@@ -243,6 +243,18 @@
   <data name="HotkeyPickAnother" xml:space="preserve">
     <value>Pick another</value>
   </data>
+  <data name="HotkeyAgain" xml:space="preserve">
+    <value>When I press the Hotkey again</value>
+  </data>
+  <data name="HotkeyAgainUndo" xml:space="preserve">
+    <value>Undo the correction</value>
+  </data>
+  <data name="HotkeyAgainPrevious" xml:space="preserve">
+    <value>Fix the previous word</value>
+  </data>
+  <data name="HotkeyAgainHint" xml:space="preserve">
+    <value>Ctrl+Z undoes with either choice, and after an automatic correction the Hotkey does too. Navpaky goes back to previous words only in apps that let it read their text.</value>
+  </data>
   <data name="ExcludedApps" xml:space="preserve">
     <value>Apps where Navpaky stays off</value>
   </data>

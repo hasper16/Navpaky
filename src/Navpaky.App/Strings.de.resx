@@ -243,6 +243,18 @@
   <data name="HotkeyPickAnother" xml:space="preserve">
     <value>Anderes auswählen</value>
   </data>
+  <data name="HotkeyAgain" xml:space="preserve">
+    <value>Wenn ich das Tastenkürzel noch einmal drücke</value>
+  </data>
+  <data name="HotkeyAgainUndo" xml:space="preserve">
+    <value>Korrektur rückgängig machen</value>
+  </data>
+  <data name="HotkeyAgainPrevious" xml:space="preserve">
+    <value>Vorheriges Wort korrigieren</value>
+  </data>
+  <data name="HotkeyAgainHint" xml:space="preserve">
+    <value>Strg+Z macht bei beiden Einstellungen rückgängig, nach einer automatischen Korrektur auch das Tastenkürzel. Zu vorherigen Wörtern geht Navpaky nur in Apps zurück, deren Text es lesen kann.</value>
+  </data>
   <data name="ExcludedApps" xml:space="preserve">
     <value>Apps, in denen Navpaky ausgeschaltet bleibt</value>
   </data>

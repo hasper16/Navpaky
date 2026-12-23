@@ -29,6 +29,17 @@ namespace Navpaky.App.ViewModels {
 
     public Hotkey Current => _hub.Current.Hotkey;
 
+    // What the Hotkey does when pressed again: two views of one setting, one for each option.
+    public bool FixesPreviousWord {
+      get => _hub.Current.RepeatedHotkeyFixesPreviousWord;
+      set => _hub.Update(settings => settings with { RepeatedHotkeyFixesPreviousWord = value });
+    }
+
+    public bool UndoesCorrection {
+      get => !FixesPreviousWord;
+      set => FixesPreviousWord = !value;
+    }
+
     public string? ConflictText {
       get {
         if (_pending is not { } pending) {
@@ -125,6 +136,8 @@ namespace Navpaky.App.ViewModels {
 
     private void OnHubChanged(Settings settings) {
       OnPropertyChanged(nameof(Current));
+      OnPropertyChanged(nameof(FixesPreviousWord));
+      OnPropertyChanged(nameof(UndoesCorrection));
     }
 
     private void Apply(Hotkey hotkey) {

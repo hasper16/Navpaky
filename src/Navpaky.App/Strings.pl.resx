@@ -243,6 +243,18 @@
   <data name="HotkeyPickAnother" xml:space="preserve">
     <value>Wybierz inny</value>
   </data>
+  <data name="HotkeyAgain" xml:space="preserve">
+    <value>Gdy ponownie naciskam klawisz skrótu</value>
+  </data>
+  <data name="HotkeyAgainUndo" xml:space="preserve">
+    <value>Cofnij korektę</value>
+  </data>
+  <data name="HotkeyAgainPrevious" xml:space="preserve">
+    <value>Popraw poprzednie słowo</value>
+  </data>
+  <data name="HotkeyAgainHint" xml:space="preserve">
+    <value>Ctrl+Z cofa korektę przy obu ustawieniach, a po automatycznej korekcie robi to też klawisz skrótu. Navpaky wraca do poprzednich słów tylko w aplikacjach, które pozwalają odczytać swój tekst.</value>
+  </data>
   <data name="ExcludedApps" xml:space="preserve">
     <value>Aplikacje, w których Navpaky pozostaje wyłączony</value>
   </data>

@@ -243,6 +243,18 @@
   <data name="HotkeyPickAnother" xml:space="preserve">
     <value>Başka bir tane seç</value>
   </data>
+  <data name="HotkeyAgain" xml:space="preserve">
+    <value>Kısayol tuşuna yeniden bastığımda</value>
+  </data>
+  <data name="HotkeyAgainUndo" xml:space="preserve">
+    <value>Düzeltmeyi geri al</value>
+  </data>
+  <data name="HotkeyAgainPrevious" xml:space="preserve">
+    <value>Önceki sözcüğü düzelt</value>
+  </data>
+  <data name="HotkeyAgainHint" xml:space="preserve">
+    <value>Ctrl+Z iki seçenekte de geri alır; otomatik düzeltmeden sonra kısayol tuşu da geri alır. Navpaky önceki sözcüklere yalnızca metnini okumasına izin veren uygulamalarda döner.</value>
+  </data>
   <data name="ExcludedApps" xml:space="preserve">
     <value>Navpaky’nin kapalı kaldığı uygulamalar</value>
   </data>

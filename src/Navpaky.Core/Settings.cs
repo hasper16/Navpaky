@@ -125,6 +125,11 @@ namespace Navpaky.Core {
   /// one, or <see langword="null" /> when the user never postponed the offer. The default is
   /// <see langword="null" />.
   /// </param>
+  /// <param name="RepeatedHotkeyFixesPreviousWord">
+  /// <see langword="true" /> to let the Hotkey, pressed again after a Manual Correction, correct
+  /// the Word before; <see langword="false" /> to let it undo the Correction. The default is
+  /// <see langword="false" />.
+  /// </param>
   // Each setting is a constructor parameter with a default: since .NET 10, source-generated JSON
   // gives an init-only property that the file omits its type default, not its initializer.
   public sealed record Settings(
@@ -156,7 +161,8 @@ namespace Navpaky.Core {
       string? InstallFolder = null,
       bool? DesktopShortcut = null,
       bool InstallQuestionsAnswered = false,
-      DateTimeOffset? DuplicateOfferAfter = null) {
+      DateTimeOffset? DuplicateOfferAfter = null,
+      bool RepeatedHotkeyFixesPreviousWord = false) {
     /// <summary>
     /// The <see cref="PausedUntil" /> value of a Pause that lasts until Navpaky restarts.
     /// </summary>

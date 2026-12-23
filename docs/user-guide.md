@@ -41,6 +41,19 @@ Navpaky knows English, Russian and Ukrainian. It works with the keyboard layouts
 
 The language of Navpaky's own windows is a separate choice: Settings → General → **Interface language**, with **Same as Windows** and 13 languages under their own names: English, Українська, Čeština, Deutsch, Español, Français, Italiano, Polski, Português, Türkçe, Ελληνικά, Български and Қазақ тілі. A choice applies at once. Same as Windows means the Windows display language when it is one of the 13, Ukrainian when Windows is in Russian, and English otherwise.
 
+## Several words in the wrong layout
+
+To correct several words in a row with the Hotkey, first choose Settings → Hotkey → "When I press the Hotkey again" → **Fix the previous word**. It works for words you type from then on. The first press corrects the last word, as before; press again right away and Navpaky corrects the word before it, then the one before that.
+
+- Example: you type "ghbdtn yt vbh" in English (US). Three presses turn it into "ghbdtn yt мир", "ghbdtn не мир" and "привет не мир".
+- The words after the corrected one, the spaces and the layout you go on typing in stay as they are.
+- Navpaky passes over words it already corrected, words you undid and Protected Words. A right word in between is converted like any other: press Ctrl+Z to put it back, and the next press goes on with the word before it.
+- Ctrl+Z undoes the latest step, not all of them. Right after an automatic correction, the Hotkey still undoes it.
+- Navpaky goes back over at most 10 words of the same line, without a Tab or more than two spaces in a row between them. A click, another window, moving the cursor, a pause of more than 2 seconds while typing, switching the layout yourself, or 10 seconds without a key or a correction ends it. When nothing is left to correct, the press does nothing.
+- It works only in apps that let Navpaky read their text. If the text before the cursor is not what you typed, for example because the app changed a word, Navpaky changes nothing.
+
+The default, **Undo the correction**, puts the word back on the second press.
+
 ## The tray icon
 
 Navpaky lives in the notification area as a small key showing the language you type in now, such as "EN" or "RU". Windows 11 may hide it under the arrow; to keep it in sight, turn it on under Settings → Personalization → Taskbar → Other system tray icons.
@@ -66,7 +79,7 @@ Settings opens from the tray menu; choosing it again brings the open window forw
 
 - **General**: the interface language, start Navpaky when you sign in to Windows (Task Manager → Startup apps can turn this off too, and Settings shows it), the cursor badge, and the correction sound with a choice of twelve sounds you can play first.
 - **Correction**: automatic correction, Sensitivity (Balanced, Cautious, Aggressive), the keys that end a word and trigger a correction (Space, Enter, Tab), leaving a word alone after you switch the layout yourself, and checking the text before replacing it.
-- **Hotkey**: Shift ×2, Ctrl ×2, Alt ×2 (a double tap), Ctrl+Space, Win+Space, or your own combination ("Custom…"). Screen readers read the options as "Double Shift", "Double Ctrl" and so on. When a combination is already Windows' layout shortcut or used by another app, Navpaky says so and keeps the old Hotkey until you choose "Use it anyway" or pick another.
+- **Hotkey**: Shift ×2, Ctrl ×2, Alt ×2 (a double tap), Ctrl+Space, Win+Space, or your own combination ("Custom…"). Screen readers read the options as "Double Shift", "Double Ctrl" and so on. When a combination is already Windows' layout shortcut or used by another app, Navpaky says so and keeps the old Hotkey until you choose "Use it anyway" or pick another. "When I press the Hotkey again" chooses between undoing the correction and fixing the previous word, described below.
 - **Apps and words**: apps where Navpaky stays off (pick a running app or choose a program), and the Protected and Learned Words described below.
 - **Diagnostics and privacy**: reconnecting to the keyboard when Windows stops sending keys, restarting Navpaky when it stops responding twice, keeping statistics, the word-analysis log, and the buttons that show statistics and export diagnostics.
 
@@ -92,7 +105,7 @@ A Protected Word is never corrected automatically. If Navpaky corrects a word yo
 - Words shorter than 3 letters are not protected this way, so one Undo of "yt" does not stop Navpaky from correcting "yt" later.
 - When several Words were corrected together, each of them with 3 letters or more becomes protected, and a group of Words that contains a Protected Word is not corrected.
 - Protection is matched without regard to case or to punctuation around the word.
-- The Hotkey still corrects a Protected Word: when you ask explicitly, Navpaky does what you ask.
+- The Hotkey still corrects a Protected Word: when you ask explicitly, Navpaky does what you ask. Only when pressing the Hotkey again fixes previous words are Protected Words passed over.
 
 ### Learned Words: words Navpaky accepts
 

@@ -33,7 +33,8 @@ their window; nothing is cut off.
   ("Перші кроки").
 - **Settings**: one page with sections General, Correction, Hotkey, Apps and words,
   Diagnostics and privacy, About. The section list scrolls the page and highlights the section
-  in view. General gains the cursor indicator style and the larger sound list.
+  in view. General gains the cursor indicator style and the larger sound list. Hotkey also
+  offers what pressing it again does: undo the correction (default) or fix the previous word.
 - **Welcome**: three steps: what it does (with a live before/after example and Undo), try it,
   your choices (Auto Correction, Hotkey, launch at sign-in, keeping the tray icon visible,
   diagnostics). Back, Next, Done; closing at any step counts as completed.

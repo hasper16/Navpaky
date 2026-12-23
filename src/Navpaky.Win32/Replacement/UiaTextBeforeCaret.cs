@@ -235,6 +235,11 @@ namespace Navpaky.Win32.Replacement {
     }
 
     /// <inheritdoc />
+    public void ForgetText() {
+      _lastText = string.Empty;
+    }
+
+    /// <inheritdoc />
     public bool SelectionIs(string selected) {
       return _automation is null
           || (ReadSelection(selected.Length + 1, out bool unreadable) == selected && !unreadable);

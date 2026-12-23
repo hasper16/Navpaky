@@ -42,7 +42,7 @@ namespace Navpaky.Win32.Replacement {
     /// <returns>How to replace the text.</returns>
     public static ReplacementMethod Prepare(
         ITextBeforeCaret? reader, string expected, Func<bool> stillValid, bool canSelect) {
-      return Prepare(reader, expected, stillValid, canSelect, out _);
+      return Prepare(reader, expected, stillValid, canSelect, mustMatch: false, out _);
     }
 
     /// <summary>
@@ -61,6 +61,10 @@ namespace Navpaky.Win32.Replacement {
     /// <see langword="false" /> where typing does not replace a UI Automation selection, as
     /// in a console: matching text is then retyped, never selected.
     /// </param>
+    /// <param name="mustMatch">
+    /// <see langword="true" /> to change nothing when the text can't be read;
+    /// <see langword="false" /> to retype it unread.
+    /// </param>
     /// <param name="mismatch">Why the text did not match, for diagnostics.</param>
     /// <returns>How to replace the text.</returns>
     public static ReplacementMethod Prepare(
@@ -68,11 +72,17 @@ namespace Navpaky.Win32.Replacement {
         string expected,
         Func<bool> stillValid,
         bool canSelect,
+        bool mustMatch,
         out MismatchKind mismatch) {
       mismatch = MismatchKind.None;
       string? before = reader?.Read(expected.Length);
       if (reader is null || before is null) {
-        return ReplacementMethod.Retype;
+        return mustMatch ? ReplacementMethod.Unread : ReplacementMethod.Retype;
+      }
+
+      // A wider range is cut to its beginning, so its end need not be at the caret.
+      if (mustMatch && before.Length > expected.Length) {
+        return ReplacementMethod.Unread;
       }
 
       if (!string.Equals(before, expected, StringComparison.Ordinal)) {

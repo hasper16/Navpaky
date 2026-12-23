@@ -250,6 +250,61 @@ namespace Navpaky.Win32.Tests.Replacement {
       Assert.Equal(0, control.AskedLength);
     }
 
+    // Design D6 of fix-earlier-words-by-hotkey: a Word with text after it changes only after a
+    // matching read.
+    [Fact]
+    public void TextThatMustMatchIsReadEvenWithTheCheckOff() {
+      var control = new FakeControl("ghbdtn vbh");
+      TextReplacer replacer = Replacer(control, verify: false);
+
+      ReplacementResult result = replacer.Replace(
+          new ReplaceText("ghbdtn vbh", "привет vbh", MustMatch: true), _editor);
+
+      Assert.Equal(ReplacementResult.Verified, result);
+      Assert.True(control.Selected);
+    }
+
+    [Fact]
+    public void TextThatMustMatchIsLeftWhereTheControlShowsNone() {
+      TextReplacer replacer = Replacer(new FakeControl(null), verify: true);
+
+      ReplacementResult result = replacer.Replace(
+          new ReplaceText("ghbdtn vbh", "привет vbh", MustMatch: true), _editor);
+
+      Assert.Equal(ReplacementResult.Unread, result);
+      Assert.Empty(_sent);
+    }
+
+    [Fact]
+    public void TextThatMustMatchIsReadInAnAppFoundUnreadable() {
+      var control = new FakeControl("abcdef") { Context = "qwe abcdef" };
+      TextReplacer replacer = Replacer(control, verify: true);
+      replacer.Replace(new ReplaceText("ghbdtn", "привет"), _editor);
+      replacer.Replace(new ReplaceText("ghbdtn", "привет"), _editor);
+
+      ReplacementResult result = replacer.Replace(
+          new ReplaceText("ghbdtn", "привет", MustMatch: true), _editor);
+
+      Assert.Equal(ReplacementResult.Mismatch, result);
+      Assert.Empty(_sent);
+    }
+
+    [Theory]
+    [InlineData("abcdef", false)]
+    [InlineData(null, true)]
+    public void TextThatMustMatchNeverTurnsTheCheckOff(string? shown, bool timedOut) {
+      var control = new FakeControl(shown) { Context = "qwe abcdef", TimedOut = timedOut };
+      TextReplacer replacer = Replacer(control, verify: true);
+      var stretch = new ReplaceText("ghbdtn", "привет", MustMatch: true);
+      replacer.Replace(stretch, _editor);
+      replacer.Replace(stretch, _editor);
+      control.AskedLength = 0;
+
+      replacer.Replace(new ReplaceText("ghbdtn", "привет"), _editor);
+
+      Assert.Equal(6, control.AskedLength);
+    }
+
     [Fact]
     public void AutocompleteNeverMarksTheAppUnreadable() {
       var control = new FakeControl("dtnxyz") { Context = "w ghbdtnxyz" };
@@ -433,6 +488,62 @@ namespace Navpaky.Win32.Tests.Replacement {
       Assert.Equal(2, _sent.Count);
       Assert.Contains(_sent[^1], input => IsPress(input, VIRTUAL_KEY.VK_LSHIFT));
       Assert.DoesNotContain(_sent[^1], input => input.Anonymous.ki.wScan == 'м');
+    }
+
+    // A provider that widens the range is cut to a prefix, whose end need not be the caret.
+    [Fact]
+    public void TextThatMustMatchIsLeftWhenTheReadIsLonger() {
+      TextReplacer replacer = Replacer(new FakeControl(" ghbdtn vbh"), verify: true);
+      var replace = new ReplaceText("ghbdtn vbh", "привет vbh");
+      Assert.Equal(ReplacementResult.Retyped, replacer.Replace(replace, _editor));
+      _sent.Clear();
+
+      ReplacementResult result = replacer.Replace(replace with { MustMatch = true }, _editor);
+
+      Assert.Equal(ReplacementResult.Unread, result);
+      Assert.Empty(_sent);
+    }
+
+    [Fact]
+    public void ForgottenTextsCannotBeDescribed() {
+      var control = new FakeControl("dtnxyz");
+      TextReplacer replacer = Replacer(control, verify: true);
+      replacer.Replace(new ReplaceText("ghbdtn", "привет"), _editor);
+
+      replacer.ForgetTexts();
+
+      Assert.Null(replacer.DescribeMismatch());
+      Assert.True(control.TextForgotten);
+    }
+
+    // Going back types the text after the Word again; whatever then gets the focus or the caret
+    // must not receive the rest of it.
+    [Theory]
+    [InlineData("click")]
+    [InlineData("another window")]
+    [InlineData("another control")]
+    public void InterruptedStepBackTypesNothingMore(string cause) {
+      var control = new FakeControl("ghbdtn yt vbh");
+      ReplacementResult? moved = null;
+      Action<TimeSpan> interrupt = _ => {
+        moved = cause switch {
+          "click" => ReplacementResult.Interrupted,
+          "another window" => ReplacementResult.FocusMoved,
+          _ => null,
+        };
+        control.FocusMoved = cause == "another control";
+      };
+      var replacer = new TextReplacer(
+          control, true, () => [], Send, () => TextTarget.Editable, interrupt);
+
+      ReplacementResult result = replacer.Replace(
+          new ReplaceText("ghbdtn yt vbh", "привет yt vbh", MustMatch: true),
+          _editor,
+          () => null,
+          () => moved);
+
+      Assert.Equal(ReplacementResult.Cut, result);
+      Assert.Equal(2 * "привет ".Length, Assert.Single(_sent).Length);
     }
 
     private static bool IsPress(INPUT input, VIRTUAL_KEY key) {

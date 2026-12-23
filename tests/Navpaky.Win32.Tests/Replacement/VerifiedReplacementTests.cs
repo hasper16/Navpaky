@@ -186,11 +186,13 @@ namespace Navpaky.Win32.Tests.Replacement {
 
       public int AskedLength { get; set; }
 
+      public bool TextForgotten { get; private set; }
+
       public bool TimedOut { get; init; }
 
       public bool SelectionPending { get; init; }
 
-      public bool FocusMoved { get; init; }
+      public bool FocusMoved { get; set; }
 
       public Deselection? Deselected { get; private set; }
 
@@ -212,6 +214,10 @@ namespace Navpaky.Win32.Tests.Replacement {
         }
 
         return full.Length <= length ? full : full[^length..];
+      }
+
+      public void ForgetText() {
+        TextForgotten = true;
       }
 
       public bool FocusUnchanged() {

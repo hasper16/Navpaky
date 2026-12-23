@@ -133,6 +133,9 @@ namespace Navpaky.Win32 {
     private RawInput? _held;
     private bool _heldReplaced;
 
+    // Whether the held Ctrl+Z asked for the Undo of a step back that had to stop half-way.
+    private bool _heldUndoCut;
+
     // A cancelled replacement waiting to be described once the held keys went on.
     private bool _mismatchToReport;
 
@@ -698,6 +701,7 @@ namespace Navpaky.Win32 {
         bool held = raw.Holding is not (Holding.None or Holding.Swallowed);
         _held = held ? raw : null;
         _heldReplaced = false;
+        _heldUndoCut = false;
         if (inputEvent is not null) {
           Send(inputEvent);
         }
@@ -711,6 +715,7 @@ namespace Navpaky.Win32 {
       }
 
       ReportMismatch();
+      _replacer?.ForgetTexts();
       WriteAnalyses();
 
       // The user may have switched Layout with the keys just read.
@@ -737,7 +742,8 @@ namespace Navpaky.Win32 {
 
     // Sends a held key on to the application once its replacement, if any, is done, and lets
     // the hook stop holding once every held key has gone on. An applied Undo consumes its
-    // Ctrl+Z, and a combination Hotkey never reaches the application; an applied Correction
+    // Ctrl+Z, as does the Undo of a step back that a focus change stopped: another window would
+    // get the key. A combination Hotkey never reaches the application; an applied Correction
     // makes a Ctrl+Z right after the key that asked for it an Undo.
     private void FinishHeld(in RawInput raw) {
       if (raw.Holding != Holding.UndoRequest && _heldReplaced) {
@@ -747,7 +753,7 @@ namespace Navpaky.Win32 {
       // Released even if Windows refuses the key: holding on would only block typing until
       // the valve opens, and the key cannot be sent any other way.
       if (raw.Holding is Holding.Held or Holding.HotkeyTap
-          || (raw.Holding == Holding.UndoRequest && !_heldReplaced)) {
+          || (raw.Holding == Holding.UndoRequest && !_heldReplaced && !_heldUndoCut)) {
         _ = SendKeys([InputBuilder.Reinject(raw)]);
       }
 
@@ -804,8 +810,9 @@ namespace Navpaky.Win32 {
       bool inputHidden = (_engine.Focus?.IsElevated ?? false) || InputDesktop.HidesInputNow();
       Apply(_hookWatchdog.Check(inputHidden), pausedBefore);
 
-      // The last Word expires with the clock too, so it never outlives its time in memory.
-      if (Now() >= _engine.LastWordExpiry) {
+      // The last Word and the earlier ones expire with the clock too, so none outlives its time
+      // in memory.
+      if (Now() >= _engine.LastWordExpiry || Now() >= _engine.EarlierWordsExpiry) {
         Send(new TimePassed(Now()));
       }
 
@@ -1074,7 +1081,9 @@ namespace Navpaky.Win32 {
     }
 
     private void Replace(ReplaceText replace) {
-      Finish(TryReplace(replace));
+      ReplacementResult result = TryReplace(replace);
+      _heldUndoCut = replace.MustMatch && result == ReplacementResult.Cut;
+      Finish(result);
     }
 
     private void Finish(ReplacementResult result) {

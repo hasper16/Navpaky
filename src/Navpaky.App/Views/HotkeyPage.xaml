@@ -40,6 +40,28 @@
           </StackPanel>
         </StackPanel>
       </Border>
+      <StackPanel x:Name="Again" Margin="0,16,0,0">
+        <TextBlock Text="{u:Loc HotkeyAgain}" TextWrapping="Wrap" Margin="0,0,0,8" />
+        <WrapPanel>
+          <!-- A screen reader reads an option apart from the label, so the label is its help. -->
+          <RadioButton x:Name="AgainUndo"
+                       Style="{StaticResource PillRadio}"
+                       Margin="0,0,6,6"
+                       Content="{u:Loc HotkeyAgainUndo}"
+                       AutomationProperties.HelpText="{u:Loc HotkeyAgain}"
+                       IsChecked="{Binding UndoesCorrection}" />
+          <RadioButton x:Name="AgainPrevious"
+                       Style="{StaticResource PillRadio}"
+                       Margin="0,0,6,6"
+                       Content="{u:Loc HotkeyAgainPrevious}"
+                       AutomationProperties.HelpText="{u:Loc HotkeyAgain}"
+                       IsChecked="{Binding FixesPreviousWord}" />
+        </WrapPanel>
+        <TextBlock Text="{u:Loc HotkeyAgainHint}"
+                   TextWrapping="Wrap"
+                   FontSize="12.5"
+                   Foreground="{DynamicResource BrandTextTertiary}" />
+      </StackPanel>
     </StackPanel>
   </Border>
 </UserControl>

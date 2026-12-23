@@ -125,10 +125,8 @@ namespace Navpaky.Win32.Replacement {
       }
 
       _mismatchExpected = null;
-      bool check = Verify
-          && !_slowApps.HasStruckOut(appId)
-          && !_unreadableApps.HasStruckOut(appId);
-      ITextBeforeCaret? reader = check ? _reader : null;
+
+      ITextBeforeCaret? reader = replace.MustMatch || IsChecked(appId) ? _reader : null;
       ReplacementResult? staleBeforeSelect = null;
       Func<bool> stillValid = () => {
         staleBeforeSelect = recheck();
@@ -139,9 +137,10 @@ namespace Navpaky.Win32.Replacement {
           replace.Expected,
           stillValid,
           canSelect: target == TextTarget.Editable,
+          replace.MustMatch,
           out MismatchKind mismatch);
       if (reader is { TimedOut: true }) {
-        _slowApps.Record(appId);
+        Strike(_slowApps, appId, replace);
       }
 
       switch (method) {
@@ -150,8 +149,10 @@ namespace Navpaky.Win32.Replacement {
           return ReplacementResult.Mismatch;
         case ReplacementMethod.Unrelated:
           (_mismatchExpected, _mismatchKind) = (replace.Expected, mismatch);
-          _unreadableApps.Record(appId);
+          Strike(_unreadableApps, appId, replace);
           return ReplacementResult.Mismatch;
+        case ReplacementMethod.Unread:
+          return ReplacementResult.Unread;
         case ReplacementMethod.Stale:
           return staleBeforeSelect ?? ReplacementResult.TooLate;
         case ReplacementMethod.Abandon:
@@ -240,6 +241,26 @@ namespace Navpaky.Win32.Replacement {
       return _mismatchExpected is { } expected
           ? _reader.Describe(expected) with { Kind = _mismatchKind }
           : null;
+    }
+
+    /// <summary>
+    /// Forgets the texts of the latest replacement; call it once a mismatch is described.
+    /// </summary>
+    public void ForgetTexts() {
+      _mismatchExpected = null;
+      _reader.ForgetText();
+    }
+
+    // A longer text differs or takes long more easily, so a text that must match never counts
+    // against the app.
+    private static void Strike(AppStrikes apps, string appId, ReplaceText replace) {
+      if (!replace.MustMatch) {
+        apps.Record(appId);
+      }
+    }
+
+    private bool IsChecked(string appId) {
+      return Verify && !_slowApps.HasStruckOut(appId) && !_unreadableApps.HasStruckOut(appId);
     }
 
     // Design D4 of add-manual-correction: each part after a space waits a moment, as Notepad

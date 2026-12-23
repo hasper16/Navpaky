@@ -28,5 +28,10 @@ namespace Navpaky.Win32.Replacement {
     /// change nothing this time.
     /// </summary>
     Unrelated,
+
+    /// <summary>
+    /// The text could not be read, and the replacement needs a matching read; change nothing.
+    /// </summary>
+    Unread,
   }
 }

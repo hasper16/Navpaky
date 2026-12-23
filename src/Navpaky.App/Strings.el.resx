@@ -243,6 +243,18 @@
   <data name="HotkeyPickAnother" xml:space="preserve">
     <value>Επιλογή άλλου</value>
   </data>
+  <data name="HotkeyAgain" xml:space="preserve">
+    <value>Όταν πατάω ξανά το πλήκτρο συντόμευσης</value>
+  </data>
+  <data name="HotkeyAgainUndo" xml:space="preserve">
+    <value>Αναίρεση της διόρθωσης</value>
+  </data>
+  <data name="HotkeyAgainPrevious" xml:space="preserve">
+    <value>Διόρθωση της προηγούμενης λέξης</value>
+  </data>
+  <data name="HotkeyAgainHint" xml:space="preserve">
+    <value>Το Ctrl+Z αναιρεί και με τις δύο επιλογές και, μετά από αυτόματη διόρθωση, το ίδιο κάνει και το πλήκτρο συντόμευσης. Το Navpaky επιστρέφει σε προηγούμενες λέξεις μόνο σε εφαρμογές που του επιτρέπουν να διαβάζει το κείμενό τους.</value>
+  </data>
   <data name="ExcludedApps" xml:space="preserve">
     <value>Εφαρμογές όπου το Navpaky μένει ανενεργό</value>
   </data>

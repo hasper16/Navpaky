@@ -243,6 +243,18 @@
   <data name="HotkeyPickAnother" xml:space="preserve">
     <value>Избор на друг</value>
   </data>
+  <data name="HotkeyAgain" xml:space="preserve">
+    <value>Когато натисна отново клавиша за бърз достъп</value>
+  </data>
+  <data name="HotkeyAgainUndo" xml:space="preserve">
+    <value>Отмяна на корекцията</value>
+  </data>
+  <data name="HotkeyAgainPrevious" xml:space="preserve">
+    <value>Коригиране на предишната дума</value>
+  </data>
+  <data name="HotkeyAgainHint" xml:space="preserve">
+    <value>Ctrl+Z отменя и при двата избора, а след автоматично коригиране това прави и клавишът за бърз достъп. Navpaky се връща към предишните думи само в приложения, които му позволяват да чете текста им.</value>
+  </data>
   <data name="ExcludedApps" xml:space="preserve">
     <value>Приложения, в които Navpaky остава изключен</value>
   </data>

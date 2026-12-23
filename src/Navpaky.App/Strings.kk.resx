@@ -243,6 +243,18 @@
   <data name="HotkeyPickAnother" xml:space="preserve">
     <value>Басқасын таңдау</value>
   </data>
+  <data name="HotkeyAgain" xml:space="preserve">
+    <value>Жылдам пернені қайта басқанда</value>
+  </data>
+  <data name="HotkeyAgainUndo" xml:space="preserve">
+    <value>Түзетуді болдырмау</value>
+  </data>
+  <data name="HotkeyAgainPrevious" xml:space="preserve">
+    <value>Алдыңғы сөзді түзету</value>
+  </data>
+  <data name="HotkeyAgainHint" xml:space="preserve">
+    <value>Екі жағдайда да Ctrl+Z түзетуді болдырмайды, ал автоматты түзетуден кейін мұны жылдам перне де істейді. Navpaky алдыңғы сөздерге мәтінін оқуға рұқсат беретін қолданбаларда ғана оралады.</value>
+  </data>
   <data name="ExcludedApps" xml:space="preserve">
     <value>Navpaky өшірулі тұратын қолданбалар</value>
   </data>

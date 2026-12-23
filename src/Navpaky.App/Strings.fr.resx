@@ -243,6 +243,18 @@
   <data name="HotkeyPickAnother" xml:space="preserve">
     <value>En choisir un autre</value>
   </data>
+  <data name="HotkeyAgain" xml:space="preserve">
+    <value>Quand j’appuie de nouveau sur le raccourci</value>
+  </data>
+  <data name="HotkeyAgainUndo" xml:space="preserve">
+    <value>Annuler la correction</value>
+  </data>
+  <data name="HotkeyAgainPrevious" xml:space="preserve">
+    <value>Corriger le mot précédent</value>
+  </data>
+  <data name="HotkeyAgainHint" xml:space="preserve">
+    <value>Ctrl+Z annule avec les deux choix et, après une correction automatique, le raccourci aussi. Navpaky ne revient aux mots précédents que dans les applications qui lui permettent de lire leur texte.</value>
+  </data>
   <data name="ExcludedApps" xml:space="preserve">
     <value>Applications où Navpaky reste désactivé</value>
   </data>

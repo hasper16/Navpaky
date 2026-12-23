@@ -243,6 +243,18 @@
   <data name="HotkeyPickAnother" xml:space="preserve">
     <value>Vybrat jinou</value>
   </data>
+  <data name="HotkeyAgain" xml:space="preserve">
+    <value>Když klávesovou zkratku stisknu znovu</value>
+  </data>
+  <data name="HotkeyAgainUndo" xml:space="preserve">
+    <value>Vrátit opravu zpět</value>
+  </data>
+  <data name="HotkeyAgainPrevious" xml:space="preserve">
+    <value>Opravit předchozí slovo</value>
+  </data>
+  <data name="HotkeyAgainHint" xml:space="preserve">
+    <value>Ctrl+Z vrací opravu zpět při obou volbách, po automatické opravě to udělá i klávesová zkratka. K předchozím slovům se Navpaky vrací jen v aplikacích, které mu dovolí číst jejich text.</value>
+  </data>
   <data name="ExcludedApps" xml:space="preserve">
     <value>Aplikace, ve kterých zůstává Navpaky vypnuté</value>
   </data>

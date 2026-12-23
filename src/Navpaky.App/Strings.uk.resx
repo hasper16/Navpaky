@@ -243,6 +243,18 @@
   <data name="HotkeyPickAnother" xml:space="preserve">
     <value>Вибрати інше</value>
   </data>
+  <data name="HotkeyAgain" xml:space="preserve">
+    <value>Коли я натискаю гарячу клавішу ще раз</value>
+  </data>
+  <data name="HotkeyAgainUndo" xml:space="preserve">
+    <value>Скасувати виправлення</value>
+  </data>
+  <data name="HotkeyAgainPrevious" xml:space="preserve">
+    <value>Виправити попереднє слово</value>
+  </data>
+  <data name="HotkeyAgainHint" xml:space="preserve">
+    <value>Ctrl+Z скасовує за будь-якого вибору, а після автовиправлення це робить і гаряча клавіша. До попередніх слів Navpaky повертається лише в програмах, які дозволяють читати їхній текст.</value>
+  </data>
   <data name="ExcludedApps" xml:space="preserve">
     <value>Програми, де Navpaky не виправляє</value>
   </data>
