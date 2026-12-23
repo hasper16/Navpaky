@@ -126,6 +126,7 @@ namespace Navpaky.Win32 {
 
     // What the hook's policy was last built from (design D2 of add-auto-correction).
     private FrozenSet<ushort> _characterScanCodes = FrozenSet<ushort>.Empty;
+    private FrozenSet<ushort> _altGrScanCodes = FrozenSet<ushort>.Empty;
     private FrozenSet<ushort>? _publishedScanCodes;
     private TriggerKeys _publishedTriggerKeys;
 
@@ -847,7 +848,7 @@ namespace Navpaky.Win32 {
 
       _publishedTriggerKeys = held;
       _publishedScanCodes = _characterScanCodes;
-      _gate.UsePolicy(HookPolicy.Holding(held, _characterScanCodes));
+      _gate.UsePolicy(HookPolicy.Holding(held, _characterScanCodes, _altGrScanCodes));
     }
 
     private void RefreshLayouts() {
@@ -859,6 +860,7 @@ namespace Navpaky.Win32 {
       List<KeyMap> keyMaps = [.. _layouts.Layouts.Select(KeyMapOf).OfType<KeyMap>()];
       _translator.UseKeyMaps(keyMaps);
       _characterScanCodes = RawInputTranslator.CharacterScanCodes(keyMaps);
+      _altGrScanCodes = RawInputTranslator.AltGrScanCodes(keyMaps);
       Volatile.Write(ref _installedLayouts, [.. _layouts.Layouts]);
       Send(new LayoutsInstalledChanged(Now(), _layouts.Layouts, keyMaps));
       FollowForegroundLayout(userMaySwitch: false);

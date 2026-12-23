@@ -29,7 +29,7 @@ Failing test first in every group. Tests use invented words where the test does 
 
 ## 6. Hook (design D6)
 
-- [ ] 6.1 `RawInputTranslator` and `HoldGate`: AltGr letters are typing, the added left Ctrl is not a shortcut, a custom Hotkey leaves AltGr letters alone. Verify: tests with recorded key orders; no allocation in `Judge`
+- [x] 6.1 `RawInputTranslator` and `HoldGate`: AltGr letters are typing, the added left Ctrl is not a shortcut, a custom Hotkey leaves AltGr letters alone. Verify: tests with recorded key orders; no allocation in `Judge`
 
 ## 7. Measurement (design D8)
 

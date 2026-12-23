@@ -9,6 +9,7 @@ namespace Navpaky.Win32.Keyboard {
   internal sealed class HookPolicy {
     private readonly FrozenSet<ushort> _triggerKeys;
     private readonly FrozenSet<ushort> _characterScanCodes;
+    private readonly FrozenSet<ushort> _altGrScanCodes;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="HookPolicy" /> class.
@@ -17,9 +18,16 @@ namespace Navpaky.Win32.Keyboard {
     /// <param name="characterScanCodes">
     /// The scan codes of the keys that type a character in an active Layout.
     /// </param>
-    public HookPolicy(IEnumerable<ushort> triggerKeys, IEnumerable<ushort> characterScanCodes) {
+    /// <param name="altGrScanCodes">
+    /// The scan codes of the keys that type a character with AltGr in an active Layout.
+    /// </param>
+    public HookPolicy(
+        IEnumerable<ushort> triggerKeys,
+        IEnumerable<ushort> characterScanCodes,
+        IEnumerable<ushort>? altGrScanCodes = null) {
       _triggerKeys = triggerKeys.ToFrozenSet();
       _characterScanCodes = characterScanCodes.ToFrozenSet();
+      _altGrScanCodes = (altGrScanCodes ?? []).ToFrozenSet();
     }
 
     /// <summary>
@@ -41,14 +49,21 @@ namespace Navpaky.Win32.Keyboard {
     /// <param name="characterScanCodes">
     /// The scan codes of the keys that type a character in an active Layout.
     /// </param>
-    public static HookPolicy Holding(TriggerKeys keys, IEnumerable<ushort> characterScanCodes) {
+    /// <param name="altGrScanCodes">
+    /// The scan codes of the keys that type a character with AltGr in an active Layout.
+    /// </param>
+    public static HookPolicy Holding(
+        TriggerKeys keys,
+        IEnumerable<ushort> characterScanCodes,
+        IEnumerable<ushort>? altGrScanCodes = null) {
       (TriggerKeys Key, VIRTUAL_KEY Code)[] codes = [
           (TriggerKeys.Space, VIRTUAL_KEY.VK_SPACE),
           (TriggerKeys.Enter, VIRTUAL_KEY.VK_RETURN),
           (TriggerKeys.Tab, VIRTUAL_KEY.VK_TAB)];
       return new HookPolicy(
           codes.Where(code => (keys & code.Key) != 0).Select(code => (ushort)code.Code),
-          characterScanCodes);
+          characterScanCodes,
+          altGrScanCodes);
     }
 
     public bool IsTrigger(ushort virtualKey) {
@@ -57,6 +72,10 @@ namespace Navpaky.Win32.Keyboard {
 
     public bool IsCharacter(ushort scanCode, bool extended) {
       return !extended && _characterScanCodes.Contains(scanCode);
+    }
+
+    public bool IsAltGrCharacter(ushort scanCode, bool extended) {
+      return !extended && _altGrScanCodes.Contains(scanCode);
     }
   }
 }

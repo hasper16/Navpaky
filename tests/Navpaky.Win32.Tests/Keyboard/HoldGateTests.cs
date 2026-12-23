@@ -10,6 +10,10 @@ namespace Navpaky.Win32.Tests.Keyboard {
     private const ushort _spaceScan = 0x39;
     private const ushort _zScan = 0x2C;
     private const ushort _ctrlScan = 0x1D;
+    private const ushort _altScan = 0x38;
+
+    // The left Ctrl that Windows adds to AltGr.
+    private const ushort _addedCtrlScan = 0x21D;
     private const ushort _shiftScan = 0x2A;
     private const ushort _winScan = 0x5B;
 
@@ -20,7 +24,8 @@ namespace Navpaky.Win32.Tests.Keyboard {
     public HoldGateTests() {
       _gate.UsePolicy(new HookPolicy(
           [(ushort)VIRTUAL_KEY.VK_SPACE, (ushort)VIRTUAL_KEY.VK_RETURN],
-          [_letterScan, _zScan]));
+          [_letterScan, _zScan],
+          [_letterScan]));
     }
 
     [Fact]
@@ -315,6 +320,111 @@ namespace Navpaky.Win32.Tests.Keyboard {
       Down(VIRTUAL_KEY.VK_LCONTROL, _ctrlScan);
 
       Assert.Equal(Holding.None, Space(hasRoom: false));
+    }
+
+    [Fact]
+    public void TriggerKeyAfterAnAltGrLetterIsHeld() {
+      AltGr(() => Letter());
+
+      Assert.Equal(Holding.Held, Space());
+    }
+
+    [Fact]
+    public void TriggerKeyAfterAltGrWithAKeyThatTypesNothingPasses() {
+      AltGr(() => Down(VIRTUAL_KEY.VK_Z, _zScan));
+
+      Assert.Equal(Holding.None, Space());
+    }
+
+    [Fact]
+    public void TriggerKeyWithAltGrDownPasses() {
+      Holding space = Holding.Held;
+      AltGr(() => {
+        Letter();
+        space = Space();
+      });
+
+      Assert.Equal(Holding.None, space);
+    }
+
+    [Fact]
+    public void LeftCtrlWithLeftAltIsAShortcutWhereAltGrTypes() {
+      Down(VIRTUAL_KEY.VK_LCONTROL, _ctrlScan);
+      Down(VIRTUAL_KEY.VK_LMENU, _altScan);
+      Letter();
+      Up(VIRTUAL_KEY.VK_LMENU, _altScan);
+      Up(VIRTUAL_KEY.VK_LCONTROL, _ctrlScan);
+
+      Assert.Equal(Holding.None, Space());
+    }
+
+    // Sending held keys on makes Windows report the added Ctrl again, after AltGr went up.
+    [Fact]
+    public void AddedCtrlWithoutAltGrIsNoCtrl() {
+      Down(VIRTUAL_KEY.VK_LCONTROL, _addedCtrlScan);
+      Letter();
+
+      Assert.Equal(Holding.Held, Space());
+    }
+
+    [Fact]
+    public void HotkeyLeavesAltGrLettersAlone() {
+      _gate.UseHotkey(new HotkeyDetector(CtrlAlt(VIRTUAL_KEY.VK_G), _ => true));
+      Holding letter = Holding.Hotkey;
+      AltGr(() => letter = Letter());
+
+      Assert.Equal(Holding.None, letter);
+    }
+
+    [Fact]
+    public void HotkeyFiresWithAltGrAndAKeyThatTypesNothing() {
+      _gate.UseHotkey(new HotkeyDetector(CtrlAlt(VIRTUAL_KEY.VK_Z), _ => true));
+      Holding key = Holding.None;
+      AltGr(() => key = Down(VIRTUAL_KEY.VK_Z, _zScan));
+
+      Assert.Equal(Holding.Hotkey, key);
+    }
+
+    [Fact]
+    public void JudgingAllocatesNothing() {
+      _gate.UseHotkey(new HotkeyDetector(CtrlAlt(VIRTUAL_KEY.VK_G), _ => true));
+      TypeAltGrWord();
+
+      long before = GC.GetAllocatedBytesForCurrentThread();
+      for (int i = 0; i < 100; i++) {
+        TypeAltGrWord();
+      }
+
+      Assert.Equal(before, GC.GetAllocatedBytesForCurrentThread());
+    }
+
+    private static Hotkey CtrlAlt(VIRTUAL_KEY key) {
+      return Hotkey.Custom(KeyModifiers.Control | KeyModifiers.Alt, (ushort)key);
+    }
+
+    private void TypeAltGrWord() {
+      Letter();
+      PressAltGr();
+      Letter();
+      ReleaseAltGr();
+      Space();
+      _gate.Release(_sequence);
+    }
+
+    private void AltGr(Action keys) {
+      PressAltGr();
+      keys();
+      ReleaseAltGr();
+    }
+
+    private void PressAltGr() {
+      Down(VIRTUAL_KEY.VK_LCONTROL, _addedCtrlScan);
+      Down(VIRTUAL_KEY.VK_RMENU, _altScan);
+    }
+
+    private void ReleaseAltGr() {
+      Up(VIRTUAL_KEY.VK_LCONTROL, _addedCtrlScan);
+      Up(VIRTUAL_KEY.VK_RMENU, _altScan);
     }
 
     // A Word, a held Space the worker corrected and released, and the Undo armed for it.
