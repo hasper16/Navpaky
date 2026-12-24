@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Render the Word in every active Layout
-For a finished Word, Navpaky SHALL compute its Rendering in each Layout of an active Language from the recorded Keystrokes and their Shift, AltGr and Caps Lock state. A dead key SHALL be combined with the character after it as that Layout does; when the two do not combine, the Rendering has the accent and the character. A dead key at the end of the Word SHALL be rendered as its accent, except in the current Layout, where it is not on screen yet: that Word SHALL be kept.
+For a finished Word, Navpaky SHALL compute its Rendering in each Layout of an active Language from the recorded Keystrokes and their Shift, AltGr and Caps Lock state. A dead key SHALL be combined with the character after it as that Layout does; when the two do not combine, the Rendering has the accent and the character, also when that character is the accent of another dead key. A dead key at the end of the Word SHALL be rendered as the character it gives with Space, usually its accent, except in the current Layout, where it is not on screen yet: that Word SHALL be kept.
 
 A Word SHALL have no Rendering in a Layout where one of its Keystrokes types nothing with AltGr, types a combining or invisible mark with AltGr, or is a dead key whose combinations Navpaky does not know.
 

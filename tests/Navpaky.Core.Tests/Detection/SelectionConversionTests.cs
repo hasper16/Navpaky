@@ -54,6 +54,13 @@ namespace Navpaky.Core.Tests.Detection {
     }
 
     [Fact]
+    public void LetterThatStaysLeavesTheDeadKeysAroundIt() {
+      Assert.Equal(
+          "áąé",
+          SelectionConversion.Convert("'aą'e", KeyMapFixtures.Polish, KeyMapFixtures.Spanish));
+    }
+
+    [Fact]
     public void UkrainianTargetTypesItsOwnLetters() {
       Assert.Equal(
           "привіт",

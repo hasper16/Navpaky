@@ -110,10 +110,25 @@ namespace Navpaky.Core.Tests.Detection {
       Assert.Equal("dogs' a", KeyMapFixtures.EnglishUs.RenderOnScreen(word));
     }
 
-    // Windows decides what two dead keys in a row give; Navpaky does not guess.
+    // Windows types both accents at once and lets neither wait (LoadedLayoutTests).
     [Fact]
-    public void TwoDeadKeysInARowAreNotRendered() {
-      Assert.Null(KeyMapFixtures.Spanish.Render(Type(KeyMapFixtures.EnglishUs, "''")));
+    public void TwoDeadKeysThatDoNotCombineGiveBothAccents() {
+      IReadOnlyList<Keystroke> word = Type(KeyMapFixtures.EnglishUs, "''a");
+
+      Assert.Equal("´´a", KeyMapFixtures.Spanish.RenderOnScreen(word));
+    }
+
+    [Theory]
+    [InlineData("йс", 2)]
+    [InlineData("йста", 4)]
+    [InlineData("йсх", 3)]
+    [InlineData("йч", 4)]
+    [InlineData("сх", 3)]
+    public void DeadKeysAreTypedWithoutNeedlessSpaces(string text, int keys) {
+      IReadOnlyList<Keystroke> word = Type(KeyMapFixtures.Mnemonic, text);
+
+      Assert.Equal(keys, word.Count);
+      Assert.Equal(text, KeyMapFixtures.Mnemonic.Render(word));
     }
 
     [Fact]

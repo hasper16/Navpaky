@@ -11,7 +11,11 @@ Navpaky SHALL NOT change text by an Auto Correction or by a Manual Correction of
 
 #### Scenario: Space after a dead key
 - **WHEN** the current Layout is Spanish, a wrong-layout Word ends with a dead key and the user presses Space twice
-- **THEN** the first Space shows the accent, and at the second Navpaky corrects the Word, accent included
+- **THEN** the first Space shows the accent, and the second ends the Word without an Auto Correction
+
+#### Scenario: Hotkey after the accent is complete
+- **WHEN** the current Layout is Spanish, a wrong-layout Word ends with a dead key and the user presses Space once and then the Hotkey
+- **THEN** Navpaky corrects the Word, accent included
 
 ### Requirement: Erasing counts characters, not keys
 A replacement SHALL erase as many characters as the Word shows on screen, also where two Keystrokes typed one character. An Undo SHALL restore the text as it was shown.

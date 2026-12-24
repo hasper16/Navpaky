@@ -66,7 +66,7 @@ Direct characters still come from `ToUnicodeEx` with the bit that leaves the key
 Supported: 64-bit x64 files. Windows on Arm has Arm64 files with other code in that function; they are rejected as `UnsupportedMachine`, so dead keys stay uncorrected there and everything else works. 32-bit files are rejected the same way.
 
 ### D3. Rendering
-Keys are read in order with at most one waiting dead key. The next key gives the combination, or the accent and its own character. A Rendering reports the text of each Keystroke, so callers can tell which key typed which character.
+Keys are read in order with at most one waiting dead key. The next key gives the combination, or the accent and its own character. When the next key is a dead key too and the two do not combine, Windows types both accents at once and lets neither wait, as CI checks for every pair. A Rendering reports the text of each Keystroke, so callers can tell which key typed which character.
 
 At the end a dead key may still wait. In another Layout its accent is part of the Rendering, as if Space followed. In the current Layout the accent is not on screen yet, so the Word has no known text and nothing is replaced.
 

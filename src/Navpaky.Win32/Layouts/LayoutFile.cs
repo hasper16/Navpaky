@@ -90,8 +90,9 @@ namespace Navpaky.Win32.Layouts {
     }
 
     private static bool Matches(LayoutTables tables, KeyMapEntry key) {
-      return KeystrokesOf(key).All(keystroke =>
-          tables.TextOf(keystroke) is not { } typed || typed == key.TextOf(keystroke));
+      return KeystrokesOf(key).All(keystroke => tables.TextOf(keystroke) is { } typed
+          ? typed == key.TextOf(keystroke)
+          : key.TextOf(keystroke).Text.Length > 1);
     }
 
     private static IEnumerable<string> AccentsOf(KeyMapEntry key) {

@@ -114,7 +114,7 @@ namespace Navpaky.Core.Detection {
         }
 
         if (accent is not null) {
-          if (Combine(accent, text, dead) is not { Length: > 0 } combined) {
+          if (Combine(accent, text) is not { Length: > 0 } combined) {
             return null;
           }
 
@@ -175,11 +175,13 @@ namespace Navpaky.Core.Detection {
           return null;
         }
 
-        if (EndsWithSpace(word) && !Combines(word[^2], keys[0])) {
+        if (EndsWithSpace(word) && !Combines(word[^2], keys)) {
+          // Two dead keys that do not combine type both accents, so the second needs no Space.
           word.RemoveAt(word.Count - 1);
+          word.Add(keys[0]);
+        } else {
+          word.AddRange(keys);
         }
-
-        word.AddRange(keys);
       }
 
       if (EndsWithSpace(word)) {
@@ -190,7 +192,7 @@ namespace Navpaky.Core.Detection {
     }
 
     // Only a dead key gets a Space in Type.
-    private static bool EndsWithSpace(List<Keystroke> word) {
+    private static bool EndsWithSpace(IReadOnlyList<Keystroke> word) {
       return word.Count > 0 && word[^1].ScanCode == _spaceScanCode;
     }
 
@@ -223,18 +225,20 @@ namespace Navpaky.Core.Detection {
     }
 
     // What a waiting dead key and the next key give together; null or empty when unknown.
-    private string? Combine(string accent, string next, bool nextIsDead) {
+    private string? Combine(string accent, string next) {
       if (next.Length == 0 || !_combinations.ContainsKey(accent)) {
         return null;
       }
 
-      return CombinationOf(accent, next) ?? (nextIsDead ? null : accent + next);
+      return CombinationOf(accent, next) ?? accent + next;
     }
 
-    // Whether the next key changes what a dead key gives, compared with a Space between them.
-    private bool Combines(Keystroke deadKey, Keystroke next) {
-      return RenderKeys([deadKey, next]) is not { Waiting: null } together
-          || RenderKeys([deadKey, SpaceLike(deadKey), next])?.Text != together.Text;
+    // Whether a dead key needs a Space before the keys of the next character: together they would
+    // give another text.
+    private bool Combines(Keystroke deadKey, Keystroke[] next) {
+      return (IsDeadKey(next[0]) && !EndsWithSpace(next))
+          || RenderKeys([deadKey, next[0]]) is not { Waiting: null } together
+          || RenderKeys([deadKey, SpaceLike(deadKey), next[0]])?.Text != together.Text;
     }
 
     // The simplest way to type each text wins, and a dead key is the last resort.

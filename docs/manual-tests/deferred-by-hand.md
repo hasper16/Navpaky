@@ -884,7 +884,7 @@ Written against the `change/support-altgr-and-dead-keys` branch. Unit tests cove
 - [ ] **AltGr letters.** With Polish (Programmers), in Notepad, a browser field and Word, type a few words with "ą", "ę" and "ł", some of them ending with one, at normal speed and fast. Then type a Russian word with English (US) current, Space, and at once a word that begins with AltGr+a.
   Expected: every letter arrives, no menu opens, no letter is lost or doubled, and the first word is corrected.
   Observed:
-- [ ] **AltGr held during a Correction.** With a Russian Layout current type a word meant for Polish (Programmers), press Space, and hold AltGr with the next letter before the Correction ends.
+- [ ] **AltGr held during a Correction.** With a Russian Layout current type a word meant for Polish (Programmers), press the Hotkey, and at once hold AltGr with the next letter, before the Correction ends. (Navpaky does not correct Polish while typing yet.)
   Expected: the text is right, and after AltGr is released no Ctrl or Alt stays pressed (type a letter, then click a link).
   Observed:
 - [ ] **Hotkey after combined letters.** With Spanish current, type "tal", ´, "a" and press the Hotkey, then the Hotkey again. Repeat with the text selected.

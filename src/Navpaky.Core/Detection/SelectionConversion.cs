@@ -26,7 +26,7 @@ namespace Navpaky.Core.Detection {
       TextElementEnumerator characters = StringInfo.GetTextElementEnumerator(text);
       while (characters.MoveNext()) {
         string character = characters.GetTextElement();
-        if (source.Type(character, capsLock: false) is null) {
+        if (ConvertKeys(character, source, target) is null) {
           converted.Append(ConvertRun(run.ToString(), source, target)).Append(character);
           run.Clear();
         } else {
@@ -42,7 +42,7 @@ namespace Navpaky.Core.Detection {
         return converted;
       }
 
-      // A key means nothing in the target Layout; the others still convert one by one.
+      // Some keys give nothing Navpaky can tell when pressed together; alone each converts.
       var text = new StringBuilder(run.Length);
       TextElementEnumerator characters = StringInfo.GetTextElementEnumerator(run);
       while (characters.MoveNext()) {

@@ -92,7 +92,7 @@ namespace Navpaky.Win32.Layouts {
       return character switch {
         _noCharacter => (string.Empty, false),
         _severalCharacters => null,
-        _deadKey => (((char)_image.Word(row.Address + row.Size + at)).ToString(), true),
+        _deadKey => (((char)_image.Word(address + row.Size + at)).ToString(), true),
         _ => (KeyMapReader.Printable(((char)character).ToString()), false),
       };
     }

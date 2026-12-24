@@ -115,14 +115,15 @@ namespace Navpaky.Accuracy {
         IReadOnlyList<Keystroke>? Keys,
         KeyMap Current,
         KeyMap Intended,
-        int Count = 1) {
+        int Count = 1,
+        bool IsEvaluated = true) {
       public string? Shown => Keys is null ? null : Current.Render(Keys);
 
       public bool IsPositive => Current != Intended;
 
       // A wrong-layout Word whose keys read the same in both Layouts is not counted, nor one that
       // cannot exist there: AltGr with a key that types nothing ends the Word.
-      public bool IsCounted => Keys is not null
+      public bool IsCounted => Keys is not null && Count > 0
           && (!IsPositive || (Shown != Source && !Keys.Any(IsShortcutHere)));
 
       public bool WaitsIn(KeyMap layout) {
@@ -139,6 +140,27 @@ namespace Navpaky.Accuracy {
           Keys = [.. Keys!, .. next.Keys!],
           Count = Count + next.Count,
         };
+      }
+
+      // The Words the current Layout makes of the keys: a Space ends one unless it completes a
+      // dead key. The last one stands for the source word, which no Correction of it can restore.
+      public IEnumerable<TypedWord> Split() {
+        if (Keys is null) {
+          yield return this;
+          yield break;
+        }
+
+        int start = 0;
+        for (int i = 0; i < Keys.Count; i++) {
+          IReadOnlyList<Keystroke> before = Keys.Skip(start).Take(i - start).ToList();
+          if (Keys[i] == KeyMap.SpaceLike(Keys[i])
+              && Current.RenderKeys(before) is not { Waiting: not null }) {
+            yield return this with { Keys = before, Count = 0 };
+            start = i + 1;
+          }
+        }
+
+        yield return this with { Keys = Keys.Skip(start).ToList() };
       }
 
       private bool IsShortcutHere(Keystroke keystroke) {
@@ -163,6 +185,11 @@ namespace Navpaky.Accuracy {
 
           history.Add(word);
           corrections.Add(null);
+          if (!word.IsEvaluated) {
+            run.Reset();
+            continue;
+          }
+
           IReadOnlyList<string> texts = run.Add(Decide(word))?.Texts ?? [];
           for (int i = 0; i < texts.Count; i++) {
             corrections[history.Count - texts.Count + i] = texts[i];
@@ -183,7 +210,8 @@ namespace Navpaky.Accuracy {
       }
 
       // Joins Words as the engine does: a Space that only completes a dead key of the current
-      // Layout stays in the Word. A user whose own Layout has the dead key types a second Space.
+      // Layout stays in the Word. A user whose own Layout has the dead key types a second Space,
+      // which the hook does not hold, so that Word is not evaluated.
       private static IEnumerable<TypedWord> AsTyped(IEnumerable<TypedWord> words) {
         TypedWord? open = null;
         foreach (TypedWord next in words) {
@@ -192,23 +220,29 @@ namespace Navpaky.Accuracy {
             if (next.Keys is not null && next.Current == open.Current) {
               word = open.JoinedWith(next);
             } else {
-              yield return open;
+              yield return open with { IsEvaluated = false };
             }
 
             open = null;
           }
 
+          TypedWord[] parts = [.. word.Split()];
+          foreach (TypedWord part in parts[..^1]) {
+            yield return part;
+          }
+
+          word = parts[^1];
           if (!word.WaitsIn(word.Current)) {
             yield return word;
           } else if (word.WaitsIn(word.Intended)) {
-            yield return word.WithSpace();
+            yield return word.WithSpace() with { IsEvaluated = false };
           } else {
             open = word.WithSpace();
           }
         }
 
         if (open is not null) {
-          yield return open;
+          yield return open with { IsEvaluated = false };
         }
       }
 

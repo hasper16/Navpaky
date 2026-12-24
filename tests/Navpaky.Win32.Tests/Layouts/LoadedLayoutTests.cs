@@ -59,6 +59,9 @@ namespace Navpaky.Win32.Tests.Layouts {
           select (deadKey, next, expected);
       foreach (var (deadKey, next, expected) in pairs) {
         Assert.Equal(expected, Press(hkl, deadKey) + Press(hkl, next));
+
+        // Nothing waits any more, so a Space is a Space.
+        Assert.Equal(" ", Press(hkl, space));
       }
     }
 

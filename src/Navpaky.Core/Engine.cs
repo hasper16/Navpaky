@@ -87,6 +87,9 @@ namespace Navpaky.Core {
     private WrongLayoutDetector _detector = new([]);
     private Settings _settings;
     private bool _selfPaused;
+
+    // A dead key was left waiting when its Word ended, and no key has used it up since.
+    private bool _deadKeyLeft;
     private PendingReplacement? _pending;
     private CorrectionRecord? _lastCorrection;
     private RecentWord? _recent;
@@ -469,10 +472,14 @@ namespace Navpaky.Core {
       // may still combine with the first letter of the next one.
       bool leftWaiting = WordTracker.EndsWord(keyDown)
           && (IsShortcut(keyDown) || keyDown.Kind == KeyKind.Navigation)
-          && DeadKeyWaits();
+          && (_deadKeyLeft || DeadKeyWaits());
       _word.Add(keyDown, CurrentKeyMap());
       if (leftWaiting) {
         _word.Spoil();
+      }
+
+      if (keyDown.Kind != KeyKind.Modifier) {
+        _deadKeyLeft = leftWaiting;
       }
     }
 
@@ -602,10 +609,10 @@ namespace Navpaky.Core {
 
     // Ends the current Word where it stands.
     private void EndWord() {
-      bool leftWaiting = DeadKeyWaits();
+      _deadKeyLeft = _deadKeyLeft || DeadKeyWaits();
       RememberWord();
       _word.Clear();
-      if (leftWaiting) {
+      if (_deadKeyLeft) {
         _word.Spoil();
       }
     }

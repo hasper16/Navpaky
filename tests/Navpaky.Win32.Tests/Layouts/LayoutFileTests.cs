@@ -36,12 +36,14 @@ namespace Navpaky.Win32.Tests.Layouts {
           KeyMapJson.Write(new KeyMap(fixture.Layout, fixture.Entries, deadKeys)));
     }
 
-    // The tables of every Layout this Windows has can be walked to their ends.
+    // The tables of every Layout that comes with Windows can be walked to their ends. The number
+    // of a Layout the user made begins with A.
     [Fact]
     public void ReadsEveryLayoutFileOfWindows() {
       using RegistryKey layouts = Registry.LocalMachine.OpenSubKey(
           @"SYSTEM\CurrentControlSet\Control\Keyboard Layouts")!;
-      foreach (string klid in layouts.GetSubKeyNames()) {
+      foreach (string klid in layouts.GetSubKeyNames()
+          .Where(name => !name.StartsWith('a') && !name.StartsWith('A'))) {
         Assert.True(LayoutId.TryParse(klid, out LayoutId layout));
         LayoutFile.ReadDeadKeys(layout, [], out LayoutFileProblem? problem);
 
@@ -55,6 +57,19 @@ namespace Navpaky.Win32.Tests.Layouts {
           entry.ScanCode == 0x1E ? entry with { AltGr = "ą" } : entry)];
 
       Assert.Null(LayoutFile.Parse(_spanishFile, keys, out LayoutFileProblem? problem));
+      Assert.Equal(LayoutFileProblem.DiffersFromWindows, problem);
+    }
+
+    // The file says the A key types several characters, and Windows says it types one.
+    [Fact]
+    public void KeyWithSeveralCharactersOnlyInTheFileIsRejected() {
+      byte[] file = [.. _spanishFile];
+      byte[] letterA = [0x41, 0x01, 0x61, 0x00, 0x41, 0x00];
+      int row = file.AsSpan().IndexOf(letterA);
+      Assert.True(row > 0);
+      BinaryPrimitives.WriteUInt16LittleEndian(file.AsSpan(row + 2), 0xF002);
+
+      Assert.Null(LayoutFile.Parse(file, _spanish.Entries, out LayoutFileProblem? problem));
       Assert.Equal(LayoutFileProblem.DiffersFromWindows, problem);
     }
 

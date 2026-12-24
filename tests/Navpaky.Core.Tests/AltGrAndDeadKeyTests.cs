@@ -119,6 +119,8 @@ namespace Navpaky.Core.Tests {
       Action<Typist>[] endings = [
           typist => typist.Wait(TimeSpan.FromSeconds(3)),
           typist => typist.Click(),
+          typist => typist.Click().Wait(TimeSpan.FromSeconds(3)),
+          typist => typist.Click().Press(KeyKind.Navigation),
           typist => typist.Focus(),
           typist => typist.Press(KeyKind.Navigation),
           typist => typist.Chord(KeyModifiers.Control, 'c')];
