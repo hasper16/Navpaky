@@ -39,10 +39,12 @@ ukraińsku «навпаки», „na odwrót”) poprawi je za Ciebie: `ghbdtn` 
 przełączy, więc możesz pisać dalej. Navpaky siedzi cicho w zasobniku systemowym Windows i działa w
 tle.
 
-Navpaky poprawia słowa między angielskim, rosyjskim, ukraińskim, białoruskim, bułgarskim,
-kazachskim, gruzińskim, ormiańskim i hebrajskim. Jego okna i instalator są dostępne w 13 językach:
-angielskim, ukraińskim, czeskim, niemieckim, hiszpańskim, francuskim, włoskim, polskim,
-portugalskim, tureckim, greckim, bułgarskim i kazachskim.
+Navpaky poprawia słowa między 22 językami: angielskim, rosyjskim, ukraińskim, białoruskim,
+bułgarskim, kazachskim, gruzińskim, ormiańskim, hebrajskim, greckim, polskim, czeskim, słowackim,
+niemieckim, hiszpańskim, francuskim, włoskim, portugalskim, tureckim, węgierskim, rumuńskim i
+litewskim. Jego okna i instalator są dostępne w 13 językach: angielskim, ukraińskim, czeskim,
+niemieckim, hiszpańskim, francuskim, włoskim, polskim, portugalskim, tureckim, greckim, bułgarskim i
+kazachskim.
 
 ## Instalacja
 

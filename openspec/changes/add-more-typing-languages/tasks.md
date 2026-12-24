@@ -36,8 +36,8 @@ Failing test first in every group. Tests use invented words where the test does 
 
 ## 6. User-facing places
 
-- [ ] 6.1 Language names in 13 interface languages. Verify: the text checker and the fit tests pass
-- [ ] 6.2 READMEs, user guide with the AltGr limitation, `store-submission.md`, `language-profiles.md`, `accuracy.md`, `openspec/config.yaml`, roadmap, by-hand checks. Verify: a search finds no list of only nine Languages
+- [x] 6.1 Language names in 13 interface languages. Verify: the text checker and the fit tests pass
+- [x] 6.2 READMEs, user guide with the AltGr limitation, `store-submission.md`, `language-profiles.md`, `accuracy.md`, `openspec/config.yaml`, roadmap, by-hand checks. Verify: a search finds no list of only nine Languages
 
 ## 7. Verification
 

@@ -908,3 +908,32 @@ Written against the `change/support-altgr-and-dead-keys` branch. Unit tests cove
 - [ ] **Windows on Arm.** On an Arm PC, install Spanish and type "tal", ´, "a" with the Hotkey.
   Expected: Navpaky works; it does not convert words with dead keys, and the diagnostics show one `LayoutFileUnreadable` Incident with the reason `UnsupportedMachine`.
   Observed:
+
+## add-more-typing-languages
+
+Written against the `change/add-more-typing-languages` branch. Unit tests cover the Key Maps, the Language Profiles and the detection rules; `tools/Navpaky.Accuracy` measures detection on held-out text. Nothing below was run on a real desktop yet, because these Layouts are not installed on the development PC. Use a test account or a virtual machine and add each Layout in Windows' language settings.
+
+- [ ] **Each new Language.** With Russian or Ukrainian and the Layout (Greek, Polish, Czech, Slovak, German, Spanish, French, Italian, Portuguese, Turkish, Hungarian, Romanian, Lithuanian) installed, type a common word of the Language without AltGr letters in the Cyrillic Layout and press Space, then a Cyrillic word in the other Layout and press Space. Do it in Notepad and in a field of Edge or Chrome.
+  Expected: both words are corrected and the Layout switches; Ctrl+Z puts the word back. The tray icon shows the Language's code.
+  Observed:
+- [ ] **English in another Latin Layout.** With only German and Ukrainian installed, write a few English sentences in the German Layout.
+  Expected: Navpaky changes nothing.
+  Observed:
+- [ ] **Everyday writing.** For two weeks, someone who types one of these Languages every day, with English and a Cyrillic Layout installed, notes each wrong Correction by its kind, not its text.
+  Expected: fewer than one wrong Correction in 200 words.
+  Observed:
+- [ ] **Letter behind AltGr.** With Russian current, type a Polish word that has a letter on AltGr, then press the Hotkey.
+  Expected: as the user guide says, the word is not corrected into the Polish one; no menu opens and no modifier stays pressed.
+  Observed:
+- [ ] **Rare word learned.** With Russian, Ukrainian and Belarusian installed, type a rare Ukrainian word in the Russian Layout, so that Navpaky leaves it, and press the Hotkey. Type it again and press Space.
+  Expected: the second time it is corrected at once. After Ctrl+Z it is no longer in Settings → Apps and words.
+  Observed:
+- [ ] **Names in Settings.** Open Settings → Apps and words in each interface language, open the field that adds a Learned Word and choose each new Language.
+  Expected: every name fits and reads right.
+  Observed:
+- [ ] **Native-speaker review.** A speaker of each new Language reads its one- and two-letter words (`data/sources/<code>/short-words.txt`), and speakers of the interface languages read the 13 new Language names.
+  Expected: no word that isn't one, none of the common ones missing.
+  Observed:
+- [ ] **Older version.** With Learned Words in a new Language, quit Navpaky 1.1.0 and start a portable v1.0.0 on the same account.
+  Expected: v1.0.0 keeps the English, Russian and Ukrainian words, the Protected Words and every setting.
+  Observed:

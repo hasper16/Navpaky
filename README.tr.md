@@ -39,9 +39,11 @@ Yanlış klavye düzeninin açık olduğunu fark etmeden bütün bir sözcüğü
 yazmaya devam edebilirsiniz. Navpaky, Windows sistem tepsisinde sessizce durur ve arka planda
 çalışır.
 
-Navpaky; İngilizce, Rusça, Ukraynaca, Belarusça, Bulgarca, Kazakça, Gürcüce, Ermenice ve İbranice
-arasında düzeltme yapar. Pencereleri ve yükleyicisi 13 dildedir: İngilizce, Ukraynaca, Çekçe,
-Almanca, İspanyolca, Fransızca, İtalyanca, Lehçe, Portekizce, Türkçe, Yunanca, Bulgarca ve Kazakça.
+Navpaky 22 dil arasında düzeltme yapar: İngilizce, Rusça, Ukraynaca, Belarusça, Bulgarca, Kazakça,
+Gürcüce, Ermenice, İbranice, Yunanca, Lehçe, Çekçe, Slovakça, Almanca, İspanyolca, Fransızca,
+İtalyanca, Portekizce, Türkçe, Macarca, Rumence ve Litvanca. Pencereleri ve yükleyicisi 13 dildedir:
+İngilizce, Ukraynaca, Çekçe, Almanca, İspanyolca, Fransızca, İtalyanca, Lehçe, Portekizce, Türkçe,
+Yunanca, Bulgarca ve Kazakça.
 
 ## Yükleme
 

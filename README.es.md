@@ -39,9 +39,11 @@ equivocada? Navpaky (en ucraniano «навпаки», «al revés») lo corrige 
 `привет` y la distribución cambia para que sigas escribiendo. Permanece discretamente en la bandeja
 del sistema de Windows y trabaja en segundo plano.
 
-Navpaky corrige entre inglés, ruso, ucraniano, bielorruso, búlgaro, kazajo, georgiano, armenio y
-hebreo. Sus ventanas y el instalador están en 13 idiomas: inglés, ucraniano, checo, alemán, español,
-francés, italiano, polaco, portugués, turco, griego, búlgaro y kazajo.
+Navpaky corrige entre 22 idiomas: inglés, ruso, ucraniano, bielorruso, búlgaro, kazajo, georgiano,
+armenio, hebreo, griego, polaco, checo, eslovaco, alemán, español, francés, italiano, portugués,
+turco, húngaro, rumano y lituano. Sus ventanas y el instalador están en 13 idiomas: inglés,
+ucraniano, checo, alemán, español, francés, italiano, polaco, portugués, turco, griego, búlgaro y
+kazajo.
 
 ## Instalación
 

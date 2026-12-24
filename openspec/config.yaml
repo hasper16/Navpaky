@@ -21,7 +21,8 @@ context: |
   Navpaky.Win32 (keyboard hook, layouts, input injection, UIA), Navpaky.App (WPF, tray, windows).
 
   Correction languages: English, Russian, Ukrainian, Belarusian, Bulgarian, Kazakh, Georgian,
-  Armenian, Hebrew (one Language Profile each, docs/language-profiles.md).
+  Armenian, Hebrew, Greek, Polish, Czech, Slovak, German, Spanish, French, Italian, Portuguese,
+  Turkish, Hungarian, Romanian, Lithuanian (one Language Profile each, docs/language-profiles.md).
   Interface languages: the 13 of the localization spec; no Russian and no Belarusian interface.
 
   Principles:

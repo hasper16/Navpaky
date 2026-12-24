@@ -312,6 +312,45 @@
   <data name="LanguageHebrew" xml:space="preserve">
     <value>Иврит</value>
   </data>
+  <data name="LanguagePolish" xml:space="preserve">
+    <value>Поляк</value>
+  </data>
+  <data name="LanguageCzech" xml:space="preserve">
+    <value>Чех</value>
+  </data>
+  <data name="LanguageGreek" xml:space="preserve">
+    <value>Грек</value>
+  </data>
+  <data name="LanguageGerman" xml:space="preserve">
+    <value>Неміс</value>
+  </data>
+  <data name="LanguageSpanish" xml:space="preserve">
+    <value>Испан</value>
+  </data>
+  <data name="LanguageFrench" xml:space="preserve">
+    <value>Француз</value>
+  </data>
+  <data name="LanguageItalian" xml:space="preserve">
+    <value>Итальян</value>
+  </data>
+  <data name="LanguagePortuguese" xml:space="preserve">
+    <value>Португал</value>
+  </data>
+  <data name="LanguageTurkish" xml:space="preserve">
+    <value>Түрік</value>
+  </data>
+  <data name="LanguageSlovak" xml:space="preserve">
+    <value>Словак</value>
+  </data>
+  <data name="LanguageHungarian" xml:space="preserve">
+    <value>Венгр</value>
+  </data>
+  <data name="LanguageRomanian" xml:space="preserve">
+    <value>Румын</value>
+  </data>
+  <data name="LanguageLithuanian" xml:space="preserve">
+    <value>Литва</value>
+  </data>
   <data name="KeyboardWatchdog" xml:space="preserve">
     <value>Windows пернелерді жіберуді тоқтатса, пернетақтаға қайта қосылу</value>
   </data>
