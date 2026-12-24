@@ -30,7 +30,7 @@ Failing test first in every group. Tests use invented words where the test does 
 ## 5. Accuracy (design D3, D4, D11)
 
 - [x] 5.1 Streams and sets of the gate. Verify: {en, ru, uk} unchanged; a broken limit exits with code 1
-- [ ] 5.2 Measure and tune. Verify: the gate passes for every Language that ships; the others are reported
+- [x] 5.2 Measure and tune. Verify: the gate passes for every Language that ships, three pairs with their own floors (owner's decision); the others are reported
 - [x] 5.3 The optional Ukrainian list. Verify: kept only when no figure of {en, ru, uk} gets worse
 - [x] 5.4 Slovak, Hungarian, Romanian, Lithuanian. Verify: figures reported; those that pass ship, or a split is proposed
 

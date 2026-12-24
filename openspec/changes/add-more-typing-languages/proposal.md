@@ -10,7 +10,7 @@ Navpaky corrects nine Languages. People who type Polish, Czech, Greek, German, S
 - Between Latin Layouts Navpaky corrects only as it does between Cyrillic ones: a key types another letter, the result is a common word and the typed text is not. It never adds an accent.
 - English counts as typed right in every Layout that has its letters, also when no English Layout is installed, so "the" typed in a German Layout does not become "еру".
 - Letters are compared by the rules of their Language: Turkish "ı" and "i", Greek final sigma and accents, German "ß", Romanian "ţ".
-- The accuracy limits are stated per script: at most 0.5% false corrections in every stream, at least 95% corrections between different scripts. Corrections between Latin Layouts are reported, not limited. The limits of English, Russian and Ukrainian together do not change.
+- The accuracy limits are stated per script: at most 0.5% false corrections in every stream, at least 95% corrections between different scripts. Corrections between Latin Layouts are reported, not limited. The limits of English, Russian and Ukrainian together do not change. Three pairs with accents on AltGr ship below 95%, each with its own floor (owner's decision).
 - A rare word that Navpaky would only defer is learned when the user corrects it with the Hotkey, so next time it is corrected at once.
 - A second dead key left waiting in a Word that Navpaky already ignores makes the Word after it uncertain too.
 

@@ -65,7 +65,9 @@ Balanced Sensitivity:
 
 Words with a key that types nothing in the other Layout (AltGr) are left out of the correction share, as since N6, and the report prints how many.
 
-A Language that misses the gate is reported and does not ship. A Latin pair above 0.5% is left to the Hotkey.
+Three pairs miss 95% and ship by the owner's decision of 2026-12-24, each with its own floor in the check just under its figure: Polish (Programmers) with Ukrainian 94.13% (floor 94.1%), Czech (Programmers) with Russian 93.22% (93.2%), Romanian (Programmers) with Russian 94.67% (94.6%). A Word with an AltGr letter has no Rendering in the other Layout, so it does not confirm the short Word before it.
+
+Any other Language that misses the gate is reported and does not ship. A Latin pair above 0.5% is left to the Hotkey.
 
 ### D4. Between Latin Layouts: the rule Cyrillic has
 `SharesScript` and `IsEvidence` already say it: another letter, a listed word, and the typed text no word. With three Languages of the script a rare word waits (D13 of N5). Its two numbers were tuned on Cyrillic, so they are measured again here and change only if a limit breaks.

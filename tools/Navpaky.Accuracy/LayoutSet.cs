@@ -18,6 +18,14 @@ namespace Navpaky.Accuracy {
     private const double _maxFalseCorrectionRate = 0.005;
     private const double _minCorrectionRate = 0.95;
 
+    // Owner's exception (spec: Measured accuracy). These Layouts type accents with AltGr, where
+    // the other Layout has nothing, so a short Word before such a letter is never confirmed.
+    private static readonly Dictionary<string, double> _ownCorrectionFloors = new() {
+      ["uk+pl"] = 0.941,
+      ["ru+cs(00020405)"] = 0.932,
+      ["ru+ro(00020418)"] = 0.946,
+    };
+
     private static readonly Dictionary<string, SetLayout> _defaults = new() {
       ["en"] = new(Language.English, "en", "00000409"),
       ["ru"] = new(Language.Russian, "ru", "00000419"),
@@ -112,7 +120,8 @@ namespace Navpaky.Accuracy {
     /// </returns>
     public bool IsMetBy(AccuracyReport report) {
       return report.WorstFalseCorrectionRate <= _maxFalseCorrectionRate
-          && (!LimitsCorrections || report.CorrectionRate >= _minCorrectionRate);
+          && (!LimitsCorrections || report.CorrectionRate
+              >= _ownCorrectionFloors.GetValueOrDefault(Name, _minCorrectionRate));
     }
 
     private static LayoutSet Of(bool limitsCorrections, params string[] codes) {

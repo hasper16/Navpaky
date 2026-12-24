@@ -54,7 +54,17 @@ When the active Layouts type three or more Languages of the current Layout's scr
 ### Requirement: Measured accuracy
 Default thresholds SHALL be chosen so that, on the project's held-out accuracy corpus under Balanced Sensitivity, at most 0.5% of correctly typed Words are corrected and at least 95% of wrong-layout Words end up as the intended text, directly or through deferral (design decision). A wrong-layout Word counts only when its Rendering in the Layout it was typed in differs from the intended text.
 
-The limits SHALL hold for English, Russian and Ukrainian together, and for each other Language, in every Layout its Language Profile lists, together with a Language of another script: English for those without Latin letters, Russian and Ukrainian for those with them (Ukrainian in the default Layout). Between Languages that share a script the share of corrections is reported, not limited (owner decision: their text is often the same, or a word as typed), but in every set of Languages at most 0.5% of the correctly typed Words of each SHALL be corrected, English words typed in another Latin Layout and text typed without its accents included. A Language that does not meet the limits SHALL NOT ship.
+The limits SHALL hold for English, Russian and Ukrainian together, and for each other Language, in every Layout its Language Profile lists, together with a Language of another script: English for those without Latin letters, Russian and Ukrainian for those with them (Ukrainian in the default Layout). Between Languages that share a script the share of corrections is reported, not limited (owner decision: their text is often the same, or a word as typed), but in every set of Languages at most 0.5% of the correctly typed Words of each SHALL be corrected, English words typed in another Latin Layout and text typed without its accents included. A Language that does not meet the limits SHALL NOT ship, except for three pairs of Layouts.
+
+These pairs correct fewer than 95% of the wrong-layout Words and ship by the owner's decision of 2026-12-24. Each SHALL keep its own floor, so that a later drop is seen:
+
+| Pair | Measured | Floor |
+|---|---:|---:|
+| Polish (Programmers) with Ukrainian | 94.13% | 94.1% |
+| Czech (Programmers) with Russian | 93.22% | 93.2% |
+| Romanian (Programmers) with Russian | 94.67% | 94.6% |
+
+The cause is AltGr: these Layouts type accents with it, and the Russian and Ukrainian Layouts have nothing on those keys. The letter never reaches the text, so its Word cannot be corrected and does not confirm the short Word before it. The limit of 0.5% false corrections SHALL hold for these pairs too.
 
 #### Scenario: Accuracy run
 - **WHEN** the accuracy harness runs on the held-out corpus with Balanced Sensitivity
@@ -65,8 +75,12 @@ The limits SHALL hold for English, Russian and Ukrainian together, and for each 
 - **THEN** at most 0.5% of the correctly typed Words of each Language are corrected
 
 #### Scenario: Latin Language with Ukrainian
-- **WHEN** the accuracy harness runs with only Polish and Ukrainian active
-- **THEN** it reports at most 0.5% false corrections in each stream, English typed in the Polish Layout included, and at least 95% corrections
+- **WHEN** the accuracy harness runs with only German and Ukrainian active
+- **THEN** it reports at most 0.5% false corrections in each stream, English typed in the German Layout included, and at least 95% corrections
+
+#### Scenario: Pair with its own floor
+- **WHEN** the accuracy harness runs with only Polish and Ukrainian active and fewer than 94.1% of the wrong-layout Words are corrected
+- **THEN** it reports that the limits are broken
 
 ### Requirement: Decision speed
 Navpaky SHALL reach a Decision within 5 ms for a Word of up to 30 Keystrokes on a typical laptop CPU (design decision).
