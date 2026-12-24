@@ -4,7 +4,7 @@ Every task with logic starts with its failing test. Commit per group.
 
 ## 1. Consent
 
-- [ ] 1.1 Save the consent as `reportConsent` and never read `diagnosticsConsent` (D3). Verify: tests that a 1.0.0 file with both consents on gives none and keeps its other settings, that the new field round-trips, that the old name is not written, and that the Store import brings no old consent.
+- [x] 1.1 Save the consent as `reportConsent` and never read `diagnosticsConsent` (D3). Verify: tests that a 1.0.0 file with both consents on gives none and keeps its other settings, that the new field round-trips, that the old name is not written, and that the Store import brings no old consent.
 
 ## 2. Offer only what has a server
 

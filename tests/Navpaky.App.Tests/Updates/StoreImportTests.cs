@@ -42,6 +42,25 @@ namespace Navpaky.App.Tests.Updates {
       Assert.Equal("zorvek", new WordListsStore(_store).Peek()!.Protected.Single().Text);
     }
 
+    // Spec telemetry "Old consent through the Store import".
+    [Fact]
+    public void ConsentGivenInVersion1StaysBehind() {
+      File.WriteAllText(
+          Path.Join(_github, "settings.json"),
+          """
+          {
+            "launchAtSignIn": true,
+            "diagnosticsConsent": { "crashReports": true, "usageDigest": true }
+          }
+          """);
+
+      StoreImport.Read(_github, _githubLocal).WriteTo(_store, _storeLocal);
+
+      Settings imported = new SettingsStore(_store).Peek()!;
+      Assert.True(imported.LaunchAtSignIn);
+      Assert.Equal(DiagnosticsConsent.All(false), imported.DiagnosticsConsent);
+    }
+
     [Fact]
     public void CorruptSettingsKeepTheStoreCopysOwnAndTheWordsStillCome() {
       File.WriteAllText(Path.Join(_github, "settings.json"), "{not json");
