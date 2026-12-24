@@ -35,7 +35,7 @@ A double tap SHALL count only when the chosen modifier is pressed and released t
 - **THEN** the Hotkey is not performed
 
 ### Requirement: Correct the last Word
-When the Hotkey is performed after a Word (with at most one Space or Tab typed after it), Navpaky SHALL correct that Word to its best Rendering in another active Layout and switch to that Layout. A Word followed by Enter is not corrected, because the line may already have been submitted (as for Undo).
+When the Hotkey is performed after a Word (with at most one Space or Tab typed after it), Navpaky SHALL correct that Word to its best Rendering in another active Layout and switch to that Layout, except while a dead key waits for the next character (spec `text-replacement`). A Word followed by Enter is not corrected, because the line may already have been submitted (as for Undo).
 
 #### Scenario: Doubtful word
 - **WHEN** the user types "yt" followed by Space in English (US) and performs the Hotkey
@@ -54,7 +54,7 @@ When the Hotkey is performed after a Word (with at most one Space or Tab typed a
 - **THEN** the text becomes "привет" and the Layout is Russian
 
 ### Requirement: Correct the selected text
-When text is selected and the focused control exposes the selection, the Hotkey SHALL replace the selection with its Rendering in the best other active Layout, character by character, and switch to that Layout. A selection with a line break or longer than 500 characters (design decision) SHALL NOT be replaced; the Hotkey then performs only a Layout Switch.
+When text is selected and the focused control exposes the selection, the Hotkey SHALL replace the selection with its Rendering in the best other active Layout and switch to that Layout. A selection with a line break or longer than 500 characters (design decision) SHALL NOT be replaced; the Hotkey then performs only a Layout Switch.
 
 #### Scenario: Selected sentence
 - **WHEN** the user selects "ghbdtn vbh" and performs the Hotkey
@@ -167,3 +167,17 @@ Statistics and word learning SHALL treat each Correction of an earlier Word as a
 #### Scenario: Two presses
 - **WHEN** statistics are on and the user corrects "vbh" and then the earlier "ghbdtn"
 - **THEN** two Manual Corrections are counted
+
+### Requirement: A selection is converted as the keys that type it
+The characters between two spaces of a selection SHALL be converted together, as the keys that type them, so a dead key combines with the next letter. Spaces, and characters without a key, SHALL stay as they are.
+
+#### Scenario: Dead key in the target Layout
+- **WHEN** the user selects "caf'e", typed in English (US), and Spanish is the best other Layout
+- **THEN** the selection is replaced with "café"
+
+### Requirement: A custom Hotkey leaves AltGr letters alone
+A custom Hotkey SHALL NOT be performed by AltGr with a key that types text with AltGr in an installed Layout, although Windows reports AltGr as Ctrl+Alt.
+
+#### Scenario: Ctrl+Alt+Z beside Polish
+- **WHEN** the Hotkey is Ctrl+Alt+Z, Polish (Programmers) is installed and the user presses AltGr+Z
+- **THEN** the application receives "ż" and the Hotkey is not performed

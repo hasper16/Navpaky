@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Key-to-character map per Layout
-For every installed Layout, Navpaky SHALL know which character each printable key produces without and with Shift, with AltGr and with Shift+AltGr, and with Caps Lock on, and what each dead key produces with the character after it. The printable keys are the 47 keys of a standard ANSI keyboard plus the ISO key between Left Shift and Z (scan code 0x56), which ISO keyboards have and many European Layouts use for characters such as "<" and ">".
+For every installed Layout, Navpaky SHALL know which character each printable key produces without and with Shift, with AltGr and with Shift+AltGr, and with Caps Lock on, and, unless its Layout file is rejected, what each dead key produces with the character after it. The printable keys are the 47 keys of a standard ANSI keyboard plus the ISO key between Left Shift and Z (scan code 0x56), which ISO keyboards have and many European Layouts use for characters such as "<" and ">".
 
 #### Scenario: Russian map
 - **WHEN** Navpaky builds the map for the Russian Layout
@@ -28,10 +28,10 @@ For every installed Layout, Navpaky SHALL know which character each printable ke
 ## ADDED Requirements
 
 ### Requirement: Reading a Layout leaves the user's typing alone
-Building a Key Map MUST NOT change the user's keyboard state: a dead key the user has pressed still combines with the next character, and no key appears pressed or released.
+Building a key-to-character map MUST NOT change the user's keyboard state: a dead key the user has pressed still combines with the next character, and no key appears pressed or released.
 
 #### Scenario: Layout read while a dead key waits
-- **WHEN** the user presses the acute dead key, Navpaky builds a Key Map, and the user presses "a"
+- **WHEN** the user presses the acute dead key, Navpaky builds a key-to-character map, and the user presses "a"
 - **THEN** the application receives "á"
 
 ### Requirement: Layout files are read as data
