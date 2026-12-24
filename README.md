@@ -38,9 +38,11 @@ Typed a whole word before noticing the wrong keyboard layout was on? Navpaky (Uk
 "vice versa") fixes it for you: `ghbdtn` becomes `привет`, and the layout switches so you can keep
 typing. It sits quietly in the Windows notification area and works in the background.
 
-It corrects between English, Russian, Ukrainian, Belarusian, Bulgarian, Kazakh, Georgian, Armenian
-and Hebrew. Its own windows and the installer speak 13 languages: English, Ukrainian, Czech, German,
-Spanish, French, Italian, Polish, Portuguese, Turkish, Greek, Bulgarian and Kazakh.
+It corrects between 22 languages: English, Russian, Ukrainian, Belarusian, Bulgarian, Kazakh,
+Georgian, Armenian, Hebrew, Greek, Polish, Czech, Slovak, German, Spanish, French, Italian,
+Portuguese, Turkish, Hungarian, Romanian and Lithuanian. Its own windows and the installer speak 13
+languages: English, Ukrainian, Czech, German, Spanish, French, Italian, Polish, Portuguese, Turkish,
+Greek, Bulgarian and Kazakh.
 
 ## Install
 

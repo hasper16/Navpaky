@@ -10,7 +10,9 @@ import sys
 SAMPLE_SIZE = 3000
 SEED = 2026
 LANGUAGES = {"en": "eng", "ru": "rus", "uk": "ukr", "be": "bel", "bg": "bul", "he": "heb",
-             "hy": "hye", "ka": "kat", "kk": "kaz"}
+             "hy": "hye", "ka": "kat", "kk": "kaz", "pl": "pol", "cs": "ces", "el": "ell",
+             "de": "deu", "es": "spa", "fr": "fra", "it": "ita", "pt": "por", "tr": "tur",
+             "sk": "slk", "hu": "hun", "ro": "ron", "lt": "lit"}
 
 
 def main(source, target, codes):

@@ -312,6 +312,45 @@
   <data name="LanguageHebrew" xml:space="preserve">
     <value>Hebrejština</value>
   </data>
+  <data name="LanguagePolish" xml:space="preserve">
+    <value>Polština</value>
+  </data>
+  <data name="LanguageCzech" xml:space="preserve">
+    <value>Čeština</value>
+  </data>
+  <data name="LanguageGreek" xml:space="preserve">
+    <value>Řečtina</value>
+  </data>
+  <data name="LanguageGerman" xml:space="preserve">
+    <value>Němčina</value>
+  </data>
+  <data name="LanguageSpanish" xml:space="preserve">
+    <value>Španělština</value>
+  </data>
+  <data name="LanguageFrench" xml:space="preserve">
+    <value>Francouzština</value>
+  </data>
+  <data name="LanguageItalian" xml:space="preserve">
+    <value>Italština</value>
+  </data>
+  <data name="LanguagePortuguese" xml:space="preserve">
+    <value>Portugalština</value>
+  </data>
+  <data name="LanguageTurkish" xml:space="preserve">
+    <value>Turečtina</value>
+  </data>
+  <data name="LanguageSlovak" xml:space="preserve">
+    <value>Slovenština</value>
+  </data>
+  <data name="LanguageHungarian" xml:space="preserve">
+    <value>Maďarština</value>
+  </data>
+  <data name="LanguageRomanian" xml:space="preserve">
+    <value>Rumunština</value>
+  </data>
+  <data name="LanguageLithuanian" xml:space="preserve">
+    <value>Litevština</value>
+  </data>
   <data name="KeyboardWatchdog" xml:space="preserve">
     <value>Znovu se připojit ke klávesnici, když Windows přestanou předávat stisky kláves</value>
   </data>

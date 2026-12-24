@@ -39,10 +39,12 @@ Ein ganzes Wort getippt und erst dann bemerkt, dass das falsche Tastaturlayout a
 Layout wechselt, sodass Sie einfach weitertippen können. Navpaky sitzt still im Infobereich von
 Windows und arbeitet im Hintergrund.
 
-Navpaky korrigiert zwischen Englisch, Russisch, Ukrainisch, Belarussisch, Bulgarisch, Kasachisch,
-Georgisch, Armenisch und Hebräisch. Seine Fenster und das Installationsprogramm gibt es in 13
-Sprachen: Englisch, Ukrainisch, Tschechisch, Deutsch, Spanisch, Französisch, Italienisch, Polnisch,
-Portugiesisch, Türkisch, Griechisch, Bulgarisch und Kasachisch.
+Navpaky korrigiert zwischen 22 Sprachen: Englisch, Russisch, Ukrainisch, Belarussisch, Bulgarisch,
+Kasachisch, Georgisch, Armenisch, Hebräisch, Griechisch, Polnisch, Tschechisch, Slowakisch, Deutsch,
+Spanisch, Französisch, Italienisch, Portugiesisch, Türkisch, Ungarisch, Rumänisch und Litauisch.
+Seine Fenster und das Installationsprogramm gibt es in 13 Sprachen: Englisch, Ukrainisch,
+Tschechisch, Deutsch, Spanisch, Französisch, Italienisch, Polnisch, Portugiesisch, Türkisch,
+Griechisch, Bulgarisch und Kasachisch.
 
 ## Installation
 

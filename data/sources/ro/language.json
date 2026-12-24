@@ -1,0 +1,7 @@
+{
+  "code": "ro",
+  "displayName": "Romanian",
+  "alphabet": "aăâbcdefghiîjklmnopqrsștțuvwxyz",
+  "layoutIds": ["00010418", "00000418", "00020418"],
+  "frequencyList": "ro_full_top100k.txt"
+}

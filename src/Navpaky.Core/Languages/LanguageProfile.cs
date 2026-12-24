@@ -83,7 +83,7 @@ namespace Navpaky.Core.Languages {
     /// <see langword="false" />.
     /// </returns>
     public bool ContainsShortWord(string word) {
-      string normalised = WordNormaliser.Normalise(word);
+      string normalised = WordNormaliser.Normalise(word, Language);
       return Words1.Contains(normalised) || Words2.Contains(normalised);
     }
 
@@ -95,7 +95,7 @@ namespace Navpaky.Core.Languages {
     /// <see langword="true" /> if the word is a common word; otherwise, <see langword="false" />.
     /// </returns>
     public bool ContainsCommonWord(string word) {
-      return CommonWordRanks.ContainsKey(WordNormaliser.Normalise(word));
+      return CommonWordRanks.ContainsKey(WordNormaliser.Normalise(word, Language));
     }
   }
 }

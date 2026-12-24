@@ -1,0 +1,7 @@
+{
+  "code": "de",
+  "displayName": "German",
+  "alphabet": "abcdefghijklmnopqrstuvwxyzäöüß",
+  "layoutIds": ["00000407", "00010407", "00020407", "00030407", "00000807"],
+  "frequencyList": "de_full_top100k.txt"
+}

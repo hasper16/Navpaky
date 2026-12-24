@@ -38,10 +38,12 @@ Napsali jste celé slovo, než jste si všimli, že je zapnuté špatné rozlož
 (ukrajinsky «навпаки», „naopak“) to opraví za vás: z `ghbdtn` se stane `привет` a rozložení se
 přepne, takže můžete psát dál. Navpaky tiše sedí v oznamovací oblasti Windows a pracuje na pozadí.
 
-Navpaky opravuje mezi angličtinou, ruštinou, ukrajinštinou, běloruštinou, bulharštinou, kazaštinou,
-gruzínštinou, arménštinou a hebrejštinou. Jeho okna a instalační program jsou ve 13 jazycích: v
-angličtině, ukrajinštině, češtině, němčině, španělštině, francouzštině, italštině, polštině,
-portugalštině, turečtině, řečtině, bulharštině a kazaštině.
+Navpaky opravuje mezi 22 jazyky: angličtinou, ruštinou, ukrajinštinou, běloruštinou, bulharštinou,
+kazaštinou, gruzínštinou, arménštinou, hebrejštinou, řečtinou, polštinou, češtinou, slovenštinou,
+němčinou, španělštinou, francouzštinou, italštinou, portugalštinou, turečtinou, maďarštinou,
+rumunštinou a litevštinou. Jeho okna a instalační program jsou ve 13 jazycích: v angličtině,
+ukrajinštině, češtině, němčině, španělštině, francouzštině, italštině, polštině, portugalštině,
+turečtině, řečtině, bulharštině a kazaštině.
 
 ## Instalace
 

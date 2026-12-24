@@ -39,9 +39,11 @@ Uma palavra inteira escrita antes de notar que o layout de teclado errado estava
 que a escrita continue. Ele fica discretamente na área de notificação do Windows e trabalha em
 segundo plano.
 
-O Navpaky corrige entre inglês, russo, ucraniano, bielorrusso, búlgaro, cazaque, georgiano, armênio
-e hebraico. Suas janelas e o instalador estão em 13 idiomas: inglês, ucraniano, tcheco, alemão,
-espanhol, francês, italiano, polonês, português, turco, grego, búlgaro e cazaque.
+O Navpaky corrige entre 22 idiomas: inglês, russo, ucraniano, bielorrusso, búlgaro, cazaque,
+georgiano, armênio, hebraico, grego, polonês, tcheco, eslovaco, alemão, espanhol, francês, italiano,
+português, turco, húngaro, romeno e lituano. Suas janelas e o instalador estão em 13 idiomas:
+inglês, ucraniano, tcheco, alemão, espanhol, francês, italiano, polonês, português, turco, grego,
+búlgaro e cazaque.
 
 ## Instalação
 

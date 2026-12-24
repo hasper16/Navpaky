@@ -679,11 +679,29 @@ namespace Navpaky.App {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Czech.
+        /// </summary>
+        public static string LanguageCzech {
+            get {
+                return ResourceManager.GetString("LanguageCzech", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to English.
         /// </summary>
         public static string LanguageEnglish {
             get {
                 return ResourceManager.GetString("LanguageEnglish", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to French.
+        /// </summary>
+        public static string LanguageFrench {
+            get {
+                return ResourceManager.GetString("LanguageFrench", resourceCulture);
             }
         }
         
@@ -697,11 +715,47 @@ namespace Navpaky.App {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to German.
+        /// </summary>
+        public static string LanguageGerman {
+            get {
+                return ResourceManager.GetString("LanguageGerman", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Greek.
+        /// </summary>
+        public static string LanguageGreek {
+            get {
+                return ResourceManager.GetString("LanguageGreek", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Hebrew.
         /// </summary>
         public static string LanguageHebrew {
             get {
                 return ResourceManager.GetString("LanguageHebrew", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Hungarian.
+        /// </summary>
+        public static string LanguageHungarian {
+            get {
+                return ResourceManager.GetString("LanguageHungarian", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Italian.
+        /// </summary>
+        public static string LanguageItalian {
+            get {
+                return ResourceManager.GetString("LanguageItalian", resourceCulture);
             }
         }
         
@@ -715,11 +769,74 @@ namespace Navpaky.App {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Lithuanian.
+        /// </summary>
+        public static string LanguageLithuanian {
+            get {
+                return ResourceManager.GetString("LanguageLithuanian", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Polish.
+        /// </summary>
+        public static string LanguagePolish {
+            get {
+                return ResourceManager.GetString("LanguagePolish", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Portuguese.
+        /// </summary>
+        public static string LanguagePortuguese {
+            get {
+                return ResourceManager.GetString("LanguagePortuguese", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Romanian.
+        /// </summary>
+        public static string LanguageRomanian {
+            get {
+                return ResourceManager.GetString("LanguageRomanian", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Russian.
         /// </summary>
         public static string LanguageRussian {
             get {
                 return ResourceManager.GetString("LanguageRussian", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Slovak.
+        /// </summary>
+        public static string LanguageSlovak {
+            get {
+                return ResourceManager.GetString("LanguageSlovak", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Spanish.
+        /// </summary>
+        public static string LanguageSpanish {
+            get {
+                return ResourceManager.GetString("LanguageSpanish", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Turkish.
+        /// </summary>
+        public static string LanguageTurkish {
+            get {
+                return ResourceManager.GetString("LanguageTurkish", resourceCulture);
             }
         }
         

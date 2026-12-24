@@ -8,6 +8,9 @@ namespace Navpaky.Core.Tests {
   // Spec word-learning, engine side, with the bundled Language Profiles; the Words are the spec's
   // own examples.
   public sealed class WordLearningTests {
+    private static readonly KeyMap[] _amongThree = [
+        KeyMapFixtures.Russian, KeyMapFixtures.Ukrainian, KeyMapFixtures.Load("00000423")];
+
     private static readonly DateTimeOffset _monday = new(2026, 11, 16, 9, 0, 0, TimeSpan.Zero);
 
     [Fact]
@@ -257,6 +260,82 @@ namespace Navpaky.Core.Tests {
 
       Assert.Empty(typist.Engine.Words.LearnedIn(Language.Russian));
       Assert.Contains(new WordListsChanged(), typist.Actions);
+    }
+
+    [Fact]
+    public void RareWordWaitsUntilTheHotkeyTeachesIt() {
+      (string keys, string word) = RareUkrainianWord();
+      Typist typist = AmongThree(new Settings()).Type(keys).Hold(KeyKind.Space);
+      Assert.DoesNotContain(typist.Actions, action => action is ReplaceText);
+
+      typist.Hotkey().Finish();
+
+      LearnedWord learned = Assert.Single(typist.Engine.Words.Snapshot().Learned);
+      Assert.Equal(
+          (word, Language.Ukrainian, WordSource.Auto),
+          (learned.Text, learned.Language, learned.Source));
+      typist.SwitchLayout(KeyMapFixtures.Russian, byUser: false).Actions.Clear();
+      typist.Type(keys).Hold(KeyKind.Space);
+      EngineAction replacement = Assert.Single(typist.Actions, IsReplacement);
+      Assert.Equal(word, Assert.IsType<ReplaceText>(replacement).Replacement);
+    }
+
+    [Fact]
+    public void UndoForgetsARareWord() {
+      Typist typist = AmongThree(new Settings()).Type(RareUkrainianWord().Keys)
+          .Hotkey().Finish().RequestUndo().Finish();
+
+      Assert.Contains(typist.Actions, action => action is UndoPerformed);
+      Assert.Empty(typist.Engine.Words.Snapshot().Learned);
+    }
+
+    [Fact]
+    public void EarlierRareWordIsLearned() {
+      (string keys, string word) = RareUkrainianWord();
+      Typist typist = AmongThree(new Settings(RepeatedHotkeyFixesPreviousWord: true))
+          .Type(keys).Press(KeyKind.Space).Type("ghbdsn")
+          .Hotkey().Finish().Hotkey().Finish();
+
+      Assert.Contains(word, typist.Engine.Words.LearnedIn(Language.Ukrainian));
+    }
+
+    // Otherwise a rare word in use would be the first to leave a full list.
+    [Fact]
+    public void CorrectionToALearnedWordOfTheProfileCountsAsAUse() {
+      (string keys, string word) = RareUkrainianWord();
+      var lists = new WordLists();
+      lists.Learn(word, Language.Ukrainian, WordSource.User, _monday);
+
+      Typist typist = new Typist(new Settings(), lists)
+          .Install(_amongThree).Type(keys).Hold(KeyKind.Space).Finish();
+
+      Assert.Contains(new WordListsChanged(), typist.Actions);
+      Assert.True(Assert.Single(lists.Snapshot().Learned).LastUsed > _monday);
+    }
+
+    private static bool IsReplacement(EngineAction action) {
+      return action is ReplaceText;
+    }
+
+    private static Typist AmongThree(Settings settings) {
+      return new Typist(settings, new WordLists()).Install(_amongThree);
+    }
+
+    // The first word of the bundled Ukrainian list that waits only for being rare when typed in
+    // the Russian Layout, with its keys as English (US) shows them.
+    private static (string Keys, string Word) RareUkrainianWord() {
+      DetectionLayout[] layouts = [.. _amongThree.Select(map =>
+          new DetectionLayout(map, DetectionWorld.Bundled.ProfileFor(map.Layout)!))];
+      var detector = new WrongLayoutDetector(layouts);
+      return layouts[1].Profile.CommonWordRanks.OrderBy(pair => pair.Value)
+          .Select(pair => pair.Key)
+          .Select(word => (word, KeyMapFixtures.Ukrainian.Type(word, capsLock: false)))
+          .Where(typed => typed.Item2 is { } keys
+              && detector.Decide(keys, KeyMapFixtures.Russian.Layout, Sensitivity.Balanced)
+                  is { IsRare: true } decision
+              && decision.Text == typed.word)
+          .Select(typed => (KeyMapFixtures.EnglishUs.Render(typed.Item2!)!, typed.word))
+          .First();
     }
 
     private static WordLists Protecting(string word) {

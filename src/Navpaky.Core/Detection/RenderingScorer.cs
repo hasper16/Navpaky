@@ -18,6 +18,9 @@ namespace Navpaky.Core.Detection {
     // A Learned Word scores as a mid-frequency common word (design D2 of add-word-learning).
     private const int _learnedRank = 5_000;
 
+    // Contractions such as "you've" have parts down to about this place in the lists.
+    private const int _commonPartRank = 5_000;
+
     /// <summary>
     /// Returns the Score of a Rendering in a Language.
     /// </summary>
@@ -42,10 +45,9 @@ namespace Navpaky.Core.Detection {
     /// <returns>The Score.</returns>
     public static RenderingScore Score(
         LanguageProfile profile, string letters, IReadOnlySet<string> learned) {
-      string word = WordNormaliser.Normalise(letters);
-      bool isWord = word.Length <= 2
-          ? profile.Words1.Contains(word) || profile.Words2.Contains(word)
-          : profile.CommonWordRanks.ContainsKey(word) || IsSplitContraction(profile, word);
+      string word = WordNormaliser.Normalise(letters, profile.Language);
+      bool isWord = IsListed(profile, word)
+          || (word.Length > 2 && IsSplitContraction(profile, word));
       if (isWord) {
         return new RenderingScore(true, 1 + RankBonus(profile, word));
       }
@@ -67,7 +69,7 @@ namespace Navpaky.Core.Detection {
     /// The mean log share; a group the profile lacks counts as a share of one in a million.
     /// </returns>
     public static double NGramScore(LanguageProfile profile, string letters) {
-      string word = WordNormaliser.Normalise(letters);
+      string word = WordNormaliser.Normalise(letters, profile.Language);
       double sum = 0;
       int count = 0;
       for (int i = 0; i + 2 <= word.Length; i++) {
@@ -83,11 +85,23 @@ namespace Navpaky.Core.Detection {
       return count == 0 ? Math.Log(_unseenShare) : sum / count;
     }
 
-    // Some word lists split contractions at the apostrophe ("don't" became "don" and "t").
+    private static bool IsListed(LanguageProfile profile, string word) {
+      return word.Length <= 2
+          ? profile.Words1.Contains(word) || profile.Words2.Contains(word)
+          : profile.CommonWordRanks.ContainsKey(word);
+    }
+
+    // Some word lists split contractions at the apostrophe: "don't" became "don" and "t". One part
+    // is a word by itself, and the short one is common, or Turkish "bir" and "sakin", whose "i" is
+    // the English apostrophe key, would read as "b'r" and "sak'n".
+    // Greek, Georgian and Armenian write no apostrophe inside a word.
     private static bool IsSplitContraction(LanguageProfile profile, string word) {
       string[] parts = word.Split('\'');
-      return parts.Length > 1
-          && parts.All(part => part.Length > 0 && profile.CommonWordRanks.ContainsKey(part));
+      return parts.Length == 2
+          && profile.Language is not (Language.Greek or Language.Georgian or Language.Armenian)
+          && parts.All(profile.CommonWordRanks.ContainsKey)
+          && parts.Any(part => IsListed(profile, part))
+          && profile.CommonWordRanks[parts.MinBy(part => part.Length)!] < _commonPartRank;
     }
 
     private static double LogShare(FrozenDictionary<string, float> shares, string group) {

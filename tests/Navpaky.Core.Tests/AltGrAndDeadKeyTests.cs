@@ -139,6 +139,20 @@ namespace Navpaky.Core.Tests {
       }
     }
 
+    // The Word after the first click is ignored, so it has no Keystrokes that show its dead key.
+    [Fact]
+    public void WordAfterADeadKeyLeftWaitingInAnIgnoredWordIsNotKept() {
+      Typist typist = Typing(KeyMapFixtures.Spanish).Type("'").Click().Type("x'").Click();
+
+      typist.Type("este").Hold(KeyKind.Space);
+
+      Assert.Empty(_evaluated);
+
+      typist.Type("'").Click().Type("x'a").Click().Type("ta").Hold(KeyKind.Space);
+
+      Assert.Equal(["ta"], _evaluated);
+    }
+
     [Fact]
     public void HotkeyAfterADeadKeyOnlySwitchesTheLayout() {
       Typist typist = Typing(KeyMapFixtures.Spanish).Type("dogs'").Hotkey();

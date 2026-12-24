@@ -1,0 +1,7 @@
+{
+  "code": "el",
+  "displayName": "Greek",
+  "alphabet": "αάβγδεέζηήθιίϊΐκλμνξοόπρσςτυύϋΰφχψωώ",
+  "layoutIds": ["00000408", "00010408", "00020408", "00060408"],
+  "frequencyList": "el_full_top100k.txt"
+}

@@ -1,0 +1,7 @@
+{
+  "code": "lt",
+  "displayName": "Lithuanian",
+  "alphabet": "aąbcčdeęėfghiįyjklmnoprsštuųūvzž",
+  "layoutIds": ["00010427", "00000427", "00020427"],
+  "frequencyList": "lt_full_top100k.txt"
+}

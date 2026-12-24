@@ -16,7 +16,7 @@ Navpaky's second channel beside GitHub Releases (`add-store-package`). The relea
 
 > Navpaky fixes a word typed in the wrong keyboard layout ("ghbdtn" becomes "привет") and switches the layout for you. It runs in the notification area, works in the apps you already use, and keeps typed text on your PC.
 >
-> It corrects between English, Russian, Ukrainian, Belarusian, Bulgarian, Kazakh, Georgian, Armenian and Hebrew.
+> It corrects between English, Russian, Ukrainian, Belarusian, Bulgarian, Kazakh, Georgian, Armenian, Hebrew, Greek, Polish, Czech, Slovak, German, Spanish, French, Italian, Portuguese, Turkish, Hungarian, Romanian and Lithuanian.
 >
 > Navpaky can have one installed copy per user: if you installed it from GitHub before, the Store copy offers to bring your settings and word lists over and to remove the GitHub copy.
 >

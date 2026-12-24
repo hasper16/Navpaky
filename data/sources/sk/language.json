@@ -1,0 +1,7 @@
+{
+  "code": "sk",
+  "displayName": "Slovak",
+  "alphabet": "aáäbcčdďeéfghiíjklĺľmnňoóôpqrŕsštťuúvwxyýzž",
+  "layoutIds": ["0000041B", "0001041B"],
+  "frequencyList": "sk_full_top100k.txt"
+}

@@ -98,6 +98,23 @@ namespace Navpaky.Core.Languages {
       return EntryFor(layout)?.Language;
     }
 
+    /// <summary>
+    /// Returns the English profile when one of the active Languages is written in Latin letters.
+    /// </summary>
+    /// <remarks>
+    /// English words are typed in every Latin Layout, so they count as typed right there whether
+    /// or not an English Layout is installed.
+    /// </remarks>
+    /// <param name="active">The profiles of the active Languages.</param>
+    /// <returns>
+    /// The profile, or <see langword="null" /> when no active Language needs it or it was skipped.
+    /// </returns>
+    public LanguageProfile? EnglishBeside(IEnumerable<LanguageProfile> active) {
+      return active.Any(profile => profile.Alphabet.Any(char.IsAsciiLetter))
+          ? _entries.FirstOrDefault(entry => entry.Language == Language.English)?.Profile.Value
+          : null;
+    }
+
     private static Stream OpenBundled(string fileName) {
       string name = $"Navpaky.Core.Profiles.{fileName}";
       return typeof(LanguageSet).Assembly.GetManifestResourceStream(name)

@@ -39,9 +39,11 @@ Navpaky (in ucraino «навпаки», «al contrario») la corregge per te: `g
 layout cambia, così puoi continuare a scrivere. Resta discretamente nell'area di notifica di Windows
 e lavora in background.
 
-Navpaky corregge tra inglese, russo, ucraino, bielorusso, bulgaro, kazako, georgiano, armeno ed
-ebraico. Le sue finestre e il programma di installazione sono in 13 lingue: inglese, ucraino, ceco,
-tedesco, spagnolo, francese, italiano, polacco, portoghese, turco, greco, bulgaro e kazako.
+Navpaky corregge tra 22 lingue: inglese, russo, ucraino, bielorusso, bulgaro, kazako, georgiano,
+armeno, ebraico, greco, polacco, ceco, slovacco, tedesco, spagnolo, francese, italiano, portoghese,
+turco, ungherese, rumeno e lituano. Le sue finestre e il programma di installazione sono in 13
+lingue: inglese, ucraino, ceco, tedesco, spagnolo, francese, italiano, polacco, portoghese, turco,
+greco, bulgaro e kazako.
 
 ## Installazione
 

@@ -39,10 +39,11 @@ active ? Navpaky (en ukrainien «навпаки», « à l’envers ») le co
 `привет`, et la disposition change pour que vous puissiez continuer. Navpaky reste discrètement dans
 la zone de notification de Windows et travaille en arrière-plan.
 
-Navpaky corrige entre l’anglais, le russe, l’ukrainien, le biélorusse, le bulgare, le kazakh, le
-géorgien, l’arménien et l’hébreu. Ses fenêtres et le programme d’installation existent en 13
-langues : anglais, ukrainien, tchèque, allemand, espagnol, français, italien, polonais, portugais,
-turc, grec, bulgare et kazakh.
+Navpaky corrige entre 22 langues : anglais, russe, ukrainien, biélorusse, bulgare, kazakh, géorgien,
+arménien, hébreu, grec, polonais, tchèque, slovaque, allemand, espagnol, français, italien,
+portugais, turc, hongrois, roumain et lituanien. Ses fenêtres et le programme d’installation
+existent en 13 langues : anglais, ukrainien, tchèque, allemand, espagnol, français, italien,
+polonais, portugais, turc, grec, bulgare et kazakh.
 
 ## Installation
 

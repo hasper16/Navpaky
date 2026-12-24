@@ -39,7 +39,7 @@ A frequency list has one `word count` pair per line, most frequent first. `short
 
 ## How a profile is built
 
-1. Every word is normalised by `WordNormaliser`: lower case (invariant culture), Russian `ё` as `е`, and `’` `ʼ` as `'`. The runtime lookup uses the same class, so data and lookups cannot drift.
+1. Every word is normalised by `WordNormaliser`: lower case (invariant culture), Russian `ё` as `е`, and `’` `ʼ` as `'`; and for its own Language Turkish `I` as `ı` and `İ` as `i`, Greek letters without accents and `ς` as `σ`, German `ß` as `ss`, French `œ` `æ` as `oe` `ae`, and Romanian `ş` `ţ` as `ș` `ț`. The runtime lookup uses the same class, so data and lookups cannot drift.
 2. Words that normalise to the same form have their counts added.
 3. A word is kept when it is made of alphabet letters, with `'` or `-` allowed only between letters, and its count is at least 3.
 4. The 80,000 most frequent words become `commonWords`, most frequent first; equal counts are ordered by ordinal string comparison.

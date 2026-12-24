@@ -122,6 +122,30 @@ namespace Navpaky.Accuracy.Tests {
       Assert.Equal(0, report.Positives);
     }
 
+    // Right text of a Latin Language is also typed without accents, and English in its Layout.
+    [Fact]
+    public void TypesEnglishAndTextWithoutAccentsInALatinLayout() {
+      LayoutSet czech = LayoutSet.Others.Single(set => set.Name == "ru+cs");
+      AccuracyReport report = Create(czech).Run(
+          [new(Language.Czech, "zóběr"), new(Language.English, "plimo")],
+          [],
+          Sensitivity.Balanced);
+
+      Assert.Contains(
+          report.Streams, s => s.Name == "cs typed correctly without accents" && s.Words == 1);
+      Assert.Contains(report.Streams, s => s.Name == "en typed correctly in cs" && s.Words == 1);
+    }
+
+    [Fact]
+    public void AllLanguagesTogetherTypeOnlyRightText() {
+      LayoutSet all = LayoutSet.Others.Single(set => set.TypesOnlyRight);
+      AccuracyReport report = Create(all).Run(
+          [new(Language.Russian, "зобар")], [], Sensitivity.Balanced);
+
+      Assert.Equal(Enum.GetValues<Language>().Length, all.Layouts.Count);
+      Assert.DoesNotContain(report.Streams, stream => stream.IsPositive);
+    }
+
     [Fact]
     public void MeasuresDecisionLatency() {
       AccuracyReport report = _harness.Run(

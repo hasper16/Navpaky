@@ -312,6 +312,45 @@
   <data name="LanguageHebrew" xml:space="preserve">
     <value>Hebraico</value>
   </data>
+  <data name="LanguagePolish" xml:space="preserve">
+    <value>Polonês</value>
+  </data>
+  <data name="LanguageCzech" xml:space="preserve">
+    <value>Tcheco</value>
+  </data>
+  <data name="LanguageGreek" xml:space="preserve">
+    <value>Grego</value>
+  </data>
+  <data name="LanguageGerman" xml:space="preserve">
+    <value>Alemão</value>
+  </data>
+  <data name="LanguageSpanish" xml:space="preserve">
+    <value>Espanhol</value>
+  </data>
+  <data name="LanguageFrench" xml:space="preserve">
+    <value>Francês</value>
+  </data>
+  <data name="LanguageItalian" xml:space="preserve">
+    <value>Italiano</value>
+  </data>
+  <data name="LanguagePortuguese" xml:space="preserve">
+    <value>Português</value>
+  </data>
+  <data name="LanguageTurkish" xml:space="preserve">
+    <value>Turco</value>
+  </data>
+  <data name="LanguageSlovak" xml:space="preserve">
+    <value>Eslovaco</value>
+  </data>
+  <data name="LanguageHungarian" xml:space="preserve">
+    <value>Húngaro</value>
+  </data>
+  <data name="LanguageRomanian" xml:space="preserve">
+    <value>Romeno</value>
+  </data>
+  <data name="LanguageLithuanian" xml:space="preserve">
+    <value>Lituano</value>
+  </data>
   <data name="KeyboardWatchdog" xml:space="preserve">
     <value>Reconectar ao teclado quando o Windows parar de enviar as teclas</value>
   </data>

@@ -1,3 +1,4 @@
+using Navpaky.Core.Detection;
 using Navpaky.Core.Languages;
 using Xunit;
 using static Navpaky.Core.Tests.Languages.TestProfiles;
@@ -44,6 +45,33 @@ namespace Navpaky.Core.Tests.Languages {
       IReadOnlyList<LanguageProfile> active = _languages.Activate([EnglishUs, Russian]);
 
       Assert.Equal([Language.English, Language.Russian], active.Select(p => p.Language));
+    }
+
+    // Spec: English words are typed in every Latin Layout.
+    [Fact]
+    public void EnglishIsReadBesideALanguageWithLatinLetters() {
+      LanguageProfile[] polish = [Profile(Language.Polish), Profile(Language.Ukrainian)];
+
+      Assert.Equal(Language.English, _languages.EnglishBeside(polish)?.Language);
+      Assert.Null(_languages.EnglishBeside([Profile(Language.Russian)]));
+    }
+
+    [Theory]
+    [InlineData(Language.Turkish, "IŞIK")]
+    [InlineData(Language.Greek, "ΛΟΓΟΣ")]
+    [InlineData(Language.German, "strasse")]
+    [InlineData(Language.French, "l'homme")]
+    [InlineData(Language.Italian, "dell'uomo")]
+    [InlineData(Language.Portuguese, "você")]
+    [InlineData(Language.Spanish, "mañana")]
+    [InlineData(Language.Polish, "dziękuję")]
+    [InlineData(Language.Czech, "děkuji")]
+    [InlineData(Language.Slovak, "ďakujem")]
+    [InlineData(Language.Hungarian, "köszönöm")]
+    [InlineData(Language.Romanian, "mulţumesc")]
+    [InlineData(Language.Lithuanian, "ačiū")]
+    public void LatinAndGreekProfilesKnowTheirWords(Language language, string word) {
+      Assert.True(RenderingScorer.Score(Profile(language), word).IsWord);
     }
 
     private static LanguageProfile Profile(Language language) {

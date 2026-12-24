@@ -25,11 +25,13 @@ namespace Navpaky.ProfileBuilder {
         IEnumerable<string> frequencyLines,
         IEnumerable<string> shortWordLines,
         BuildOptions options) {
-      var letters = WordNormaliser.Normalise(definition.Alphabet).ToHashSet();
+      var letters = WordNormaliser.Normalise(definition.Alphabet, definition.Code)
+          .ToHashSet();
       KeyValuePair<string, long>[] words = TopByCount(
-          CountWords(frequencyLines, letters).Where(pair => pair.Value >= options.MinCount),
+          CountWords(frequencyLines, letters, definition.Code)
+              .Where(pair => pair.Value >= options.MinCount),
           options.TopWords);
-      string[] shortWords = ParseShortWords(shortWordLines, letters);
+      string[] shortWords = ParseShortWords(shortWordLines, letters, definition.Code);
       return new LanguageProfileDocument(
           LanguageProfileDocument.CurrentFormat,
           definition.Code,
@@ -44,13 +46,13 @@ namespace Navpaky.ProfileBuilder {
     }
 
     private static Dictionary<string, long> CountWords(
-        IEnumerable<string> lines, HashSet<char> letters) {
+        IEnumerable<string> lines, HashSet<char> letters, Language language) {
       var counts = new Dictionary<string, long>(StringComparer.Ordinal);
       foreach (string[] parts in lines.Select(line => line.Split(' '))) {
         long n = 0;
         if (parts.Length == 2
             && long.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out n)) {
-          string word = WordNormaliser.Normalise(parts[0]);
+          string word = WordNormaliser.Normalise(parts[0], language);
           if (IsWord(word, letters)) {
             // Lists count "ё" and "е" spellings apart; normalised, they are one word.
             counts[word] = counts.GetValueOrDefault(word) + n;
@@ -70,11 +72,12 @@ namespace Navpaky.ProfileBuilder {
       return word.All(c => letters.Contains(c) || c is '\'' or '-');
     }
 
-    private static string[] ParseShortWords(IEnumerable<string> lines, HashSet<char> letters) {
+    private static string[] ParseShortWords(
+        IEnumerable<string> lines, HashSet<char> letters, Language language) {
       string[] words = [.. lines
           .Select(line => line.Trim())
           .Where(line => line.Length > 0 && !line.StartsWith('#'))
-          .Select(WordNormaliser.Normalise)
+          .Select(line => WordNormaliser.Normalise(line, language))
           .Distinct(StringComparer.Ordinal)
           .Order(StringComparer.Ordinal)];
       foreach (string word in words) {

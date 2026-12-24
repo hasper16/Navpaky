@@ -35,11 +35,11 @@ namespace Navpaky.Core.Tests.Diagnostics {
       var failures = new List<Exception>();
 
       // The folder is a file, so every write fails.
-      using (var queued = new QueuedIncidentLog(new IncidentLog(blocked), failures.Add)) {
-        queued.Record(new Incident(_monday, IncidentType.HookReinstalled, []));
-        queued.Record(new Incident(_monday, IncidentType.SelfPaused, []));
-      }
+      using var queued = new QueuedIncidentLog(new IncidentLog(blocked), failures.Add);
+      queued.Record(new Incident(_monday, IncidentType.HookReinstalled, []));
+      queued.Record(new Incident(_monday, IncidentType.SelfPaused, []));
 
+      Assert.True(queued.TryStop(TimeSpan.FromMinutes(1)));
       Assert.Equal(2, failures.Count);
     }
   }

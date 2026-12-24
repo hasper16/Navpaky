@@ -1,4 +1,6 @@
 using System.Diagnostics;
+using System.Globalization;
+using System.Text;
 using Navpaky.Core.Detection;
 using Navpaky.Core.Languages;
 
@@ -13,14 +15,24 @@ namespace Navpaky.Accuracy {
   internal sealed class AccuracyHarness {
     private const int _worstCount = 50;
 
+    private static readonly Language[] _accented = [
+        Language.Polish, Language.Czech, Language.Greek, Language.German, Language.Spanish,
+        Language.French, Language.Italian, Language.Portuguese, Language.Turkish,
+        Language.Slovak, Language.Hungarian, Language.Romanian, Language.Lithuanian];
+
     private readonly WrongLayoutDetector _detector;
     private readonly IReadOnlyList<Typist> _typists;
+    private readonly bool _typesOnlyRight;
 
-    private AccuracyHarness(IReadOnlyList<Typist> typists, LanguageSet profiles) {
+    private AccuracyHarness(
+        IReadOnlyList<Typist> typists, LanguageSet profiles, bool typesOnlyRight) {
       _typists = typists;
-      _detector = new WrongLayoutDetector(typists.Select(typist => new DetectionLayout(
+      _typesOnlyRight = typesOnlyRight;
+      DetectionLayout[] layouts = [.. typists.Select(typist => new DetectionLayout(
           typist.KeyMap,
-          profiles.LoadAll().Single(profile => profile.Language == typist.Language))));
+          profiles.LoadAll().Single(profile => profile.Language == typist.Language)))];
+      _detector = new WrongLayoutDetector(
+          layouts, profiles.EnglishBeside(layouts.Select(layout => layout.Profile)));
     }
 
     /// <summary>
@@ -34,7 +46,7 @@ namespace Navpaky.Accuracy {
         LayoutSet set, LanguageSet profiles, string keyMapFolder) {
       Typist[] typists = [.. set.Layouts.Select(layout => new Typist(
           layout.Language, layout.Code, ReadKeyMap(keyMapFolder, layout.Klid)))];
-      return new AccuracyHarness(typists, profiles);
+      return new AccuracyHarness(typists, profiles, set.TypesOnlyRight);
     }
 
     /// <summary>
@@ -56,7 +68,8 @@ namespace Navpaky.Accuracy {
             $"{typist.Code} typed correctly",
             isPositive: false,
             words.Select(word => Typed(word, typist, typist)));
-        foreach (Typist wrong in _typists.Where(other => other != typist)) {
+        foreach (Typist wrong in _typists.Where(
+            other => other != typist && !_typesOnlyRight)) {
           tally.Stream(
               $"{typist.Code} typed in {wrong.Code}",
               isPositive: true,
@@ -73,6 +86,25 @@ namespace Navpaky.Accuracy {
             isPositive: false,
             natural.Where(p => p.Language == Language.Russian).SelectMany(Words)
                 .Select(word => Typed(word, kazakh, kazakh)));
+      }
+
+      // English words are typed in every Latin Layout, and many people leave accents out.
+      foreach (Typist typist in _typists.Where(typist => typist.Language != Language.English)) {
+        TypedWord[] english = [.. natural.Where(p => p.Language == Language.English)
+            .SelectMany(Words)
+            .Select(word => Typed(word, typist, typist))];
+        if (typist.KeyMap.Type("a", capsLock: false) is not null) {
+          tally.Stream($"en typed correctly in {typist.Code}", isPositive: false, english);
+        }
+
+        if (_accented.Contains(typist.Language)) {
+          tally.Stream(
+              $"{typist.Code} typed correctly without accents",
+              isPositive: false,
+              natural.Where(p => p.Language == typist.Language)
+                  .SelectMany(Words)
+                  .Select(word => Typed(WithoutAccents(word), typist, typist)));
+        }
       }
 
       tally.Stream("technical", isPositive: false, technical.SelectMany(TechnicalWords));
@@ -97,12 +129,22 @@ namespace Navpaky.Accuracy {
           word, typist.KeyMap.Type(word, capsLock: false), current.KeyMap, typist.KeyMap);
     }
 
-    // Latin words are typed in English (US); words of a Language outside the set are left out.
+    private static string WithoutAccents(string word) {
+      return string.Concat(word.Replace('ł', 'l').Replace('Ł', 'L').Replace('ı', 'i')
+          .Normalize(NormalizationForm.FormD)
+          .Where(c => CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark));
+    }
+
+    // Latin words are typed in English (US), or in the first Latin Layout of a set without it;
+    // words of a Language outside the set are left out.
     private IEnumerable<TypedWord> TechnicalWords(Passage passage) {
       foreach (string word in Words(passage)) {
-        Language language =
-            word.Any(char.IsAsciiLetter) ? Language.English : passage.Language;
-        if (_typists.FirstOrDefault(typist => typist.Language == language) is { } typist) {
+        Typist? typist = word.Any(char.IsAsciiLetter)
+            ? _typists.FirstOrDefault(typist => typist.Language == Language.English)
+                ?? _typists.FirstOrDefault(
+                    typist => typist.KeyMap.Type("a", capsLock: false) is not null)
+            : _typists.FirstOrDefault(typist => typist.Language == passage.Language);
+        if (typist is not null) {
           yield return Typed(word, typist, typist);
         }
       }

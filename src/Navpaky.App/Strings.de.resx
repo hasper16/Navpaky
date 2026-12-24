@@ -312,6 +312,45 @@
   <data name="LanguageHebrew" xml:space="preserve">
     <value>Hebräisch</value>
   </data>
+  <data name="LanguagePolish" xml:space="preserve">
+    <value>Polnisch</value>
+  </data>
+  <data name="LanguageCzech" xml:space="preserve">
+    <value>Tschechisch</value>
+  </data>
+  <data name="LanguageGreek" xml:space="preserve">
+    <value>Griechisch</value>
+  </data>
+  <data name="LanguageGerman" xml:space="preserve">
+    <value>Deutsch</value>
+  </data>
+  <data name="LanguageSpanish" xml:space="preserve">
+    <value>Spanisch</value>
+  </data>
+  <data name="LanguageFrench" xml:space="preserve">
+    <value>Französisch</value>
+  </data>
+  <data name="LanguageItalian" xml:space="preserve">
+    <value>Italienisch</value>
+  </data>
+  <data name="LanguagePortuguese" xml:space="preserve">
+    <value>Portugiesisch</value>
+  </data>
+  <data name="LanguageTurkish" xml:space="preserve">
+    <value>Türkisch</value>
+  </data>
+  <data name="LanguageSlovak" xml:space="preserve">
+    <value>Slowakisch</value>
+  </data>
+  <data name="LanguageHungarian" xml:space="preserve">
+    <value>Ungarisch</value>
+  </data>
+  <data name="LanguageRomanian" xml:space="preserve">
+    <value>Rumänisch</value>
+  </data>
+  <data name="LanguageLithuanian" xml:space="preserve">
+    <value>Litauisch</value>
+  </data>
   <data name="KeyboardWatchdog" xml:space="preserve">
     <value>Erneut mit der Tastatur verbinden, wenn Windows keine Tasten mehr sendet</value>
   </data>

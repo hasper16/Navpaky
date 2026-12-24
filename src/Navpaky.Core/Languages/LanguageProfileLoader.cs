@@ -58,31 +58,33 @@ namespace Navpaky.Core.Languages {
           document.DisplayName,
           ParseLayoutIds(document.LayoutIds),
           document.Alphabet,
-          NormaliseAll(document.Words1),
-          NormaliseAll(document.Words2),
-          RankCommonWords(document.CommonWords),
-          NormaliseKeys(document.Bigrams),
-          NormaliseKeys(document.Trigrams));
+          NormaliseAll(document.Words1, document.Code),
+          NormaliseAll(document.Words2, document.Code),
+          RankCommonWords(document.CommonWords, document.Code),
+          NormaliseKeys(document.Bigrams, document.Code),
+          NormaliseKeys(document.Trigrams, document.Code));
     }
 
-    private static FrozenSet<string> NormaliseAll(IEnumerable<string> words) {
-      return words.Select(Normalise).ToFrozenSet(StringComparer.Ordinal);
+    private static FrozenSet<string> NormaliseAll(
+        IEnumerable<string> words, Language language) {
+      return words.Select(word => Normalise(word, language)).ToFrozenSet(StringComparer.Ordinal);
     }
 
-    private static FrozenDictionary<string, int> RankCommonWords(IReadOnlyList<string> words) {
+    private static FrozenDictionary<string, int> RankCommonWords(
+        IReadOnlyList<string> words, Language language) {
       var ranks = new Dictionary<string, int>(words.Count, StringComparer.Ordinal);
       for (int rank = 0; rank < words.Count; rank++) {
-        ranks.TryAdd(Normalise(words[rank]), rank);
+        ranks.TryAdd(Normalise(words[rank], language), rank);
       }
 
       return ranks.ToFrozenDictionary(StringComparer.Ordinal);
     }
 
     private static FrozenDictionary<string, float> NormaliseKeys(
-        IReadOnlyDictionary<string, double> frequencies) {
+        IReadOnlyDictionary<string, double> frequencies, Language language) {
       var normalised = new Dictionary<string, float>(frequencies.Count, StringComparer.Ordinal);
       foreach ((string key, double value) in frequencies) {
-        if (!normalised.TryAdd(Normalise(key), (float)value)) {
+        if (!normalised.TryAdd(Normalise(key, language), (float)value)) {
           throw new ProfileLoadException("Two letter groups are the same after normalising.");
         }
       }
@@ -91,10 +93,10 @@ namespace Navpaky.Core.Languages {
     }
 
     // JSON null inside a list passes the nullable checks, which cover only properties.
-    private static string Normalise(string? word) {
+    private static string Normalise(string? word, Language language) {
       return word is null
           ? throw new ProfileLoadException("A word is null.")
-          : WordNormaliser.Normalise(word);
+          : WordNormaliser.Normalise(word, language);
     }
   }
 }

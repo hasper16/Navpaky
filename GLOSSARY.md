@@ -21,7 +21,7 @@ The text a Word produces when its keystrokes are read in a given Layout ("ghbdtn
 _Avoid_: translation, conversion
 
 **Trigger Key**:
-A key that ends a Word and makes Navpaky evaluate it automatically: Space, Enter or Tab, as configured. Space, Enter and Tab end a Word even when they are not Trigger Keys, but then Navpaky does not evaluate it.
+A key that ends a Word and makes Navpaky evaluate it automatically: Space, Enter or Tab, as configured. Space, Enter and Tab end a Word even when they are not Trigger Keys, but then Navpaky does not evaluate it. A Space that only completes a dead key waiting for the next character does not end the Word.
 _Avoid_: delimiter, terminator
 
 **Password Field**:
@@ -31,7 +31,7 @@ _Avoid_: secure input
 ## Languages
 
 **Language**:
-A natural language Navpaky can recognise (English, Russian, Ukrainian, Belarusian, Bulgarian, Kazakh, Georgian, Armenian, Hebrew).
+A natural language Navpaky can recognise (English, Russian, Ukrainian, Belarusian, Bulgarian, Kazakh, Georgian, Armenian, Hebrew, Greek, Polish, Czech, Slovak, German, Spanish, French, Italian, Portuguese, Turkish, Hungarian, Romanian, Lithuanian).
 _Avoid_: locale, culture
 
 **Language Profile**:
@@ -102,7 +102,7 @@ A word Navpaky never auto-corrects, added by the user or learned after repeated 
 _Avoid_: no-switch word, ignored word, exception
 
 **Learned Word**:
-A word Navpaky accepts as valid in a Language although its Language Profile lacks it.
+A word Navpaky accepts as valid in a Language although its Language Profile lacks it or has it only as a rare word.
 _Avoid_: custom word, user dictionary
 
 **Excluded App**:

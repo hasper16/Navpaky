@@ -23,7 +23,8 @@ namespace Navpaky.Core.Tests.Detection {
       }
     }
 
-    // The Kazakh Layout lacks "ё", which lookups read as "е".
+    // The Kazakh Layout lacks "ё", the Swiss one "ß" and the French one "œ"; lookups read them as
+    // "е", "ss" and "oe".
     [Fact]
     public void EveryListedLayoutTypesTheWholeAlphabet() {
       foreach (LanguageProfile profile in DetectionWorld.Bundled.LoadAll()) {
@@ -33,8 +34,11 @@ namespace Navpaky.Core.Tests.Detection {
           }
 
           KeyMap map = KeyMapFixtures.Load($"{layout.Value:X8}");
-          string untyped = string.Concat(profile.Alphabet.Where(
-              letter => letter != 'ё' && map.Type(letter.ToString(), capsLock: false) is null));
+          string untyped = string.Concat(profile.Alphabet.Where(letter =>
+              map.Type(letter.ToString(), capsLock: false) is null
+              && map.Type(WordNormaliser.Normalise(letter.ToString(), profile.Language), false)
+                  is null
+              && !IsTypedWithCedilla(map, letter)));
 
           Assert.True(untyped.Length == 0, $"{layout.Value:X8} lacks {untyped}");
         }
@@ -64,6 +68,12 @@ namespace Navpaky.Core.Tests.Detection {
       string text = File.ReadAllText(KeyMapFixtures.PathOf(klid));
 
       Assert.Equal(text, KeyMapJson.Write(KeyMapFixtures.Load(klid)));
+    }
+
+    // Romanian (Legacy) types "ţ" where today's spelling has "ț".
+    private static bool IsTypedWithCedilla(KeyMap map, char letter) {
+      return "şţ".Any(old => map.Type(old.ToString(), capsLock: false) is not null
+          && WordNormaliser.Normalise(old.ToString(), Language.Romanian) == letter.ToString());
     }
   }
 }

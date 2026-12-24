@@ -2,10 +2,12 @@
 
 Usage: python -I -X utf8 prepare_lists.py opus <file>.freq.gz <code>
        python -I -X utf8 prepare_lists.py wikipedia <dump>.xml.bz2 <code>
+       python -I -X utf8 prepare_lists.py frequencywords <file>_full.txt... <code>
 
-Both write "word count" lines, most frequent first, at most 100,000, to standard output:
+All write "word count" lines, most frequent first, at most 100,000, to standard output:
 opus reads a frequency list of the OPUS collection ("count word", punctuation included);
-wikipedia counts the words in the articles of a pages-articles dump. Only words made of the
+wikipedia counts the words in the articles of a pages-articles dump; frequencywords adds up
+lists of the FrequencyWords project ("word count"). Only words made of the
 letters in <code>/language.json are kept, with an apostrophe or hyphen between letters.
 """
 import bz2
@@ -20,10 +22,22 @@ import sys
 LINES = 100_000
 APOSTROPHES = "'’ʼ׳"
 
+# FrequencyWords splits "l'homme" into "l'" and "homme". Navpaky accepts a word with an apostrophe
+# when both parts are listed, so the first part loses its apostrophe here.
+ELIDED = ("fr", "it")
+
+# English words typed in the Greek Layout ("the", "from"), which the subtitles hold as Greek.
+EXCLUDED = {"el": frozenset("τηε φρομ φορ ιτ ψου τιμε ναμε ανυ σαυ αγο λασ ασκ λοστ".split())}
+
+
+# The Romanian list writes most "ș" and "ț" with a cedilla, as the old Layout does.
+REPLACED = {"ro": str.maketrans("şţ", "șț")}
+
 
 def word_pattern(code):
-    folder = os.path.dirname(os.path.abspath(__file__))
-    with open(os.path.join(folder, code, "language.json"), encoding="utf-8") as f:
+    folders = os.scandir(os.path.dirname(os.path.abspath(__file__)))
+    folder = next(entry.path for entry in folders if entry.name == code)
+    with open(os.path.join(folder, "language.json"), encoding="utf-8") as f:
         alphabet = json.load(f)["alphabet"]
     # Armenian marks stand inside a word and are no letters (WordNormaliser removes them).
     inner = "՞՛՜" if code == "hy" else ""
@@ -70,11 +84,30 @@ def from_wikipedia(path, pattern):
     return sorted(counts.items(), key=lambda pair: (-pair[1], pair[0]))
 
 
-def main(kind, path, code):
-    read = {"opus": from_opus, "wikipedia": from_wikipedia}[kind]
-    for word, count in itertools.islice(read(path, word_pattern(code)), LINES):
+def from_frequencywords(paths, pattern, elided, replaced):
+    counts = collections.Counter()
+    for path in paths:
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                word, _, count = line.rstrip("\n").translate(replaced).rpartition(" ")
+                if elided:
+                    word = word.rstrip(APOSTROPHES)
+                if pattern.fullmatch(word):
+                    counts[word] += int(count)
+    return sorted(counts.items(), key=lambda pair: (-pair[1], pair[0]))
+
+
+def main(kind, *paths, code):
+    pattern = word_pattern(code)
+    if kind == "frequencywords":
+        words = (pair for pair in from_frequencywords(
+                     paths, pattern, code in ELIDED, REPLACED.get(code, {}))
+                 if pair[0] not in EXCLUDED.get(code, ()))
+    else:
+        words = {"opus": from_opus, "wikipedia": from_wikipedia}[kind](*paths, pattern)
+    for word, count in itertools.islice(words, LINES):
         sys.stdout.buffer.write(f"{word} {count}\n".encode())
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    main(*sys.argv[1:-1], code=sys.argv[-1])
