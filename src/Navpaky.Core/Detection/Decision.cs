@@ -28,6 +28,12 @@ namespace Navpaky.Core.Detection {
     public IReadOnlyList<TargetRendering> Targets { get; }
 
     /// <summary>
+    /// Gets a value indicating whether the Word waits only because its best Rendering is a rare
+    /// word, so that it would be corrected at once if it were a Learned Word.
+    /// </summary>
+    public bool IsRare { get; private init; }
+
+    /// <summary>
     /// Gets the best Layout for the Word, or <see langword="null" /> for
     /// <see cref="DecisionKind.Keep" />.
     /// </summary>
@@ -74,9 +80,23 @@ namespace Navpaky.Core.Detection {
       return new Decision(DecisionKind.Defer, [.. targets]);
     }
 
+    /// <summary>
+    /// Returns the Decision to wait for the next Word because the best Rendering is a rare word
+    /// and the typed text may be right.
+    /// </summary>
+    /// <param name="targets">The Layouts with the Word's Renderings there, best first.</param>
+    /// <returns>The Decision.</returns>
+    /// <exception cref="ArgumentException">The list is empty.</exception>
+    public static Decision DeferRare(IReadOnlyList<TargetRendering> targets) {
+      return Defer(targets) with { IsRare = true };
+    }
+
     /// <inheritdoc />
     public bool Equals(Decision? other) {
-      return other is not null && Kind == other.Kind && Targets.SequenceEqual(other.Targets);
+      return other is not null
+          && Kind == other.Kind
+          && IsRare == other.IsRare
+          && Targets.SequenceEqual(other.Targets);
     }
 
     /// <inheritdoc />

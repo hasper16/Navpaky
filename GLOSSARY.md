@@ -102,7 +102,7 @@ A word Navpaky never auto-corrects, added by the user or learned after repeated 
 _Avoid_: no-switch word, ignored word, exception
 
 **Learned Word**:
-A word Navpaky accepts as valid in a Language although its Language Profile lacks it.
+A word Navpaky accepts as valid in a Language although its Language Profile lacks it or has it only as a rare word.
 _Avoid_: custom word, user dictionary
 
 **Excluded App**:

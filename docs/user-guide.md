@@ -112,7 +112,7 @@ A Protected Word is never corrected automatically. If Navpaky corrects a word yo
 
 ### Learned Words: words Navpaky accepts
 
-When you correct a word with the Hotkey and the result is not a word Navpaky knows in that Language, Navpaky learns it. From then on it treats the word as a common word of that Language and corrects it automatically like any other.
+When you correct a word with the Hotkey and the result is not a word Navpaky knows in that Language, Navpaky learns it. It also learns a rare word that it knows but would only correct after waiting for the next word (this happens with three or more similar languages). From then on it treats the word as a common word of that Language and corrects it automatically like any other.
 
 - Example: you type "rhby;" in English (US); Navpaky does not know "кринж", so it leaves the word. You press the Hotkey and it becomes "кринж". The next time you type "rhby;" and Space, Navpaky corrects it to "кринж" on its own.
 - If Navpaky learned a word by mistake, undo a Correction that typed it: the word is forgotten.

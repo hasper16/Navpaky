@@ -17,9 +17,9 @@ Failing test first in every group. Tests use invented words where the test does 
 
 ## 3. Rare words the user corrects (design D8)
 
-- [ ] 3.1 `Decision` tells a rare word from the other reasons to wait. Verify: detector tests
-- [ ] 3.2 The Hotkey teaches it, use refreshes it, Undo removes it. Verify: engine tests, also for an earlier Word
-- [ ] 3.3 `GLOSSARY.md`: Learned Word. Verify: it matches `word-learning`
+- [x] 3.1 `Decision` tells a rare word from the other reasons to wait. Verify: detector tests
+- [x] 3.2 The Hotkey teaches it, use refreshes it, Undo removes it. Verify: engine tests, also for an earlier Word
+- [x] 3.3 `GLOSSARY.md`: Learned Word. Verify: it matches `word-learning`
 
 ## 4. Data (design D1)
 

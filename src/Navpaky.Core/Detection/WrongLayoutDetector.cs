@@ -68,14 +68,18 @@ namespace Navpaky.Core.Detection {
       // Ambiguous Word: the next Word shows which Layout the user is typing in. A number is one,
       // because the 1 key types a word in Armenian (Phonetic).
       bool isNumber = codeAt.Length > 0 && !typed.Any(char.IsLetter);
-      bool isCoincidence = words.Count > 0
-          && MayBeCoincidence(words[0], typedIn, typedLetters, typedScore, thresholds);
-      if (isWordAsTyped || isNumber || IsAmbiguous(words) || isCoincidence) {
+      if (isWordAsTyped || isNumber || IsAmbiguous(words)) {
         return Decision.Defer([.. words.Select(candidate => candidate.Target)]);
       }
 
       Candidate best = candidates[0];
       bool isShort = best.Letters.Length <= 2;
+      if (words.Count > 0
+          && MayBeCoincidence(best, typedIn, typedLetters, typedScore, thresholds)) {
+        TargetRendering[] targets = [.. words.Select(candidate => candidate.Target)];
+        return isShort ? Decision.Defer(targets) : Decision.DeferRare(targets);
+      }
+
       return DecisionPolicy.Decide(typedScore, best.Score, isShort, thresholds) switch {
         DecisionKind.Correct => Decision.Correct(best.Target.Layout, best.Text),
         DecisionKind.Defer =>

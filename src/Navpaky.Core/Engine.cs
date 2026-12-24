@@ -33,7 +33,8 @@ namespace Navpaky.Core {
         bool Undoable,
         CorrectionKind Kind,
         IReadOnlyList<EarlierWord> Words,
-        LayoutId? StaysIn = null);
+        LayoutId? StaysIn = null,
+        bool IsRare = false);
 
     private sealed record PendingReplacement(CorrectionRecord Correction, bool IsUndo);
 
@@ -764,7 +765,8 @@ namespace Navpaky.Core {
 
       var record = new CorrectionRecord(
           text, best.Text, typed.Trailer, typed.Layout, best.Layout, request.Timestamp,
-          Undoable: true, CorrectionKind.Manual, _earlier.Last(1));
+          Undoable: true, CorrectionKind.Manual, _earlier.Last(1),
+          IsRare: WaitsAsRare(typed.Keystrokes, typed.Layout, best));
       return CorrectByHand(record);
     }
 
@@ -787,11 +789,19 @@ namespace Navpaky.Core {
             && best.Text != word.Text) {
           return CorrectByHand(new CorrectionRecord(
               word.Text, best.Text, _earlier.TextAfter(word), word.Layout, best.Layout, now,
-              Undoable: true, CorrectionKind.Manual, [word], staysIn));
+              Undoable: true, CorrectionKind.Manual, [word], staysIn,
+              WaitsAsRare(word.Keystrokes, word.Layout, best)));
         }
       }
 
       return [];
+    }
+
+    // Auto Correction would only defer the Word, because this Rendering is a rare word.
+    private bool WaitsAsRare(
+        IReadOnlyList<Keystroke> word, LayoutId layout, TargetRendering target) {
+      Decision decision = _detector.Decide(word, layout, _settings.Sensitivity);
+      return decision.IsRare && decision.Targets[0] == target;
     }
 
     private bool FixesPreviousWordAfter(CorrectionRecord last) {
@@ -930,8 +940,8 @@ namespace Navpaky.Core {
       return changed;
     }
 
-    // Spec word-learning: a Manual Correction of a Word to a Rendering its Language lacks
-    // learns that Rendering; any Correction to a Learned Word marks it used.
+    // Spec word-learning: a Manual Correction of a Word to a Rendering its Language lacks, or to
+    // a rare word that would wait, learns that Rendering; any other marks a Learned Word used.
     private bool LearnFromCorrection(CorrectionRecord record) {
       if (record.Kind == CorrectionKind.Selection
           || _languages.ProfileFor(record.Target) is not { } profile) {
@@ -942,11 +952,13 @@ namespace Navpaky.Core {
       bool changed = false;
       foreach (string rendering in WordsOf(record.Rendering)) {
         string letters = WrongLayoutDetector.TrimToLetters(rendering, profile);
-        if (letters.Length == 0 || RenderingScorer.Score(profile, letters).IsWord) {
+        if (letters.Length == 0) {
           continue;
         }
 
-        changed |= record.Kind == CorrectionKind.Manual
+        bool isNew = record.Kind == CorrectionKind.Manual
+            && (record.IsRare || !RenderingScorer.Score(profile, letters).IsWord);
+        changed |= isNew
             ? Words.Learn(letters, profile.Language, WordSource.Auto, now)
             : Words.UseLearned(letters, profile.Language, now);
       }

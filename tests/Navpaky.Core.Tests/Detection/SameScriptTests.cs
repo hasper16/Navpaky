@@ -38,7 +38,7 @@ namespace Navpaky.Core.Tests.Detection {
     [Fact]
     public void RareWordWaitsWhenTwoOtherLanguagesShareTheScript() {
       Assert.Equal(
-          Decision.Defer(KeyMapFixtures.Ukrainian.Layout, "сіпо"),
+          Decision.DeferRare([new(KeyMapFixtures.Ukrainian.Layout, "сіпо")]),
           DecideAmongThree(_rareRank, russianShare: 0.5));
     }
 
@@ -59,6 +59,14 @@ namespace Navpaky.Core.Tests.Detection {
       AssertCorrected(DecideAmongThree(_rareRank, russianShare: 0.5, "сіпо"));
     }
 
+    // Teaching Navpaky the word would not help: it is a word as typed, so it waits either way.
+    [Fact]
+    public void RareWordThatIsAlsoAWordAsTypedDoesNotWaitForBeingRare() {
+      Assert.Equal(
+          Decision.Defer(KeyMapFixtures.Ukrainian.Layout, "сіпо"),
+          DecideAmongThree(_rareRank, russianShare: 0.5, russianWord: "сыпо"));
+    }
+
     // Letter groups that Russian lacks, or has far less often than Ukrainian, are evidence enough.
     [Theory]
     [InlineData(0)]
@@ -72,21 +80,21 @@ namespace Navpaky.Core.Tests.Detection {
     }
 
     private static Decision DecideAmongThree(
-        int rank, double russianShare, params string[] learned) {
+        int rank, double russianShare, string? learned = null, string russianWord = "дорба") {
       var belarusian = new DetectionLayout(
           KeyMapFixtures.Load("00000423"), Invented("be", "00000423", "дорба", "{}"));
       var detector = new WrongLayoutDetector(
           [
-              Russian(russianShare),
-              Ukrainian(rank) with { Learned = learned.ToHashSet() },
+              Russian(russianShare, russianWord),
+              Ukrainian(rank) with { Learned = new HashSet<string>([learned ?? string.Empty]) },
               belarusian,
           ]);
       return DecideInRussian(detector, "сыпо", Sensitivity.Balanced);
     }
 
-    private static DetectionLayout Russian(double share) {
+    private static DetectionLayout Russian(double share, string word = "дорба") {
       return new DetectionLayout(KeyMapFixtures.Russian, Invented(
-          "ru", "00000419", "дорба", Groups(share, "сы", "ып", "по"), Groups(share, "сып", "ыпо")));
+          "ru", "00000419", word, Groups(share, "сы", "ып", "по"), Groups(share, "сып", "ыпо")));
     }
 
     // "сіпо" at the given place of the word list, after other invented words.
