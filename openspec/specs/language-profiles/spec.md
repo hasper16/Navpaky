@@ -108,7 +108,7 @@ The profile generator SHALL produce byte-identical Language Profiles from the sa
 - **THEN** the generator stops without writing any Language Profile
 
 ### Requirement: Letters compared by their Language
-Word lookup SHALL follow the letters of the Language: in Turkish "I" is the capital of "ı" and "İ" of "i"; in Greek "ς" is "σ" and the accents (tonos, dialytika) are ignored; in German "ß" is "ss"; in French "œ" and "æ" are "oe" and "ae"; in Romanian "ş" and "ţ" are "ș" and "ț". Every other accent SHALL make a different letter, and Navpaky SHALL NOT add an accent the user did not type.
+Word lookup SHALL follow the letters of the Language: in Turkish "I" is the capital of "ı" and "İ" of "i"; in Greek "ς" is "σ" and the accents (tonos, dialytika) are ignored; in German "ß" is "ss"; in French "œ" and "æ" are "oe" and "ae"; in Romanian "ş" and "ţ" are "ș" and "ț". Every other accent, beyond the rules of "Normalised word lookup", SHALL make a different letter, and Navpaky SHALL NOT add an accent the user did not type.
 
 #### Scenario: Turkish capitals
 - **WHEN** the Word "IŞIK" is looked up in the Turkish Language Profile

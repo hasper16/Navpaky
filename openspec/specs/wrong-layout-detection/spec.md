@@ -203,7 +203,7 @@ When the active Layouts type three or more Languages of the current Layout's scr
 - **THEN** the Decision is not to correct it
 
 #### Scenario: French typed in the English Layout
-- **WHEN** English (US) and French are active, the current Layout is English (US), and a Word is no English word but its French Rendering, with other letters, is a common word
+- **WHEN** English (US) and French are active, the current Layout is English (US), and a Word of three or more letters is no English word but its French Rendering, with other letters, is a common word
 - **THEN** the Decision is to correct it to French
 
 ### Requirement: Decision speed
@@ -230,7 +230,7 @@ The cause is AltGr: these Layouts type accents with it, and the Russian and Ukra
 
 #### Scenario: Accuracy run
 - **WHEN** the accuracy harness runs on the held-out corpus with Balanced Sensitivity
-- **THEN** it reports a false-correction rate of at most 0.5% and a correction rate of at least 95%
+- **THEN** it reports a false-correction rate of at most 0.5% for every set, and a correction rate of at least 95% for each set with that limit, or of at least its own floor for each of the three pairs above
 
 #### Scenario: Languages that share a script
 - **WHEN** the accuracy harness runs with English, Russian and Belarusian active
