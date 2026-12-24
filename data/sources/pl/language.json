@@ -1,0 +1,7 @@
+{
+  "code": "pl",
+  "displayName": "Polish",
+  "alphabet": "aąbcćdeęfghijklłmnńoóprsśtuwyzźż",
+  "layoutIds": ["00000415", "00010415"],
+  "frequencyList": "pl_full_top100k.txt"
+}

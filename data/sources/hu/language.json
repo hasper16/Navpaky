@@ -1,0 +1,7 @@
+{
+  "code": "hu",
+  "displayName": "Hungarian",
+  "alphabet": "aábcdeéfghiíjklmnoóöőpqrstuúüűvwxyz",
+  "layoutIds": ["0000040E", "0001040E"],
+  "frequencyList": "hu_full_top100k.txt"
+}

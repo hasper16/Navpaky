@@ -54,8 +54,7 @@ namespace Navpaky.Core.Words {
     /// The word normalised, without leading or trailing characters that are no letter or digit.
     /// </returns>
     public static string Key(string text) {
-      string normalised = WordNormaliser.Normalise(text);
-      return normalised.Trim([.. normalised.Where(c => !char.IsLetterOrDigit(c))]);
+      return TrimEdges(WordNormaliser.Normalise(text));
     }
 
     /// <summary>
@@ -107,7 +106,9 @@ namespace Navpaky.Core.Words {
     /// Returns the Learned Words of a Language; the set follows later changes.
     /// </summary>
     /// <param name="language">The Language.</param>
-    /// <returns>The words, as <see cref="Key" /> forms them.</returns>
+    /// <returns>
+    /// The words, normalised by the letters of the Language, without punctuation at their edges.
+    /// </returns>
     public IReadOnlySet<string> LearnedIn(Language language) {
       return SetOf(language);
     }
@@ -120,7 +121,7 @@ namespace Navpaky.Core.Words {
     /// <param name="now">The current time.</param>
     /// <returns><see langword="true" /> if it is a Learned Word of the Language.</returns>
     public bool UseLearned(string text, Language language, DateTimeOffset now) {
-      return _learned.Touch((language, Key(text)), now);
+      return _learned.Touch((language, LearnedKey(text, language)), now);
     }
 
     /// <summary>
@@ -135,7 +136,7 @@ namespace Navpaky.Core.Words {
     /// otherwise, <see langword="true" />.
     /// </returns>
     public bool Learn(string text, Language language, WordSource source, DateTimeOffset now) {
-      string key = Key(text);
+      string key = LearnedKey(text, language);
       if (key.Length == 0 || !_learned.Add((language, key), source, now)) {
         return false;
       }
@@ -151,7 +152,7 @@ namespace Navpaky.Core.Words {
     /// <param name="language">The Language it belongs to.</param>
     /// <returns><see langword="true" /> if it was on the list.</returns>
     public bool Unlearn(string text, Language language) {
-      string key = Key(text);
+      string key = LearnedKey(text, language);
       return _learned.Remove((language, key)) && SetOf(language).Remove(key);
     }
 
@@ -171,7 +172,8 @@ namespace Navpaky.Core.Words {
       }
 
       foreach (LearnedWord word in lists.Learned) {
-        (Language Language, string Text) key = (word.Language, Key(word.Text));
+        (Language Language, string Text) key = (
+            word.Language, LearnedKey(word.Text, word.Language));
         bool present = _learned.Contains(key);
         bool added = _learned.AddIfRoom(key, word.Source, now);
         if (added) {
@@ -195,6 +197,14 @@ namespace Navpaky.Core.Words {
           .Select(entry => new LearnedWord(
               entry.Key.Text, entry.Key.Language, entry.Source, entry.LastUsed))];
       return new WordListsDocument(words, learned);
+    }
+
+    private static string LearnedKey(string text, Language language) {
+      return TrimEdges(WordNormaliser.Normalise(text, language));
+    }
+
+    private static string TrimEdges(string word) {
+      return word.Trim([.. word.Where(c => !char.IsLetterOrDigit(c))]);
     }
 
     private static WordImportResult Count(WordImportResult result, bool present, bool added) {

@@ -10,10 +10,10 @@ Failing test first in every group. Tests use invented words where the test does 
 
 ## 2. Detection rules, no new data (design D2, D5, D7)
 
-- [ ] 2.1 Normalising by Language. Verify: tests for Turkish, Greek and German; the profiles of the nine Languages are unchanged
-- [ ] 2.2 A Word typed right asks the keys of the Layout; English in every Layout with its letters. Verify: tests with "the" in a Latin Layout without English; {en, ru, uk} gives the same figures
-- [ ] 2.3 Split contractions only where the list is split. Verify: a test per Language; the figures of N5's sets do not get worse
-- [ ] 2.4 English read beside Languages with Latin letters. Verify: a test of the profiles read
+- [x] 2.1 Normalising by Language. Verify: tests for Turkish, Greek and German; the profiles of the nine Languages are unchanged
+- [x] 2.2 A Word typed right asks the keys of the Layout; English in every Layout with its letters. Verify: tests with "the" in a Latin Layout without English; {en, ru, uk} gives the same figures
+- [x] 2.3 Split contractions, apostrophes and hyphens (design D7). Verify: a test per rule; the figures of N5's sets do not get worse
+- [x] 2.4 English read beside Languages with Latin letters. Verify: a test of the profiles read
 
 ## 3. Rare words the user corrects (design D8)
 
@@ -24,8 +24,8 @@ Failing test first in every group. Tests use invented words where the test does 
 ## 4. Data (design D1)
 
 - [ ] 4.1 Preparation and sampling scripts, lists, samples, `language.json`, short words, both `SOURCES.md`. Verify: the generator accepts the record; sampling again gives the same files
-- [ ] 4.2 Key Map fixtures. Verify: a test types every letter of each alphabet in each Layout
-- [ ] 4.3 `Language` values and profiles. Verify: profile tests per Language; generation is byte-stable; `learnedMore` test
+- [x] 4.2 Key Map fixtures. Verify: a test types every letter of each alphabet in each Layout
+- [x] 4.3 `Language` values and profiles. Verify: profile tests per Language; generation is byte-stable; `learnedMore` test
 
 ## 5. Accuracy (design D3, D4, D11)
 

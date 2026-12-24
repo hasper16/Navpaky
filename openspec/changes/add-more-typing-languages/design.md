@@ -35,7 +35,9 @@ No Win32 or UIA API is added. Detection and profile loading run on the worker th
 ## Decisions
 
 ### D1. Word data
-FrequencyWords (OpenSubtitles 2018, CC BY-SA 4.0) at the commit N5 pinned, for all nine. The two Portuguese lists are added up, so one profile serves both countries. Held-out text: 3,000 Tatoeba sentences per Language (CC BY 2.0 FR). `SOURCES.md` records URL, licence and SHA-256 of each file.
+FrequencyWords (OpenSubtitles 2018, CC BY-SA 4.0) at the commit N5 pinned, for all. The two Portuguese lists are added up, so one profile serves both countries. Held-out text: 3,000 Tatoeba sentences per Language (CC BY 2.0 FR). `SOURCES.md` records URL, licence and SHA-256 of each file.
+
+Thirteen English words are left out of the Greek list: they are typed in the Greek Layout there, such as "τηε" for "the".
 
 The lists split French and Italian elisions ("l'", "c'", "dell'"). The generator drops a token that ends in an apostrophe, so the preparation step writes it without one. The rule for split contractions then accepts "l'homme" as it accepts "don't".
 
@@ -46,6 +48,8 @@ Fallback for a Language that misses the limits: Wikipedia counts. Not approved; 
 - Turkish: "I" is "ı" and "İ" is "i". Invariant lower case gives "i" for the first and leaves the second.
 - Greek: "ς" is "σ", and the tonos is dropped, because capitals are written without it. The dialytika goes with it.
 - German: "ß" is "ss", which covers capitals and Swiss spelling.
+- French: "œ" and "æ" are "oe" and "ae", because most French Layouts do not type them.
+- Romanian: "ş" and "ţ" are "ș" and "ț". Romanian (Legacy) types the first pair, and most of the list is written with it.
 - All other accents stay: "ano" and "año" are different words.
 
 Protected Words and the search in Settings belong to no Language and keep today's form. Whether two Renderings show the same text is also asked without a Language, so "TITLE" typed in the Turkish Layout is no evidence for English.
@@ -57,7 +61,7 @@ Balanced Sensitivity:
 2. At least 95% corrections in {ru, X} and {uk, X} for each new Latin Language, in {en, el}, and in every other Layout of the table together with Russian (Greek: with English).
 3. {en, ru, uk}: every figure stays as it is or gets better.
 4. Corrections between Latin Layouts ({en, X}, {en, de, fr} and so on) are printed, not limited: much of the text is the same, and much of the rest is a word as typed.
-5. Sets people have: {pl, uk}, {en, pl, uk}, {en, pl, ru, uk}, {en, de, ru}, {en, de, uk}, {en, de, fr}, {en, es, pt}, {en, pl, cs}, {en, de, fr, es, it}, {en, tr, ru}, {en, el, ru} and all Languages: as in 1.
+5. Sets people have: {pl, uk}, {en, pl, uk}, {en, pl, ru, uk}, {en, de, ru}, {en, de, uk}, {en, de, fr}, {en, es, pt}, {en, pl, cs}, {en, de, fr, es, it}, {en, tr, ru}, {en, el, ru} and all Languages: as in 1. The set of all Languages types only right text, because each pair of its Layouts would take minutes and no limit is on them.
 
 Words with a key that types nothing in the other Layout (AltGr) are left out of the correction share, as since N6, and the report prints how many.
 
@@ -66,6 +70,8 @@ A Language that misses the gate is reported and does not ship. A Latin pair abov
 ### D4. Between Latin Layouts: the rule Cyrillic has
 `SharesScript` and `IsEvidence` already say it: another letter, a listed word, and the typed text no word. With three Languages of the script a rare word waits (D13 of N5). Its two numbers were tuned on Cyrillic, so they are measured again here and change only if a limit breaks.
 
+They hold. One rule was added: with ten or more active Languages the rare word may be of another script. With all 22 Languages, Hungarian typed without accents was 0.69% false (limit 0.5%), because "eleg" reads as Greek "ελεγ" and "megis" as Georgian "მეგის"; now it is 0.43%. The sets people have are smaller, and there the rule would only cost corrections.
+
 ### D5. Typed right in this Layout
 N5 asked whether the alphabet of the Language typed in contains the alphabet of the other. That worked for Russian in the Kazakh Layout. It fails for English in the Polish Layout, because Polish has no "q", "v" and "x" while its Layout does.
 
@@ -73,13 +79,23 @@ Now: a Word counts as a word as typed when its text is a word of an active Langu
 
 English is asked in every such Layout, installed or not. It becomes a target only through its own Layout. `Engine` gives its profile to the detector when a Language with Latin letters is active.
 
+Two more cases came up while measuring:
+- "lower-case" and "save-dev": the Italian "-" key is the English apostrophe. A text joined by hyphens is right as typed when each part is a word of the same Language.
+- "ß" is two letters for lookups and one on screen. The rule for short Words counts the letters on screen.
+
 Alternative: protect only the hundred most common English words. Rejected: brand names and technical words are the typical English in a German text.
 
 ### D6. Which Language a Layout means
 The Language of its KLID, as now. Navpaky does not see the Windows input language of a plain Layout, so Portuguese typed with United States-International counts as the English Layout, and D5 keeps its words there. Canadian French has an English language id and is listed by name.
 
 ### D7. Split contractions
-The rule accepts "a'b" when both parts are listed. "est'a" typed in English (US) must be able to become "está", so the rule holds only for the Languages whose lists are split: English, French and Italian. For the other Languages of N5 the figures decide.
+The rule accepted "a'b" when both parts are listed, and Turkish made it a source of errors: "bir" typed in Turkish reads "b'r" in English (US). Now a split contraction has exactly two parts, one of them is a word by itself, and the shorter one is among the 5,000 most common entries. Greek, Georgian and Armenian have no apostrophe inside a word, so there the rule does not hold at all.
+
+First plan: a list of the Languages whose word lists are split. Dropped after measuring, because Belarusian, Ukrainian and Hebrew got worse.
+
+Between two Layouts of one script a letter must not become an apostrophe when the other Language has that letter too: "beni" in Turkish is no English "ben'". A letter that the other Language lacks may: "donät" in German is "don't". Between scripts this rule is not used, because there it lost English contractions typed in Ukrainian.
+
+A capital letter may stand where the other Layout has an apostrophe: in Canadian French it is typed with Shift.
 
 ### D8. Learning a rare word
 `Decision` says whether the Word waits only because its target may be a coincidence (D13 of N5). That depends on the typed text, both Layouts and the active Languages, so only the detector can answer. On a Manual Correction the engine asks the detector, and when the Word would have waited for that reason and towards that Layout, its Rendering is learned.
@@ -95,6 +111,8 @@ A Correction to a Learned Word refreshes it also when the profile has the word. 
 
 ### D11. The optional Ukrainian list
 The FrequencyWords list of Ukrainian is about 40% Russian and drops apostrophes. It may only raise words that the Wikipedia list already has. It is kept only when no figure of {en, ru, uk} gets worse, in any stream.
+
+Result: not kept. Raising the counts of the words that the Russian list does not have adds 80 Corrections under Balanced and breaks nothing there, but under Cautious Russian typed in the Ukrainian Layout loses 8 of 1,492.
 
 ## Risks / Trade-offs
 

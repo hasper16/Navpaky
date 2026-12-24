@@ -1030,7 +1030,8 @@ namespace Navpaky.Core {
       _detector = new WrongLayoutDetector(keyMaps.SelectMany(map =>
           _languages.ProfileFor(map.Layout) is { } profile
               ? [new DetectionLayout(map, profile, Words.LearnedIn(profile.Language))]
-              : Array.Empty<DetectionLayout>()));
+              : Array.Empty<DetectionLayout>()),
+          _languages.EnglishBeside(ActiveProfiles));
     }
 
     private void OnFocusChanged(FocusChanged focus) {

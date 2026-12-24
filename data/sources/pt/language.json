@@ -1,0 +1,7 @@
+{
+  "code": "pt",
+  "displayName": "Portuguese",
+  "alphabet": "abcdefghijklmnopqrstuvwxyzáâãàçéêíóôõúü",
+  "layoutIds": ["00000816", "00000416", "00010416"],
+  "frequencyList": "pt_full_top100k.txt"
+}

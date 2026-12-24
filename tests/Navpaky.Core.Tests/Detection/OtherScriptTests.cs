@@ -127,6 +127,96 @@ namespace Navpaky.Core.Tests.Detection {
       AssertDecision("pj,fh", "зобар", _kazakh, english, ukrainian);
     }
 
+    // "the" and "еру" come from the spec. Polish has no "q", "v" and "x", but its Layout does.
+    [Fact]
+    public void EnglishWordInALatinLayoutWaitsWithoutAnEnglishLayout() {
+      DetectionLayout polish = Invented("pl", "00000415", "aąbcćdeęfghijklłmnńoóprsśtuwyzźż");
+      DetectionLayout ukrainian = Invented(
+          "uk", "00020422", "абвгґдеєжзиіїйклмнопрстуфхцчшщьюя", "еру");
+      IReadOnlyList<Keystroke> word = polish.KeyMap.Type("the", capsLock: false)!;
+
+      Assert.Equal(
+          Decision.Correct(ukrainian.KeyMap.Layout, "еру"),
+          new WrongLayoutDetector([polish, ukrainian])
+              .Decide(word, polish.KeyMap.Layout, Sensitivity.Balanced));
+      Assert.Equal(
+          Decision.Defer(ukrainian.KeyMap.Layout, "еру"),
+          new WrongLayoutDetector([polish, ukrainian], Latin("00000409", "the").Profile)
+              .Decide(word, polish.KeyMap.Layout, Sensitivity.Balanced));
+    }
+
+    // The I key types "I" with Shift in both Layouts, although Turkish reads it as "ı".
+    [Fact]
+    public void SameTextIsNoEvidenceWhereLanguagesReadItsCapitalsApart() {
+      DetectionLayout turkish = Invented("tr", "0000041F", "abcçdefgğhıijklmnoöprsştuüvyz");
+
+      AssertDecision(null, "ZIB", turkish, Latin("00000409", "zib"));
+      AssertDecision("zib", "zıb", turkish, Latin("00000409", "zib"));
+    }
+
+    // The Turkish "i" is the English apostrophe key and the German "ä" as well, but English has an
+    // "i" and no "ä".
+    [Fact]
+    public void LetterOfBothLanguagesIsNoApostrophe() {
+      DetectionLayout turkish = Invented("tr", "0000041F", "abcçdefgğhıijklmnoöprsştuüvyz");
+      DetectionLayout german = Invented("de", "00000407", "abcdefghijklmnopqrstuvwxyzäöüß");
+
+      AssertDecision(null, "zobi", turkish, Latin("00000409", "zob"));
+      AssertDecision("lob't", "lobät", german, Latin("00000409", "lob't"));
+    }
+
+    // The Italian apostrophe is on the "-" key.
+    [Fact]
+    public void WordsJoinedByAHyphenAreRightAsTyped() {
+      DetectionLayout italian = Invented(
+          "it", "00000410", "abcdefghijklmnopqrstuvwxyzàèéìòù", "zo'plim");
+
+      AssertDecision("zo'plim", "zo-plim", Latin("00000409", "zo"), italian);
+      AssertKind(DecisionKind.Defer, "zo-plim", Latin("00000409", "zo", "plim"), italian);
+    }
+
+    // Lookups read "zß" as "zss", but the user sees two letters.
+    [Fact]
+    public void TwoLettersOnScreenAreAShortWord() {
+      DetectionLayout german =
+          Invented("de", "00000407", "abcdefghijklmnopqrstuvwxyzäöüß", "+zß");
+      DetectionLayout russian = Invented("ru", "00000419", "абвгдеёжзийклмнопрстуфхцчшщъыьэюя");
+      string typed = russian.KeyMap.Render(german.KeyMap.Type("zß", capsLock: false)!)!;
+
+      AssertKind(DecisionKind.Defer, typed, russian, german);
+    }
+
+    [Fact]
+    public void GreekHasNoSplitContractions() {
+      DetectionLayout greek =
+          Invented("el", "00000408", "αβγδεζηθικλμνξοπρσςτυφχψω", "+ζο", "πλιμ");
+
+      AssertDecision(null, Typed(greek, "ζο'πλιμ"), _english, greek);
+      AssertDecision("πλιμ", Typed(greek, "πλιμ"), _english, greek);
+    }
+
+    // One part is a word by itself: "we're". Otherwise Turkish "bir" would read as "b'r".
+    [Theory]
+    [InlineData("zo'r", true)]
+    [InlineData("z'r", false)]
+    public void WordWithAnApostropheNeedsAWordInIt(string word, bool isWord) {
+      DetectionLayout russian = Invented(
+          "ru", "00000419", "абвгдеёжзийклмнопрстуфхцчшщъыьэюя", "йцукен");
+      DetectionLayout latin = Latin("00000409", "zo", "+z", "+r");
+      string typed = russian.KeyMap.Render(latin.KeyMap.Type(word, capsLock: false)!)!;
+
+      AssertDecision(isWord ? word : null, typed, russian, latin);
+    }
+
+    // The apostrophe is Shift+comma in Canadian French, where Russian has a capital "Б".
+    [Fact]
+    public void ApostropheTypedWithShiftIsNoLookOfCode() {
+      DetectionLayout russian = Invented(
+          "ru", "00000419", "абвгдеёжзийклмнопрстуфхцчшщъыьэюя", "йцукен");
+
+      AssertDecision("zo'plim", "ящБздшь", russian, Latin("00000C0C", "+zo", "plim"));
+    }
+
     [Theory]
     [InlineData("bg", "00010402", "абвгдежзийклмнопрстуфхцчшщъьюя")]
     [InlineData("ka", "00040437", "აბგდევზთიკლმნოპჟრსტუფქღყშჩცძწჭხჯჰ")]
@@ -218,15 +308,17 @@ namespace Navpaky.Core.Tests.Detection {
       return Invented("en", klid, "abcdefghijklmnopqrstuvwxyz", words);
     }
 
+    // "+" marks a short text that only the frequency list has, as part of a longer word.
     private static DetectionLayout Invented(
         string code, string klid, string alphabet, params string[] words) {
+      string[] listed = [.. words.Where(word => word[0] != '+')];
       return new DetectionLayout(KeyMapFixtures.Load(klid), TestProfiles.Load($$"""
           {
             "format": 1, "code": "{{code}}", "displayName": "{{code}}",
             "layoutIds": ["{{klid}}"], "alphabet": "{{alphabet}}",
-            "words1": [{{Listed(words.Where(word => word.Length == 1))}}],
-            "words2": [{{Listed(words.Where(word => word.Length == 2))}}],
-            "commonWords": [{{Listed(words.Where(word => word.Length > 2))}}],
+            "words1": [{{Listed(listed.Where(word => word.Length == 1))}}],
+            "words2": [{{Listed(listed.Where(word => word.Length == 2))}}],
+            "commonWords": [{{Listed(words.Select(word => word.TrimStart('+')))}}],
             "bigrams": {}, "trigrams": {}
           }
           """));

@@ -1,0 +1,7 @@
+{
+  "code": "es",
+  "displayName": "Spanish",
+  "alphabet": "abcdefghijklmnopqrstuvwxyzáéíóúüñ",
+  "layoutIds": ["0000040A", "0001040A", "0000080A"],
+  "frequencyList": "es_full_top100k.txt"
+}

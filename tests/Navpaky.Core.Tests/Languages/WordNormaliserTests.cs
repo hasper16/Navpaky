@@ -39,6 +39,23 @@ namespace Navpaky.Core.Tests.Languages {
       Assert.Equal(expected, WordNormaliser.Normalise(word));
     }
 
+    // The words of the first four lines come from the spec; the others are invented.
+    [Theory]
+    [InlineData(Language.Turkish, "IŞIK", "ışık")]
+    [InlineData(Language.Greek, "ΛΟΓΟΣ", "λογοσ")]
+    [InlineData(Language.Greek, "λόγος", "λογοσ")]
+    [InlineData(Language.German, "Straße", "strasse")]
+    [InlineData(Language.Turkish, "ZİLOK", "zilok")]
+    [InlineData(Language.Greek, "ζοΐρϋ", "ζοιρυ")]
+    [InlineData(Language.German, "ZOẞ", "zoss")]
+    [InlineData(Language.French, "ZŒPÆ", "zoepae")]
+    [InlineData(Language.Romanian, "ŞOŢ", "șoț")]
+    [InlineData(Language.English, "ZIB", "zib")]
+    [InlineData(Language.Spanish, "ZOÑÁ", "zoñá")]
+    public void FollowsTheLettersOfTheLanguage(Language language, string word, string expected) {
+      Assert.Equal(expected, WordNormaliser.Normalise(word, language));
+    }
+
     [Fact]
     public void LeavesOtherLettersAlone() {
       Assert.Equal("ї-ґє", WordNormaliser.Normalise("Ї-Ґє"));

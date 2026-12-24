@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Letters compared by their Language
-Word lookup SHALL follow the letters of the Language: in Turkish "I" is the capital of "ı" and "İ" of "i"; in Greek "ς" is "σ" and the accents (tonos, dialytika) are ignored; in German "ß" is "ss". Every other accent SHALL make a different letter, and Navpaky SHALL NOT add an accent the user did not type.
+Word lookup SHALL follow the letters of the Language: in Turkish "I" is the capital of "ı" and "İ" of "i"; in Greek "ς" is "σ" and the accents (tonos, dialytika) are ignored; in German "ß" is "ss"; in French "œ" and "æ" are "oe" and "ae"; in Romanian "ş" and "ţ" are "ș" and "ț". Every other accent SHALL make a different letter, and Navpaky SHALL NOT add an accent the user did not type.
 
 #### Scenario: Turkish capitals
 - **WHEN** the Word "IŞIK" is looked up in the Turkish Language Profile
@@ -15,6 +15,10 @@ Word lookup SHALL follow the letters of the Language: in Turkish "I" is the capi
 - **WHEN** the Word "strasse" is looked up in the German Language Profile
 - **THEN** it matches "Straße"
 
+#### Scenario: Old Romanian Layout
+- **WHEN** the Word "mulţumesc", typed in Romanian (Legacy), is looked up in the Romanian Language Profile
+- **THEN** it matches "mulțumesc"
+
 #### Scenario: Accent left out
 - **WHEN** the user types "manana" in the Spanish Layout, meaning "mañana"
 - **THEN** Navpaky keeps it as typed
@@ -22,7 +26,7 @@ Word lookup SHALL follow the letters of the Language: in Turkish "I" is the capi
 ## MODIFIED Requirements
 
 ### Requirement: Bundled Language Profiles
-The app SHALL ship a Language Profile for English, Russian, Ukrainian, Belarusian, Bulgarian, Kazakh, Georgian, Armenian, Hebrew, Polish, Czech, Greek, German, Spanish, French, Italian, Portuguese and Turkish. It SHALL read a Language Profile when its Language becomes active, without network access, and SHALL NOT read the profile of a Language that has not been active since Navpaky started, except English, which it SHALL read as soon as a Language with Latin letters is active (owner decision: English words are typed in every Latin Layout).
+The app SHALL ship a Language Profile for English, Russian, Ukrainian, Belarusian, Bulgarian, Kazakh, Georgian, Armenian, Hebrew, Polish, Czech, Greek, German, Spanish, French, Italian, Portuguese, Turkish, Slovak, Hungarian, Romanian and Lithuanian. It SHALL read a Language Profile when its Language becomes active, without network access, and SHALL NOT read the profile of a Language that has not been active since Navpaky started, except English, which it SHALL read as soon as a Language with Latin letters is active (owner decision: English words are typed in every Latin Layout).
 
 #### Scenario: Start offline
 - **WHEN** Navpaky starts on a machine with no network connection and English, Russian and Ukrainian Layouts

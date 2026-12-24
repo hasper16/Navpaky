@@ -1,0 +1,7 @@
+{
+  "code": "tr",
+  "displayName": "Turkish",
+  "alphabet": "abcçdefgğhıijklmnoöprsştuüvyzâîû",
+  "layoutIds": ["0000041F", "0001041F"],
+  "frequencyList": "tr_full_top100k.txt"
+}

@@ -1,11 +1,11 @@
 ## MODIFIED Requirements
 
 ### Requirement: Stricter rules between same-script Layouts
-Between two Layouts whose Languages share a script (such as Russian and Ukrainian, or German and French), Navpaky SHALL correct only when the Word contains a key that produces different letters in the two Layouts, the target Rendering is a common word, and the current Rendering is not a word. A key that produces different punctuation or digits, but no different letters, SHALL NOT count.
+Between two Layouts whose Languages share a script (such as Russian and Ukrainian, or German and French), Navpaky SHALL correct only when the Word contains a key that produces different letters in the two Layouts, the target Rendering is a common word, and the current Rendering is not a word. A key that produces different punctuation or digits, but no different letters, SHALL NOT count. Neither SHALL a Rendering in which a letter that the target Language also has becomes an apostrophe (design decision: the Turkish "i" is on the key of the English apostrophe).
 
-A Word whose text is also a word of another active Language, all of whose letters the current Layout types, SHALL count as a word as typed, towards every Layout (design decision: people type Russian in the Kazakh Layout). For this rule English SHALL count as active whenever a Language with Latin letters is (owner decision: English words are typed in every Latin Layout).
+A Word whose text is also a word of another active Language, all of whose letters the current Layout types, SHALL count as a word as typed, towards every Layout (design decision: people type Russian in the Kazakh Layout). For this rule English SHALL count as active whenever a Language with Latin letters is (owner decision: English words are typed in every Latin Layout). A Word joined by hyphens SHALL count as a word as typed when each of its parts is a word of one such Language.
 
-When the active Layouts type three or more Languages of the current Layout's script, a Word SHALL be deferred instead of corrected, at every Sensitivity, if its current Rendering is plausible text and its target Rendering in a Language of that script is a rare word that does not read clearly better by letter frequency. A Learned Word SHALL NOT count as rare. (Design decision: a right word missing from its own list can be a rare word of a similar Language.)
+When the active Layouts type three or more Languages of the current Layout's script, a Word SHALL be deferred instead of corrected, at every Sensitivity, if its current Rendering is plausible text and its target Rendering in a Language of that script is a rare word that does not read clearly better by letter frequency. With ten or more active Languages the target may be a rare word of any script. A Learned Word SHALL NOT count as rare. (Design decision: a right word missing from its own list can be a rare word of a similar Language.)
 
 #### Scenario: Ukrainian typed in Russian Layout
 - **WHEN** English (US), Russian and Ukrainian are active, the current Layout is Russian and the user types "привыт"
@@ -27,6 +27,10 @@ When the active Layouts type three or more Languages of the current Layout's scr
 - **WHEN** Russian, Ukrainian and Belarusian are active, and a Word typed in the Russian Layout is no Russian word but reads as plausible Russian, and as a rare Ukrainian word
 - **THEN** the Decision is to defer it
 
+#### Scenario: Rare word of another script among many Languages
+- **WHEN** ten Languages are active, three of them with Latin letters, and a Word that is no word but reads as plausible text in its Latin Layout reads as a rare Greek word
+- **THEN** the Decision is to defer it
+
 #### Scenario: Rare word the user taught Navpaky
 - **WHEN** the same Word is a Learned Word of Ukrainian
 - **THEN** the Decision is to correct it to the Ukrainian word
@@ -34,6 +38,14 @@ When the active Layouts type three or more Languages of the current Layout's scr
 #### Scenario: English in a Layout without English
 - **WHEN** only German and Ukrainian Layouts are installed and the user types "the" in German
 - **THEN** the Decision is not to correct it to "еру"
+
+#### Scenario: Letter that becomes an apostrophe
+- **WHEN** English (US) and Turkish are active, the current Layout is Turkish, and a Word that is no Turkish word ends in "i", whose key is the apostrophe in English (US), after an English word
+- **THEN** the Decision is to keep it
+
+#### Scenario: Words joined by a hyphen
+- **WHEN** English (US) and Italian are active, the current Layout is English (US), and the user types "lower-case", which the Italian "-" key would turn into "lower'case"
+- **THEN** the Decision is not to correct it
 
 #### Scenario: French typed in the English Layout
 - **WHEN** English (US) and French are active, the current Layout is English (US), and a Word is no English word but its French Rendering, with other letters, is a common word

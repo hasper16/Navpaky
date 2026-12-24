@@ -9,6 +9,7 @@ namespace Navpaky.Core.Tests.Detection {
   // "привыт" comes from the spec; the other words are invented.
   public sealed class SameScriptTests {
     private const string _cyrillic = "абвгдежзийклмнопрстуфхцчшщьыэюяіїє";
+    private const string _latin = "abcdefghijklmnopqrstuvwxyz";
     private const int _rareRank = 20_000;
 
     [Fact]
@@ -75,6 +76,31 @@ namespace Navpaky.Core.Tests.Detection {
       AssertCorrected(DecideAmongThree(_rareRank, russianShare));
     }
 
+    // With enough Languages chance makes a rare word of another script too, here "csgj".
+    [Theory]
+    [InlineData(9, DecisionKind.Correct)]
+    [InlineData(10, DecisionKind.Defer)]
+    public void RareWordOfAnotherScriptWaitsAmongManyLanguages(int count, DecisionKind expected) {
+      IEnumerable<string> before =
+          from a in _latin from b in _latin from c in _latin from d in "xy" select $"{a}{b}{c}{d}";
+      string words = string.Join("\", \"", before.Take(_rareRank).Append("csgj"));
+      DetectionLayout[] layouts = [
+          Russian(0.5),
+          Filler("uk", "00000422", _cyrillic),
+          Filler("be", "00000423", _cyrillic),
+          new DetectionLayout(KeyMapFixtures.EnglishUs, Invented(
+              "en", "00000409", words, Groups(0.5, "cs", "sg", "gj"),
+              Groups(0.5, "csg", "sgj"), _latin)),
+          Filler("de", "00000407", _latin), Filler("es", "0000040A", _latin),
+          Filler("fr", "0000040C", _latin), Filler("it", "00000410", _latin),
+          Filler("pt", "00000816", _latin), Filler("cs", "00000405", _latin)];
+
+      Decision decision = DecideInRussian(
+          new WrongLayoutDetector(layouts.Take(count)), "сыпо", Sensitivity.Balanced);
+
+      Assert.Equal((expected, "csgj"), (decision.Kind, decision.Text));
+    }
+
     private static void AssertCorrected(Decision decision) {
       Assert.Equal(Decision.Correct(KeyMapFixtures.Ukrainian.Layout, "сіпо"), decision);
     }
@@ -106,6 +132,11 @@ namespace Navpaky.Core.Tests.Detection {
           "uk", "00000422", words, Groups(0.5, "сі", "іп", "по"), Groups(0.5, "сіп", "іпо")));
     }
 
+    private static DetectionLayout Filler(string code, string klid, string alphabet) {
+      return new DetectionLayout(
+          KeyMapFixtures.Load(klid), Invented(code, klid, alphabet[..5], "{}", "{}", alphabet));
+    }
+
     private static string Groups(double share, params string[] groups) {
       return share > 0
           ? JsonSerializer.Serialize(groups.ToDictionary(group => group, _ => share))
@@ -127,11 +158,12 @@ namespace Navpaky.Core.Tests.Detection {
 
     private static LanguageProfile Invented(
         string code, string klid, string word, string bigrams,
-        string trigrams = """{ "сіп": 0.5, "іпо": 0.5 }""") {
+        string trigrams = """{ "сіп": 0.5, "іпо": 0.5 }""",
+        string alphabet = _cyrillic) {
       return TestProfiles.Load($$"""
           {
             "format": 1, "code": "{{code}}", "displayName": "{{code}}",
-            "layoutIds": ["{{klid}}"], "alphabet": "{{_cyrillic}}",
+            "layoutIds": ["{{klid}}"], "alphabet": "{{alphabet}}",
             "words1": [], "words2": [], "commonWords": ["{{word}}"],
             "bigrams": {{bigrams}}, "trigrams": {{trigrams}}
           }

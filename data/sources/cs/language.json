@@ -1,0 +1,7 @@
+{
+  "code": "cs",
+  "displayName": "Czech",
+  "alphabet": "aábcčdďeéěfghiíjklmnňoópqrřsštťuúůvwxyýzž",
+  "layoutIds": ["00000405", "00010405", "00020405"],
+  "frequencyList": "cs_full_top100k.txt"
+}

@@ -1,0 +1,7 @@
+{
+  "code": "fr",
+  "displayName": "French",
+  "alphabet": "abcdefghijklmnopqrstuvwxyzàâæçéèêëîïôœùûüÿ",
+  "layoutIds": ["0000040C", "0001040C", "0002040C", "0000080C", "0001080C", "0000100C", "00000C0C", "00001009", "00011009"],
+  "frequencyList": "fr_full_top100k.txt"
+}
