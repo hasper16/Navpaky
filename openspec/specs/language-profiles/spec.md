@@ -39,7 +39,7 @@ A Language SHALL be active only while at least one of its Layouts is installed f
 - **THEN** Ukrainian becomes active without restarting Navpaky
 
 ### Requirement: Layouts without a Language Profile are left alone
-A Layout of a language without a Language Profile SHALL NOT be a source or target of a Correction. The same SHALL hold for a Layout that types fewer than half of the letters of its Language without AltGr or a dead key (design decision).
+A Layout of a language without a Language Profile SHALL NOT be a source or target of a Correction. The same SHALL hold for a Layout that types fewer than half of the letters of its Language, letters typed with AltGr or a dead key included (design decision).
 
 #### Scenario: Unsupported layout
 - **WHEN** the active Layout is German and German has no Language Profile
@@ -52,6 +52,10 @@ A Layout of a language without a Language Profile SHALL NOT be a source or targe
 #### Scenario: Historical alphabets
 - **WHEN** the active Layout is Georgian (Old Alphabets)
 - **THEN** Navpaky makes no Correction from or to that Layout
+
+#### Scenario: Letters on dead keys
+- **WHEN** English (US) and Russian - Mnemonic, which types many letters with dead keys, are installed
+- **THEN** Russian - Mnemonic can be a source and a target of a Correction
 
 ### Requirement: Normalised word lookup
 Word lookup SHALL ignore letter case, SHALL treat "ё" as "е" and Bulgarian "ѝ" as "и", SHALL treat the apostrophe variants `'`, `’`, `ʼ` and Hebrew `׳` as the same character, SHALL treat Armenian "և", "եւ" and "եվ" as the same, and SHALL ignore the Armenian marks `՞`, `՛` and `՜` inside a word.
