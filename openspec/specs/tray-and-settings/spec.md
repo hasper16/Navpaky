@@ -45,7 +45,7 @@ A right click on the tray icon SHALL open a menu with: Auto Correction on/off, P
 - **THEN** the menu has no Check for updates item, and every other item is there
 
 ### Requirement: Settings window
-The settings window SHALL offer every user setting of Navpaky on one scrolling page, grouped into the sections General, Correction, Hotkey, Apps and words, Diagnostics and privacy, and About, each made of cards of related settings. A section list beside the page SHALL show full section names, SHALL scroll the page to a section when chosen, and SHALL highlight the section in view while the user scrolls. Changes SHALL take effect immediately without a Save button.
+The settings window SHALL offer every user setting on one scrolling page (report switches: see spec `telemetry`), in the sections General, Correction, Hotkey, Apps and words, Diagnostics and privacy, and About, each made of cards of related settings. A section list beside the page SHALL show full section names, SHALL scroll the page to a section when chosen, and SHALL highlight the section in view while the user scrolls. Changes SHALL take effect immediately without a Save button.
 
 #### Scenario: Change Sensitivity
 - **WHEN** the user selects Cautious in the Correction section
