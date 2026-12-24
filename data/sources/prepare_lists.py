@@ -35,8 +35,9 @@ REPLACED = {"ro": str.maketrans("şţ", "șț")}
 
 
 def word_pattern(code):
-    folder = os.path.dirname(os.path.abspath(__file__))
-    with open(os.path.join(folder, code, "language.json"), encoding="utf-8") as f:
+    folders = os.scandir(os.path.dirname(os.path.abspath(__file__)))
+    folder = next(entry.path for entry in folders if entry.name == code)
+    with open(os.path.join(folder, "language.json"), encoding="utf-8") as f:
         alphabet = json.load(f)["alphabet"]
     # Armenian marks stand inside a word and are no letters (WordNormaliser removes them).
     inner = "՞՛՜" if code == "hy" else ""
