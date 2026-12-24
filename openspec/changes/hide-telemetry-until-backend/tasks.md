@@ -20,4 +20,4 @@ Every task with logic starts with its failing test. Commit per group.
 ## 4. Finish
 
 - [x] 4.1 Every interface and wizard text that mentions sending is still true with the controls hidden. Verify: search of both `Strings.resx`; findings in the PR.
-- [ ] 4.2 Release build without warnings, all tests, `openspec validate --strict`, `security-audit` review in guidance mode recorded in the PR.
+- [x] 4.2 Release build without warnings, all tests, `openspec validate --strict`, `security-audit` review in guidance mode recorded in the PR.

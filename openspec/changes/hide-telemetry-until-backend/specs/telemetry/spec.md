@@ -37,7 +37,7 @@ A consent saved by a version that had no server SHALL NOT allow any report, howe
 ## MODIFIED Requirements
 
 ### Requirement: Nothing is sent without consent
-Navpaky MUST NOT send crash reports, freeze reports, Usage Digests or the setup signal until the user has agreed. When both report servers exist, the welcome window SHALL offer one switch, off by default: "Send anonymous usage counters and crash reports". It covers crash and freeze reports, Usage Digests and the setup signal together (owner decision; the setup signal has always followed the Usage Digest consent). Settings SHALL keep crash reports and Usage Digests as separate switches, which the user can change at any time.
+Navpaky MUST NOT send crash reports, freeze reports, Usage Digests or the setup signal until the user has agreed. When both report servers exist, the welcome window SHALL offer one switch for all of them, off by default: "Send anonymous usage counters and crash reports". The setup signal follows the Usage Digest consent (owner decision). Settings SHALL keep crash reports and Usage Digests as separate switches, which the user can change at any time.
 
 #### Scenario: Fresh install, no answer
 - **WHEN** Navpaky is installed and the user closes the welcome window without turning the switch on
