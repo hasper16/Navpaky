@@ -23,16 +23,16 @@ Failing test first in every group. Tests use invented words where the test does 
 
 ## 4. Data (design D1)
 
-- [ ] 4.1 Preparation and sampling scripts, lists, samples, `language.json`, short words, both `SOURCES.md`. Verify: the generator accepts the record; sampling again gives the same files
+- [x] 4.1 Preparation and sampling scripts, lists, samples, `language.json`, short words, both `SOURCES.md`. Verify: the generator accepts the record; sampling again gives the same files
 - [x] 4.2 Key Map fixtures. Verify: a test types every letter of each alphabet in each Layout
 - [x] 4.3 `Language` values and profiles. Verify: profile tests per Language; generation is byte-stable; `learnedMore` test
 
 ## 5. Accuracy (design D3, D4, D11)
 
-- [ ] 5.1 Streams and sets of the gate. Verify: {en, ru, uk} unchanged; a broken limit exits with code 1
+- [x] 5.1 Streams and sets of the gate. Verify: {en, ru, uk} unchanged; a broken limit exits with code 1
 - [ ] 5.2 Measure and tune. Verify: the gate passes for every Language that ships; the others are reported
-- [ ] 5.3 The optional Ukrainian list. Verify: kept only when no figure of {en, ru, uk} gets worse
-- [ ] 5.4 Slovak, Hungarian, Romanian, Lithuanian. Verify: figures reported; those that pass ship, or a split is proposed
+- [x] 5.3 The optional Ukrainian list. Verify: kept only when no figure of {en, ru, uk} gets worse
+- [x] 5.4 Slovak, Hungarian, Romanian, Lithuanian. Verify: figures reported; those that pass ship, or a split is proposed
 
 ## 6. User-facing places
 

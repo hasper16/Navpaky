@@ -1,6 +1,6 @@
 # Detection accuracy
 
-How well the wrong-layout Decision works on held-out text, measured by `tools/Navpaky.Accuracy` (design D7 of `add-language-scorer`). The spec `wrong-layout-detection` requires, under Balanced Sensitivity, at most 0.5% false corrections and at least 95% corrections.
+How well the wrong-layout Decision works on held-out text, measured by `tools/Navpaky.Accuracy` (design D7 of `add-language-scorer`). The spec `wrong-layout-detection` requires, under Balanced Sensitivity, at most 0.5% false corrections and, between Languages of different scripts, at least 95% corrections.
 
 ## Run it
 
@@ -15,8 +15,9 @@ Add `--sample <n>` to read only the first `n` sentences per Language, and `--che
 ## What it measures
 
 - **Corpus**: 3,000 Tatoeba sentences per Language and a technical, mixed-language set (`data/accuracy/SOURCES.md`). None of it is used to build Language Profiles.
-- **Sets of active Layouts** (`tools/Navpaky.Accuracy/LayoutSet.cs`): English (US), Russian and Ukrainian (Enhanced), the set every version has measured; English with each Layout of each further Language; and Languages people have installed together. The Key Maps come from Windows' own layout files.
+- **Sets of active Layouts** (`tools/Navpaky.Accuracy/LayoutSet.cs`): English (US), Russian and Ukrainian (Enhanced), the set every version has measured; each Layout of each further Language with a Language of another script (English, or Russian and Ukrainian for Latin letters); and Languages people have installed together. The Key Maps come from Windows' own layout files.
 - **Limits**: each correctly typed stream of a set has at most 0.5% false corrections, so one Language cannot hide behind the others, and the set has at least 95% corrections. In a set of Languages that share a script the typed text is often a word itself, so there the corrections are only reported.
+- **Correctly typed text** also covers English typed in each other Latin Layout, and texts of the Latin Languages and Greek typed without their accents. The set of all Languages types only such right text.
 - **No key**: words with a character the Layout cannot type are left out and counted, such as a Latin "i" in a Kazakh sentence. Armenian "։" is typed as a colon where it has no key.
 - **AltGr and dead keys** are typed as a user would type them. A Space that only completes a dead key of the active Layout joins the Word to the next one, as in the app; a user whose own Layout has the dead key types a second Space. A wrong-layout Word with an AltGr key that types nothing in the active Layout is not counted, because that key ends the Word there.
 - **Correctly typed Words**: each sentence typed in its own Layout; Latin words of the technical set typed in English (US). A false correction is any Correction of such a Word.
@@ -37,6 +38,7 @@ Add `--sample <n>` to read only the first `n` sentences per Language, and `--che
 | Valid current word with another word Rendering defers | 95.08% | 0.03% |
 | Balanced defers weak letter evidence | 95.80% | 0.03% |
 | Letters on digit, slash and Shift keys; six more Languages (`add-typing-languages`) | 95.79% | 0.03% |
+| Stricter split contractions, apostrophes and hyphens; 13 more Languages (`add-more-typing-languages`) | 95.94% | 0.02% |
 
 The gibberish ceiling (0.35) barely matters: 0.10 gives 95.93%, 0.50 gives 95.64%, with the same false corrections, so it keeps its initial value. Most remaining misses are Russian typed in a Ukrainian Layout (and back), where the typed text is often itself a word ("ті" for "ты"), and short Words whose run the next Word does not confirm.
 
@@ -46,39 +48,120 @@ The gibberish ceiling (0.35) barely matters: 0.10 gives 95.93%, 0.50 gives 95.64
 
 | Set | Corrections | False corrections | Worst Language | Technical text | Weakest pair |
 |---|---:|---:|---|---:|---|
-| en+ru+uk | 95.79% | 0.03% | uk 0.07% | 0.00% | ru typed in uk 57.81% |
-| en+be | 97.97% | 0.03% | be 0.07% | 0.00% | be typed in en 96.06% |
-| en+bg | 99.20% | 0.02% | en 0.03% | 0.00% | bg typed in en 98.94% |
+| en+ru+uk | 95.94% | 0.02% | uk 0.06% | 0.00% | ru typed in uk 61.35% |
+| en+be | 98.02% | 0.03% | be 0.07% | 0.00% | be typed in en 96.18% |
+| en+bg | 99.22% | 0.02% | en 0.03% | 0.00% | bg typed in en 98.97% |
 | en+kk | 95.34% | 0.01% | kk 0.03% | 0.00% | kk typed in en 90.10% |
-| en+ka | 96.09% | 0.28% | en 0.35% | 0.00% | ka typed in en 90.51% |
-| en+hy | 96.43% | 0.03% | hy 0.09% | 0.00% | hy typed in en 91.67% |
-| en+he | 99.08% | 0.02% | he 0.05% | 0.00% | he typed in en 98.71% |
-| en+bg(00000402) | 99.20% | 0.02% | en 0.03% | 0.00% | bg typed in en 98.91% |
+| en+ka | 96.11% | 0.26% | en 0.33% | 0.00% | ka typed in en 90.50% |
+| en+hy | 96.44% | 0.03% | hy 0.08% | 0.00% | hy typed in en 91.72% |
+| en+he | 99.07% | 0.02% | he 0.05% | 0.00% | he typed in en 98.68% |
+| en+el | 98.85% | 0.02% | el (no accents) 0.06% | 0.27% | el typed in en 98.45% |
+| ru+pl | 95.74% | 0.00% | pl (no accents) 0.01% | 0.00% | pl typed in ru 89.44% |
+| ru+cs | 98.15% | 0.02% | cs (no accents) 0.08% | 0.00% | cs typed in ru 97.29% |
+| ru+de | 99.30% | 0.00% | ru 0.00% | 0.00% | ru typed in de 99.03% |
+| ru+es | 98.88% | 0.00% | ru 0.00% | 0.00% | es typed in ru 98.80% |
+| ru+fr | 97.09% | 0.00% | ru 0.01% | 0.00% | fr typed in ru 95.82% |
+| ru+it | 99.26% | 0.00% | ru 0.00% | 0.00% | ru typed in it 98.84% |
+| ru+pt | 99.01% | 0.00% | pt (no accents) 0.00% | 0.00% | ru typed in pt 98.86% |
+| ru+tr | 98.85% | 0.00% | tr (no accents) 0.01% | 0.00% | tr typed in ru 98.67% |
+| ru+sk | 97.04% | 0.00% | sk 0.01% | 0.00% | sk typed in ru 94.73% |
+| ru+hu | 97.63% | 0.02% | hu (no accents) 0.04% | 0.00% | hu typed in ru 96.40% |
+| ru+ro | 99.45% | 0.00% | ru 0.00% | 0.00% | ru typed in ro 99.41% |
+| ru+lt | 97.97% | 0.00% | ru 0.00% | 0.00% | lt typed in ru 96.50% |
+| uk+pl | 94.13% | 0.00% | uk 0.01% | 0.00% | pl typed in uk 89.51% |
+| uk+cs | 97.12% | 0.02% | cs (no accents) 0.07% | 0.00% | uk typed in cs 96.97% |
+| uk+de | 98.53% | 0.00% | uk 0.03% | 0.00% | uk typed in de 96.99% |
+| uk+es | 98.08% | 0.00% | uk 0.03% | 0.00% | uk typed in es 97.06% |
+| uk+fr | 95.94% | 0.01% | uk 0.03% | 0.00% | fr typed in uk 95.79% |
+| uk+it | 98.13% | 0.01% | uk 0.03% | 0.00% | uk typed in it 96.23% |
+| uk+pt | 97.99% | 0.01% | uk 0.04% | 0.00% | uk typed in pt 96.23% |
+| uk+tr | 98.36% | 0.00% | uk 0.02% | 0.00% | uk typed in tr 97.08% |
+| uk+sk | 95.88% | 0.00% | sk 0.01% | 0.00% | sk typed in uk 94.71% |
+| uk+hu | 96.97% | 0.01% | hu (no accents) 0.04% | 0.00% | uk typed in hu 96.90% |
+| uk+ro | 98.55% | 0.01% | uk 0.03% | 0.00% | uk typed in ro 97.22% |
+| uk+lt | 96.82% | 0.00% | uk 0.00% | 0.00% | lt typed in uk 96.51% |
+| en+pl | – | 0.00% | en 0.00% | 0.00% | en typed in pl 0.00% |
+| en+cs | 81.03% | 0.02% | cs (no accents) 0.08% | 0.00% | en typed in cs 71.42% |
+| en+de | 70.53% | 0.00% | en 0.00% | 0.00% | de typed in en 65.46% |
+| en+es | 58.91% | 0.01% | es 0.04% | 0.00% | es typed in en 53.19% |
+| en+fr | 79.04% | 0.00% | fr (no accents) 0.00% | 0.00% | en typed in fr 77.95% |
+| en+it | 43.70% | 0.00% | it 0.01% | 0.00% | it typed in en 23.92% |
+| en+pt | 68.48% | 0.00% | pt 0.00% | 0.00% | pt typed in en 66.76% |
+| en+tr | 76.45% | 0.00% | en 0.00% | 0.00% | en typed in tr 74.52% |
+| en+sk | 76.83% | 0.01% | sk 0.04% | 0.00% | en typed in sk 71.54% |
+| en+hu | 77.06% | 0.04% | hu (no accents) 0.14% | 0.00% | en typed in hu 73.02% |
+| en+ro | 75.08% | 0.01% | ro 0.03% | 0.00% | ro typed in en 70.64% |
+| en+lt | 74.14% | 0.01% | lt 0.04% | 0.00% | en typed in lt 40.48% |
+| en+bg(00000402) | 99.22% | 0.02% | en 0.03% | 0.00% | bg typed in en 98.95% |
 | en+bg(00020402) | 98.40% | 0.03% | bg 0.05% | 0.00% | bg typed in en 97.82% |
 | en+bg(00040402) | 98.06% | 0.02% | bg 0.03% | 0.00% | bg typed in en 97.22% |
 | en+ka(00000437) | 98.43% | 0.01% | ka 0.02% | 0.00% | ka typed in en 96.57% |
-| en+ka(00020437) | 98.09% | 0.07% | ka 0.21% | 0.00% | ka typed in en 95.61% |
-| en+ka(00030437) | 97.55% | 0.12% | ka 0.35% | 0.00% | ka typed in en 93.94% |
-| en+hy(0003042B) | 97.76% | 0.04% | hy 0.10% | 0.00% | hy typed in en 95.10% |
-| en+hy(0000042B) | 97.90% | 0.02% | hy 0.06% | 0.00% | hy typed in en 96.21% |
-| en+hy(0001042B) | 98.08% | 0.03% | hy 0.06% | 0.00% | hy typed in en 96.39% |
-| en+he(0000040D) | 99.08% | 0.02% | he 0.05% | 0.00% | he typed in en 98.71% |
-| en+he(0003040D) | 99.31% | 0.01% | he 0.02% | 0.27% | he typed in en 98.86% |
-| en+ru(00020419) | 97.18% | 0.03% | ru 0.06% | 0.18% | ru typed in en 95.74% |
-| en+ru+ka | 96.92% | 0.19% | en 0.35% | 0.00% | ka typed in ru 89.08% |
-| en+ru+hy | 97.41% | 0.03% | hy 0.10% | 0.00% | hy typed in en 91.67% |
-| en+ru+he | 99.00% | 0.02% | he 0.05% | 0.00% | he typed in en 98.59% |
-| en+ru+be | 94.92% | 0.09% | be 0.22% | 0.35% | be typed in ru 59.40% |
-| en+ru+uk+be | 90.08% | 0.11% | be 0.27% | 0.26% | ru typed in uk 52.92% |
-| en+ru+kk | 90.22% | 0.02% | kk 0.10% | 0.00% | ru typed in kk 10.16% |
-| en+ru+uk+kk | 87.97% | 0.03% | kk 0.08% | 0.00% | ru typed in kk 8.58% |
-| en+ru+bg | 98.44% | 0.02% | en 0.03% | 0.00% | ru typed in bg 95.84% |
-| en+uk+bg | 96.82% | 0.03% | uk 0.07% | 0.00% | uk typed in bg 85.99% |
-| en+ru+uk+be+bg+kk+ka+hy+he | 91.14% | 0.16% | en 0.39% | 0.26% | ru typed in kk 7.66% |
+| en+ka(00020437) | 98.18% | 0.05% | ka 0.13% | 0.00% | ka typed in en 95.85% |
+| en+ka(00030437) | 97.57% | 0.10% | ka 0.29% | 0.00% | ka typed in en 94.00% |
+| en+hy(0003042B) | 98.15% | 0.01% | hy 0.03% | 0.00% | hy typed in en 96.16% |
+| en+hy(0000042B) | 97.89% | 0.02% | hy 0.06% | 0.00% | hy typed in en 96.18% |
+| en+hy(0001042B) | 98.07% | 0.03% | hy 0.06% | 0.00% | hy typed in en 96.36% |
+| en+he(0000040D) | 99.07% | 0.02% | he 0.05% | 0.00% | he typed in en 98.68% |
+| en+he(0003040D) | 99.30% | 0.01% | he 0.02% | 0.27% | he typed in en 98.83% |
+| en+ru(00020419) | 97.24% | 0.03% | ru 0.05% | 0.00% | ru typed in en 95.87% |
+| en+el(00010408) | 98.69% | 0.02% | el (no accents) 0.06% | 0.27% | el typed in en 98.32% |
+| en+el(00020408) | 98.83% | 0.02% | el (no accents) 0.06% | 0.27% | el typed in en 98.43% |
+| en+el(00060408) | 98.83% | 0.02% | el (no accents) 0.05% | 0.27% | el typed in en 98.39% |
+| ru+pl(00010415) | 98.99% | 0.00% | ru 0.00% | 0.00% | pl typed in ru 98.94% |
+| ru+cs(00010405) | 98.14% | 0.01% | cs (no accents) 0.05% | 0.00% | cs typed in ru 97.27% |
+| ru+cs(00020405) | 93.22% | 0.01% | cs (no accents) 0.05% | 0.00% | cs typed in ru 82.28% |
+| ru+de(00010407) | 99.30% | 0.00% | ru 0.00% | 0.00% | ru typed in de 99.03% |
+| ru+de(00020407) | 99.30% | 0.00% | ru 0.00% | 0.00% | ru typed in de 99.03% |
+| ru+de(00030407) | 98.83% | 0.00% | ru 0.00% | 0.00% | de typed in ru 98.68% |
+| ru+de(00000807) | 99.16% | 0.00% | ru 0.00% | 0.00% | ru typed in de 99.02% |
+| ru+es(0001040A) | 99.10% | 0.00% | ru 0.00% | 0.00% | es typed in ru 98.88% |
+| ru+es(0000080A) | 98.88% | 0.00% | ru 0.00% | 0.00% | es typed in ru 98.80% |
+| ru+fr(0001040C) | 96.93% | 0.00% | ru 0.01% | 0.00% | fr typed in ru 95.68% |
+| ru+fr(0002040C) | 95.82% | 0.00% | ru 0.00% | 0.00% | fr typed in ru 93.39% |
+| ru+fr(0000080C) | 97.18% | 0.00% | ru 0.01% | 0.00% | fr typed in ru 95.98% |
+| ru+fr(0001080C) | 97.18% | 0.00% | ru 0.01% | 0.00% | fr typed in ru 95.98% |
+| ru+fr(0000100C) | 97.73% | 0.00% | ru 0.00% | 0.00% | fr typed in ru 96.72% |
+| ru+fr(00000C0C) | 98.12% | 0.00% | ru 0.00% | 0.00% | fr typed in ru 97.13% |
+| ru+fr(00001009) | 97.79% | 0.00% | ru 0.00% | 0.00% | fr typed in ru 96.68% |
+| ru+fr(00011009) | 97.97% | 0.00% | ru 0.00% | 0.00% | fr typed in ru 97.14% |
+| ru+it(00010410) | 99.26% | 0.00% | ru 0.00% | 0.00% | ru typed in it 98.84% |
+| ru+pt(00000416) | 98.69% | 0.00% | pt (no accents) 0.00% | 0.00% | pt typed in ru 98.20% |
+| ru+pt(00010416) | 98.69% | 0.00% | pt (no accents) 0.00% | 0.00% | pt typed in ru 98.20% |
+| ru+tr(0001041F) | 98.56% | 0.01% | tr (no accents) 0.02% | 0.00% | ru typed in tr 97.70% |
+| ru+sk(0001041B) | 97.04% | 0.00% | sk 0.01% | 0.00% | sk typed in ru 94.71% |
+| ru+hu(0001040E) | 97.98% | 0.02% | hu (no accents) 0.04% | 0.00% | hu typed in ru 96.94% |
+| ru+ro(00000418) | 97.16% | 0.00% | ru 0.00% | 0.00% | ro typed in ru 95.44% |
+| ru+ro(00020418) | 94.67% | 0.00% | ru 0.00% | 0.00% | ro typed in ru 88.92% |
+| ru+lt(00000427) | 98.67% | 0.02% | en in lt 0.06% | 0.19% | ru typed in lt 98.02% |
+| ru+lt(00020427) | 99.18% | 0.00% | ru 0.00% | 0.00% | ru typed in lt 98.95% |
+| en+cs+sk | 77.75% | 0.01% | sk 0.04% | 0.00% | en typed in sk 71.13% |
+| en+hu+ro | 75.53% | 0.01% | hu 0.06% | 0.00% | ro typed in en 69.65% |
+| en+ru+ka | 96.94% | 0.18% | en 0.33% | 0.00% | ka typed in ru 89.08% |
+| en+ru+hy | 97.42% | 0.02% | hy 0.09% | 0.00% | hy typed in en 91.71% |
+| en+ru+he | 99.01% | 0.02% | he 0.05% | 0.00% | he typed in en 98.56% |
+| en+ru+be | 95.05% | 0.09% | be 0.21% | 0.35% | be typed in ru 59.42% |
+| en+ru+uk+be | 90.35% | 0.10% | be 0.25% | 0.26% | ru typed in uk 56.50% |
+| en+ru+kk | 90.20% | 0.02% | kk 0.10% | 0.00% | ru typed in kk 10.03% |
+| en+ru+uk+kk | 88.06% | 0.02% | kk 0.08% | 0.00% | ru typed in kk 9.41% |
+| en+ru+bg | 98.45% | 0.01% | en 0.03% | 0.00% | ru typed in bg 95.86% |
+| en+uk+bg | 96.84% | 0.03% | uk 0.05% | 0.00% | uk typed in bg 85.99% |
+| en+pl+uk | 96.79% | 0.01% | uk 0.04% | 0.00% | en typed in pl 0.00% |
+| en+pl+ru+uk | 95.08% | 0.01% | uk 0.06% | 0.00% | en typed in pl 0.00% |
+| en+de+ru | 96.78% | 0.00% | en 0.00% | 0.00% | de typed in en 65.46% |
+| en+de+uk | 95.89% | 0.01% | uk 0.05% | 0.00% | de typed in en 65.46% |
+| en+tr+ru | 94.17% | 0.00% | tr (no accents) 0.01% | 0.00% | en typed in tr 74.51% |
+| en+el+ru | 98.67% | 0.02% | el (no accents) 0.06% | 0.18% | el typed in ru 96.52% |
+| en+de+fr | 76.34% | 0.00% | fr (no accents) 0.00% | 0.00% | de typed in en 64.07% |
+| en+es+pt | 65.13% | 0.01% | es 0.04% | 0.00% | es typed in en 52.27% |
+| en+pl+cs | 79.46% | 0.01% | cs (no accents) 0.06% | 0.00% | en typed in pl 0.00% |
+| en+de+fr+es+it | 73.21% | 0.01% | es 0.03% | 0.00% | it typed in en 20.95% |
+| en+ru+uk+be+bg+kk+ka+hy+he | 91.29% | 0.15% | en 0.36% | 0.26% | ru typed in kk 8.47% |
+| all 22 Languages | – | 0.18% | ka 0.47% | 0.39% | – |
 
 What the figures say:
 
-- With English alone, every Language meets both limits in every Layout.
+- With English alone, or with Russian and Ukrainian for the Languages with Latin letters, every Language meets both limits in every Layout, except three: Polish (Programmers) with Ukrainian, Czech (Programmers) and Romanian (Programmers) with Russian. These type their accents with AltGr. A Word with such a letter cannot be corrected, so it cannot confirm the short Word before it either. Without the Words typed with AltGr the three reach 98.06%, 99.04% and 99.34%.
+- Between English and another Language with Latin letters 44% to 81% of the wrong-layout Words are corrected; the others are often words as typed or lack only an accent. English (US) and Polish (Programmers) put every letter on the same key, so there is nothing to correct.
 - Since `support-altgr-and-dead-keys`, words with AltGr or dead keys are typed too, such as an Armenian one that ends with a colon, so "No key" fell and slightly more correctly typed Words are counted. In Russian - Mnemonic "с", "й", "ц" and "ы" are dead keys, and that Layout meets the limits.
 - Between Languages with a shared alphabet, many wrong-layout Words are words as typed and stay. Russian typed in the Kazakh Layout is corrected least: that Layout has every Russian letter, so most such text is right as typed or differs only in punctuation. Correctly typed text stays below 0.5% in every Language.
 - With three or more Languages of one script active, a rare word waits for the next Word (design D13 of `add-typing-languages`). This brings the technical text of the two sets with Belarusian beside Russian and Ukrainian from 0.52% to 0.26% and costs at most 0.55 points of corrections. The words that wait include everyday ones: the Ukrainian list comes from Wikipedia, where "привіт" is rare.
@@ -89,8 +172,8 @@ What the figures say:
 ### Cautious
 
 False corrections: 1 of 55610 correctly typed Words (0.00 %)
-Corrections: 79880 of 84160 wrong-layout Words (94.91 %)
-Decision latency: p50 0.009 ms, p99 0.088 ms
+Corrections: 79999 of 84160 wrong-layout Words (95.06 %)
+Decision latency: p50 0.012 ms, p99 0.060 ms
 
 | Stream | Words | Corrected | Share | No key |
 |---|---:|---:|---:|---:|
@@ -98,11 +181,11 @@ Decision latency: p50 0.009 ms, p99 0.088 ms
 | en typed in ru | 23025 | 22911 | 99.50 % | 22 |
 | en typed in uk | 23025 | 22894 | 99.43 % | 22 |
 | ru typed correctly | 16963 | 0 | 0.00 % | 130 |
-| ru typed in en | 16889 | 16698 | 98.87 % | 130 |
-| ru typed in uk | 2740 | 1394 | 50.88 % | 130 |
+| ru typed in en | 16889 | 16715 | 98.97 % | 130 |
+| ru typed in uk | 2740 | 1492 | 54.45 % | 130 |
 | uk typed correctly | 14826 | 1 | 0.01 % | 124 |
-| uk typed in en | 14790 | 13792 | 93.25 % | 124 |
-| uk typed in ru | 3691 | 2191 | 59.36 % | 124 |
+| uk typed in en | 14790 | 13795 | 93.27 % | 124 |
+| uk typed in ru | 3691 | 2192 | 59.39 % | 124 |
 | technical | 771 | 0 | 0.00 % | 0 |
 
 Most frequent problems:
@@ -125,7 +208,6 @@ Most frequent problems:
    37  miss   ru typed in uk: "ещ'" kept, meant "ещё"
    37  miss   uk typed in en: "yt" kept, meant "не"
    36  miss   ru typed in uk: "мі" kept, meant "мы"
-   35  miss   ru typed in uk: "Мєри" kept, meant "Мэри"
    35  miss   uk typed in ru: "э" kept, meant "є"
    33  miss   uk typed in ru: "ы" kept, meant "і"
    32  miss   uk typed in ru: "Мены" kept, meant "Мені"
@@ -140,10 +222,9 @@ Most frequent problems:
    18  miss   uk typed in en: "z" kept, meant "я"
    18  miss   uk typed in ru: "мый" kept, meant "мій"
    18  miss   uk typed in ru: "ъъ" kept, meant "її"
-   17  miss   ru typed in uk: "Мєри." kept, meant "Мэри."
    16  miss   uk typed in en: "Oj" kept, meant "Що"
    14  miss   uk typed in en: "Nb" kept, meant "Ти"
-   14  miss   uk typed in en: "db" kept, meant "ви"
+   13  miss   uk typed in en: "db" kept, meant "ви"
    13  miss   uk typed in en: "wt" kept, meant "це"
    13  miss   uk typed in en: "yf" kept, meant "на"
    12  miss   uk typed in en: "Vths" became "Меры", meant "Мері"
@@ -154,29 +235,31 @@ Most frequent problems:
    11  miss   uk typed in en: "w." kept, meant "цю"
    10  miss   en typed in uk: "еру" kept, meant "the"
    10  miss   ru typed in en: "b" kept, meant "и"
-   10  miss   ru typed in en: "c" kept, meant "с"
    10  miss   uk typed in en: "dsl" kept, meant "від"
    10  miss   uk typed in en: "e" kept, meant "у"
    10  miss   uk typed in ru: "знаэте," kept, meant "знаєте,"
+   10  miss   uk typed in ru: "ыз" kept, meant "із"
+    9  miss   en typed in uk: "ещ" kept, meant "to"
+    9  miss   ru typed in en: "c" kept, meant "с"
 ```
 
 ### Balanced
 
-False corrections: 16 of 55610 correctly typed Words (0.03 %)
-Corrections: 80621 of 84160 wrong-layout Words (95.79 %)
-Decision latency: p50 0.008 ms, p99 0.053 ms
+False corrections: 10 of 55610 correctly typed Words (0.02 %)
+Corrections: 80739 of 84160 wrong-layout Words (95.94 %)
+Decision latency: p50 0.008 ms, p99 0.029 ms
 
 | Stream | Words | Corrected | Share | No key |
 |---|---:|---:|---:|---:|
 | en typed correctly | 23050 | 0 | 0.00 % | 22 |
 | en typed in ru | 23025 | 22911 | 99.50 % | 22 |
 | en typed in uk | 23025 | 22894 | 99.43 % | 22 |
-| ru typed correctly | 16963 | 5 | 0.03 % | 130 |
-| ru typed in en | 16889 | 16702 | 98.89 % | 130 |
-| ru typed in uk | 2740 | 1584 | 57.81 % | 130 |
-| uk typed correctly | 14826 | 11 | 0.07 % | 124 |
-| uk typed in en | 14790 | 13827 | 93.49 % | 124 |
-| uk typed in ru | 3691 | 2703 | 73.23 % | 124 |
+| ru typed correctly | 16963 | 1 | 0.01 % | 130 |
+| ru typed in en | 16889 | 16719 | 98.99 % | 130 |
+| ru typed in uk | 2740 | 1681 | 61.35 % | 130 |
+| uk typed correctly | 14826 | 9 | 0.06 % | 124 |
+| uk typed in en | 14790 | 13830 | 93.51 % | 124 |
+| uk typed in ru | 3691 | 2704 | 73.26 % | 124 |
 | technical | 771 | 0 | 0.00 % | 0 |
 
 Most frequent problems:
@@ -197,7 +280,6 @@ Most frequent problems:
    41  miss   ru typed in uk: "біло" kept, meant "было"
    36  miss   ru typed in uk: "ещ'" kept, meant "ещё"
    36  miss   ru typed in uk: "мі" kept, meant "мы"
-   35  miss   ru typed in uk: "Мєри" kept, meant "Мэри"
    35  miss   uk typed in en: "yt" kept, meant "не"
    34  miss   uk typed in ru: "э" kept, meant "є"
    33  miss   uk typed in ru: "ы" kept, meant "і"
@@ -209,10 +291,9 @@ Most frequent problems:
    18  miss   uk typed in en: "nb" kept, meant "ти"
    18  miss   uk typed in en: "z" kept, meant "я"
    18  miss   uk typed in ru: "ъъ" kept, meant "її"
-   16  miss   ru typed in uk: "Мєри." kept, meant "Мэри."
    16  miss   uk typed in en: "Oj" kept, meant "Що"
    14  miss   uk typed in en: "Nb" kept, meant "Ти"
-   14  miss   uk typed in en: "db" kept, meant "ви"
+   13  miss   uk typed in en: "db" kept, meant "ви"
    13  miss   uk typed in en: "wt" kept, meant "це"
    12  miss   uk typed in en: "Vths" became "Меры", meant "Мері"
    12  miss   uk typed in en: "yf" kept, meant "на"
@@ -221,36 +302,38 @@ Most frequent problems:
    11  miss   uk typed in en: "Vths/" became "Меры.", meant "Мері."
    10  miss   en typed in uk: "еру" kept, meant "the"
    10  miss   ru typed in en: "b" kept, meant "и"
-   10  miss   ru typed in en: "c" kept, meant "с"
    10  miss   uk typed in en: "dsl" kept, meant "від"
    10  miss   uk typed in en: "e" kept, meant "у"
    10  miss   uk typed in en: "w." kept, meant "цю"
    10  miss   uk typed in ru: "ыз" kept, meant "із"
     9  miss   en typed in uk: "ещ" kept, meant "to"
+    9  miss   ru typed in en: "c" kept, meant "с"
     9  miss   uk typed in en: "s" kept, meant "і"
-    8  miss   ru typed in en: "d" kept, meant "в"
     8  miss   ru typed in uk: "не'" kept, meant "неё"
     8  miss   uk typed in ru: "Всы" kept, meant "Всі"
     8  miss   uk typed in ru: "ъм" kept, meant "їм"
+    7  miss   en typed in ru: "ещ" kept, meant "to"
+    7  miss   en typed in ru: "шт" kept, meant "in"
+    7  miss   en typed in uk: "шт" kept, meant "in"
 ```
 
 ### Aggressive
 
-False corrections: 51 of 55610 correctly typed Words (0.09 %)
-Corrections: 81429 of 84160 wrong-layout Words (96.75 %)
-Decision latency: p50 0.007 ms, p99 0.049 ms
+False corrections: 45 of 55610 correctly typed Words (0.08 %)
+Corrections: 81542 of 84160 wrong-layout Words (96.89 %)
+Decision latency: p50 0.009 ms, p99 0.035 ms
 
 | Stream | Words | Corrected | Share | No key |
 |---|---:|---:|---:|---:|
 | en typed correctly | 23050 | 5 | 0.02 % | 22 |
 | en typed in ru | 23025 | 22851 | 99.24 % | 22 |
 | en typed in uk | 23025 | 22836 | 99.18 % | 22 |
-| ru typed correctly | 16963 | 11 | 0.06 % | 130 |
-| ru typed in en | 16889 | 16663 | 98.66 % | 130 |
-| ru typed in uk | 2740 | 2000 | 72.99 % | 130 |
-| uk typed correctly | 14826 | 29 | 0.20 % | 124 |
-| uk typed in en | 14790 | 14261 | 96.42 % | 124 |
-| uk typed in ru | 3691 | 2818 | 76.35 % | 124 |
+| ru typed correctly | 16963 | 7 | 0.04 % | 130 |
+| ru typed in en | 16889 | 16677 | 98.74 % | 130 |
+| ru typed in uk | 2740 | 2096 | 76.50 % | 130 |
+| uk typed correctly | 14826 | 27 | 0.18 % | 124 |
+| uk typed in en | 14790 | 14263 | 96.44 % | 124 |
+| uk typed in ru | 3691 | 2819 | 76.37 % | 124 |
 | technical | 771 | 6 | 0.78 % | 0 |
 
 Most frequent problems:
@@ -264,7 +347,6 @@ Most frequent problems:
    46  miss   ru typed in uk: "біл" kept, meant "был"
    39  miss   ru typed in uk: "біло" kept, meant "было"
    36  miss   ru typed in uk: "ещ'" kept, meant "ещё"
-   35  miss   ru typed in uk: "Мєри" kept, meant "Мэри"
    34  miss   uk typed in ru: "э" kept, meant "є"
    29  miss   uk typed in ru: "тобы" kept, meant "тобі"
    28  miss   ru typed in uk: "біла" kept, meant "была"
@@ -276,7 +358,6 @@ Most frequent problems:
    18  miss   uk typed in ru: "ъъ" kept, meant "її"
    15  miss   en typed in ru: "Ылгкф" kept, meant "Skura"
    15  miss   en typed in uk: "Ілгкф" kept, meant "Skura"
-   15  miss   ru typed in uk: "Мєри." kept, meant "Мэри."
    13  miss   en typed in uk: "еру" kept, meant "the"
    12  miss   uk typed in en: "'" became "э", meant "є"
    11  miss   uk typed in en: "dsl" kept, meant "від"
@@ -289,13 +370,10 @@ Most frequent problems:
     7  miss   uk typed in ru: "Всы" kept, meant "Всі"
     7  miss   uk typed in ru: "думаэш," kept, meant "думаєш,"
     6  miss   ru typed in en: "ns" became "ті", meant "ты"
-    6  miss   ru typed in uk: "ч'м" kept, meant "чём"
     6  miss   uk typed in ru: "Меры," kept, meant "Мері,"
     6  miss   uk typed in ru: "Меры?" kept, meant "Мері?"
     5  miss   en typed in ru: "Яшкшэы" kept, meant "Ziri's"
     5  miss   en typed in uk: "Яшкшєі" kept, meant "Ziri's"
-    5  miss   ru typed in en: "V'hb" kept, meant "Мэри"
-    5  miss   ru typed in uk: "н'м" kept, meant "нём"
     5  miss   ru typed in uk: "новій" kept, meant "новый"
     5  miss   uk typed in en: "Levf'nt?" became "Думаэте,", meant "Думаєте,"
     5  miss   uk typed in en: "levf'nt?" became "думаэте,", meant "думаєте,"
@@ -306,4 +384,9 @@ Most frequent problems:
     5  miss   uk typed in ru: "Ъъ" kept, meant "Її"
     5  miss   uk typed in ru: "всы" kept, meant "всі"
     5  miss   uk typed in ru: "думаэте," kept, meant "думаєте,"
+    4  miss   en typed in ru: "Ькю" kept, meant "Mr."
+    4  miss   en typed in uk: "Ькю" kept, meant "Mr."
+    4  miss   ru typed in en: ",skj" became "біло", meant "было"
+    4  miss   ru typed in en: ";bd`n" became "жив'т", meant "живёт"
+    4  miss   ru typed in uk: "жив'т" kept, meant "живёт"
 ```

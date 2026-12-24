@@ -8,7 +8,12 @@ namespace Navpaky.Accuracy {
     private static readonly (Language Language, string Code)[] _languages = [
         (Language.English, "en"), (Language.Russian, "ru"), (Language.Ukrainian, "uk"),
         (Language.Belarusian, "be"), (Language.Bulgarian, "bg"), (Language.Kazakh, "kk"),
-        (Language.Georgian, "ka"), (Language.Armenian, "hy"), (Language.Hebrew, "he")];
+        (Language.Georgian, "ka"), (Language.Armenian, "hy"), (Language.Hebrew, "he"),
+        (Language.Polish, "pl"), (Language.Czech, "cs"), (Language.Greek, "el"),
+        (Language.German, "de"), (Language.Spanish, "es"), (Language.French, "fr"),
+        (Language.Italian, "it"), (Language.Portuguese, "pt"), (Language.Turkish, "tr"),
+        (Language.Slovak, "sk"), (Language.Hungarian, "hu"), (Language.Romanian, "ro"),
+        (Language.Lithuanian, "lt")];
 
     /// <summary>
     /// Reads the held-out sentences of every Language.

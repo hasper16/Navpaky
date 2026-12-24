@@ -52,7 +52,7 @@ namespace Navpaky.Accuracy {
           1,
           sets.Length,
           new ParallelOptions {
-            MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount / 2),
+            MaxDegreeOfParallelism = Math.Max(4, Environment.ProcessorCount / 2),
           },
           i => {
             using var text = new StringWriter(CultureInfo.InvariantCulture);
