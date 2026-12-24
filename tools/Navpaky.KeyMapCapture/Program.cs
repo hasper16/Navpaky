@@ -24,10 +24,10 @@ namespace Navpaky.KeyMapCapture {
         }
 
         string path = Path.Join(args[0], $"{klid.ToUpperInvariant()}.json");
-        LayoutFileProblem? problem = null;
-        KeyMap map = KeyMapReader.Read(layout, reason => problem = reason);
-        if (problem is not null) {
-          Console.Error.WriteLine($"{path} not written, its dead keys are unknown: {problem}");
+        var problems = new List<LayoutFileProblem>();
+        KeyMap map = KeyMapReader.Read(layout, problems.Add);
+        if (problems.Count > 0) {
+          Console.Error.WriteLine($"{path} not written, its dead keys are unknown: {problems[0]}");
           return _incomplete;
         }
 
