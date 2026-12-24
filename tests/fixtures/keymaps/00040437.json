@@ -7,7 +7,8 @@
       "shifted": "1",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "!"
     },
     {
       "scanCode": 3,
@@ -15,7 +16,8 @@
       "shifted": "2",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "@"
     },
     {
       "scanCode": 4,
@@ -23,7 +25,9 @@
       "shifted": "3",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "#",
+      "shiftedAltGr": "§"
     },
     {
       "scanCode": 5,
@@ -31,7 +35,8 @@
       "shifted": "4",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "$"
     },
     {
       "scanCode": 6,
@@ -39,7 +44,8 @@
       "shifted": "5",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "€"
     },
     {
       "scanCode": 7,
@@ -47,7 +53,8 @@
       "shifted": "6",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "^"
     },
     {
       "scanCode": 8,
@@ -55,7 +62,8 @@
       "shifted": "7",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "&"
     },
     {
       "scanCode": 9,
@@ -63,7 +71,9 @@
       "shifted": "8",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "*",
+      "shiftedAltGr": "°"
     },
     {
       "scanCode": 10,
@@ -71,7 +81,9 @@
       "shifted": "9",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "(",
+      "shiftedAltGr": "«"
     },
     {
       "scanCode": 11,
@@ -79,7 +91,9 @@
       "shifted": "0",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": ")",
+      "shiftedAltGr": "»"
     },
     {
       "scanCode": 12,
@@ -87,7 +101,9 @@
       "shifted": "+",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "—",
+      "shiftedAltGr": "_"
     },
     {
       "scanCode": 13,
@@ -95,7 +111,8 @@
       "shifted": "=",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "="
     },
     {
       "scanCode": 16,
@@ -111,7 +128,8 @@
       "shifted": "Ⴎ",
       "capsLock": true,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "№"
     },
     {
       "scanCode": 18,
@@ -159,7 +177,8 @@
       "shifted": "Ⴌ",
       "capsLock": true,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "ჼ"
     },
     {
       "scanCode": 24,
@@ -167,7 +186,8 @@
       "shifted": "Ⴅ",
       "capsLock": true,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "ჳ"
     },
     {
       "scanCode": 25,
@@ -183,7 +203,9 @@
       "shifted": "Ⴉ",
       "capsLock": true,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "[",
+      "shiftedAltGr": "{"
     },
     {
       "scanCode": 27,
@@ -191,7 +213,9 @@
       "shifted": "Ⴕ",
       "capsLock": true,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "]",
+      "shiftedAltGr": "}"
     },
     {
       "scanCode": 30,
@@ -199,7 +223,10 @@
       "shifted": "Ⴞ",
       "capsLock": true,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "ⴤ",
+      "shiftedAltGr": "Ⴤ",
+      "capsLockAltGr": true
     },
     {
       "scanCode": 31,
@@ -207,7 +234,8 @@
       "shifted": "Ⴈ",
       "capsLock": true,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "ⴢ"
     },
     {
       "scanCode": 32,
@@ -215,7 +243,8 @@
       "shifted": "Ⴀ",
       "capsLock": true,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "ჺ"
     },
     {
       "scanCode": 33,
@@ -223,7 +252,10 @@
       "shifted": "Ⴄ",
       "capsLock": true,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "ⴡ",
+      "shiftedAltGr": "Ⴡ",
+      "capsLockAltGr": true
     },
     {
       "scanCode": 34,
@@ -279,7 +311,9 @@
       "shifted": "Ⴂ",
       "capsLock": true,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "ჹ",
+      "shiftedAltGr": "\""
     },
     {
       "scanCode": 41,
@@ -287,7 +321,9 @@
       "shifted": "'",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "`",
+      "shiftedAltGr": "~"
     },
     {
       "scanCode": 43,
@@ -295,7 +331,9 @@
       "shifted": "§",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "\\",
+      "shiftedAltGr": "|"
     },
     {
       "scanCode": 44,
@@ -311,7 +349,8 @@
       "shifted": "Ⴠ",
       "capsLock": true,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "ⴥ"
     },
     {
       "scanCode": 46,
@@ -319,7 +358,8 @@
       "shifted": "Ⴗ",
       "capsLock": true,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "ჸ"
     },
     {
       "scanCode": 47,
@@ -367,7 +407,9 @@
       "shifted": "Ⴔ",
       "capsLock": true,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "ჶ",
+      "shiftedAltGr": ">"
     },
     {
       "scanCode": 53,
@@ -375,7 +417,8 @@
       "shifted": "Ⴜ",
       "capsLock": true,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "჻"
     },
     {
       "scanCode": 86,

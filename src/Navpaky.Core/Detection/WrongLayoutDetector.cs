@@ -42,14 +42,14 @@ namespace Navpaky.Core.Detection {
       DetectionThresholds thresholds = DetectionThresholds.For(sensitivity);
       DetectionLayout? typedIn =
           _layouts.FirstOrDefault(layout => layout.KeyMap.Layout == current);
-      string? typed = typedIn?.KeyMap.Render(word);
-      if (typedIn is null || typed is null) {
+      TypedKeys? typedKeys = typedIn?.KeyMap.RenderKeys(word);
+      if (typedIn is null || typedKeys is not { Waiting: null }) {
         return Decision.Keep;
       }
 
-      string typedLetters = TrimToLetters(typed, typedIn.Profile);
-      RenderingScore typedScore =
-          RenderingScorer.Score(typedIn.Profile, typedLetters, typedIn.Learned);
+      string typed = typedKeys.Text;
+      (string typedLetters, RenderingScore typedScore) =
+          ScoreText(typed, typedIn.Profile, typedIn.Learned);
       int[] codeAt = CodeAt(typed);
       List<Candidate> renderings = [.. Candidates(word, typedIn)];
 
@@ -58,7 +58,7 @@ namespace Navpaky.Core.Detection {
       List<Candidate> candidates = [.. renderings
           .Where(candidate => candidate.Score.Value >= thresholds.GibberishCeiling
               && IsEvidence(candidate, typedIn, typedLetters)
-              && (codeAt.Length == 0 || ReadsCodeAsText(candidate, typed, codeAt)))
+              && (codeAt.Length == 0 || ReadsCodeAsText(candidate, typedKeys, codeAt)))
           .OrderByDescending(candidate => candidate.Score.Value)];
       List<Candidate> words = [.. candidates.Where(candidate => candidate.Score.IsWord)];
       if (candidates.Count == 0 || (isWordAsTyped && words.Count == 0)) {
@@ -92,6 +92,20 @@ namespace Navpaky.Core.Detection {
           .Where(c => !char.IsLetter(c) && !profile.Alphabet.Contains(c))]);
     }
 
+    // A Space can stand inside a Rendering, where it completes a dead key in the current Layout.
+    // The weakest word decides, and a word always scores above any other text.
+    internal static (string Letters, RenderingScore Score) ScoreText(
+        string rendering, LanguageProfile profile, IReadOnlySet<string> learned) {
+      return rendering.Split(' ')
+          .Select(part => TrimToLetters(part, profile))
+          .Where(letters => letters.Length > 0)
+          .DefaultIfEmpty(string.Empty)
+          .Select(letters => (letters, RenderingScorer.Score(profile, letters, learned)))
+          .Aggregate((whole, next) => (
+              $"{whole.letters} {next.letters}",
+              next.Item2.Value < whole.Item2.Value ? next.Item2 : whole.Item2));
+    }
+
     // Two Languages with the same word give the same text, so only distinct words conflict.
     private static bool IsAmbiguous(IEnumerable<Candidate> words) {
       return words.Select(candidate => candidate.Letters).Distinct().Skip(1).Any();
@@ -107,14 +121,10 @@ namespace Navpaky.Core.Detection {
     }
 
     private static bool TypesItsLanguage(DetectionLayout layout) {
-      var typed = layout.KeyMap.Entries
-          .SelectMany(entry => new[] {
-              entry.DeadNormal ? string.Empty : entry.Normal,
-              entry.DeadShifted ? string.Empty : entry.Shifted,
-          })
-          .ToHashSet(StringComparer.Ordinal);
       string alphabet = layout.Profile.Alphabet;
-      return alphabet.Count(letter => typed.Contains(letter.ToString())) * 2 >= alphabet.Length;
+      int typed = alphabet.Count(letter =>
+          layout.KeyMap.Type(letter.ToString(), capsLock: false) is not null);
+      return typed * 2 >= alphabet.Length;
     }
 
     // Russian and Ukrainian share most letters, so a Rendering there is only evidence when a key
@@ -154,17 +164,30 @@ namespace Navpaky.Core.Detection {
     // on the digit keys, and Georgian (QWERTY) types some letters with Shift. Only a word there
     // outweighs the look of code, except for one last digit that is punctuation there. Other code
     // characters must be letters there, or an e-mail address could pass as a word.
-    private static bool ReadsCodeAsText(Candidate candidate, string typed, int[] codeAt) {
-      if (candidate.Text.Length != typed.Length) {
-        return false;
+    private static bool ReadsCodeAsText(Candidate candidate, TypedKeys typedKeys, int[] codeAt) {
+      string typed = typedKeys.Text;
+      bool isLastMark = codeAt is [int at] && at == typed.Length - 1 && typed.Any(char.IsLetter)
+          && !candidate.Keys.TextOfKey(typedKeys.KeyAt(at)).Any(char.IsLetter);
+      return (candidate.Score.IsWord || isLastMark)
+          && codeAt.All(i =>
+              ReadsAsText(typed[i], candidate.Keys.TextOfKey(typedKeys.KeyAt(i))));
+    }
+
+    private static bool ReadsAsText(char code, string other) {
+      return other.Length > 0 && other.All(c => char.IsLetter(c)
+          ? !(char.IsUpper(code) && char.IsUpper(c))
+          : char.IsDigit(code) && !char.IsDigit(c));
+    }
+
+    private static Candidate? CandidateIn(
+        DetectionLayout layout, IReadOnlyList<Keystroke> word) {
+      if (layout.KeyMap.RenderKeys(word) is not { } keys) {
+        return null;
       }
 
-      bool isLastMark = codeAt is [int at] && at == typed.Length - 1 && typed.Any(char.IsLetter)
-          && !char.IsLetter(candidate.Text[at]);
-      return (candidate.Score.IsWord || isLastMark)
-          && codeAt.All(i => char.IsLetter(candidate.Text[i])
-              ? !(char.IsUpper(typed[i]) && char.IsUpper(candidate.Text[i]))
-              : char.IsDigit(typed[i]) && !char.IsDigit(candidate.Text[i]));
+      string text = keys.Text;
+      (string letters, RenderingScore score) = ScoreText(text, layout.Profile, layout.Learned);
+      return new Candidate(layout, keys, text, letters, score);
     }
 
     // No word list is complete, and each further Language with the same script makes it likelier
@@ -190,18 +213,16 @@ namespace Navpaky.Core.Detection {
 
     private IEnumerable<Candidate> Candidates(
         IReadOnlyList<Keystroke> word, DetectionLayout typedIn) {
-      foreach (DetectionLayout layout in _layouts.Where(layout => layout != typedIn)) {
-        string? text = layout.KeyMap.Render(word);
-        if (text is not null) {
-          string letters = TrimToLetters(text, layout.Profile);
-          RenderingScore score = RenderingScorer.Score(layout.Profile, letters, layout.Learned);
-          yield return new Candidate(layout, text, letters, score);
-        }
-      }
+      return _layouts.Where(layout => layout != typedIn)
+          .Select(layout => CandidateIn(layout, word)).OfType<Candidate>();
     }
 
     private sealed record Candidate(
-        DetectionLayout Layout, string Text, string Letters, RenderingScore Score) {
+        DetectionLayout Layout,
+        TypedKeys Keys,
+        string Text,
+        string Letters,
+        RenderingScore Score) {
       public TargetRendering Target => new(Layout.KeyMap.Layout, Text);
     }
   }

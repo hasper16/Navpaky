@@ -99,6 +99,46 @@ namespace Navpaky.Win32.Tests.Keyboard {
       Assert.Equal(Character(1003, 0x10, altGr: true), events[2]);
     }
 
+    // Sending held keys on makes Windows report the added Ctrl again, after AltGr went up.
+    [Fact]
+    public void AddedCtrlWithoutAltGrIsNoCtrl() {
+      IReadOnlyList<InputEvent> events =
+          Translate(Down(_vkControlLeft, 0x21D), Down(0x47, 0x22));
+
+      Assert.Equal(Character(1002, 0x22), events[1]);
+    }
+
+    [Fact]
+    public void ReleaseOfTheAddedCtrlClearsTheCtrlTheSampleSaw() {
+      RawInputTranslator translator = NewTranslator();
+      translator.Resync(
+          key => (ushort)key is _vkControlLeft or _vkAltRight,
+          capsLockOn: false,
+          writtenBefore: _tick + 1);
+      translator.Translate(Up(_vkControlLeft, 0x21D));
+      translator.Translate(Up(_vkAltRight, 0x38));
+
+      Assert.Equal(Character(1003, 0x22), translator.Translate(Down(0x47, 0x22)));
+    }
+
+    [Fact]
+    public void RealLeftCtrlWithRightAltIsAltGr() {
+      IReadOnlyList<InputEvent> events = Translate(
+          Down(_vkControlLeft, 0x1D), Down(_vkAltRight, 0x38, extended: true), Down(0x51, 0x10));
+
+      Assert.Equal(Character(1003, 0x10, altGr: true), events[2]);
+    }
+
+    [Fact]
+    public void KeyThatTypesOnlyWithAltGrIsACharacterKey() {
+      var layout = new KeyMap(
+          KeyMapFixtures.EnglishUs.Layout,
+          [new KeyMapEntry(0x70, string.Empty, string.Empty, false, false, false, AltGr: "ą")]);
+
+      Assert.Equal([(ushort)0x70], RawInputTranslator.CharacterScanCodes([layout]));
+      Assert.Equal([(ushort)0x70], RawInputTranslator.AltGrScanCodes([layout]));
+    }
+
     [Fact]
     public void CapsLockTogglesOnPressNotOnRepeat() {
       IReadOnlyList<InputEvent> events = Translate(

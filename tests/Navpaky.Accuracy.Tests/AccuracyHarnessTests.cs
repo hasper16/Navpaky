@@ -67,6 +67,61 @@ namespace Navpaky.Accuracy.Tests {
       Assert.Equal(1, report.Positives);
     }
 
+    // "с" is a dead key in Russian - Mnemonic, so the Space after "ыес" only completes it.
+    [Fact]
+    public void SpaceThatCompletesADeadKeyJoinsTheNextWord() {
+      LayoutSet mnemonic = LayoutSet.Others.Single(set => set.Name == "en+ru(00020419)");
+      AccuracyReport report = Create(mnemonic).Run(
+          [new Passage(Language.English, "yes hello")], [], Sensitivity.Balanced);
+
+      Assert.Equal(2, report.Positives);
+      Assert.Equal(2, report.Corrected);
+    }
+
+    [Fact]
+    public void WordThatEndsWithADeadKeyIsTypedWithTwoSpaces() {
+      LayoutSet mnemonic = LayoutSet.Others.Single(set => set.Name == "en+ru(00020419)");
+      AccuracyReport report = Create(mnemonic).Run(
+          [new Passage(Language.Russian, "нас привет")], [], Sensitivity.Balanced);
+
+      Assert.Equal(2, report.Negatives);
+      Assert.Equal(0, report.FalseCorrections);
+    }
+
+    // Russian - Mnemonic types "сходить" as "s hodit'", which is two Words in English (US).
+    [Fact]
+    public void SpaceInsideAWordEndsItWhereNoDeadKeyWaits() {
+      LayoutSet mnemonic = LayoutSet.Others.Single(set => set.Name == "en+ru(00020419)");
+      AccuracyReport report = Create(mnemonic).Run(
+          [new Passage(Language.Russian, "сходить")], [], Sensitivity.Balanced);
+
+      Assert.Equal(1, report.Positives);
+      Assert.Equal(0, report.Corrected);
+    }
+
+    // The app decides about a Word only when a held Trigger Key ends it. Here nothing is typed
+    // after the Space that completes the last "с", so the deferred "no" is not confirmed.
+    [Fact]
+    public void WordNoTriggerKeyEndedIsNotDecided() {
+      LayoutSet mnemonic = LayoutSet.Others.Single(set => set.Name == "en+ru(00020419)");
+      AccuracyReport report = Create(mnemonic).Run(
+          [new Passage(Language.English, "no thanks")], [], Sensitivity.Balanced);
+
+      Assert.Equal(2, report.Positives);
+      Assert.Equal(0, report.Corrected);
+    }
+
+    // The colon needs AltGr, which types nothing in English (US) and so ends the Word there.
+    [Fact]
+    public void WordTheWrongLayoutCannotShowIsNotCounted() {
+      LayoutSet armenian = LayoutSet.Others.Single(set => set.Name == "en+hy");
+      AccuracyReport report = Create(armenian).Run(
+          [new Passage(Language.Armenian, "ես:")], [], Sensitivity.Balanced);
+
+      Assert.Equal(1, report.Negatives);
+      Assert.Equal(0, report.Positives);
+    }
+
     [Fact]
     public void MeasuresDecisionLatency() {
       AccuracyReport report = _harness.Run(

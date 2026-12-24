@@ -25,7 +25,9 @@ Foreground thread Layout (after input/focus) ▶ LayoutChanged ─────�
 RawInputTranslator: RawInput ──────────────▶ KeyDown / MouseClick ────▶
 ```
 
-- `RawInputTranslator` tracks Shift, Ctrl, Alt, Win, AltGr and Caps Lock from key-downs and key-ups, and marks a key as a character key when any installed Layout's Key Map types text with it.
+- `RawInputTranslator` tracks Shift, Ctrl, Alt, Win, AltGr and Caps Lock from key-downs and key-ups, and marks a key as a character key when any installed Layout's Key Map types text with it. The left Ctrl that Windows adds to AltGr (scan code 0x21D) counts as Ctrl only for AltGr itself.
+- A Key Map (`KeyMapReader`) holds what each key types without and with Shift, AltGr and Caps Lock, asked from Windows through `ToUnicodeEx` without changing the keyboard state. What a dead key gives with the next character comes from the Layout's own file, read as data and checked against Windows (`Layouts/LayoutFile`, ADR 0006). It is read once per installed Layout, only when the Layout has a dead key.
+- Two keys can stand for one character: `KeyMap.RenderKeys` tells what each Keystroke of a Word typed and whether a dead key still waits. Backspace, the check for code inside a Word and the conversion of a selection go by it. Navpaky replaces nothing while a dead key waits; a Space that only completes a dead key is part of the Word.
 - The `Engine` keeps the current Word (`WordTracker`), the Deferred Words, the focused control, the current Layout and the active Languages. In a Password Field, an elevated window, or while focus is unknown (before the first `FocusChanged`, after `FocusLost`) it keeps no Keystrokes. A control counts as a Password Field when its Edit style says so, when UI Automation says so, or when UI Automation cannot answer (unavailable, failed or timed out after 200 ms).
 - The engine also keeps the last Word that ended, so the user can protect it from the quick panel after the click that opened it. It leaves the engine only in the answer to that request (`LastWordLeftAlone`); before, the UI learns just that there is one. While there is one, the worker's poll sends `TimePassed` once it is 2 minutes old, and the engine drops it.
 - With "Fix the previous word" chosen, the engine also keeps `EarlierWords`: the Words between the start of the known text and the current Word, with their spaces, so that joined they are the text before the caret. Whatever may break that empties the list, a failed replacement included. A repeated Hotkey takes the nearest one no Correction touched and returns a `ReplaceText` for it and everything after it, with `MustMatch`: the host changes nothing unless it read exactly that text before the caret. The same poll sends `TimePassed` when the list is 10 seconds old.
@@ -48,6 +50,7 @@ Every `IncidentType` value, the component that records it, and the design name.
 | `SelfPaused` | `HookWatchdog` | self-pause | two hook failures within 10 minutes |
 | `InputFrozen` | `FreezeWatchdog` | freeze | the worker stalled over 5 s with input waiting, without a restart |
 | `FreezeRestart` | `FreezeWatchdog` | `freeze-restart` | a second freeze within an hour restarted Navpaky |
+| `LayoutFileUnreadable` | the first time a Layout with dead keys is installed (`KeyMapReader`) | — | its dead-key combinations could not be read from its file; the details name the reason |
 
 Incidents carry enum details only, so typed text cannot reach them. Every Incident is traced and appended to `incidents.jsonl` (the last 500) by one background writer (`QueuedIncidentLog`), so recording never blocks the thread that reports it.
 

@@ -138,6 +138,51 @@ namespace Navpaky.Core.Tests.Detection {
       AssertDecision(null, typed, other, _english);
     }
 
+    // The dead key makes the two Renderings differ in length, and "2" is still compared with "ě".
+    [Fact]
+    public void DigitKeyIsNoCodeBesideADeadKey() {
+      DetectionLayout czech = Latin("00000405", "zóběr");
+
+      AssertDecision("zóběr", "y=ob2r", _english, czech);
+      AssertDecision(null, "y=ob2k", _english, czech);
+    }
+
+    [Fact]
+    public void DeadKeyOfTheOtherLayoutCombines() {
+      AssertDecision("zobáro", "zob'aro", _english, Latin("0000040A", "zobáro"));
+    }
+
+    [Fact]
+    public void AccentOfTheCurrentLayoutBecomesAnApostrophe() {
+      AssertDecision("zob't", "zob´t", Latin("0000040A"), Latin("00000409", "zob't"));
+    }
+
+    [Fact]
+    public void WordWithAWaitingDeadKeyIsKept() {
+      AssertDecision(null, "plimo´", Latin("0000040A"), Latin("00000409", "plimo"));
+    }
+
+    [Fact]
+    public void WordTypedWithAltGrIsNotCorrectedToALayoutWithoutIt() {
+      AssertDecision(null, "są", Latin("00000415"), Latin("00000409", "sa"));
+    }
+
+    // Spec wrong-layout-detection: the Space after "всіх" only completes the grave dead key.
+    [Fact]
+    public void WordsJoinedByADeadKeyAreScoredApart() {
+      DetectionLayout spanish = Latin("0000040A");
+      var ukrainian = new DetectionLayout(
+          KeyMapFixtures.UkrainianEnhanced, DetectionWorld.Ukrainian);
+      IReadOnlyList<Keystroke> first = ukrainian.KeyMap.Type("всіх", capsLock: false)!;
+      IReadOnlyList<Keystroke> second = ukrainian.KeyMap.Type("привіт", capsLock: false)!;
+      var space = new Keystroke(0x39, Shift: false, CapsLock: false);
+
+      Decision decision = new WrongLayoutDetector([spanish, ukrainian]).Decide(
+          [.. first, space, .. second], spanish.KeyMap.Layout, Sensitivity.Balanced);
+
+      Assert.Equal(Decision.Correct(ukrainian.KeyMap.Layout, "всіх привіт"), decision);
+    }
+
     [Fact]
     public void RussianMnemonicStillCounts() {
       DetectionLayout mnemonic = Invented(
@@ -167,6 +212,10 @@ namespace Navpaky.Core.Tests.Detection {
       IReadOnlyList<Keystroke> word = layouts[0].KeyMap.Type(typed, capsLock: false)!;
       return new WrongLayoutDetector(layouts)
           .Decide(word, layouts[0].KeyMap.Layout, Sensitivity.Balanced);
+    }
+
+    private static DetectionLayout Latin(string klid, params string[] words) {
+      return Invented("en", klid, "abcdefghijklmnopqrstuvwxyz", words);
     }
 
     private static DetectionLayout Invented(

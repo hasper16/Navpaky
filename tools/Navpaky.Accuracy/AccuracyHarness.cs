@@ -93,9 +93,8 @@ namespace Navpaky.Accuracy {
       string word = typist.KeyMap.Type("։", capsLock: false) is null
           ? source.Replace('։', ':')
           : source;
-      IReadOnlyList<Keystroke>? keys = typist.KeyMap.Type(word, capsLock: false);
-      string? shown = keys is null ? null : current.KeyMap.Render(keys);
-      return new TypedWord(word, keys, shown, current.KeyMap.Layout, typist.KeyMap.Layout);
+      return new TypedWord(
+          word, typist.KeyMap.Type(word, capsLock: false), current.KeyMap, typist.KeyMap);
     }
 
     // Latin words are typed in English (US); words of a Language outside the set are left out.
@@ -114,13 +113,59 @@ namespace Navpaky.Accuracy {
     private sealed record TypedWord(
         string Source,
         IReadOnlyList<Keystroke>? Keys,
-        string? Shown,
-        LayoutId Current,
-        LayoutId Intended) {
+        KeyMap Current,
+        KeyMap Intended,
+        int Count = 1,
+        bool IsEvaluated = true) {
+      public string? Shown => Keys is null ? null : Current.Render(Keys);
+
       public bool IsPositive => Current != Intended;
 
-      // A wrong-layout Word whose keys read the same in both Layouts is not counted.
-      public bool Counts => Keys is not null && (!IsPositive || Shown != Source);
+      // A wrong-layout Word whose keys read the same in both Layouts is not counted, nor one that
+      // cannot exist there: AltGr with a key that types nothing ends the Word.
+      public bool IsCounted => Keys is not null && Count > 0
+          && (!IsPositive || (Shown != Source && !Keys.Any(IsShortcutHere)));
+
+      public bool WaitsIn(KeyMap layout) {
+        return Keys is not null && layout.RenderKeys(Keys) is { Waiting: not null };
+      }
+
+      public TypedWord WithSpace() {
+        return this with { Keys = [.. Keys!, KeyMap.SpaceLike(Keys[^1])] };
+      }
+
+      public TypedWord JoinedWith(TypedWord next) {
+        return next with {
+          Source = $"{Source} {next.Source}",
+          Keys = [.. Keys!, .. next.Keys!],
+          Count = Count + next.Count,
+        };
+      }
+
+      // The Words the current Layout makes of the keys: a Space ends one unless it completes a
+      // dead key. The last one stands for the source word, which no Correction of it can restore.
+      public IEnumerable<TypedWord> Split() {
+        if (Keys is null) {
+          yield return this;
+          yield break;
+        }
+
+        int start = 0;
+        for (int i = 0; i < Keys.Count; i++) {
+          IReadOnlyList<Keystroke> before = Keys.Skip(start).Take(i - start).ToList();
+          if (Keys[i] == KeyMap.SpaceLike(Keys[i])
+              && Current.RenderKeys(before) is not { Waiting: not null }) {
+            yield return this with { Keys = before, Count = 0 };
+            start = i + 1;
+          }
+        }
+
+        yield return this with { Keys = Keys.Skip(start).ToList() };
+      }
+
+      private bool IsShortcutHere(Keystroke keystroke) {
+        return keystroke.AltGr && !Current.TypesText(keystroke);
+      }
     }
 
     private sealed class Tally(WrongLayoutDetector detector, Sensitivity sensitivity) {
@@ -132,7 +177,7 @@ namespace Navpaky.Accuracy {
         var run = new DeferredRun();
         var history = new List<TypedWord>();
         var corrections = new List<string?>();
-        foreach (TypedWord word in words) {
+        foreach (TypedWord word in AsTyped(words)) {
           // A Layout Switch by the user drops the waiting Words (design D4).
           if (history.Count > 0 && history[^1].Current != word.Current) {
             run.Reset();
@@ -140,6 +185,11 @@ namespace Navpaky.Accuracy {
 
           history.Add(word);
           corrections.Add(null);
+          if (!word.IsEvaluated) {
+            run.Reset();
+            continue;
+          }
+
           IReadOnlyList<string> texts = run.Add(Decide(word))?.Texts ?? [];
           for (int i = 0; i < texts.Count; i++) {
             corrections[history.Count - texts.Count + i] = texts[i];
@@ -159,6 +209,43 @@ namespace Navpaky.Accuracy {
             sensitivity, _streams, Percentile(sorted, 0.50), Percentile(sorted, 0.99), [.. worst]);
       }
 
+      // Joins Words as the engine does: a Space that only completes a dead key of the current
+      // Layout stays in the Word. A user whose own Layout has the dead key types a second Space,
+      // which the hook does not hold, so that Word is not evaluated.
+      private static IEnumerable<TypedWord> AsTyped(IEnumerable<TypedWord> words) {
+        TypedWord? open = null;
+        foreach (TypedWord next in words) {
+          TypedWord word = next;
+          if (open is not null) {
+            if (next.Keys is not null && next.Current == open.Current) {
+              word = open.JoinedWith(next);
+            } else {
+              yield return open with { IsEvaluated = false };
+            }
+
+            open = null;
+          }
+
+          TypedWord[] parts = [.. word.Split()];
+          foreach (TypedWord part in parts[..^1]) {
+            yield return part;
+          }
+
+          word = parts[^1];
+          if (!word.WaitsIn(word.Current)) {
+            yield return word;
+          } else if (word.WaitsIn(word.Intended)) {
+            yield return word.WithSpace() with { IsEvaluated = false };
+          } else {
+            open = word.WithSpace();
+          }
+        }
+
+        if (open is not null) {
+          yield return open with { IsEvaluated = false };
+        }
+      }
+
       private static TimeSpan Percentile(TimeSpan[] sorted, double share) {
         return sorted.Length == 0
             ? TimeSpan.Zero
@@ -171,7 +258,8 @@ namespace Navpaky.Accuracy {
         }
 
         long start = Stopwatch.GetTimestamp();
-        Decision decision = detector.Decide(word.Keys, word.Current, sensitivity);
+        Decision decision = detector.Decide(
+            word.Keys, word.Current.Layout, sensitivity);
         _latencies.Add(Stopwatch.GetElapsedTime(start));
         return decision;
       }
@@ -182,14 +270,14 @@ namespace Navpaky.Accuracy {
         int hits = 0;
         for (int i = 0; i < history.Count; i++) {
           TypedWord word = history[i];
-          if (!word.Counts) {
+          if (!word.IsCounted) {
             continue;
           }
 
-          words++;
+          words += word.Count;
           string? correction = corrections[i];
           bool hit = positive ? correction == word.Source : correction is not null;
-          hits += hit ? 1 : 0;
+          hits += hit ? word.Count : 0;
           if (hit != positive) {
             string outcome = correction is null ? "kept" : $"became \"{correction}\"";
             Note(positive

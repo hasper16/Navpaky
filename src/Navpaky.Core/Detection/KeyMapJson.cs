@@ -17,8 +17,8 @@ namespace Navpaky.Core.Detection {
     /// <param name="stream">The stream that holds the file.</param>
     /// <returns>The Key Map.</returns>
     /// <exception cref="InvalidDataException">
-    /// The stream does not hold a valid Key Map: malformed JSON, a missing field, an invalid KLID
-    /// or a repeated scan code.
+    /// The stream does not hold a valid Key Map: malformed JSON, a missing field, an invalid KLID,
+    /// a repeated scan code or a repeated accent.
     /// </exception>
     public static KeyMap Read(Stream stream) {
       KeyMapDocument document;
@@ -34,9 +34,9 @@ namespace Navpaky.Core.Detection {
       }
 
       try {
-        return new KeyMap(layout, document.Keys);
+        return new KeyMap(layout, document.Keys, document.DeadKeys);
       } catch (ArgumentException e) {
-        throw new InvalidDataException("A scan code is listed twice.", e);
+        throw new InvalidDataException("A scan code or an accent is listed twice.", e);
       }
     }
 
@@ -47,8 +47,9 @@ namespace Navpaky.Core.Detection {
     /// <returns>The file text.</returns>
     public static string Write(KeyMap map) {
       string layoutId = map.Layout.Value.ToString("X8", CultureInfo.InvariantCulture);
-      return JsonSerializer.Serialize(new KeyMapDocument(layoutId, map.Entries), _typeInfo)
-          + "\n";
+      var document = new KeyMapDocument(
+          layoutId, map.Entries, map.DeadKeys.Count == 0 ? null : map.DeadKeys);
+      return JsonSerializer.Serialize(document, _typeInfo) + "\n";
     }
 
     private static JsonTypeInfo<KeyMapDocument> CreateTypeInfo() {

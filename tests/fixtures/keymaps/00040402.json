@@ -183,7 +183,8 @@
       "shifted": "Ш",
       "capsLock": true,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "shiftedAltGr": "Ы"
     },
     {
       "scanCode": 27,
@@ -191,7 +192,8 @@
       "shifted": "Щ",
       "capsLock": true,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "shiftedAltGr": "Э"
     },
     {
       "scanCode": 30,
@@ -311,7 +313,9 @@
       "shifted": "ѝ",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "capsLocked": "Ь",
+      "capsLockedShifted": "Ѝ"
     },
     {
       "scanCode": 46,

@@ -151,7 +151,9 @@
       "shifted": "Г",
       "capsLock": true,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "ґ",
+      "shiftedAltGr": "Ґ"
     },
     {
       "scanCode": 23,

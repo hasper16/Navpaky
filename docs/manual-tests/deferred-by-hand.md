@@ -876,3 +876,35 @@ Written against the `change/add-typing-languages` branch. Unit tests cover the K
 - [ ] **Older version.** With Learned Words in a new Language, quit Navpaky 1.1.0 and start a portable v1.0.0 on the same account; also import a list exported by 1.1.0 there.
   Expected: v1.0.0 keeps the English, Russian and Ukrainian words, the Protected Words and every setting. It does not know the other words and drops them when it next saves the list.
   Observed:
+
+## support-altgr-and-dead-keys
+
+Written against the `change/support-altgr-and-dead-keys` branch. Unit tests cover the Key Maps, the Word as keys, the detection rules and the hook's rules; CI compares the dead-key tables with Windows' real answers. What applications do with injected keys while a dead key waits can only be seen on a real desktop. Use a test account or a virtual machine with English (US), Russian, Polish (Programmers), Spanish and Russian - Mnemonic installed, and invented words.
+
+- [ ] **AltGr letters.** With Polish (Programmers), in Notepad, a browser field and Word, type a few words with "ą", "ę" and "ł", some of them ending with one, at normal speed and fast. Then type a Russian word with English (US) current, Space, and at once a word that begins with AltGr+a.
+  Expected: every letter arrives, no menu opens, no letter is lost or doubled, and the first word is corrected.
+  Observed:
+- [ ] **AltGr held during a Correction.** With a Russian Layout current type a word meant for Polish (Programmers), press the Hotkey, and at once hold AltGr with the next letter, before the Correction ends. (Navpaky does not correct Polish while typing yet.)
+  Expected: the text is right, and after AltGr is released no Ctrl or Alt stays pressed (type a letter, then click a link).
+  Observed:
+- [ ] **Hotkey after combined letters.** With Spanish current, type "tal", ´, "a" and press the Hotkey, then the Hotkey again. Repeat with the text selected.
+  Expected: the word turns into the other Layout's text with nothing left over or missing, and comes back whole.
+  Observed:
+- [ ] **Waiting dead key.** With Spanish current, type "tal", ´ and press the Hotkey; then in a new line "tal", ´, Backspace, "a" and Space; then ´, x, Backspace.
+  Expected: the first only switches the Layout; Backspace takes the accent alone; Navpaky corrects nothing in the third.
+  Observed: write down, per application, what Backspace removed.
+- [ ] **Space after a dead key.** With US-International current, type "dogs", ', Space, Space.
+  Expected: "dogs' " appears, once each; the first Space is not held or doubled.
+  Observed:
+- [ ] **Russian - Mnemonic.** With it and English (US) installed, type a common Russian word in English (US) and an English word that ends with "s" in Russian - Mnemonic, each followed by another word.
+  Expected: both are corrected, the second at the latest with the next word; Ctrl+Z puts them back.
+  Observed:
+- [ ] **Own Ctrl+Alt Hotkey.** With Polish (Programmers) installed, set the Hotkey to Ctrl+Alt+A. Press AltGr+A, then left Ctrl+left Alt+A.
+  Expected: the first types "ą", the second is the Hotkey.
+  Observed:
+- [ ] **Remote Desktop.** Repeat the first and the last item inside a Remote Desktop session.
+  Expected: the same.
+  Observed:
+- [ ] **Windows on Arm.** On an Arm PC, install Spanish and type "tal", ´, "a" with the Hotkey.
+  Expected: Navpaky works; it does not convert words with dead keys, and the diagnostics show one `LayoutFileUnreadable` Incident with the reason `UnsupportedMachine`.
+  Observed:

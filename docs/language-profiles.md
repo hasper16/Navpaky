@@ -71,7 +71,7 @@ Every field is required and none may be `null`. `LanguageProfileLoader` validate
 
 ## Active Languages
 
-`LanguageSet.Activate` returns the profiles whose Layouts are installed. A Layout maps to the profile that lists its KLID; otherwise to a profile listing a KLID with the same language id (the low word), so unlisted variants of a covered Language still map. Other Layouts map to no profile and are never a source or target of a Correction.
+`LanguageSet.Activate` returns the profiles whose Layouts are installed. A Layout maps to the profile that lists its KLID; otherwise to a profile listing a KLID with the same language id (the low word), so unlisted variants of a covered Language still map. Other Layouts map to no profile and are never a source or target of a Correction, and neither is a Layout that types fewer than half of the letters of its Language. Letters typed with AltGr or a dead key count, so Russian - Mnemonic takes part.
 
 ## Add a Language
 

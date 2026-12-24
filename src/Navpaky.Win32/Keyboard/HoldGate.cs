@@ -42,6 +42,9 @@ namespace Navpaky.Win32.Keyboard {
       WindowsLeft = 16,
       WindowsRight = 32,
       Shift = 64,
+
+      // The left Ctrl that Windows adds to AltGr; alone it is no Ctrl.
+      AddedControl = 128,
       Control = ControlLeft | ControlRight,
       Alt = AltLeft | AltRight,
       Windows = WindowsLeft | WindowsRight,
@@ -132,8 +135,11 @@ namespace Navpaky.Win32.Keyboard {
         long tick,
         bool hasRoom) {
       bool down = kind == RawInputKind.KeyDown;
-      Modifier modifier = ModifierOf(virtualKey);
-      HotkeyVerdict hotkey = Volatile.Read(ref _hotkey)?.Observe(virtualKey, down, tick, hasRoom)
+      Modifier modifier = ModifierOf(virtualKey, scanCode);
+      bool typesWithAltGr = HoldsAltGr()
+          && Volatile.Read(ref _policy).IsAltGrCharacter(scanCode, extended);
+      HotkeyVerdict hotkey = Volatile.Read(ref _hotkey)
+          ?.Observe(virtualKey, down, tick, canFire: hasRoom && !typesWithAltGr)
           ?? HotkeyVerdict.None;
       Holding holding = hotkey switch {
         HotkeyVerdict.Fire => Holding.Hotkey,
@@ -142,15 +148,11 @@ namespace Navpaky.Win32.Keyboard {
         _ => Decide(down, virtualKey, tick, hasRoom),
       };
       if (holding is not (Holding.None or Holding.Swallowed)) {
-        if (_lastHeld <= Volatile.Read(ref _released)) {
-          _holdStart = tick;
-        }
-
-        _lastHeld = sequence;
+        NoteHeld(sequence, tick);
       }
 
       if (modifier != Modifier.None) {
-        _modifiers = down ? _modifiers | modifier : _modifiers & ~modifier;
+        _modifiers = down ? _modifiers | modifier : _modifiers & ~ReleasedBy(modifier);
       }
 
       // A double tap's release asked for the Manual Correction, so Ctrl+Z right after it may
@@ -163,8 +165,8 @@ namespace Navpaky.Win32.Keyboard {
         // A swallowed repeat never reached the application, so the Undo armed for the
         // Hotkey's press stays armed.
         _lastKeyDown = sequence;
-        _lastWasCharacter = !HoldsShortcut()
-            && Volatile.Read(ref _policy).IsCharacter(scanCode, extended);
+        _lastWasCharacter = typesWithAltGr || (!HoldsShortcut()
+            && Volatile.Read(ref _policy).IsCharacter(scanCode, extended));
       } else {
         // Key-ups of other keys change nothing.
       }
@@ -172,8 +174,10 @@ namespace Navpaky.Win32.Keyboard {
       return holding;
     }
 
-    private static Modifier ModifierOf(ushort virtualKey) {
+    private static Modifier ModifierOf(ushort virtualKey, ushort scanCode) {
       return (VIRTUAL_KEY)virtualKey switch {
+        VIRTUAL_KEY.VK_LCONTROL when scanCode == RawInputTranslator.AddedControlScanCode =>
+            Modifier.AddedControl,
         VIRTUAL_KEY.VK_LCONTROL => Modifier.ControlLeft,
         VIRTUAL_KEY.VK_RCONTROL => Modifier.ControlRight,
         VIRTUAL_KEY.VK_LMENU => Modifier.AltLeft,
@@ -183,6 +187,20 @@ namespace Navpaky.Win32.Keyboard {
         VIRTUAL_KEY.VK_LSHIFT or VIRTUAL_KEY.VK_RSHIFT => Modifier.Shift,
         _ => Modifier.None,
       };
+    }
+
+    // Windows keeps one state for both, so the release of either ends both.
+    private static Modifier ReleasedBy(Modifier modifier) {
+      const Modifier leftControl = Modifier.ControlLeft | Modifier.AddedControl;
+      return (modifier & leftControl) != 0 ? leftControl : modifier;
+    }
+
+    private void NoteHeld(long sequence, long tick) {
+      if (_lastHeld <= Volatile.Read(ref _released)) {
+        _holdStart = tick;
+      }
+
+      _lastHeld = sequence;
     }
 
     private Holding Decide(bool down, ushort virtualKey, long tick, bool hasRoom) {
@@ -228,6 +246,12 @@ namespace Navpaky.Win32.Keyboard {
           && (_modifiers & (Modifier.Alt | Modifier.Windows)) == 0
           && armed != _nothing
           && _lastKeyDown == armed;
+    }
+
+    private bool HoldsAltGr() {
+      return (_modifiers & Modifier.AltRight) != 0
+          && (_modifiers & (Modifier.ControlLeft | Modifier.AddedControl)) != 0
+          && (_modifiers & Modifier.Windows) == 0;
     }
 
     private bool HoldsShortcut() {

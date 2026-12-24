@@ -295,7 +295,9 @@
       "shifted": "ѝ",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "capsLocked": "Ь",
+      "capsLockedShifted": "Ѝ"
     },
     {
       "scanCode": 44,

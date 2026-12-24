@@ -26,6 +26,40 @@ namespace Navpaky.Core.Tests.Detection {
               "руддщ цщкдв", KeyMapFixtures.Russian, KeyMapFixtures.EnglishUs));
     }
 
+    // Design D4 of support-altgr-and-dead-keys.
+    [Theory]
+    [InlineData("tal'a plimo", "talá plimo")]
+    [InlineData("don't", "don´t")]
+    [InlineData("[a 'a", "à á")]
+    public void DeadKeyCombinesWithTheNextLetter(string selected, string converted) {
+      Assert.Equal(
+          converted,
+          SelectionConversion.Convert(selected, KeyMapFixtures.EnglishUs, KeyMapFixtures.Spanish));
+    }
+
+    [Theory]
+    [InlineData("don´t", "don't")]
+    [InlineData("plimo´ talá", "plimo' tal'a")]
+    public void AccentReadsAsTheKeyThatTypedIt(string selected, string converted) {
+      Assert.Equal(
+          converted,
+          SelectionConversion.Convert(selected, KeyMapFixtures.Spanish, KeyMapFixtures.EnglishUs));
+    }
+
+    [Fact]
+    public void LetterTheTargetLayoutHasNoKeyForStays() {
+      Assert.Equal(
+          "ыą",
+          SelectionConversion.Convert("są", KeyMapFixtures.Polish, KeyMapFixtures.Russian));
+    }
+
+    [Fact]
+    public void LetterThatStaysLeavesTheDeadKeysAroundIt() {
+      Assert.Equal(
+          "áąé",
+          SelectionConversion.Convert("'aą'e", KeyMapFixtures.Polish, KeyMapFixtures.Spanish));
+    }
+
     [Fact]
     public void UkrainianTargetTypesItsOwnLetters() {
       Assert.Equal(

@@ -1,6 +1,7 @@
 using Navpaky.Core.Detection;
 using Navpaky.Core.Languages;
 using Navpaky.Win32;
+using Navpaky.Win32.Layouts;
 
 namespace Navpaky.KeyMapCapture {
   /// <summary>
@@ -8,6 +9,7 @@ namespace Navpaky.KeyMapCapture {
   /// </summary>
   internal static class Program {
     private const int _usageError = 2;
+    private const int _incomplete = 1;
 
     private static int Main(string[] args) {
       if (args.Length < 2) {
@@ -22,7 +24,14 @@ namespace Navpaky.KeyMapCapture {
         }
 
         string path = Path.Join(args[0], $"{klid.ToUpperInvariant()}.json");
-        File.WriteAllText(path, KeyMapJson.Write(KeyMapReader.Read(layout)));
+        var problems = new List<LayoutFileProblem>();
+        KeyMap map = KeyMapReader.Read(layout, problems.Add);
+        if (problems.Count > 0) {
+          Console.Error.WriteLine($"{path} not written, its dead keys are unknown: {problems[0]}");
+          return _incomplete;
+        }
+
+        File.WriteAllText(path, KeyMapJson.Write(map));
         Console.WriteLine($"Wrote {path}");
       }
 

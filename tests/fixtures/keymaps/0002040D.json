@@ -23,7 +23,8 @@
       "shifted": "#",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "€"
     },
     {
       "scanCode": 5,
@@ -31,7 +32,8 @@
       "shifted": "$",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "₪"
     },
     {
       "scanCode": 6,
@@ -39,7 +41,8 @@
       "shifted": "%",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "°"
     },
     {
       "scanCode": 7,
@@ -47,7 +50,8 @@
       "shifted": "^",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "֫"
     },
     {
       "scanCode": 8,
@@ -55,7 +59,8 @@
       "shifted": "&",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "ֽ"
     },
     {
       "scanCode": 9,
@@ -63,7 +68,8 @@
       "shifted": "*",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "×"
     },
     {
       "scanCode": 10,
@@ -71,7 +77,8 @@
       "shifted": ")",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "‎"
     },
     {
       "scanCode": 11,
@@ -79,7 +86,8 @@
       "shifted": "(",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "‏"
     },
     {
       "scanCode": 12,
@@ -87,7 +95,8 @@
       "shifted": "_",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "־"
     },
     {
       "scanCode": 13,
@@ -95,7 +104,8 @@
       "shifted": "+",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "–"
     },
     {
       "scanCode": 16,
@@ -103,7 +113,8 @@
       "shifted": "Q",
       "capsLock": true,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "ׂ"
     },
     {
       "scanCode": 17,
@@ -111,7 +122,8 @@
       "shifted": "W",
       "capsLock": true,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "ׁ"
     },
     {
       "scanCode": 18,
@@ -119,7 +131,8 @@
       "shifted": "E",
       "capsLock": true,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "ָ"
     },
     {
       "scanCode": 19,
@@ -127,7 +140,8 @@
       "shifted": "R",
       "capsLock": true,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "ֳ"
     },
     {
       "scanCode": 20,
@@ -143,7 +157,8 @@
       "shifted": "Y",
       "capsLock": true,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "װ"
     },
     {
       "scanCode": 22,
@@ -151,7 +166,9 @@
       "shifted": "U",
       "capsLock": true,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "ֹ",
+      "shiftedAltGr": "ֺ"
     },
     {
       "scanCode": 23,
@@ -175,7 +192,8 @@
       "shifted": "P",
       "capsLock": true,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "ַ"
     },
     {
       "scanCode": 26,
@@ -183,7 +201,8 @@
       "shifted": "}",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "ֲ"
     },
     {
       "scanCode": 27,
@@ -191,7 +210,8 @@
       "shifted": "{",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "ֿ"
     },
     {
       "scanCode": 30,
@@ -199,7 +219,8 @@
       "shifted": "A",
       "capsLock": true,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "ְ"
     },
     {
       "scanCode": 31,
@@ -207,7 +228,8 @@
       "shifted": "S",
       "capsLock": true,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "ּ"
     },
     {
       "scanCode": 32,
@@ -231,7 +253,8 @@
       "shifted": "G",
       "capsLock": true,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "ױ"
     },
     {
       "scanCode": 35,
@@ -239,7 +262,8 @@
       "shifted": "H",
       "capsLock": true,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "ײ"
     },
     {
       "scanCode": 36,
@@ -247,7 +271,9 @@
       "shifted": "J",
       "capsLock": true,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "ִ",
+      "shiftedAltGr": "‍"
     },
     {
       "scanCode": 37,
@@ -263,7 +289,9 @@
       "shifted": "L",
       "capsLock": true,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "”",
+      "shiftedAltGr": "“"
     },
     {
       "scanCode": 39,
@@ -271,7 +299,11 @@
       "shifted": ":",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "„",
+      "shiftedAltGr": "”",
+      "capsLocked": ";",
+      "capsLockedShifted": ""
     },
     {
       "scanCode": 40,
@@ -279,7 +311,10 @@
       "shifted": "\"",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "״",
+      "capsLocked": "'",
+      "capsLockedShifted": ""
     },
     {
       "scanCode": 41,
@@ -287,7 +322,8 @@
       "shifted": "~",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "׳"
     },
     {
       "scanCode": 43,
@@ -295,7 +331,8 @@
       "shifted": "|",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "ֻ"
     },
     {
       "scanCode": 44,
@@ -311,7 +348,8 @@
       "shifted": "X",
       "capsLock": true,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "ֶ"
     },
     {
       "scanCode": 46,
@@ -319,7 +357,9 @@
       "shifted": "C",
       "capsLock": true,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "ֱ",
+      "shiftedAltGr": "͏"
     },
     {
       "scanCode": 47,
@@ -335,7 +375,8 @@
       "shifted": "B",
       "capsLock": true,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "shiftedAltGr": "׆"
     },
     {
       "scanCode": 49,
@@ -343,7 +384,8 @@
       "shifted": "N",
       "capsLock": true,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "shiftedAltGr": "‌"
     },
     {
       "scanCode": 50,
@@ -351,7 +393,8 @@
       "shifted": "M",
       "capsLock": true,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "ֵ"
     },
     {
       "scanCode": 51,
@@ -359,7 +402,11 @@
       "shifted": ">",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "’",
+      "shiftedAltGr": "‘",
+      "capsLocked": ",",
+      "capsLockedShifted": ""
     },
     {
       "scanCode": 52,
@@ -367,7 +414,11 @@
       "shifted": "<",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "‚",
+      "shiftedAltGr": "’",
+      "capsLocked": ".",
+      "capsLockedShifted": ""
     },
     {
       "scanCode": 53,
@@ -375,7 +426,10 @@
       "shifted": "?",
       "capsLock": false,
       "deadNormal": false,
-      "deadShifted": false
+      "deadShifted": false,
+      "altGr": "÷",
+      "capsLocked": "/",
+      "capsLockedShifted": ""
     },
     {
       "scanCode": 86,

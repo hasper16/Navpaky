@@ -14,6 +14,10 @@ namespace Navpaky.Accuracy {
   /// </param>
   internal sealed record LayoutSet(
       string Name, IReadOnlyList<SetLayout> Layouts, bool LimitsCorrections) {
+    // Spec: at most 0.5% false corrections and at least 95% corrections under Balanced.
+    private const double _maxFalseCorrectionRate = 0.005;
+    private const double _minCorrectionRate = 0.95;
+
     private static readonly Dictionary<string, SetLayout> _defaults = new() {
       ["en"] = new(Language.English, "en", "00000409"),
       ["ru"] = new(Language.Russian, "ru", "00000419"),
@@ -42,11 +46,25 @@ namespace Navpaky.Accuracy {
         Variant("ka", "00000437"), Variant("ka", "00020437"), Variant("ka", "00030437"),
         Variant("hy", "0003042B"), Variant("hy", "0000042B"), Variant("hy", "0001042B"),
         Variant("he", "0000040D"), Variant("he", "0003040D"),
+        Variant("ru", "00020419"),
         Of(true, "en", "ru", "ka"), Of(true, "en", "ru", "hy"), Of(true, "en", "ru", "he"),
         Of(false, "en", "ru", "be"), Of(false, "en", "ru", "uk", "be"),
         Of(false, "en", "ru", "kk"), Of(false, "en", "ru", "uk", "kk"),
         Of(false, "en", "ru", "bg"), Of(false, "en", "uk", "bg"),
         Of(false, "en", "ru", "uk", "be", "bg", "kk", "ka", "hy", "he")];
+
+    /// <summary>
+    /// Determines whether a report of this set is within the spec limits.
+    /// </summary>
+    /// <param name="report">The report of a run under Balanced Sensitivity.</param>
+    /// <returns>
+    /// <see langword="true" /> if every limit of the set holds; otherwise,
+    /// <see langword="false" />.
+    /// </returns>
+    public bool IsMetBy(AccuracyReport report) {
+      return report.WorstFalseCorrectionRate <= _maxFalseCorrectionRate
+          && (!LimitsCorrections || report.CorrectionRate >= _minCorrectionRate);
+    }
 
     private static LayoutSet Of(bool limitsCorrections, params string[] codes) {
       return new LayoutSet(

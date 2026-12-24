@@ -38,6 +38,34 @@ namespace Navpaky.Core.Tests.Detection {
     }
 
     [Fact]
+    public void ReadsAltGrCapsLockTextsAndDeadKeys() {
+      KeyMap map = Read(_fixture
+          .Replace("\"deadShifted\": false", "\"deadShifted\": false, \"altGr\": \"ы\"")
+          .Replace("""
+                ]
+              }
+              """, """
+                ],
+                "deadKeys": [{ "accent": "^", "combinations": { "a": "â" } }]
+              }
+              """));
+
+      Assert.All(map.Entries, entry => Assert.Equal("ы", entry.AltGr));
+      Assert.Null(map.Entries[0].CapsLocked);
+      DeadKey deadKey = Assert.Single(map.DeadKeys);
+      Assert.Equal("^", deadKey.Accent);
+      Assert.Equal("â", deadKey.Combinations["a"]);
+    }
+
+    [Fact]
+    public void RejectsARepeatedAccent() {
+      string accent = """{ "accent": "^", "combinations": {} }""";
+
+      Assert.Throws<InvalidDataException>(() => Read(
+          $$"""{ "layoutId": "00000419", "keys": [], "deadKeys": [{{accent}}, {{accent}}] }"""));
+    }
+
+    [Fact]
     public void ReadsLayoutAndKeys() {
       KeyMap map = Read(_fixture);
 

@@ -87,6 +87,9 @@ namespace Navpaky.Core {
     private WrongLayoutDetector _detector = new([]);
     private Settings _settings;
     private bool _selfPaused;
+
+    // A dead key was left waiting when its Word ended, and no key has used it up since.
+    private bool _deadKeyLeft;
     private PendingReplacement? _pending;
     private CorrectionRecord? _lastCorrection;
     private RecentWord? _recent;
@@ -377,6 +380,7 @@ namespace Navpaky.Core {
           _earlier.Clear();
         }
 
+        keyDown = AsTyped(keyDown);
         _lastKeyDown = keyDown.Timestamp;
         _earlierSince = keyDown.Timestamp;
         _goingBackIn = null;
@@ -427,8 +431,56 @@ namespace Navpaky.Core {
         EndRun();
       }
 
-      _word.Add(keyDown);
+      AddToWord(keyDown);
       return [];
+    }
+
+    // What a key does to the Word in the current Layout: a Space that only completes a dead key
+    // is a character of it, and AltGr with a key that types nothing is Ctrl+Alt (design D4 and D6
+    // of support-altgr-and-dead-keys).
+    private KeyDown AsTyped(KeyDown keyDown) {
+      if (CurrentKeyMap() is not { } layout) {
+        return keyDown;
+      }
+
+      if (keyDown.Keystroke.AltGr) {
+        return keyDown.Kind == KeyKind.Character && layout.TypesText(keyDown.Keystroke)
+            ? keyDown
+            : keyDown with {
+              Modifiers = keyDown.Modifiers | KeyModifiers.Control | KeyModifiers.Alt,
+            };
+      }
+
+      return keyDown.Kind == KeyKind.Space && !IsShortcut(keyDown) && DeadKeyWaits()
+          ? keyDown with {
+            Kind = KeyKind.Character,
+            Keystroke = KeyMap.SpaceLike(keyDown.Keystroke),
+          }
+          : keyDown;
+    }
+
+    private KeyMap? CurrentKeyMap() {
+      return CurrentLayout is { } layout ? _keyMaps.GetValueOrDefault(layout) : null;
+    }
+
+    private bool DeadKeyWaits() {
+      return CurrentKeyMap()?.RenderKeys(_word.Keystrokes) is { Waiting: not null };
+    }
+
+    private void AddToWord(KeyDown keyDown) {
+      // Enter, Tab and Space type the accent; after any other key that ends the Word the dead key
+      // may still combine with the first letter of the next one.
+      bool leftWaiting = WordTracker.EndsWord(keyDown)
+          && (IsShortcut(keyDown) || keyDown.Kind == KeyKind.Navigation)
+          && (_deadKeyLeft || DeadKeyWaits());
+      _word.Add(keyDown, CurrentKeyMap());
+      if (leftWaiting) {
+        _word.Spoil();
+      }
+
+      if (keyDown.Kind != KeyKind.Modifier) {
+        _deadKeyLeft = leftWaiting;
+      }
     }
 
     // A configured Trigger Key while Auto Correction applies; a shortcut such as Ctrl+Space is
@@ -456,14 +508,15 @@ namespace Navpaky.Core {
     // be replaced.
     private EngineAction[] Evaluate(KeyDown trigger) {
       IReadOnlyList<Keystroke> word = [.. _word.Keystrokes];
-      _word.Add(trigger);
-      if (CurrentLayout is not { } layout
-          || !_keyMaps.TryGetValue(layout, out KeyMap? map)
+      AddToWord(trigger);
+      if (CurrentKeyMap() is not { } map
           || word.Count == 0
-          || map.Render(word) is not { } typed) {
+          || map.RenderOnScreen(word) is not { } typed) {
         EndRun();
         return [];
       }
+
+      LayoutId layout = map.Layout;
 
       WordCounts = WordCounts with { Evaluated = WordCounts.Evaluated + 1 };
 
@@ -556,8 +609,12 @@ namespace Navpaky.Core {
 
     // Ends the current Word where it stands.
     private void EndWord() {
+      _deadKeyLeft = _deadKeyLeft || DeadKeyWaits();
       RememberWord();
       _word.Clear();
+      if (_deadKeyLeft) {
+        _word.Spoil();
+      }
     }
 
     // Takes the current Word, about to end, as the last one. One that cannot be read in a single
@@ -579,7 +636,7 @@ namespace Navpaky.Core {
           && layout == _wordLayout
           && !_word.LayoutSwitchedInside
           && _keyMaps.TryGetValue(layout, out KeyMap? map)
-              ? map.Render(_word.Keystrokes)
+              ? map.RenderOnScreen(_word.Keystrokes)
               : null;
     }
 
@@ -690,7 +747,7 @@ namespace Navpaky.Core {
 
       if (typed is null
           || !_keyMaps.TryGetValue(typed.Layout, out KeyMap? map)
-          || map.Render(typed.Keystrokes) is not { } text
+          || map.RenderOnScreen(typed.Keystrokes) is not { } text
           || ManualTarget.Best(typed.Keystrokes, typed.Layout, _keyMapsInOrder,
               _languages.ProfileFor) is not { } best) {
         return NextLayout(layout);

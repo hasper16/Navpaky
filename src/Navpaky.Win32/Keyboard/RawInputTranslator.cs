@@ -12,6 +12,14 @@ namespace Navpaky.Win32.Keyboard {
   /// Not thread-safe: the worker thread owns it.
   /// </remarks>
   internal sealed class RawInputTranslator {
+    /// <summary>
+    /// The scan code of the left Ctrl that Windows adds to AltGr.
+    /// </summary>
+    /// <remarks>
+    /// Undocumented. Where Windows sends another code, that Ctrl counts as a real one.
+    /// </remarks>
+    public const ushort AddedControlScanCode = 0x21D;
+
     private static readonly FrozenSet<VIRTUAL_KEY> _navigationKeys = new[] {
       VIRTUAL_KEY.VK_LEFT, VIRTUAL_KEY.VK_UP, VIRTUAL_KEY.VK_RIGHT, VIRTUAL_KEY.VK_DOWN,
       VIRTUAL_KEY.VK_HOME, VIRTUAL_KEY.VK_END, VIRTUAL_KEY.VK_PRIOR, VIRTUAL_KEY.VK_NEXT,
@@ -54,6 +62,9 @@ namespace Navpaky.Win32.Keyboard {
       AltRight = 32,
       WindowsLeft = 64,
       WindowsRight = 128,
+
+      // Alone it is no Ctrl.
+      AddedControl = 256,
     }
 
     /// <summary>
@@ -67,7 +78,20 @@ namespace Navpaky.Win32.Keyboard {
     public static FrozenSet<ushort> CharacterScanCodes(IEnumerable<KeyMap> keyMaps) {
       return keyMaps
           .SelectMany(map => map.Entries)
-          .Where(entry => entry.Normal.Length > 0 || entry.Shifted.Length > 0)
+          .Where(entry => entry.Normal.Length > 0
+              || entry.Shifted.Length > 0
+              || TypesWithAltGr(entry))
+          .Select(entry => entry.ScanCode)
+          .ToFrozenSet();
+    }
+
+    /// <summary>
+    /// Returns the scan codes of the keys that type text with AltGr in any of the Key Maps.
+    /// </summary>
+    public static FrozenSet<ushort> AltGrScanCodes(IEnumerable<KeyMap> keyMaps) {
+      return keyMaps
+          .SelectMany(map => map.Entries)
+          .Where(TypesWithAltGr)
           .Select(entry => entry.ScanCode)
           .ToFrozenSet();
     }
@@ -120,7 +144,7 @@ namespace Navpaky.Win32.Keyboard {
               : null;
         default:
           if (input.Sequence >= _sampledBefore) {
-            Press(key);
+            Press(key, input.ScanCode);
           }
 
           return input.Holding switch {
@@ -156,8 +180,16 @@ namespace Navpaky.Win32.Keyboard {
       };
     }
 
-    private void Press(VIRTUAL_KEY key) {
-      _held |= ModifierOf(key);
+    private static bool TypesWithAltGr(KeyMapEntry entry) {
+      return entry.AltGr is { Length: > 0 } || entry.ShiftedAltGr is { Length: > 0 };
+    }
+
+    private static bool IsAddedControl(VIRTUAL_KEY key, ushort scanCode) {
+      return key == VIRTUAL_KEY.VK_LCONTROL && scanCode == AddedControlScanCode;
+    }
+
+    private void Press(VIRTUAL_KEY key, ushort scanCode) {
+      _held |= IsAddedControl(key, scanCode) ? ModifierState.AddedControl : ModifierOf(key);
       if (key == VIRTUAL_KEY.VK_CAPITAL && !_capsLockDown) {
         _capsLockDown = true;
         _capsLockOn = !_capsLockOn;
@@ -166,6 +198,12 @@ namespace Navpaky.Win32.Keyboard {
 
     private void Release(VIRTUAL_KEY key) {
       _held &= ~ModifierOf(key);
+
+      // Windows keeps one state for both left Ctrls, so the release of either ends both.
+      if (key == VIRTUAL_KEY.VK_LCONTROL) {
+        _held &= ~ModifierState.AddedControl;
+      }
+
       if (key == VIRTUAL_KEY.VK_CAPITAL) {
         _capsLockDown = false;
       }
@@ -173,7 +211,8 @@ namespace Navpaky.Win32.Keyboard {
 
     private KeyDown KeyDownOf(in RawInput input, VIRTUAL_KEY key, TimeSpan timestamp) {
       // Layouts with AltGr make Windows send a left Ctrl along with right Alt.
-      bool altGr = Holds(ModifierState.AltRight) && Holds(ModifierState.ControlLeft);
+      bool altGr = Holds(ModifierState.AltRight)
+          && Holds(ModifierState.ControlLeft | ModifierState.AddedControl);
       KeyModifiers modifiers = KeyModifiers.None;
       if (Holds(ModifierState.ShiftLeft | ModifierState.ShiftRight)) {
         modifiers |= KeyModifiers.Shift;
