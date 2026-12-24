@@ -93,7 +93,7 @@ Navpaky SHALL show a report control only when the server it needs is fixed in th
 - **AND** the welcome window shows no telemetry switch
 
 ### Requirement: Consent from before a server does not count
-A consent saved by a version that had no server SHALL NOT allow any report, however the settings reached the running version: updated step by step or straight from version 1.0.0, kept over a reinstall, or imported by the Store copy. The switches SHALL read off until the user turns them on. Version 1.0.0 SHALL still be able to read the settings, with every other setting kept. The report consent is the only setting that is not kept between versions this way.
+A consent saved by a version that had no server SHALL NOT allow any report, however the settings reached the running version: updated step by step or straight from version 1.0.0, kept over a reinstall, or imported by the Store copy. The switches SHALL read off until the user turns them on. Version 1.0.0 SHALL still be able to read the settings, with every other setting kept.
 
 #### Scenario: From 1.0.0 straight to a version with a server
 - **WHEN** the user turned both kinds of report on in version 1.0.0 and then starts a version that has servers
