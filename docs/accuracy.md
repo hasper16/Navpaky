@@ -64,7 +64,7 @@ The gibberish ceiling (0.35) barely matters: 0.10 gives 95.93%, 0.50 gives 95.64
 | en+hy(0001042B) | 98.08% | 0.03% | hy 0.06% | 0.00% | hy typed in en 96.39% |
 | en+he(0000040D) | 99.08% | 0.02% | he 0.05% | 0.00% | he typed in en 98.71% |
 | en+he(0003040D) | 99.31% | 0.01% | he 0.02% | 0.27% | he typed in en 98.86% |
-| en+ru(00020419) | 96.49% | 0.03% | ru 0.06% | 0.18% | en typed in ru 95.82% |
+| en+ru(00020419) | 97.18% | 0.03% | ru 0.06% | 0.18% | ru typed in en 95.74% |
 | en+ru+ka | 96.92% | 0.19% | en 0.35% | 0.00% | ka typed in ru 89.08% |
 | en+ru+hy | 97.41% | 0.03% | hy 0.10% | 0.00% | hy typed in en 91.67% |
 | en+ru+he | 99.00% | 0.02% | he 0.05% | 0.00% | he typed in en 98.59% |
