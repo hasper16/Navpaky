@@ -89,11 +89,11 @@ An install that updates in the app SHALL NOT apply a package whose version is lo
 - **THEN** Navpaky says it is up to date and offers no version
 
 ### Requirement: Update preserves user data
-Applying an update in the app SHALL keep settings, word lists, statistics and launch-at-sign-in state. Updating an all-users install through the wizard SHALL keep all of these for every other user. For the user who runs the wizard, they follow the wizard's choices.
+Applying an update in the app SHALL keep settings, word lists, statistics and launch-at-sign-in state, except a report consent from before a server existed (spec `telemetry`). Updating an all-users install through the wizard SHALL keep all of these for every other user. For the user who runs the wizard, they follow the wizard's choices.
 
 #### Scenario: After update
 - **WHEN** Navpaky restarts into a new version
-- **THEN** all settings and Protected Words are unchanged
+- **THEN** Protected Words and all settings but such a report consent are unchanged
 
 #### Scenario: Other users after an all-users update
 - **WHEN** a user updates an all-users install through the wizard
