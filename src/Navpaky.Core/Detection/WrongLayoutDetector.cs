@@ -78,7 +78,7 @@ namespace Navpaky.Core.Detection {
       int[] codeAt = CodeAt(typed);
       List<Candidate> renderings = [.. Candidates(word, typedIn)];
 
-      bool isWordAsTyped = typedScore.IsWord || IsWordTypedIn(typedIn, typed);
+      bool isWordAsTyped = IsWordAsTyped(typed, typedScore, typedIn);
       List<Candidate> candidates = [.. renderings
           .Where(candidate => candidate.Score.Value >= thresholds.GibberishCeiling
               && IsEvidence(candidate, typedIn, typedKeys, shown)
@@ -248,10 +248,11 @@ namespace Navpaky.Core.Detection {
       return new Candidate(layout, keys, text, letters, score);
     }
 
-    private bool IsWordTypedIn(DetectionLayout layout, string typed) {
-      return _alsoTypedIn[layout.KeyMap.Layout]
-          .Prepend(new LanguageWords(layout.Profile, layout.Learned))
-          .Any(words => IsMadeOfWords(typed, words));
+    private bool IsWordAsTyped(string typed, RenderingScore score, DetectionLayout typedIn) {
+      return score.IsWord
+          || _alsoTypedIn[typedIn.KeyMap.Layout]
+              .Prepend(new LanguageWords(typedIn.Profile, typedIn.Learned))
+              .Any(words => IsMadeOfWords(typed, words));
     }
 
     // No word list is complete, and each further Language with the same script makes it likelier
