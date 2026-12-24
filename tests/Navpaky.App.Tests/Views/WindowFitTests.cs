@@ -5,6 +5,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Navpaky.App.Onboarding;
 using Navpaky.App.Telemetry;
+using Navpaky.App.Tests.Telemetry;
 using Navpaky.App.Tray;
 using Navpaky.App.ViewModels;
 using Navpaky.App.Views;
@@ -27,8 +28,10 @@ namespace Navpaky.App.Tests.Views {
     private static readonly DateOnly _today = new(2026, 11, 22);
 
     // Every section is on the one scrolling page.
-    [Fact]
-    public void SettingsShowWholeTexts() {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SettingsShowWholeTexts(bool everyServer) {
       AssertWhole(Clipped((hub, check) => {
         using var settings = new SettingsViewModel(
             hub,
@@ -62,25 +65,34 @@ namespace Navpaky.App.Tests.Views {
             new(
                 "PageDiagnostics",
                 SymbolRegular.ShieldCheckmark24,
-                new DiagnosticsPage(settings, signUp, () => [], () => { }, () => { })),
+                new DiagnosticsPage(
+                    settings,
+                    signUp,
+                    everyServer ? InventedServers.Every : new TelemetryEndpoints(),
+                    () => [],
+                    () => { },
+                    () => { })),
             new("PageAbout", SymbolRegular.Info24, new AboutPage()),
         ];
         var window = new SettingsWindow(sections);
-        Show(window, () => check(window, "settings"));
+        Show(window, () => check(window, everyServer ? "settings-servers" : "settings"));
       }));
     }
 
-    [Fact]
-    public void WelcomeShowsWholeTextsOnEveryStep() {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void WelcomeShowsWholeTextsOnEveryStep(bool offersReports) {
       AssertWhole(Clipped(
           (hub, check) => {
-            using var model = new WelcomeViewModel(hub, [new LayoutId(0x00000409)]);
+            using var model = new WelcomeViewModel(
+                hub, [new LayoutId(0x00000409)], offersReports: offersReports);
             using var hotkey = new HotkeyViewModel(hub, _ => HotkeyConflict.None);
             var window = new WelcomeWindow(model, hotkey, chords: null, () => { });
             Show(window, () => {
               for (int step = 0; step <= WelcomeViewModel.LastStep; step++) {
                 model.NoteTryItCorrection();
-                check(window, $"step {step}");
+                check(window, offersReports ? $"step {step}-servers" : $"step {step}");
                 model.Next();
               }
             });

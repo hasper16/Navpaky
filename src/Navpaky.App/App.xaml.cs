@@ -276,6 +276,7 @@ namespace Navpaky.App {
           _localFolder,
           Dispatcher,
           _hub,
+          TelemetryEndpoints.Shipped,
           () => _worker?.Statistics ?? StatsDocument.Empty,
           () => _worker?.InstalledLayouts ?? []);
       _telemetry.Start();
@@ -1321,7 +1322,11 @@ namespace Navpaky.App {
       if (_welcomeWindow is null) {
         ReadLaunchAtSignIn();
         var welcome = new WelcomeViewModel(
-            _hub, _worker?.InstalledLayouts ?? [], _isPortable, Program.Mode.IsStore);
+            _hub,
+            _worker?.InstalledLayouts ?? [],
+            _isPortable,
+            Program.Mode.IsStore,
+            TelemetryEndpoints.Shipped.OffersBothReports);
         var hotkey = new HotkeyViewModel(_hub, CheckHotkey);
         _welcome = welcome;
         _welcomeWindow = new WelcomeWindow(
@@ -1457,6 +1462,7 @@ namespace Navpaky.App {
               new DiagnosticsPage(
                   settings,
                   _telemetry!.NewSignUp(),
+                  TelemetryEndpoints.Shipped,
                   _telemetry.ReadSent,
                   OpenStatistics,
                   OpenExport)),

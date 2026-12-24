@@ -6,6 +6,7 @@ using System.Windows.Controls;
 using System.Windows.Threading;
 using Navpaky.App.Localization;
 using Navpaky.App.Telemetry;
+using Navpaky.App.Tests.Telemetry;
 using Navpaky.App.Updates;
 using Navpaky.App.ViewModels;
 using Navpaky.App.Views;
@@ -35,8 +36,10 @@ namespace Navpaky.App.Tests.Views {
       _output = output;
     }
 
-    [Fact]
-    public void EveryControlHasANameWithoutIconGlyphs() {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void EveryControlHasANameWithoutIconGlyphs(bool everyServer) {
       var problems = new List<string>();
       Sta.Run(() => {
         CultureInfo before = Localizer.Instance.Culture;
@@ -79,7 +82,13 @@ namespace Navpaky.App.Tests.Views {
               () => new(
                   "PageDiagnostics",
                   SymbolRegular.ShieldCheckmark24,
-                  new DiagnosticsPage(settings, signUp, () => [], () => { }, () => { })),
+                  new DiagnosticsPage(
+                      settings,
+                      signUp,
+                      everyServer ? InventedServers.Every : new TelemetryEndpoints(),
+                      () => [],
+                      () => { },
+                      () => { })),
               () => new("PageAbout", SymbolRegular.Info24, new AboutPage()),
           ];
 

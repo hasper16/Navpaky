@@ -8,9 +8,9 @@ Every task with logic starts with its failing test. Commit per group.
 
 ## 2. Offer only what has a server
 
-- [ ] 2.1 `TelemetryEndpoints` as a value with `Shipped` and what it offers (D1); `TelemetryHost` receives it. Verify: tests for none, each endpoint alone, both report endpoints.
-- [ ] 2.2 Diagnostics page: collapse cards and rows, note at the foot of its card (D1, D2). Verify: tests of the shown page's UI Automation tree and tab stops with none, crash reports only, sign-up only and all; `SettingsAutomationTests` and `WindowFitTests` in both states.
-- [ ] 2.3 Welcome step 3 without the switch (D1, D2). Verify: view-model and window tests in both states; fit tests in both states.
+- [x] 2.1 `TelemetryEndpoints` as a value with `Shipped` and what it offers (D1); `TelemetryHost` receives it. Verify: tests for none, each endpoint alone, both report endpoints.
+- [x] 2.2 Diagnostics page: collapse cards and rows, note at the foot of its card (D1, D2). Verify: tests of the shown page's UI Automation tree and tab stops with none, crash reports only, sign-up only and all; `SettingsAutomationTests` and `WindowFitTests` in both states.
+- [x] 2.3 Welcome step 3 without the switch (D1, D2). Verify: view-model and window tests in both states; fit tests in both states.
 
 ## 3. Documents
 
