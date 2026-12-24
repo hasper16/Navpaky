@@ -41,5 +41,5 @@ Failing test first in every group. Tests use invented words where the test does 
 
 ## 7. Verification
 
-- [ ] 7.1 Installer size, memory, start and Decision time before and after. Verify: figures in the pull request
+- [x] 7.1 Installer size, memory, start and Decision time before and after. Verify: figures in the pull request
 - [ ] 7.2 Release build, all tests, accuracy check, strict validation, reviews. Verify: all pass
