@@ -30,7 +30,7 @@ jobs:
       - name: Test
         run: dotnet test -c Release --no-build
 
-      # Spec limits on a sample of the held-out corpus (docs/accuracy.md).
+      # Spec limits on the held-out corpus (docs/accuracy.md).
       - name: Accuracy
         run: dotnet run --project tools/Navpaky.Accuracy -c Release --no-build -- data/accuracy tests/fixtures/keymaps --check
 
