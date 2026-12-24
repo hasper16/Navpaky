@@ -112,8 +112,8 @@ GitHubu.
 
 - **Návod:** [uživatelská příručka](docs/user-guide.md) (anglicky).
 - **Soukromí:** co píšete, zůstává ve vašem počítači a nikdy se neodesílá. Kopie nainstalovaná z
-  GitHubu hledá na GitHubu aktualizace (vypnete to na stránce **Nastavení → Obecné**); vše ostatní
-  se odesílá jen s vaším souhlasem: [co Navpaky odesílá](docs/privacy.md) (anglicky).
+  GitHubu hledá na GitHubu aktualizace (vypnete to na stránce **Nastavení → Obecné**); nic
+  jiného se neodesílá: [co Navpaky odesílá](docs/privacy.md) (anglicky).
 - **Zabezpečení:** jak nahlásit zranitelnost, popisuje [SECURITY.md](SECURITY.md).
 - **Problémy a nápady:** [založte issue](https://github.com/hasper16/Navpaky/issues).
 

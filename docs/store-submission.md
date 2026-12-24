@@ -24,7 +24,7 @@ Navpaky's second channel beside GitHub Releases (`add-store-package`). The relea
 
 ## Certification note
 
-> Navpaky is a desktop keyboard-layout corrector. It needs full trust for a low-level keyboard hook and SendInput, so that it can retype a word typed in the wrong layout in the user's foreground app and switch the layout. Typed text never leaves the PC. The app keeps the user's word lists (Protected Words they chose, for example by undoing a Correction, and Learned Words) in its own data folder, and writes them to another file only when the user exports them to a file they pick; other Words are written to disk only if the user turns on the word-analysis log, which stays in the data folder. The app sends none of these files anywhere. Optional telemetry carries counters only.
+> Navpaky is a desktop keyboard-layout corrector. It needs full trust for a low-level keyboard hook and SendInput, so that it can retype a word typed in the wrong layout in the user's foreground app and switch the layout. Typed text never leaves the PC. The app keeps the user's word lists (Protected Words they chose, for example by undoing a Correction, and Learned Words) in its own data folder, and writes them to another file only when the user exports them to a file they pick; other Words are written to disk only if the user turns on the word-analysis log, which stays in the data folder. The app sends none of these files anywhere. This version sends no telemetry.
 
 ## What the package is
 

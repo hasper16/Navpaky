@@ -117,7 +117,7 @@ option.
 - **Mode d’emploi :** le [guide de l’utilisateur](docs/user-guide.md) (en anglais).
 - **Confidentialité :** ce que vous tapez reste sur votre PC et n’est jamais envoyé. Une copie
   installée depuis GitHub recherche les mises à jour sur GitHub (désactivez cela sous **Paramètres →
-  Général**) ; tout le reste n’est envoyé que si vous l’acceptez :
+  Général**) ; rien d’autre n’est envoyé :
   [ce qu’envoie Navpaky](docs/privacy.md) (en anglais).
 - **Sécurité :** pour signaler une vulnérabilité, consultez [SECURITY.md](SECURITY.md).
 - **Problèmes et idées :** [ouvrez un ticket](https://github.com/hasper16/Navpaky/issues).

@@ -14,10 +14,10 @@ Every task with logic starts with its failing test. Commit per group.
 
 ## 3. Documents
 
-- [ ] 3.1 `docs/privacy.md`: what this version sends and doesn't, near the top. Verify: every claim about traffic checked against the code; `PrivacyDocumentTests` pass.
-- [ ] 3.2 User guide, 13 READMEs, `docs/manual-tests/deferred-by-hand.md`, roadmap N7a and the backend under "After 1.1.0". Verify: no user-facing document names a hidden control as present.
+- [x] 3.1 `docs/privacy.md`: what this version sends and doesn't, near the top. Verify: every claim about traffic checked against the code; `PrivacyDocumentTests` pass.
+- [x] 3.2 User guide, 13 READMEs, `docs/manual-tests/deferred-by-hand.md`, roadmap N7a and the backend under "After 1.1.0". Verify: no user-facing document names a hidden control as present.
 
 ## 4. Finish
 
-- [ ] 4.1 Every interface and wizard text that mentions sending is still true with the controls hidden. Verify: search of both `Strings.resx`; findings in the PR.
+- [x] 4.1 Every interface and wizard text that mentions sending is still true with the controls hidden. Verify: search of both `Strings.resx`; findings in the PR.
 - [ ] 4.2 Release build without warnings, all tests, `openspec validate --strict`, `security-audit` review in guidance mode recorded in the PR.

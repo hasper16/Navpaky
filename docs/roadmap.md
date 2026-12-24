@@ -78,13 +78,15 @@ Version 1.1.0 (owner decision, 2026-12-22) follows the v1.0.0 release. Its chang
 | N5 | `add-typing-languages` | language-profiles, wrong-layout-detection: the first batch of further languages that Navpaky corrects while typing: Belarusian, Bulgarian, Kazakh, Georgian, Armenian and Hebrew | N4 |
 | N6 | `support-altgr-and-dead-keys` | keyboard-capture, wrong-layout-detection, language-profiles: Words typed with AltGr or dead keys get a Rendering in each Layout | N5 |
 | N7 | `add-more-typing-languages` | language-profiles, wrong-layout-detection: the second batch of languages that Navpaky corrects while typing: Polish, Czech, Greek, German, Spanish, French, Italian, Portuguese, Turkish, Slovak, Hungarian, Romanian and Lithuanian. A rare word that would wait for the next one is learned when the user corrects it by Hotkey. Thai and Korean are not in 1.1.0 | N6 |
-| N8 | `correct-typos` | auto-correction, tray-and-settings: Navpaky can also correct typos in a Word, without a Layout Switch: swapped neighbouring letters, and three kinds marked experimental: a neighbouring key, a missing space between Words, and the Ukrainian е/и mix-up. Each kind has its own switch, all off by default; decisions use only the word data shipped with Navpaky, and typed Words are not recorded | N7 |
+| N7a | `hide-telemetry-until-backend` | telemetry, onboarding: the report switches, "Show what was sent" and the email sign-up are hidden until the server each one needs exists, and a consent given before that does not count (owner decision, 2026-12-24) | N7 |
+| N8 | `correct-typos` | auto-correction, tray-and-settings: Navpaky can also correct typos in a Word, without a Layout Switch: swapped neighbouring letters, and three kinds marked experimental: a neighbouring key, a missing space between Words, and the Ukrainian е/и mix-up. Each kind has its own switch, all off by default; decisions use only the word data shipped with Navpaky, and typed Words are not recorded | N7a |
 
 After 1.1.0 (proposals, not scheduled):
 
 | # | Change | Capability | Depends on |
 |---|---|---|---|
 | P1 | `study-macos-and-linux` | A study before any code: which parts carry over (`Navpaky.Core` is pure .NET; `Navpaky.Win32` and the WPF interface do not), how each system lets an app read keys, retype text and switch the Layout (macOS privacy permissions; X11 and Wayland on Linux), the choice of UI framework, packaging, signing and updates, and test machines. It ends in an ADR and a proposed order of changes; the owner then decides whether and where to start | 1.1.0 released |
+| P2 | telemetry backend (no change name yet) | telemetry, onboarding: a server for crash reports, Usage Digests, the setup signal and the email sign-up. Setting its endpoints brings the hidden controls back; the change also decides how existing users are asked, updates `docs/privacy.md`, the user guide and the READMEs, and runs the by-hand checks of `add-telemetry` | N7a; a service chosen by the owner |
 
 T1 can run in parallel with changes 12–15: it touches no file under `src/`, `tests/` or `tools/Navpaky.DesktopChecks/`. Its global installs reach only sessions started after them, so implementers already at work keep their tools until their change ends.
 

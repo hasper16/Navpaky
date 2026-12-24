@@ -113,8 +113,8 @@ A seção [Configurações do guia do usuário](docs/user-guide.md#settings) exp
 
 - **Instruções:** o [guia do usuário](docs/user-guide.md) (em inglês).
 - **Privacidade:** o que você escreve fica no seu PC e nunca é enviado. Uma cópia instalada do
-  GitHub procura atualizações no GitHub (desative isso em **Configurações → Geral**); todo o resto
-  só é enviado com o seu consentimento: [o que o Navpaky envia](docs/privacy.md) (em inglês).
+  GitHub procura atualizações no GitHub (desative isso em **Configurações → Geral**); nada mais
+  é enviado: [o que o Navpaky envia](docs/privacy.md) (em inglês).
 - **Segurança:** para relatar uma vulnerabilidade, veja [SECURITY.md](SECURITY.md).
 - **Problemas e ideias:** [abra uma issue](https://github.com/hasper16/Navpaky/issues).
 
