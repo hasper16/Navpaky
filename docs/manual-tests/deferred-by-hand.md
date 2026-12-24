@@ -178,6 +178,8 @@ Written against the head of the `add-onboarding` PR. Unit tests cover when the w
 
 Written against the head of PR #39. Precondition for the network checks: set the endpoints in `src/Navpaky.App/Telemetry/TelemetryEndpoints.cs` to a test backend (none exists yet, so a shipped build sends nothing) and capture traffic with a local HTTPS proxy such as Fiddler, trusting its root certificate only for this test.
 
+Since `hide-telemetry-until-backend` (1.1.0) none of these controls is shown while its endpoint is unset. All items here wait for a server and are run again, the ones passed by eye included, in the change that sets the first endpoint.
+
 - [x] **Welcome consent (4.2).** Start with a fresh data folder; in the welcome window look at the diagnostics checkbox, then close the window without ticking it.
   Expected: the checkbox reads "Send anonymous crash reports and daily usage counts…", is unticked, and the proxy shows no request from Navpaky.
   Observed: Visual only (no test backend).
@@ -936,4 +938,18 @@ Written against the `change/add-more-typing-languages` branch. Unit tests cover 
   Observed:
 - [ ] **Older version.** With Learned Words in a new Language, quit Navpaky 1.1.0 and start a portable v1.0.0 on the same account.
   Expected: v1.0.0 keeps the English, Russian and Ukrainian words, the Protected Words and every setting.
+  Observed:
+
+## hide-telemetry-until-backend
+
+Tests cover what the page and the window contain, their tab stops, their UI Automation tree and whole texts in every language, with and without servers.
+
+- [ ] **Diagnostics and privacy.** Open Settings → Diagnostics and privacy, in the light and the dark theme, and go through it with Tab and with Narrator.
+  Expected: two cards, statistics to diagnostics export and the two keyboard switches; no report switch, no "Show what was sent", no "Stay in touch", no empty card or gap before About. Tab and Narrator stop at nothing unseen.
+  Observed:
+- [ ] **Welcome, step 3.** Open **First steps** and go to step 3.
+  Expected: the Hotkey and the tray tip, and what the way it was installed adds; no switch about reports and no doubled divider.
+  Observed:
+- [ ] **From 1.0.0 with reports on.** In a portable v1.0.0 turn on both report switches and change another setting, quit, start 1.1.0 on the same data, change a setting, quit, and start v1.0.0 again.
+  Expected: 1.1.0 keeps the other setting. Back in v1.0.0 both report switches are off and every other setting is kept.
   Observed:

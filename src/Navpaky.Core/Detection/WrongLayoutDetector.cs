@@ -232,9 +232,18 @@ namespace Navpaky.Core.Detection {
     }
 
     private static bool ReadsAsText(char code, string other) {
-      return other.Length > 0 && other.All(c => char.IsLetter(c)
-          ? !(char.IsUpper(code) && char.IsUpper(c))
-          : (char.IsDigit(code) && !char.IsDigit(c)) || (char.IsLetter(code) && c == '\''));
+      return other.Length > 0 && other.All(
+          c => char.IsLetter(c) ? ReadsAsLetter(code, c) : ReadsAsMark(code, c));
+    }
+
+    private static bool ReadsAsLetter(char code, char letter) {
+      return !(char.IsUpper(code) && char.IsUpper(letter));
+    }
+
+    private static bool ReadsAsMark(char code, char mark) {
+      bool isMarkOnDigitKey = char.IsDigit(code) && !char.IsDigit(mark);
+      bool isApostropheOnLetterKey = char.IsLetter(code) && mark == '\'';
+      return isMarkOnDigitKey || isApostropheOnLetterKey;
     }
 
     private static Candidate? CandidateIn(

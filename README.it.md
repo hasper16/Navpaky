@@ -113,8 +113,8 @@ La sezione [Impostazioni della guida per l'utente](docs/user-guide.md#settings) 
 
 - **Istruzioni:** la [guida per l'utente](docs/user-guide.md) (in inglese).
 - **Privacy:** ciò che scrivi resta sul tuo PC e non viene mai inviato. Una copia installata da
-  GitHub cerca gli aggiornamenti su GitHub (puoi disattivarlo in **Impostazioni → Generale**); tutto
-  il resto viene inviato solo se accetti: [che cosa invia Navpaky](docs/privacy.md) (in inglese).
+  GitHub cerca gli aggiornamenti su GitHub (puoi disattivarlo in **Impostazioni → Generale**); non
+  viene inviato nient'altro: [che cosa invia Navpaky](docs/privacy.md) (in inglese).
 - **Sicurezza:** per segnalare una vulnerabilità, vedi [SECURITY.md](SECURITY.md).
 - **Problemi e idee:** [apri una segnalazione](https://github.com/hasper16/Navpaky/issues).
 

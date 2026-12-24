@@ -42,11 +42,28 @@ namespace Navpaky.App.Tests.Views {
           Option(window, Hotkey.DoubleCtrl).IsChecked = true;
           chosen = hub.Current.Hotkey;
           switches.AddRange(Switches(window));
-        });
+        }, offersReports: true);
       });
 
       Assert.Equal(Hotkey.DoubleCtrl, chosen);
       Assert.Equal([telemetry!], switches);
+    }
+
+    // Spec onboarding "No report server".
+    [Fact]
+    public void WithoutAReportServerTheLastStepHasNoSwitchAndConsentStays() {
+      List<string> switches = [];
+      DiagnosticsConsent consent = default;
+      Sta.Run(() => {
+        Sta.EnsureApplication();
+        Open((window, hub) => {
+          switches.AddRange(Switches(window));
+          consent = hub.Current.DiagnosticsConsent;
+        });
+      });
+
+      Assert.Empty(switches);
+      Assert.Equal(DiagnosticsConsent.All(false), consent);
     }
 
     // A screen reader selects a radio button without a click.
@@ -98,7 +115,7 @@ namespace Navpaky.App.Tests.Views {
 
       Assert.True(languageShown);
       Assert.Equal(
-          [Text("WelcomeTelemetry"), Text("LaunchAtSignIn"), Text("WelcomeShortcut")],
+          [Text("LaunchAtSignIn"), Text("WelcomeShortcut")],
           switches);
     }
 
@@ -134,7 +151,7 @@ namespace Navpaky.App.Tests.Views {
       });
 
       Assert.True(languageShown);
-      Assert.Equal([Text("WelcomeTelemetry")], switches);
+      Assert.Empty(switches);
     }
 
     [Fact]
@@ -191,14 +208,20 @@ namespace Navpaky.App.Tests.Views {
       return true;
     }
 
-    private static void Open(Action<WelcomeWindow, SettingsHub> check) {
-      Open(check, new Settings(InstallQuestionsAnswered: true));
+    private static void Open(
+        Action<WelcomeWindow, SettingsHub> check, bool offersReports = false) {
+      Open(
+          check, new Settings(InstallQuestionsAnswered: true), offersReports: offersReports);
     }
 
     private static void Open(
-        Action<WelcomeWindow, SettingsHub> check, Settings settings, bool isPortable = false) {
+        Action<WelcomeWindow, SettingsHub> check,
+        Settings settings,
+        bool isPortable = false,
+        bool offersReports = false) {
       using var hub = new SettingsHub(settings, _ => { }, new ManualClock());
-      using var model = new WelcomeViewModel(hub, [], isPortable);
+      using var model = new WelcomeViewModel(
+          hub, [], isPortable, offersReports: offersReports);
       using var hotkey = new HotkeyViewModel(hub, _ => HotkeyConflict.None);
       var window = new WelcomeWindow(model, hotkey, chords: null, () => { });
       Sta.Flush();

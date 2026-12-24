@@ -147,6 +147,15 @@ namespace Navpaky.App.Tests.Onboarding {
     }
 
     [Fact]
+    public void TheSwitchIsOfferedOnlyWithItsServers() {
+      using var without = new WelcomeViewModel(_hub, []);
+      using var with = new WelcomeViewModel(_hub, [], offersReports: true);
+
+      Assert.False(without.OffersReports);
+      Assert.True(with.OffersReports);
+    }
+
+    [Fact]
     public void TheSwitchIsOnOnlyWhenEveryReportIsAgreed() {
       using var model = new WelcomeViewModel(_hub, []);
 

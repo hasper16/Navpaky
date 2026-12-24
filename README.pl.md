@@ -114,7 +114,7 @@ Rozdział [Ustawienia w podręczniku użytkownika](docs/user-guide.md#settings) 
 - **Instrukcja:** [podręcznik użytkownika](docs/user-guide.md) (po angielsku).
 - **Prywatność:** to, co piszesz, zostaje na Twoim komputerze i nigdy nie jest wysyłane. Kopia
   zainstalowana z GitHuba sprawdza aktualizacje na GitHubie (wyłączysz to na stronie **Ustawienia →
-  Ogólne**); wszystko inne jest wysyłane tylko za Twoją zgodą: [co wysyła Navpaky](docs/privacy.md)
+  Ogólne**); nic innego nie jest wysyłane: [co wysyła Navpaky](docs/privacy.md)
   (po angielsku).
 - **Bezpieczeństwo:** jak zgłosić lukę w zabezpieczeniach, opisuje [SECURITY.md](SECURITY.md).
 - **Problemy i pomysły:** [utwórz zgłoszenie](https://github.com/hasper16/Navpaky/issues).

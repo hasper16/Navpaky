@@ -23,13 +23,18 @@ namespace Navpaky.App.Onboarding {
         SettingsHub hub,
         IReadOnlyList<LayoutId> layouts,
         bool isPortable = false,
-        bool fromStore = false) {
+        bool fromStore = false,
+        bool offersReports = false) {
       _hub = hub;
       _isPortable = isPortable;
       _fromStore = fromStore;
+      OffersReports = offersReports;
       _hub.Changed += OnHubChanged;
       _languages = LanguagesOf(layouts);
     }
+
+    // Whether both servers behind the one switch exist (spec telemetry).
+    public bool OffersReports { get; }
 
     // Spec telemetry (add-install-wizard): one switch, off by default, for crash reports and
     // Usage Digests together; it shows on only when both are agreed.

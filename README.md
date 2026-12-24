@@ -108,8 +108,8 @@ copy offers to bring over the settings, word lists and statistics of a copy inst
 
 - **How-to:** the [user guide](docs/user-guide.md).
 - **Privacy:** what you type stays on your PC and is never sent. A copy installed from GitHub checks
-  GitHub for updates (turn that off under **Settings → General**); anything else is sent only if you
-  agree: [what Navpaky sends](docs/privacy.md).
+  GitHub for updates (turn that off under **Settings → General**); nothing else is sent: [what
+  Navpaky sends](docs/privacy.md).
 - **Security:** to report a vulnerability, see [SECURITY.md](SECURITY.md).
 - **Problems and ideas:** [open an issue](https://github.com/hasper16/Navpaky/issues).
 

@@ -20,6 +20,7 @@ namespace Navpaky.App.Telemetry {
 
     private readonly string _dataFolder;
     private readonly SettingsHub _hub;
+    private readonly TelemetryEndpoints _endpoints;
     private readonly int _uiThreadId;
     private readonly CrashReports _crashReports;
     private readonly DispatcherFreezeWatch _uiWatch;
@@ -33,14 +34,16 @@ namespace Navpaky.App.Telemetry {
         string dataFolder,
         Dispatcher dispatcher,
         SettingsHub hub,
+        TelemetryEndpoints endpoints,
         Func<StatsDocument> statistics,
         Func<IReadOnlyList<LayoutId>> layouts) {
       _dataFolder = dataFolder;
       _hub = hub;
+      _endpoints = endpoints;
       _uiThreadId = dispatcher.Thread.ManagedThreadId;
       Sent = new SentLog(dataFolder);
       _crashReports = new CrashReports(new CrashReportSetup(
-          TelemetryEndpoints.SentryDsn, Version, RecentIncidents, RecordSent));
+          endpoints.SentryDsn, Version, RecentIncidents, RecordSent));
       _uiWatch = new DispatcherFreezeWatch(
           TimeProvider.System,
           ping => dispatcher.BeginInvoke(DispatcherPriority.Send, ping),
@@ -54,12 +57,12 @@ namespace Navpaky.App.Telemetry {
           action => dispatcher.BeginInvoke(action),
           hub,
           day => TelemetryReports.Digest(day, hub.Current, statistics(), layouts()),
-          (json, token) => _post.SendAsync(TelemetryEndpoints.UsageDigest, json, token),
+          (json, token) => _post.SendAsync(endpoints.UsageDigest, json, token),
           TimeSpan.FromMinutes(60 + Random.Shared.Next(60)));
       _setupSignal = new SetupSignalOnce(
           hub,
           progress => TelemetryReports.Setup(hub.Current, layouts(), LanguageOf(), progress),
-          json => _post.SendAsync(TelemetryEndpoints.SetupSignal, json, _usage.Token));
+          json => _post.SendAsync(endpoints.SetupSignal, json, _usage.Token));
     }
 
     public static string Version { get; } = (Assembly.GetExecutingAssembly()
@@ -90,7 +93,7 @@ namespace Navpaky.App.Telemetry {
 
     public SignUpViewModel NewSignUp() {
       return new SignUpViewModel(
-          json => _signUpPost.SendAsync(TelemetryEndpoints.SignUp, json, CancellationToken.None));
+          json => _signUpPost.SendAsync(_endpoints.SignUp, json, CancellationToken.None));
     }
 
     public IReadOnlyList<string> ReadSent() {

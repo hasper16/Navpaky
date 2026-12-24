@@ -132,6 +132,8 @@ namespace Navpaky.Core {
   /// </param>
   // Each setting is a constructor parameter with a default: since .NET 10, source-generated JSON
   // gives an init-only property that the file omits its type default, not its initializer.
+  // DiagnosticsConsent: version 1.0.0 saved "diagnosticsConsent" before any server existed, so it
+  // must never count; don't read or reuse that name (design D3 of hide-telemetry-until-backend).
   public sealed record Settings(
       bool AutoCorrectionEnabled = true,
       TriggerKeys TriggerKeys = TriggerKeys.Space | TriggerKeys.Enter,
@@ -152,6 +154,7 @@ namespace Navpaky.Core {
       bool AutoCheckForUpdates = true,
       bool WelcomeCompleted = false,
       bool CorrectionTipShown = false,
+      [property: JsonPropertyName("reportConsent")]
       DiagnosticsConsent DiagnosticsConsent = default,
       DateOnly? LastDigestDay = null,
       bool SetupSignalSent = false,

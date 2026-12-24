@@ -48,16 +48,22 @@
         </u:SettingRow>
       </StackPanel>
     </Border>
-    <Border Style="{StaticResource SettingsCard}">
+    <!-- The code-behind shows the next two cards only with a server behind them. -->
+    <Border x:Name="ReportsCard" Style="{StaticResource SettingsCard}">
       <StackPanel>
-        <u:SettingRow Label="{u:Loc CrashReportsEnabled}">
+        <u:SettingRow x:Name="CrashReportsRow" Label="{u:Loc CrashReportsEnabled}">
           <ui:ToggleSwitch IsChecked="{Binding CrashReportsEnabled}"
                            AutomationProperties.Name="{u:Loc CrashReportsEnabled}" />
         </u:SettingRow>
-        <u:SettingRow Label="{u:Loc UsageDigestEnabled}" Hint="{u:Loc TelemetryNote}">
+        <u:SettingRow x:Name="UsageDigestRow" Label="{u:Loc UsageDigestEnabled}">
           <ui:ToggleSwitch IsChecked="{Binding UsageDigestEnabled}"
                            AutomationProperties.Name="{u:Loc UsageDigestEnabled}" />
         </u:SettingRow>
+        <TextBlock Text="{u:Loc TelemetryNote}"
+                   TextWrapping="Wrap"
+                   Margin="16,12,16,0"
+                   Foreground="{DynamicResource BrandTextTertiary}"
+                   Focusable="True" />
         <Expander x:Name="SentExpander"
                   Header="{u:Loc ShowWhatWasSent}"
                   Margin="16,8,16,12">
@@ -71,7 +77,7 @@
         </Expander>
       </StackPanel>
     </Border>
-    <Border Style="{StaticResource SettingsCard}">
+    <Border x:Name="SignUpCard" Style="{StaticResource SettingsCard}">
       <StackPanel Margin="16,12">
         <TextBlock Text="{u:Loc SignUpTitle}"
                    Style="{StaticResource SectionText}"

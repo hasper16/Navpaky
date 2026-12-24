@@ -1,10 +1,25 @@
 # What Navpaky sends
 
-Navpaky sees every keystroke, so nothing leaves the computer unless the user agreed, and what leaves is limited to the fields below (spec `telemetry`). Typed text, Words, Renderings, Protected and Learned Words, clipboard content, window titles, the Windows user name, file paths inside the user profile and memory dumps are never sent.
+**This version sends no reports and has no email sign-up.** No server for them exists, so there is nothing to agree to, and Settings and the welcome window show no switch for it. What you type never leaves your PC.
 
-Consent lives in `DiagnosticsConsent`: both parts are off by default. The welcome window's one checkbox sets both; Settings → Diagnostics and privacy sets them separately. Turning a part off stops it at once and drops what was not sent yet. The last 10 requests are kept in `sent.jsonl` in the data folder and shown under "Show what was sent" exactly as sent; the email sign-up is never kept.
+The only network traffic of Navpaky's own is the update check, and only in a copy from GitHub, installed or portable:
 
-The endpoints are fixed in `src/Navpaky.App/Telemetry/TelemetryEndpoints.cs`, HTTPS only with standard certificate validation. Until the backend exists they are unset and Navpaky sends nothing.
+- At start and every 24 hours, it asks GitHub over HTTPS for the list of Navpaky's releases. When there is a newer one, it downloads that release and its signature from there; a copy installed for all users only checks and downloads nothing.
+- The request says nothing about you, your settings or what you type. Like any website, GitHub sees the address it came from (your IP address).
+- Turn it off with "Check for updates automatically" in Settings → General. "Check for updates" in the tray menu still checks when you choose it.
+- The Microsoft Store copy doesn't do this; Windows updates it through the Store. Neither does a portable copy in a folder it can't write to.
+
+A link or a page Navpaky offers opens in your browser only when you choose it.
+
+## If reports ever return
+
+Reports and the sign-up may come in a later version, once a server exists. They would then be off until you turn them on in that version; a switch turned on in version 1.0.0 doesn't count. The rest of this section and the tables further down say what would be sent, and nothing else would be.
+
+Navpaky sees every keystroke, so nothing about the user leaves the computer unless they agreed, and what leaves is limited to the fields below (spec `telemetry`). Typed text, Words, Renderings, Protected and Learned Words, clipboard content, window titles, the Windows user name, file paths inside the user profile and memory dumps are never sent.
+
+Consent lives in `DiagnosticsConsent`: both parts are off by default. They are saved as `reportConsent` in `settings.json`; the `diagnosticsConsent` that version 1.0.0 saved is never read. The welcome window's one switch, shown only when both report servers exist, sets both; Settings → Diagnostics and privacy sets them separately, each shown only with its server. Turning a part off stops it at once and drops what was not sent yet. The last 10 requests are kept in `sent.jsonl` in the data folder and shown under "Show what was sent" exactly as sent; the email sign-up is never kept.
+
+The endpoints are fixed in `src/Navpaky.App/Telemetry/TelemetryEndpoints.cs`, HTTPS only with standard certificate validation. All are unset in this version. Whoever sets one updates the top of this page, the user guide and the READMEs in the same change.
 
 ## Words that stay on the PC
 
@@ -14,7 +29,7 @@ The endpoints are fixed in `src/Navpaky.App/Telemetry/TelemetryEndpoints.cs`, HT
 
 ## Microsoft Store copy
 
-The Store copy sends the same things, under the same consent, as a GitHub copy. It keeps its settings, word lists, statistics, Incidents, `sent.jsonl` and the word-analysis log in its package folder, `%LOCALAPPDATA%\Packages\<package family>\RoamingState` and `LocalState`, instead of `%APPDATA%\Navpaky` and `%LOCALAPPDATA%\Navpaky`. Windows deletes that folder when the Store copy is uninstalled. Bringing settings over from a GitHub copy copies only `settings.json` and `words.json`, on the PC.
+Like a GitHub copy, the Store copy sends no reports, and it doesn't check GitHub for updates either. It keeps its settings, word lists, statistics, Incidents, `sent.jsonl` and the word-analysis log in its package folder, `%LOCALAPPDATA%\Packages\<package family>\RoamingState` and `LocalState`, instead of `%APPDATA%\Navpaky` and `%LOCALAPPDATA%\Navpaky`. Windows deletes that folder when the Store copy is uninstalled. Bringing settings over from a GitHub copy copies only `settings.json`, `words.json` and the statistics (`stats.json`), on the PC; a report switch turned on in version 1.0.0 doesn't come along.
 
 ## Crash and freeze reports
 

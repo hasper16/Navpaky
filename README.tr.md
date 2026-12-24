@@ -114,7 +114,7 @@ saydığını gösterir.
 - **Nasıl yapılır:** [kullanım kılavuzu](docs/user-guide.md) (İngilizce).
 - **Gizlilik:** yazdıklarınız bilgisayarınızda kalır ve hiçbir zaman gönderilmez. GitHub'dan
   yüklenen kopya, güncellemeleri GitHub'da denetler (bunu **Ayarlar → Genel** sayfasında
-  kapatabilirsiniz); başka her şey yalnızca onay verirseniz gönderilir:
+  kapatabilirsiniz); başka hiçbir şey gönderilmez:
   [Navpaky neleri gönderir](docs/privacy.md) (İngilizce).
 - **Güvenlik:** bir güvenlik açığını bildirmek için [SECURITY.md](SECURITY.md) dosyasına bakın.
 - **Sorunlar ve fikirler:** [bir issue açın](https://github.com/hasper16/Navpaky/issues).

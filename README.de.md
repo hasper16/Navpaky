@@ -116,7 +116,7 @@ Der Abschnitt [Einstellungen im Benutzerhandbuch](docs/user-guide.md#settings) e
 - **Anleitung:** das [Benutzerhandbuch](docs/user-guide.md) (auf Englisch).
 - **Datenschutz:** Was Sie tippen, bleibt auf Ihrem PC und wird nie gesendet. Eine von GitHub
   installierte Kopie sucht bei GitHub nach Updates (das schalten Sie unter **Einstellungen →
-  Allgemein** aus); alles andere wird nur gesendet, wenn Sie zustimmen:
+  Allgemein** aus); sonst wird nichts gesendet:
   [was Navpaky sendet](docs/privacy.md) (auf Englisch).
 - **Sicherheit:** Wie Sie eine Sicherheitslücke melden, steht in [SECURITY.md](SECURITY.md).
 - **Probleme und Ideen:** [Erstellen Sie ein Issue](https://github.com/hasper16/Navpaky/issues).
