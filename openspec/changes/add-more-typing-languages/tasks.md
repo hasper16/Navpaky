@@ -1,0 +1,45 @@
+# Tasks
+
+Failing test first in every group. Tests use invented words where the test does not need real ones.
+
+## 1. Leftovers of N6 (design D10)
+
+- [ ] 1.1 A second dead key left waiting in an ignored Word. Verify: a test with two clicks fails before the change
+- [ ] 1.2 `WriteFailureIsReportedAndLoggingGoesOn` does not depend on the time. Verify: with a slowed writer the old test fails and the new one passes
+- [ ] 1.3 `GLOSSARY.md`: Trigger Key and the Space that completes a dead key. Verify: it says what `keyboard-capture` says
+
+## 2. Detection rules, no new data (design D2, D5, D7)
+
+- [ ] 2.1 Normalising by Language. Verify: tests for Turkish, Greek and German; the profiles of the nine Languages are unchanged
+- [ ] 2.2 A Word typed right asks the keys of the Layout; English in every Layout with its letters. Verify: tests with "the" in a Latin Layout without English; {en, ru, uk} gives the same figures
+- [ ] 2.3 Split contractions only where the list is split. Verify: a test per Language; the figures of N5's sets do not get worse
+- [ ] 2.4 English read beside Languages with Latin letters. Verify: a test of the profiles read
+
+## 3. Rare words the user corrects (design D8)
+
+- [ ] 3.1 `Decision` tells a rare word from the other reasons to wait. Verify: detector tests
+- [ ] 3.2 The Hotkey teaches it, use refreshes it, Undo removes it. Verify: engine tests, also for an earlier Word
+- [ ] 3.3 `GLOSSARY.md`: Learned Word. Verify: it matches `word-learning`
+
+## 4. Data (design D1)
+
+- [ ] 4.1 Preparation and sampling scripts, lists, samples, `language.json`, short words, both `SOURCES.md`. Verify: the generator accepts the record; sampling again gives the same files
+- [ ] 4.2 Key Map fixtures. Verify: a test types every letter of each alphabet in each Layout
+- [ ] 4.3 `Language` values and profiles. Verify: profile tests per Language; generation is byte-stable; `learnedMore` test
+
+## 5. Accuracy (design D3, D4, D11)
+
+- [ ] 5.1 Streams and sets of the gate. Verify: {en, ru, uk} unchanged; a broken limit exits with code 1
+- [ ] 5.2 Measure and tune. Verify: the gate passes for every Language that ships; the others are reported
+- [ ] 5.3 The optional Ukrainian list. Verify: kept only when no figure of {en, ru, uk} gets worse
+- [ ] 5.4 Slovak, Hungarian, Romanian, Lithuanian. Verify: figures reported; those that pass ship, or a split is proposed
+
+## 6. User-facing places
+
+- [ ] 6.1 Language names in 13 interface languages. Verify: the text checker and the fit tests pass
+- [ ] 6.2 READMEs, user guide with the AltGr limitation, `store-submission.md`, `language-profiles.md`, `accuracy.md`, `openspec/config.yaml`, roadmap, by-hand checks. Verify: a search finds no list of only nine Languages
+
+## 7. Verification
+
+- [ ] 7.1 Installer size, memory, start and Decision time before and after. Verify: figures in the pull request
+- [ ] 7.2 Release build, all tests, accuracy check, strict validation, reviews. Verify: all pass
