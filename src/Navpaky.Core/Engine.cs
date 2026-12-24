@@ -88,7 +88,8 @@ namespace Navpaky.Core {
     private Settings _settings;
     private bool _selfPaused;
 
-    // A dead key was left waiting when its Word ended, and no key has used it up since.
+    // A dead key was left waiting when its Word ended, or is the last key of an ignored Word, and
+    // no key has used it up since.
     private bool _deadKeyLeft;
     private PendingReplacement? _pending;
     private CorrectionRecord? _lastCorrection;
@@ -479,8 +480,16 @@ namespace Navpaky.Core {
       }
 
       if (keyDown.Kind != KeyKind.Modifier) {
-        _deadKeyLeft = leftWaiting;
+        _deadKeyLeft = leftWaiting || IsDeadKeyOfIgnoredWord(keyDown);
       }
+    }
+
+    // An ignored Word has no Keystrokes to show the dead key that waits at its end.
+    private bool IsDeadKeyOfIgnoredWord(KeyDown keyDown) {
+      return _word.IsUnderway
+          && _word.Keystrokes.Count == 0
+          && keyDown.Kind == KeyKind.Character
+          && CurrentKeyMap()?.IsDeadKey(keyDown.Keystroke) == true;
     }
 
     // A configured Trigger Key while Auto Correction applies; a shortcut such as Ctrl+Space is
