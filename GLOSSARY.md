@@ -21,7 +21,7 @@ The text a Word produces when its keystrokes are read in a given Layout ("ghbdtn
 _Avoid_: translation, conversion
 
 **Trigger Key**:
-A key that ends a Word and makes Navpaky evaluate it automatically: Space, Enter or Tab, as configured. Space, Enter and Tab end a Word even when they are not Trigger Keys, but then Navpaky does not evaluate it.
+A key that ends a Word and makes Navpaky evaluate it automatically: Space, Enter or Tab, as configured. Space, Enter and Tab end a Word even when they are not Trigger Keys, but then Navpaky does not evaluate it. A Space that only completes a dead key waiting for the next character does not end the Word.
 _Avoid_: delimiter, terminator
 
 **Password Field**:

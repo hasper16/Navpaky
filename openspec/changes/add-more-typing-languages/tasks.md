@@ -4,9 +4,9 @@ Failing test first in every group. Tests use invented words where the test does 
 
 ## 1. Leftovers of N6 (design D10)
 
-- [ ] 1.1 A second dead key left waiting in an ignored Word. Verify: a test with two clicks fails before the change
-- [ ] 1.2 `WriteFailureIsReportedAndLoggingGoesOn` does not depend on the time. Verify: with a slowed writer the old test fails and the new one passes
-- [ ] 1.3 `GLOSSARY.md`: Trigger Key and the Space that completes a dead key. Verify: it says what `keyboard-capture` says
+- [x] 1.1 A second dead key left waiting in an ignored Word. Verify: a test with two clicks fails before the change
+- [x] 1.2 `WriteFailureIsReportedAndLoggingGoesOn` does not depend on the time. Verify: with a slowed writer the old test fails and the new one passes
+- [x] 1.3 `GLOSSARY.md`: Trigger Key and the Space that completes a dead key. Verify: it says what `keyboard-capture` says
 
 ## 2. Detection rules, no new data (design D2, D5, D7)
 
