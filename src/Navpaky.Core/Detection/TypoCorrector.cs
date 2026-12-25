@@ -33,6 +33,10 @@ namespace Navpaky.Core.Detection {
     // Punctuation by its category, but at the edge of a word a sign of code.
     private const string _codeMarks = "-{}";
 
+    private static readonly FrozenSet<UnicodeCategory> _quotesAndDashes = [
+        UnicodeCategory.InitialQuotePunctuation, UnicodeCategory.FinalQuotePunctuation,
+        UnicodeCategory.DashPunctuation];
+
     // Hebrew and Georgian change too many right words (docs/accuracy.md).
     private static readonly FrozenSet<Language> _withSwappedLetters = [
         Language.Ukrainian, Language.English, Language.Russian, Language.Kazakh, Language.Polish,
@@ -160,22 +164,19 @@ namespace Navpaky.Core.Detection {
 
     private static bool IsOpening(char c) {
       return _openingMarks.Contains(c)
-          || IsQuoteOrDash(c)
-          || (char.GetUnicodeCategory(c) == UnicodeCategory.OpenPunctuation
-              && !_codeMarks.Contains(c));
+          || IsPunctuation(c, UnicodeCategory.OpenPunctuation);
     }
 
     private static bool IsClosing(char c, bool isLast) {
       return (_closingMarks.Contains(c) && (c != ':' || isLast))
-          || IsQuoteOrDash(c)
-          || (char.GetUnicodeCategory(c) == UnicodeCategory.ClosePunctuation
-              && !_codeMarks.Contains(c));
+          || IsPunctuation(c, UnicodeCategory.ClosePunctuation);
     }
 
-    private static bool IsQuoteOrDash(char c) {
-      return char.GetUnicodeCategory(c) is UnicodeCategory.InitialQuotePunctuation
-              or UnicodeCategory.FinalQuotePunctuation or UnicodeCategory.DashPunctuation
-          && !_codeMarks.Contains(c);
+    // A bracket of the given side, a quotation mark or a dash.
+    private static bool IsPunctuation(char c, UnicodeCategory bracket) {
+      UnicodeCategory category = char.GetUnicodeCategory(c);
+      return !_codeMarks.Contains(c)
+          && (category == bracket || _quotesAndDashes.Contains(category));
     }
 
     private static bool IsLetterOf(LanguageProfile profile, char c) {

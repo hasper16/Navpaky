@@ -139,6 +139,11 @@ namespace Navpaky.DesktopChecks {
         }
       });
 
+      // The checks type and expect small letters.
+      if (capsLock) {
+        Input.ToggleCapsLock();
+      }
+
       EventLog.Position start = _log.Mark();
       _worker.Start();
       Thread.Sleep(TimeSpan.FromSeconds(2));

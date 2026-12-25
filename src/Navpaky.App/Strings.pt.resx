@@ -244,7 +244,7 @@
     <value>Não nas duas últimas letras de uma palavra, então as terminações erradas ficam.</value>
   </data>
   <data name="TypoNote" xml:space="preserve">
-    <value>O Navpaky corrige erros de digitação só depois de Espaço ou Tab, enquanto a correção automática está ativada e essa tecla está escolhida acima. Um erro de outro tipo pode virar outra palavra. Ctrl+Z traz de volta a palavra digitada, e o Navpaky não a corrige nunca mais.</value>
+    <value>O Navpaky corrige erros de digitação só depois de Espaço ou Tab e só quando a palavra anterior é comum. A correção automática precisa estar ativada e essa tecla escolhida acima. Um erro de outro tipo pode virar outra palavra. Pressione Ctrl+Z logo em seguida para ter sua palavra de volta; o Navpaky não a corrigirá nunca mais.</value>
   </data>
   <data name="HotkeyIntro" xml:space="preserve">
     <value>Pressione a tecla de atalho para corrigir a última palavra ou o texto selecionado, ou para trocar o layout.</value>

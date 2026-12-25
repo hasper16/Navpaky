@@ -73,6 +73,7 @@ namespace Navpaky.Accuracy.Tests {
     [InlineData(6, 10_000, 0.0005, false, false)]
     [InlineData(30, 100, 0.30, true, true)]
     [InlineData(29, 100, 0.30, true, false)]
+    [InlineData(0, 0, 0.0005, false, false)]
     public void ALimitIsACeilingOrAFloor(
         int hits, int words, double limit, bool isFloor, bool expected) {
       var measure = new TypoMeasure(

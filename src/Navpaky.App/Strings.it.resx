@@ -244,7 +244,7 @@
     <value>Non nelle ultime due lettere di una parola, quindi le desinenze sbagliate restano.</value>
   </data>
   <data name="TypoNote" xml:space="preserve">
-    <value>Navpaky corregge gli errori di battitura solo dopo Spazio o Tab, mentre la correzione automatica è attiva e quel tasto è scelto sopra. Un errore di altro tipo può diventare un’altra parola. Ctrl+Z ripristina la parola digitata e Navpaky non la corregge più.</value>
+    <value>Navpaky corregge gli errori di battitura solo dopo Spazio o Tab e solo se la parola precedente è comune. La correzione automatica deve essere attiva e quel tasto scelto sopra. Un errore di altro tipo può diventare un’altra parola. Premi subito Ctrl+Z per riavere la tua parola; Navpaky non la correggerà più.</value>
   </data>
   <data name="HotkeyIntro" xml:space="preserve">
     <value>Premi il tasto di scelta rapida per correggere l’ultima parola o il testo selezionato, oppure per cambiare layout.</value>

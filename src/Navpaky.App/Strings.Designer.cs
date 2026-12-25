@@ -2606,7 +2606,7 @@ namespace Navpaky.App {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Navpaky fixes typos only after Space or Tab, while automatic correction is on and that key is chosen above. A typo of another kind can turn into another word. Ctrl+Z brings back the word you typed, and Navpaky then never corrects it..
+        ///   Looks up a localized string similar to Navpaky fixes typos only after Space or Tab, and only when the word before is a common one. Automatic correction must be on and that key chosen above. A typo of another kind can turn into another word. Press Ctrl+Z right after to get your word back; Navpaky then never corrects it..
         /// </summary>
         public static string TypoNote {
             get {

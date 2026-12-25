@@ -261,6 +261,7 @@ namespace Navpaky.Accuracy {
             continue;
           }
 
+          long start = Stopwatch.GetTimestamp();
           Decision decision = Decide(word);
           IReadOnlyList<string> texts = run.Add(decision)?.Texts ?? [];
           if (typoKinds != TypoKinds.None) {
@@ -274,6 +275,10 @@ namespace Navpaky.Accuracy {
             }
 
             afterCommonWord = texts.Count == 0 && typos.IsCommonWord(shown, layout);
+          }
+
+          if (word.Keys is not null) {
+            _latencies.Add(Stopwatch.GetElapsedTime(start));
           }
 
           for (int i = 0; i < texts.Count; i++) {
@@ -340,15 +345,9 @@ namespace Navpaky.Accuracy {
       }
 
       private Decision Decide(TypedWord word) {
-        if (word.Keys is null) {
-          return Decision.Keep;
-        }
-
-        long start = Stopwatch.GetTimestamp();
-        Decision decision = detector.Decide(
-            word.Keys, word.Current.Layout, sensitivity);
-        _latencies.Add(Stopwatch.GetElapsedTime(start));
-        return decision;
+        return word.Keys is null
+            ? Decision.Keep
+            : detector.Decide(word.Keys, word.Current.Layout, sensitivity);
       }
 
       private StreamResult Count(

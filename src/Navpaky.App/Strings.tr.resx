@@ -244,7 +244,7 @@
     <value>Sözcüğün son iki harfinde çalışmaz; yanlış ekler olduğu gibi kalır.</value>
   </data>
   <data name="TypoNote" xml:space="preserve">
-    <value>Navpaky yazım hatalarını yalnızca Boşluk veya Tab tuşundan sonra, otomatik düzeltme açıkken ve bu tuş yukarıda seçiliyken düzeltir. Başka türden bir hata başka bir sözcüğe dönüşebilir. Ctrl+Z yazdığınız sözcüğü geri getirir ve Navpaky onu bir daha düzeltmez.</value>
+    <value>Navpaky yazım hatalarını yalnızca Boşluk veya Tab tuşundan sonra ve yalnızca önceki sözcük yaygınsa düzeltir. Otomatik düzeltme açık ve bu tuş yukarıda seçili olmalıdır. Başka türden bir hata başka bir sözcüğe dönüşebilir. Sözcüğünüzü geri almak için hemen ardından Ctrl+Z tuşlarına basın; Navpaky onu bir daha düzeltmez.</value>
   </data>
   <data name="HotkeyIntro" xml:space="preserve">
     <value>Son sözcüğü veya seçili metni düzeltmek ya da düzeni değiştirmek için kısayol tuşuna basın.</value>

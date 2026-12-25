@@ -99,7 +99,7 @@ Typos of other sorts, changed to another word:
 | uk | neighbouring key | 0.54% | 0.15% | 0.29% | 0.16% |
 | uk | "е" and "и" | 0.08% | 0.00% | 0.04% | 0.01% |
 
-With every kind on, English, Russian and Ukrainian together still have 95.94% corrections and 0.03% false corrections. A Decision with the typo search has a p99 of about 0.012 ms.
+With every kind on, English, Russian and Ukrainian together still have 95.94% corrections and 0.03% false corrections. A Decision with the typo search has a p99 of about 0.02 ms.
 
 **Ukrainian neighbouring key.** The first draft of the rule also took the more common of two candidates, as in English. Over all possible typos it turned 0.65% of the Words with a letter left out into another word, above the 0.6% limit. Only a single candidate counts now: 0.54%. That costs about one point of the typos corrected, which leaves 10.9%.
 

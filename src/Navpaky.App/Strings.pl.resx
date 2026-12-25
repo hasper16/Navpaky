@@ -244,7 +244,7 @@
     <value>Nie w dwóch ostatnich literach słowa, więc błędne końcówki pozostają.</value>
   </data>
   <data name="TypoNote" xml:space="preserve">
-    <value>Navpaky poprawia literówki tylko po spacji lub Tab, gdy automatyczne poprawianie jest włączone, a ten klawisz wybrano powyżej. Literówka innego rodzaju może zmienić się w inne słowo. Ctrl+Z przywraca wpisane słowo, a Navpaky już nigdy go nie poprawia.</value>
+    <value>Navpaky poprawia literówki tylko po spacji lub Tab i tylko wtedy, gdy poprzednie słowo jest częste. Automatyczne poprawianie musi być włączone, a ten klawisz wybrany powyżej. Literówka innego rodzaju może zmienić się w inne słowo. Naciśnij od razu Ctrl+Z, aby odzyskać swoje słowo; Navpaky już nigdy go nie poprawi.</value>
   </data>
   <data name="HotkeyIntro" xml:space="preserve">
     <value>Naciśnij klawisz skrótu, aby poprawić ostatnie słowo lub zaznaczony tekst albo przełączyć układ.</value>

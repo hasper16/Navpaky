@@ -44,7 +44,7 @@ namespace Navpaky.Win32.Tests.Diagnostics {
       log.Write(_entry with { Decision = DecisionKind.Keep, Typo = "plimo" });
 
       string line = File.ReadAllText(Assert.Single(Directory.GetFiles(_folder)));
-      Assert.EndsWith("\tKeep (Typo Correction: plimo)\n", line);
+      Assert.EndsWith("\tKeep (typo, meant: plimo)\n", line);
     }
 
     [Fact]

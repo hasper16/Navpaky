@@ -31,8 +31,11 @@ namespace Navpaky.Accuracy {
     public double Share => Words == 0 ? 0 : Hits / Words;
 
     /// <summary>
-    /// Gets a value indicating whether the share is within its limit.
+    /// Gets a value indicating whether the share is within its limit; without Words nothing shows
+    /// that it is.
     /// </summary>
-    public bool IsMet => Limit is not { } limit || (IsFloor ? Share >= limit : Share <= limit);
+    public bool IsMet =>
+        Limit is not { } limit
+        || (Words > 0 && (IsFloor ? Share >= limit : Share <= limit));
   }
 }

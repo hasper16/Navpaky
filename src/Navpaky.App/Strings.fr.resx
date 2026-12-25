@@ -244,7 +244,7 @@
     <value>Pas dans les deux dernières lettres d’un mot : les terminaisons fausses restent.</value>
   </data>
   <data name="TypoNote" xml:space="preserve">
-    <value>Navpaky ne corrige les fautes de frappe qu’après Espace ou Tab, lorsque la correction automatique est activée et que cette touche est choisie ci-dessus. Une faute d’un autre type peut devenir un autre mot. Ctrl+Z rétablit le mot tapé, et Navpaky ne le corrige alors plus jamais.</value>
+    <value>Navpaky ne corrige les fautes de frappe qu’après Espace ou Tab, et seulement si le mot précédent est courant. La correction automatique doit être activée et cette touche choisie ci-dessus. Une faute d’un autre type peut devenir un autre mot. Appuyez aussitôt sur Ctrl+Z pour retrouver votre mot ; Navpaky ne le corrigera alors plus jamais.</value>
   </data>
   <data name="HotkeyIntro" xml:space="preserve">
     <value>Appuyez sur le raccourci pour corriger le dernier mot ou le texte sélectionné, ou pour changer de disposition.</value>

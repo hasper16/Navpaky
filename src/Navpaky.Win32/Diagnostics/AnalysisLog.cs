@@ -142,7 +142,7 @@ namespace Navpaky.Win32.Diagnostics {
       string decision = entry.ProtectedWord
           ? $"{entry.Decision} (Protected Word)"
           : entry.Decision.ToString();
-      decision += entry.Typo is { } typo ? $" (Typo Correction: {typo})" : string.Empty;
+      decision += entry.Typo is { } typo ? $" (typo, meant: {typo})" : string.Empty;
       string time = now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture);
       string typed = $"{entry.Layout.Value:X8}:{entry.Word}";
       return $"{time}\t{typed}\t{string.Join(' ', renderings)}\t{decision}";

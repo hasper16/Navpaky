@@ -244,7 +244,7 @@
     <value>No en las dos últimas letras de una palabra, así que las terminaciones erróneas se quedan.</value>
   </data>
   <data name="TypoNote" xml:space="preserve">
-    <value>Navpaky corrige erratas solo después de Espacio o Tab, mientras la corrección automática está activada y esa tecla está elegida arriba. Una errata de otro tipo puede convertirse en otra palabra. Ctrl+Z recupera la palabra que escribiste y Navpaky ya no la corrige nunca.</value>
+    <value>Navpaky corrige erratas solo después de Espacio o Tab y solo si la palabra anterior es común. La corrección automática debe estar activada y esa tecla elegida arriba. Una errata de otro tipo puede convertirse en otra palabra. Pulsa Ctrl+Z justo después para recuperar tu palabra; Navpaky ya no la corregirá nunca.</value>
   </data>
   <data name="HotkeyIntro" xml:space="preserve">
     <value>Pulsa la tecla de acceso rápido para corregir la última palabra o el texto seleccionado, o para cambiar la distribución.</value>

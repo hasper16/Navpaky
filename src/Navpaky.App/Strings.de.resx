@@ -244,7 +244,7 @@
     <value>Nicht in den letzten zwei Buchstaben eines Wortes, falsche Endungen bleiben also stehen.</value>
   </data>
   <data name="TypoNote" xml:space="preserve">
-    <value>Navpaky korrigiert Tippfehler nur nach der Leertaste oder Tab, solange die automatische Korrektur eingeschaltet und diese Taste oben gewählt ist. Aus einem Tippfehler anderer Art kann ein anderes Wort werden. Strg+Z holt das getippte Wort zurück, und Navpaky korrigiert es dann nie wieder.</value>
+    <value>Navpaky korrigiert Tippfehler nur nach der Leertaste oder Tab und nur, wenn das Wort davor ein häufiges ist. Die automatische Korrektur muss eingeschaltet und diese Taste oben gewählt sein. Aus einem Tippfehler anderer Art kann ein anderes Wort werden. Drücken Sie gleich danach Strg+Z, um Ihr Wort zurückzuholen; Navpaky korrigiert es dann nie wieder.</value>
   </data>
   <data name="HotkeyIntro" xml:space="preserve">
     <value>Mit dem Tastenkürzel korrigieren Sie das letzte Wort oder den markierten Text oder wechseln das Layout.</value>
