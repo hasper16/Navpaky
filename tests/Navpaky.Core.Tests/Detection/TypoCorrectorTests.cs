@@ -188,6 +188,26 @@ namespace Navpaky.Core.Tests.Detection {
       Assert.Null(typos.Correct("abcdf", layout, _all));
     }
 
+    // A key held down can fill a Word with thousands of letters, and Space waits for the answer.
+    [Fact]
+    public void AVeryLongWordIsNotSearched() {
+      string held = new('a', 20_000);
+      long before = GC.GetAllocatedBytesForCurrentThread();
+
+      Assert.Null(_typos.Correct(held, KeyMapFixtures.EnglishUs.Layout, _all));
+
+      Assert.InRange(GC.GetAllocatedBytesForCurrentThread() - before, 0, 1_000_000);
+    }
+
+    // The search gives up beyond 40 letters.
+    [Fact]
+    public void EveryListedWordIsShortEnoughToBeFound() {
+      int longest = DetectionWorld.Bundled.LoadAll()
+          .Max(profile => profile.CommonWordRanks.Keys.Max(word => word.Length));
+
+      Assert.InRange(longest, 1, 40);
+    }
+
     [Theory]
     [InlineData("the", true)]
     [InlineData("The", true)]

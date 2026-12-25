@@ -21,7 +21,7 @@ The engine evaluates a Word in `Engine.Evaluate` on the worker thread while the 
 `Correct`, in order:
 
 1. **Core.** Split the typed text into opening punctuation, letters and closing punctuation. Any symbol or code character (`@ / \ _ # - * & %`), a colon that isn't last, an opening bracket after the letters or a dot before them stops here: `CodeAt` of the detector ignores such characters at the edges, so it can't be reused.
-2. **Letters.** At least 4 characters, each a lower-case letter of the Language's alphabet (or one that normalises to it); an apostrophe only in Ukrainian and Belarusian, inside.
+2. **Letters.** At least 4 and at most 40 characters (no listed word is longer, so this changes no result), each a lower-case letter of the Language's alphabet (or one that normalises to it); an apostrophe only in Ukrainian and Belarusian, inside.
 3. **Known word?** In any active Language, its Learned Words, or English: stop. Every active Language is asked, not only those the Layout can type in full (`_alsoTypedIn`): the Ukrainian Layout lacks "ы", yet most Russian words can be typed there.
 4. **Candidates per kind** by editing the typed letters, then looking up the normalised result:
 
@@ -80,6 +80,7 @@ After the rules are in C# and match the study's figures on the corpus, that comm
 - No new record of typed text: the flag is a bool. The typo result lives in the pending Correction, as other Corrections do.
 - An Undo saves the typed Word as Protected on disk, as today. With typos on, more ordinary words and typos reach that list; the settings text says so.
 - A lower-case passphrase in a field not marked as a password could be changed. The rules make it rare, off by default helps, Ctrl+Z restores it.
+- A key held down can fill a Word with thousands of letters, and the search grows with the square of the length while Space waits. The 40 characters of D1 bound it.
 - A command in a terminal is never changed at the Enter that runs it.
 - No file, network call or dependency is added to the app.
 

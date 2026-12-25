@@ -11,6 +11,9 @@ namespace Navpaky.Core.Detection {
   /// (design D8 of correct-typos): measure again before changing one.
   /// </remarks>
   internal sealed class TypoCorrector {
+    // No listed word is longer. A key held down makes longer Words, whose search would be slow.
+    private const int _maxLetters = 40;
+
     private const int _minLetters = 4;
     private const int _commonRank = 5_000;
     private const int _maxRank = 20_000;
@@ -81,7 +84,7 @@ namespace Navpaky.Core.Detection {
 
       (int start, int end) = place;
       string letters = typed[start..end];
-      if (letters.Length < _minLetters || IsKnown(letters)) {
+      if (letters.Length is < _minLetters or > _maxLetters || IsKnown(letters)) {
         return null;
       }
 

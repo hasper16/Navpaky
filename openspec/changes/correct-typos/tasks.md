@@ -29,4 +29,4 @@ Every task with logic starts with its failing test. Commit per group.
 
 - [x] 5.1 User guide, privacy, accuracy, architecture, glossary, Store text, roadmap N8 and the missing space. Verify: every changed fact matches the code.
 - [x] 5.2 Desktop-check set and checks by hand; not run in this change. Verify: it builds, and `docs/manual-tests/correct-typos.md` lists it as not run.
-- [ ] 5.3 Security review in guidance mode. Verify: recorded in the PR body.
+- [x] 5.3 Security review in guidance mode. Verify: recorded in the PR body.
