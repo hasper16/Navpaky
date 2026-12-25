@@ -264,18 +264,15 @@ namespace Navpaky.Accuracy {
           long start = Stopwatch.GetTimestamp();
           Decision decision = Decide(word);
           IReadOnlyList<string> texts = run.Add(decision)?.Texts ?? [];
-          if (typoKinds != TypoKinds.None) {
+          if (typoKinds != TypoKinds.None && texts.Count == 0) {
             // As the engine does (design D3 of correct-typos).
-            LayoutId layout = word.Current.Layout;
-            string shown = word.Shown ?? string.Empty;
-            if (afterCommonWord && texts.Count == 0 && decision.Kind == DecisionKind.Keep
-                && typos.Correct(shown, layout, typoKinds) is { } withoutTypo) {
-              texts = [withoutTypo];
-              typoCorrections++;
-            }
-
-            afterCommonWord = texts.Count == 0 && typos.IsCommonWord(shown, layout);
+            bool mayHaveTypo = afterCommonWord && decision.Kind == DecisionKind.Keep;
+            texts = mayHaveTypo ? WithoutTypo(word) : [];
+            typoCorrections += texts.Count;
           }
+
+          afterCommonWord = typoKinds != TypoKinds.None && texts.Count == 0
+              && typos.IsCommonWord(word.Shown ?? string.Empty, word.Current.Layout);
 
           if (word.Keys is not null) {
             _latencies.Add(Stopwatch.GetElapsedTime(start));
@@ -342,6 +339,12 @@ namespace Navpaky.Accuracy {
         return sorted.Length == 0
             ? TimeSpan.Zero
             : sorted[Math.Min(sorted.Length - 1, (int)(sorted.Length * share))];
+      }
+
+      private IReadOnlyList<string> WithoutTypo(TypedWord word) {
+        string? text =
+            typos.Correct(word.Shown ?? string.Empty, word.Current.Layout, typoKinds);
+        return text is null ? [] : [text];
       }
 
       private Decision Decide(TypedWord word) {

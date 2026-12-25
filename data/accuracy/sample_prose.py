@@ -34,7 +34,7 @@ def paragraphs(text):
 
 def main():
     files = [f for f in git("ls-tree", "-r", "--name-only", COMMIT).splitlines()
-             if f.endswith(".md") and re.match(r"(?:docs/|openspec/|[A-Z]+\.md$)", f)
+             if f.endswith(".md") and re.fullmatch(r"(?:docs|openspec)/.*|[A-Z]+\.md", f)
              and "THIRD" not in f.upper()]
     found = sorted({p for f in files for p in paragraphs(git("show", f"{COMMIT}:{f}"))})
     random.Random(1).shuffle(found)
