@@ -11,7 +11,7 @@ Every task with logic starts with its failing test. Commit per group.
 
 - [x] 2.1 Typo mode: right text, related Languages, same-kind and other-sort typos, prose sample, all kinds together (D7). Verify: harness tests; the corpus figures match the study or the difference is explained.
 - [x] 2.2 Limits in `--check`, CI step. Verify: a test per limit; the CI command passes; its time before and after.
-- [ ] 2.3 Fresh Ukrainian text, once, after the freeze commit (D8). Verify: result in `docs/accuracy.md`; the download is deleted.
+- [x] 2.3 Fresh Ukrainian text, once, after the freeze commit (D8). Verify: result in `docs/accuracy.md`; the download is deleted.
 
 ## 3. Engine and data
 
@@ -27,6 +27,6 @@ Every task with logic starts with its failing test. Commit per group.
 
 ## 5. Documents and checks
 
-- [ ] 5.1 User guide, privacy, accuracy, architecture, glossary, Store text, roadmap N8 and the missing space. Verify: every changed fact matches the code.
-- [ ] 5.2 Desktop-check set and checks by hand; not run in this change. Verify: it builds, and `docs/manual-tests/correct-typos.md` lists it as not run.
+- [x] 5.1 User guide, privacy, accuracy, architecture, glossary, Store text, roadmap N8 and the missing space. Verify: every changed fact matches the code.
+- [x] 5.2 Desktop-check set and checks by hand; not run in this change. Verify: it builds, and `docs/manual-tests/correct-typos.md` lists it as not run.
 - [ ] 5.3 Security review in guidance mode. Verify: recorded in the PR body.

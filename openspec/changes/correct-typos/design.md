@@ -31,7 +31,7 @@ The engine evaluates a Word in `Engine.Evaluate` on the worker thread while the 
 | Neighbouring key | one letter → a letter on a neighbouring key, not in the last two letters | 5,000 | English: the same; Ukrainian: the only listed one |
 | е/и | one "е" ↔ "и", not in the last two letters | 20,000 | the only listed one |
 
-   The study let a second Ukrainian candidate through for a neighbouring key. It measured 0.55% for "a letter left out" with one random typo per Word, within the accepted 0.6%. Over all possible typos the figure is 0.65%, so the limit broke. Asking for the only candidate gives 0.54% and corrects 10.9% of these typos instead of 11.9%. The limit stays, and this was settled on the corpus before the freeze.
+   The study let a second Ukrainian candidate through for a neighbouring key. It measured 0.55% for "a letter left out" with one random typo per Word, within the accepted 0.6%. Over all possible typos the figure is 0.65%, so the limit broke. Asking for the only candidate gives 0.54% and costs about one point of the typos corrected, which leaves 10.9%. The limit stays, and this was settled on the corpus before the freeze.
 
    Uniqueness counts all listed candidates, also those in the last two letters and beyond the rank limit. The limit on the last two letters applies to the winner.
 5. **Kinds disagree** → null.

@@ -68,6 +68,10 @@ _Avoid_: auto-switch
 A Correction the user asks for with the Hotkey, applied to the last Word or, when the Hotkey is pressed again and the user chose so, to an Earlier Word.
 _Avoid_: manual switch, forced switch
 
+**Typo Correction**:
+Replacing a mistyped Word with the word it was most likely meant to be, in the same Layout and without a Layout Switch, when Space or Tab ends it. Three kinds, each with its own switch: swapped letters, a neighbouring key, and the Ukrainian "е" and "и".
+_Avoid_: autocorrect, spell check
+
 **Hotkey**:
 The user-chosen gesture that asks for a Manual Correction, such as a double tap of Shift.
 _Avoid_: shortcut, combo
@@ -81,7 +85,7 @@ A Word whose Decision waits until the next Word shows which Layout the user is t
 _Avoid_: pending word
 
 **Undo**:
-The user reverting the last Correction with Ctrl+Z or the Hotkey within the Undo Window, which restores the typed text and the previous Layout.
+The user reverting the last Correction or Typo Correction with Ctrl+Z or the Hotkey within the Undo Window, which restores the typed text and the previous Layout.
 _Avoid_: revert, rollback
 
 **Undo Window**:

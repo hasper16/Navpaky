@@ -85,20 +85,41 @@ On a low screen the panel scrolls.
 Settings opens from the tray menu; choosing it again brings the open window forward. Every change applies at once, with no Save button.
 
 - **General**: the interface language, start Navpaky when you sign in to Windows (Task Manager → Startup apps can turn this off too, and Settings shows it), the cursor badge, and the correction sound with a choice of twelve sounds you can play first.
-- **Correction**: automatic correction, Sensitivity (Balanced, Cautious, Aggressive), the keys that end a word and trigger a correction (Space, Enter, Tab), leaving a word alone after you switch the layout yourself, and checking the text before replacing it.
+- **Correction**: automatic correction, Sensitivity (Balanced, Cautious, Aggressive), the keys that end a word and trigger a correction (Space, Enter, Tab), fixing typos (three switches, described below), leaving a word alone after you switch the layout yourself, and checking the text before replacing it.
 - **Hotkey**: Shift ×2, Ctrl ×2, Alt ×2 (a double tap), Ctrl+Space, Win+Space, or your own combination ("Custom…"). Screen readers read the options as "Double Shift", "Double Ctrl" and so on. When a combination is already Windows' layout shortcut or used by another app, Navpaky says so and keeps the old Hotkey until you choose "Use it anyway" or pick another. "When I press the Hotkey again" chooses between undoing the correction and fixing the previous word, described below.
 - **Apps and words**: apps where Navpaky stays off (pick a running app or choose a program), and the Protected and Learned Words described below.
 - **Diagnostics and privacy**: reconnecting to the keyboard when Windows stops sending keys, restarting Navpaky when it stops responding twice, keeping statistics, the word-analysis log, and the buttons that show statistics and export diagnostics. Navpaky sends no reports; [What Navpaky sends](privacy.md) has the details.
 
 ## Statistics and diagnostics
 
-Navpaky counts, per day and for the last 30 days, the words it analysed, its automatic and manual corrections, your undos (and what share of corrections they are), how each word was judged (corrected, left to wait for the next word, kept, kept as a Protected Word) and how long corrections took. Choose Statistics in the tray menu to see them. The counts never contain words; they are kept in `%LOCALAPPDATA%\Navpaky\stats.json`, and turning statistics off in Settings → Diagnostics and privacy deletes them.
+Navpaky counts, per day and for the last 30 days, the words it analysed, its automatic, manual and typo corrections, your undos (and what share of corrections they are), how each word was judged (corrected, left to wait for the next word, kept, kept as a Protected Word) and how long corrections took. Choose Statistics in the tray menu to see them. The counts never contain words; they are kept in `%LOCALAPPDATA%\Navpaky\stats.json`, and turning statistics off in Settings → Diagnostics and privacy deletes them.
 
 Navpaky also keeps a log of the last 500 moments when it lost or regained the keyboard or stopped itself to stay safe (`incidents.jsonl`): times and codes only, never text or window titles.
 
-For troubleshooting you can turn on the **word-analysis log**. It is off by default because it records the words you type, how they read in your other layouts and what Navpaky decided. It stays on this PC in `%LOCALAPPDATA%\Navpaky\analysis`, only your Windows account can open it, each day older than 7 days is deleted, and turning the log off deletes it at once. Navpaky never sends it anywhere.
+For troubleshooting you can turn on the **word-analysis log**. It is off by default because it records the words you type, how they read in your other layouts, what Navpaky decided and what it made of a typo. It stays on this PC in `%LOCALAPPDATA%\Navpaky\analysis`, only your Windows account can open it, each day older than 7 days is deleted, and turning the log off deletes it at once. Navpaky never sends it anywhere.
 
 **Export diagnostics…** shows the exact text Navpaky would export: its version, Windows version, layouts, settings, statistics and incidents, with your profile folder, user name and computer name replaced by placeholders. It contains no typed words, Protected Words, Learned Words or window titles unless you tick "Include word-analysis log". Save it to a file (the Desktop is suggested) or copy it; this button is the only time Navpaky writes to the clipboard.
+
+## Fixing typos
+
+Navpaky can also fix some typos in words typed in the right layout. It is off until you turn on one or more of three switches in Settings → Correction:
+
+- **Fix swapped letters**: "wrold" becomes "world". It works in every language Navpaky knows except Hebrew and Georgian.
+- **Fix a letter from a neighbouring key (experimental)**: "wprld" becomes "world". Ukrainian and English only, and not in the last two letters of a word.
+- **Fix "е" and "и" mixed up in Ukrainian (experimental)**: "виликий" becomes "великий". Not in the last two letters of a word, so wrong endings stay.
+
+Navpaky would rather leave a typo than spoil a right word, so it fixes only some of them:
+
+- It decides when you press Space or Tab, if that key is chosen in "Correct when I press", and never on Enter.
+- It works only while automatic correction does: not when that is off or paused, not in an app where Navpaky stays off, and not in a word you start right after switching the layout yourself.
+- The word needs at least 4 letters, all of them small. A word with a capital letter, a digit or a sign such as @ or _ inside is left alone.
+- The word before it on the same line must be a common one, such as "the" in "the wrold". A word at the start of a line, or right after a correction, a click or a move of the cursor, stays as typed.
+- A word Navpaky knows in any of your layouts' languages or in English is never changed, and neither is a Protected or Learned Word.
+- When more than one word could be meant, Navpaky changes nothing, unless one of them is far more common.
+
+A typo of another kind can turn into another word: with a letter missing or one too many, the nearest match may not be the word you meant. Press Ctrl+Z, or the Hotkey right after the correction, and your text comes back; from then on Navpaky leaves that word alone, because it is now a Protected Word. The layout stays the same all the while, and Navpaky plays no sound for a typo.
+
+Navpaky uses only the word lists it came with. It doesn't record your typos: to see whether the word before was a common one it remembers a yes or a no, not the word.
 
 ## Teaching Navpaky
 
