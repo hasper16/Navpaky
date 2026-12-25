@@ -16,7 +16,7 @@ namespace Navpaky.Accuracy {
       if (args.Length < 2) {
         Console.Error.WriteLine(
             "Usage: Navpaky.Accuracy <corpus folder> <key map folder> [--sample <n>] [--check] "
-            + "[--set <name>]");
+            + "[--set <name>] [--typos]");
         return _usageError;
       }
 
@@ -64,10 +64,42 @@ namespace Navpaky.Accuracy {
       }
 
       withinLimits = withinLimits && results[1..].All(result => result);
+      if (args.Contains("--typos")) {
+        withinLimits &= MeasureTypos(inputs, Corpus.ReadProse(args[0]), Console.Out);
+      }
+
       Console.WriteLine(withinLimits
           ? "Balanced is within the spec limits."
           : "Balanced breaks the spec limits.");
       return args.Contains("--check") && !withinLimits ? _limitsBroken : 0;
+    }
+
+    // Each kind alone in each of its Languages, then every kind together with the wrong-layout
+    // Decision; true when all is within the limits of spec typo-correction.
+    private static bool MeasureTypos(
+        Inputs inputs, IReadOnlyList<string> prose, TextWriter output) {
+      TypoMeasure[] measures = [.. LayoutSet.Codes
+          .Where(code => TypoCorrector.KindsOf(LayoutSet.DefaultOf(code).Language)
+              != TypoKinds.None)
+          .AsParallel().AsOrdered()
+          .SelectMany(code => new TypoHarness(
+              code,
+              AccuracyHarness.ReadKeyMap(inputs.KeyMapFolder, LayoutSet.DefaultOf(code).Klid),
+              inputs.Profiles,
+              inputs.Natural).Run(prose))];
+      output.WriteLine("## Typos");
+      output.WriteLine();
+      ReportWriter.Write(measures, output);
+
+      const TypoKinds all = TypoKinds.SwappedLetters | TypoKinds.NeighbouringKey
+          | TypoKinds.UkrainianEAndY;
+      AccuracyReport together = AccuracyHarness
+          .Create(LayoutSet.Baseline, inputs.Profiles, inputs.KeyMapFolder, all)
+          .Run(inputs.Natural, inputs.Technical, Sensitivity.Balanced);
+      output.WriteLine($"## {LayoutSet.Baseline.Name} with every kind of typo on");
+      output.WriteLine();
+      ReportWriter.Write(together, output);
+      return measures.All(measure => measure.IsMet) && LayoutSet.Baseline.IsMetBy(together);
     }
 
     // Runs one set and prints its reports; true when Balanced is within the limits of the set.

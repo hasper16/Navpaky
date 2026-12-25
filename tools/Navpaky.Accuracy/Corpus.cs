@@ -38,6 +38,15 @@ namespace Navpaky.Accuracy {
           .Select(line => new Passage(LanguageOf(line), Field(line)))];
     }
 
+    /// <summary>
+    /// Reads the sample of technical English prose.
+    /// </summary>
+    /// <param name="folder">The corpus folder.</param>
+    /// <returns>The paragraphs.</returns>
+    public static IReadOnlyList<string> ReadProse(string folder) {
+      return File.ReadAllLines(Path.Join(folder, "prose.txt"));
+    }
+
     private static Language LanguageOf(string line) {
       string code = line[..line.IndexOf('\t', StringComparison.Ordinal)];
       return _languages.Single(language => language.Code == code).Language;

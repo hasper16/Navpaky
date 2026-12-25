@@ -61,6 +61,11 @@ namespace Navpaky.Accuracy {
     public static LayoutSet Baseline { get; } = Of(true, "en", "ru", "uk");
 
     /// <summary>
+    /// Gets the codes of all Languages.
+    /// </summary>
+    public static IEnumerable<string> Codes => _defaults.Keys;
+
+    /// <summary>
     /// Gets the other sets: each Layout of each further Language with a Language of another script,
     /// and Languages that people have installed together.
     /// </summary>
@@ -102,13 +107,22 @@ namespace Navpaky.Accuracy {
         Of(false, "en", "de", "fr"), Of(false, "en", "es", "pt"), Of(false, "en", "pl", "cs"),
         Of(false, "en", "de", "fr", "es", "it"),
         Of(false, "en", "ru", "uk", "be", "bg", "kk", "ka", "hy", "he"),
-        Of(false, [.. _defaults.Keys]) with { TypesOnlyRight = true }];
+        Of(false, [.. Codes]) with { TypesOnlyRight = true }];
 
     /// <summary>
     /// Gets a value indicating whether only correctly typed text is measured, as in the set of all
     /// Languages: each pair of its Layouts would take minutes, and no limit is on them.
     /// </summary>
     public bool TypesOnlyRight { get; private init; }
+
+    /// <summary>
+    /// Returns the Layout most people of a Language use.
+    /// </summary>
+    /// <param name="code">The code of the Language.</param>
+    /// <returns>The Layout.</returns>
+    public static SetLayout DefaultOf(string code) {
+      return _defaults[code];
+    }
 
     /// <summary>
     /// Determines whether a report of this set is within the spec limits.
