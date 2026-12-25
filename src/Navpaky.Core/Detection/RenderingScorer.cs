@@ -46,9 +46,7 @@ namespace Navpaky.Core.Detection {
     public static RenderingScore Score(
         LanguageProfile profile, string letters, IReadOnlySet<string> learned) {
       string word = WordNormaliser.Normalise(letters, profile.Language);
-      bool isWord = IsListed(profile, word)
-          || (word.Length > 2 && IsSplitContraction(profile, word));
-      if (isWord) {
+      if (IsProfileWord(profile, word)) {
         return new RenderingScore(true, 1 + RankBonus(profile, word));
       }
 
@@ -83,6 +81,17 @@ namespace Navpaky.Core.Detection {
       }
 
       return count == 0 ? Math.Log(_unseenShare) : sum / count;
+    }
+
+    // As the IsWord of the score, without the cost of the score.
+    internal static bool IsWord(
+        LanguageProfile profile, string letters, IReadOnlySet<string> learned) {
+      string word = WordNormaliser.Normalise(letters, profile.Language);
+      return IsProfileWord(profile, word) || learned.Contains(word);
+    }
+
+    private static bool IsProfileWord(LanguageProfile profile, string word) {
+      return IsListed(profile, word) || (word.Length > 2 && IsSplitContraction(profile, word));
     }
 
     private static bool IsListed(LanguageProfile profile, string word) {

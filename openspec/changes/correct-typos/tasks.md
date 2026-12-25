@@ -4,13 +4,13 @@ Every task with logic starts with its failing test. Commit per group.
 
 ## 1. Rules
 
-- [ ] 1.1 `TypoKinds` and `TypoCorrector.IsCommonWord` (D1, D2). Verify: unit tests with bundled profiles.
-- [ ] 1.2 `TypoCorrector.Correct`: core, letters, known words, three kinds, clear candidate, disagreement, Languages (D1). Verify: a unit test per scenario of `typo-correction`, and per rejected form.
+- [x] 1.1 `TypoKinds` and `TypoCorrector.IsCommonWord` (D1, D2). Verify: unit tests with bundled profiles.
+- [x] 1.2 `TypoCorrector.Correct`: core, letters, known words, three kinds, clear candidate, disagreement, Languages (D1). Verify: a unit test per scenario of `typo-correction`, and per rejected form.
 
 ## 2. Accuracy tool
 
-- [ ] 2.1 Typo mode: right text, related Languages, same-kind and other-sort typos, prose sample, all kinds together (D7). Verify: harness tests; the corpus figures match the study or the difference is explained.
-- [ ] 2.2 Limits in `--check`, CI step. Verify: a test per limit; the CI command passes; its time before and after.
+- [x] 2.1 Typo mode: right text, related Languages, same-kind and other-sort typos, prose sample, all kinds together (D7). Verify: harness tests; the corpus figures match the study or the difference is explained.
+- [x] 2.2 Limits in `--check`, CI step. Verify: a test per limit; the CI command passes; its time before and after.
 - [ ] 2.3 Fresh Ukrainian text, once, after the freeze commit (D8). Verify: result in `docs/accuracy.md`; the download is deleted.
 
 ## 3. Engine and data

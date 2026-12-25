@@ -28,8 +28,10 @@ The engine evaluates a Word in `Engine.Evaluate` on the worker thread while the 
 | Kind | Edit | Rank below | Clear when |
 |---|---|---:|---|
 | Swapped letters | swap two different neighbouring letters, no apostrophe among them | 20,000 | the only listed one, or the next one's rank is at least 10 × max(best rank, 50) |
-| Neighbouring key | one letter → a letter on a neighbouring key, not in the last two letters | 5,000 | the same |
+| Neighbouring key | one letter → a letter on a neighbouring key, not in the last two letters | 5,000 | English: the same; Ukrainian: the only listed one |
 | е/и | one "е" ↔ "и", not in the last two letters | 20,000 | the only listed one |
+
+   The study let a second Ukrainian candidate through for a neighbouring key. It measured 0.55% for "a letter left out" with one random typo per Word, within the accepted 0.6%. Over all possible typos the figure is 0.65%, so the limit broke. Asking for the only candidate gives 0.54% and corrects 10.9% of these typos instead of 11.9%. The limit stays, and this was settled on the corpus before the freeze.
 
    Uniqueness counts all listed candidates, also those in the last two letters and beyond the rank limit. The limit on the last two letters applies to the winner.
 5. **Kinds disagree** → null.
@@ -67,7 +69,7 @@ A card under the Auto Correction card: three `SettingRow`s with switches and a t
 
 ### D7. Accuracy tool
 
-`--typos <prose file>` adds the typo measures; `--check` then covers them. CI passes it. Per Language the harness activates only that Language's Layout (English known as always), the hardest case for right text. Typos come from `Random` with a fixed seed, whose sequence .NET keeps. The measures and limits are those of the two requirements "Limits for right text" and "Limits for typos". The technical prose is a committed sample of this repository's English Markdown (`data/accuracy/prose.txt`), so later edits of documents don't move the figure. The baseline set also runs with all kinds on, wrong-layout streams included.
+`--typos` adds the typo measures; `--check` then covers them. CI passes it. Per Language the harness activates only that Language's Layout (English known as always), the hardest case for right text. Each Word gets every typo it can have, all equally likely, so no limit is met or broken by the luck of a draw. The measures and limits are those of the two requirements "Limits for right text" and "Limits for typos". The technical prose is a committed sample of this repository's English Markdown (`data/accuracy/prose.txt`), so later edits of documents don't move the figure. The baseline set also runs with all kinds on, wrong-layout streams included.
 
 ### D8. Fresh text, once
 
@@ -86,7 +88,7 @@ After the rules are in C# and match the study's figures on the corpus, that comm
 - [Typos of other sorts become another word: up to 0.6% in Ukrainian, 2.5% in English] → limits in CI, said in Settings.
 - [Text of a similar Language that isn't active: up to 0.25%] → the common word before; an active Language protects its words.
 - [Rules chosen on the text CI checks] → D8.
-- [Typos are made at random places] → "corrected" compares rules and doesn't promise a share to users.
+- [Real typos are not equally likely] → "corrected" compares rules and doesn't promise a share to users.
 
 ## Migration Plan
 

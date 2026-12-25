@@ -81,7 +81,7 @@ A Typo Correction SHALL need a common word right before the Word: one of the 5,0
 - **THEN** the text stays "wrold "
 
 ### Requirement: Only one clear candidate
-The new word SHALL be among the 20,000 most common words of the Language, or the 5,000 most common for a neighbouring key. If a kind finds more words, the most common one SHALL count only when it stands at least 10 times higher in the list than the next; for "е/и" there SHALL be one word only. When two kinds give different words, the Word SHALL stay as typed (design decisions).
+The new word SHALL be among the 20,000 most common words of the Language, or the 5,000 most common for a neighbouring key. If a kind finds more words, the most common one SHALL count only when it stands at least 10 times higher in the list than the next; for "е/и" and a neighbouring key in Ukrainian there SHALL be one word only. When two kinds give different words, the Word SHALL stay as typed (design decisions).
 
 #### Scenario: Two candidates
 - **WHEN** two words of about the same frequency each differ from the typed Word by one pair of swapped letters
@@ -102,7 +102,7 @@ On the fixed test text, each kind in each of its Languages SHALL change at most 
 - **THEN** it reports these measures per kind and Language, and fails when one is broken
 
 ### Requirement: Limits for typos
-On typos made in the fixed test text with a fixed seed, each kind SHALL turn at most 0.2% of the typos it is for into another word. It SHALL do so with at most 0.6% of the typos of each other sort in Ukrainian and 2.5% in English. Swapped letters SHALL be corrected in at least 30% of the Ukrainian and 42% of the English Words that have them (owner decision, 2026-12-25).
+Over every typo that the Words of the fixed test text can have, each kind SHALL turn at most 0.2% of the typos it is for into another word. It SHALL do so with at most 0.6% of the typos of each other sort in Ukrainian and 2.5% in English. Swapped letters SHALL be corrected in at least 30% of the Ukrainian and 42% of the English Words that have them (owner decision, 2026-12-25).
 
 #### Scenario: Limits for typos kept
 - **WHEN** the accuracy tool runs with its typo mode and check option
