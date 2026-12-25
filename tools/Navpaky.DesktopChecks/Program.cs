@@ -9,7 +9,8 @@ namespace Navpaky.DesktopChecks {
   /// <c>text-replacement</c> those of change add-text-replacement, or with
   /// <c>auto-correction</c> those of change add-auto-correction, or with
   /// <c>tray-and-settings</c> those of change add-tray-and-settings-ui, or with
-  /// <c>onboarding</c> those of change add-onboarding.
+  /// <c>onboarding</c> those of change add-onboarding, or with
+  /// <c>typo-correction</c> those of change correct-typos.
   /// </summary>
   /// <remarks>
   /// Output carries counts, kinds and codes only, never typed text. With <c>host</c> it instead
@@ -41,6 +42,12 @@ namespace Navpaky.DesktopChecks {
         // No evaluator: the worker evaluates Words itself, as the app does.
         using var manualCorrection = new Checks(new Settings());
         return manualCorrection.RunManualCorrection();
+      }
+
+      if (args is ["typo-correction"]) {
+        // No evaluator: the worker evaluates Words itself, as the app does.
+        using var typoCorrection = new Checks(new Settings());
+        return typoCorrection.RunTypoCorrection();
       }
 
       if (args is ["tray-and-settings"]) {
