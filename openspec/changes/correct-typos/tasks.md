@@ -1,0 +1,32 @@
+# Tasks
+
+Every task with logic starts with its failing test. Commit per group.
+
+## 1. Rules
+
+- [ ] 1.1 `TypoKinds` and `TypoCorrector.IsCommonWord` (D1, D2). Verify: unit tests with bundled profiles.
+- [ ] 1.2 `TypoCorrector.Correct`: core, letters, known words, three kinds, clear candidate, disagreement, Languages (D1). Verify: a unit test per scenario of `typo-correction`, and per rejected form.
+
+## 2. Accuracy tool
+
+- [ ] 2.1 Typo mode: right text, related Languages, same-kind and other-sort typos, prose sample, all kinds together (D7). Verify: harness tests; the corpus figures match the study or the difference is explained.
+- [ ] 2.2 Limits in `--check`, CI step. Verify: a test per limit; the CI command passes; its time before and after.
+- [ ] 2.3 Fresh Ukrainian text, once, after the freeze commit (D8). Verify: result in `docs/accuracy.md`; the download is deleted.
+
+## 3. Engine and data
+
+- [ ] 3.1 Three settings (D4). Verify: tests for defaults, saved names, round trip.
+- [ ] 3.2 The flag about the Word before (D2). Verify: an engine test per clearing case of `keyboard-capture`.
+- [ ] 3.3 Typo Correction, Undo, Hotkey, learning (D3). Verify: engine tests from the scenarios, three Sensitivities, every switch off.
+- [ ] 3.4 Counter, totals, diagnostics export, log entry (D5). Verify: tests in Core and Win32; the text form holds no Word.
+
+## 4. App
+
+- [ ] 4.1 Card in the Correction section, view model, row in the statistics window (D6). Verify: page, automation and view-model tests.
+- [ ] 4.2 Texts in 13 languages. Verify: completeness and fit tests; renders looked at.
+
+## 5. Documents and checks
+
+- [ ] 5.1 User guide, privacy, accuracy, architecture, glossary, Store text, roadmap N8 and the missing space. Verify: every changed fact matches the code.
+- [ ] 5.2 Desktop-check set and checks by hand; not run in this change. Verify: it builds, and `docs/manual-tests/correct-typos.md` lists it as not run.
+- [ ] 5.3 Security review in guidance mode. Verify: recorded in the PR body.
