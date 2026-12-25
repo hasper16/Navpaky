@@ -1,13 +1,16 @@
 """Draws prose.txt, a fixed sample of technical English, from this repository's own Markdown.
 
-Usage: python -I -X utf8 sample_prose.py <commit> <output file>
+Usage: python -I -X utf8 data/accuracy/sample_prose.py
 """
 
+import pathlib
 import random
 import re
 import subprocess
-import sys
 
+# A fixed commit, so that the sample stays the same.
+COMMIT = "c37d246"
+TARGET = pathlib.Path(__file__).with_name("prose.txt")
 WORDS = 40_000
 
 
@@ -29,14 +32,14 @@ def paragraphs(text):
             yield " ".join(line.split())
 
 
-def main(commit, target):
-    files = [f for f in git("ls-tree", "-r", "--name-only", commit).splitlines()
-             if f.endswith(".md") and re.match(r"docs/|openspec/|[A-Z]+\.md$", f)
+def main():
+    files = [f for f in git("ls-tree", "-r", "--name-only", COMMIT).splitlines()
+             if f.endswith(".md") and re.match(r"(?:docs/|openspec/|[A-Z]+\.md$)", f)
              and "THIRD" not in f.upper()]
-    found = sorted({p for f in files for p in paragraphs(git("show", f"{commit}:{f}"))})
+    found = sorted({p for f in files for p in paragraphs(git("show", f"{COMMIT}:{f}"))})
     random.Random(1).shuffle(found)
     count = 0
-    with open(target, "w", encoding="utf-8", newline="\n") as out:
+    with TARGET.open("w", encoding="utf-8", newline="\n") as out:
         for paragraph in found:
             if count >= WORDS:
                 break
@@ -45,4 +48,4 @@ def main(commit, target):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:])
+    main()

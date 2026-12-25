@@ -42,7 +42,7 @@ python -I -X utf8 data/accuracy/sample_tatoeba.py <export folder> data/accuracy 
 `sample_prose.py` leaves out code blocks, headings, tables, link addresses and personal names. The same commit gives the same file:
 
 ```bash
-python -I -X utf8 data/accuracy/sample_prose.py c37d246 data/accuracy/prose.txt
+python -I -X utf8 data/accuracy/sample_prose.py
 ```
 
 ## File format
