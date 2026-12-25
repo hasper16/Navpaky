@@ -130,12 +130,16 @@ namespace Navpaky.DesktopChecks {
       ExpectTyped($"after {gesture} the same typo stays", again, replaced: false, typed + " ");
     }
 
-    // Types the phrase and the key in the emptied box in English (US).
+    // Types the phrase and the key in the emptied box in English (US). It waits after "the ",
+    // so that no letter comes while the Space is held back.
     private Attempt TypePhrase(Point box, string phrase, Action key, bool expectReplacement) {
       SwitchIn(box, SpecWords.EnglishUs);
       Input.ClearBox();
+      int last = phrase.LastIndexOf(' ') + 1;
+      Input.Type(phrase[..last]);
+      Thread.Sleep(_quiet);
       EventLog.Position mark = _log.Mark();
-      Input.Type(phrase);
+      Input.Type(phrase[last..]);
       key();
       if (expectReplacement) {
         EventLog.WaitFor(() => _log.ReplacementsSince(mark).Count > 0, _replaceWait);
