@@ -225,6 +225,27 @@
   <data name="VerifiedReplacementHint" xml:space="preserve">
     <value>Navpaky si slovo nejprve znovu přečte, pokud to aplikace dovolí.</value>
   </data>
+  <data name="TypoSwappedLetters" xml:space="preserve">
+    <value>Opravovat přehozená písmena</value>
+  </data>
+  <data name="TypoSwappedLettersHint" xml:space="preserve">
+    <value>Z „wrold“ bude „world“. Ne v hebrejštině a gruzínštině.</value>
+  </data>
+  <data name="TypoNeighbouringKey" xml:space="preserve">
+    <value>Opravovat písmeno ze sousední klávesy (experimentální)</value>
+  </data>
+  <data name="TypoNeighbouringKeyHint" xml:space="preserve">
+    <value>Jen v ukrajinštině a angličtině a ne v posledních dvou písmenech slova.</value>
+  </data>
+  <data name="TypoUkrainianEAndY" xml:space="preserve">
+    <value>Opravovat zaměněná „е“ a „и“ v ukrajinštině (experimentální)</value>
+  </data>
+  <data name="TypoUkrainianEAndYHint" xml:space="preserve">
+    <value>Ne v posledních dvou písmenech slova, chybné koncovky tedy zůstanou.</value>
+  </data>
+  <data name="TypoNote" xml:space="preserve">
+    <value>Navpaky opravuje překlepy jen po mezerníku nebo Tab, když je automatická oprava zapnutá a tato klávesa je výše vybraná. Překlep jiného druhu se může změnit v jiné slovo. Ctrl+Z vrátí napsané slovo a Navpaky ho pak už nikdy neopraví.</value>
+  </data>
   <data name="HotkeyIntro" xml:space="preserve">
     <value>Klávesovou zkratkou opravíte poslední slovo nebo vybraný text, případně přepnete rozložení.</value>
   </data>
@@ -389,6 +410,9 @@
   </data>
   <data name="StatManualCorrections" xml:space="preserve">
     <value>Ruční opravy</value>
+  </data>
+  <data name="StatTypoCorrections" xml:space="preserve">
+    <value>Opravy překlepů</value>
   </data>
   <data name="StatUndos" xml:space="preserve">
     <value>Vrácení zpět</value>

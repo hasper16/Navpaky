@@ -225,6 +225,27 @@
   <data name="VerifiedReplacementHint" xml:space="preserve">
     <value>Navpaky спершу перечитує слово, якщо програма це дозволяє.</value>
   </data>
+  <data name="TypoSwappedLetters" xml:space="preserve">
+    <value>Виправляти переставлені літери</value>
+  </data>
+  <data name="TypoSwappedLettersHint" xml:space="preserve">
+    <value>«слвоо» стає «слово». Не для івриту й грузинської.</value>
+  </data>
+  <data name="TypoNeighbouringKey" xml:space="preserve">
+    <value>Виправляти літеру із сусідньої клавіші (експериментально)</value>
+  </data>
+  <data name="TypoNeighbouringKeyHint" xml:space="preserve">
+    <value>Лише для української та англійської й не в останніх двох літерах слова.</value>
+  </data>
+  <data name="TypoUkrainianEAndY" xml:space="preserve">
+    <value>Виправляти сплутані «е» та «и» в українській (експериментально)</value>
+  </data>
+  <data name="TypoUkrainianEAndYHint" xml:space="preserve">
+    <value>Не в останніх двох літерах слова, тож помилки в закінченнях залишаються.</value>
+  </data>
+  <data name="TypoNote" xml:space="preserve">
+    <value>Navpaky виправляє описки лише після пробілу або Tab, коли автоматичне виправлення ввімкнено, а цю клавішу вибрано вище. Описка іншого виду може перетворитися на інше слово. Ctrl+Z повертає набране слово, і Navpaky більше ніколи його не змінює.</value>
+  </data>
   <data name="HotkeyIntro" xml:space="preserve">
     <value>Виправити останнє слово або виділений текст</value>
   </data>
@@ -389,6 +410,9 @@
   </data>
   <data name="StatManualCorrections" xml:space="preserve">
     <value>Ручні виправлення</value>
+  </data>
+  <data name="StatTypoCorrections" xml:space="preserve">
+    <value>Виправлення описок</value>
   </data>
   <data name="StatUndos" xml:space="preserve">
     <value>Скасування</value>

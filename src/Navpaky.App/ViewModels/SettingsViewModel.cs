@@ -56,6 +56,21 @@ namespace Navpaky.App.ViewModels {
       set => SetTrigger(TriggerKeys.Tab, value);
     }
 
+    public bool CorrectSwappedLetters {
+      get => _hub.Current.CorrectSwappedLetters;
+      set => _hub.Update(settings => settings with { CorrectSwappedLetters = value });
+    }
+
+    public bool CorrectNeighbouringKey {
+      get => _hub.Current.CorrectNeighbouringKey;
+      set => _hub.Update(settings => settings with { CorrectNeighbouringKey = value });
+    }
+
+    public bool CorrectUkrainianEAndY {
+      get => _hub.Current.CorrectUkrainianEAndY;
+      set => _hub.Update(settings => settings with { CorrectUkrainianEAndY = value });
+    }
+
     public bool SkipAfterManualLayoutSwitch {
       get => _hub.Current.SkipAfterManualLayoutSwitch;
       set => _hub.Update(settings => settings with { SkipAfterManualLayoutSwitch = value });

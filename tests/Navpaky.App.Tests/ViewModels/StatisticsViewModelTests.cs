@@ -33,6 +33,17 @@ namespace Navpaky.App.Tests.ViewModels {
     }
 
     [Fact]
+    public void TypoCorrectionsHaveTheirOwnRowAndAreCorrections() {
+      StatsDocument stats = new([DayStats.Empty(_monday)
+          .Add(StatCounter.AutoCorrections).Add(StatCounter.TypoCorrections)]);
+      var model = new StatisticsViewModel(() => stats, () => _monday);
+
+      Assert.Equal(("1", "1"), Row(model, Strings.StatTypoCorrections));
+      Assert.Equal(("1", "1"), Row(model, Strings.StatAutoCorrections));
+      Assert.Equal(("2", "2"), Row(model, Strings.StatCorrections));
+    }
+
+    [Fact]
     public void EmptyStatisticsShowDashes() {
       var model = new StatisticsViewModel(() => StatsDocument.Empty, () => _monday);
 

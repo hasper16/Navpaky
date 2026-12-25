@@ -225,6 +225,27 @@
   <data name="VerifiedReplacementHint" xml:space="preserve">
     <value>Navpaky, uygulama izin veriyorsa önce sözcüğü geri okur.</value>
   </data>
+  <data name="TypoSwappedLetters" xml:space="preserve">
+    <value>Yer değiştirmiş harfleri düzelt</value>
+  </data>
+  <data name="TypoSwappedLettersHint" xml:space="preserve">
+    <value>“wrold”, “world” olur. İbranice ve Gürcücede çalışmaz.</value>
+  </data>
+  <data name="TypoNeighbouringKey" xml:space="preserve">
+    <value>Komşu tuştan gelen harfi düzelt (deneysel)</value>
+  </data>
+  <data name="TypoNeighbouringKeyHint" xml:space="preserve">
+    <value>Yalnızca Ukraynaca ve İngilizcede; sözcüğün son iki harfinde çalışmaz.</value>
+  </data>
+  <data name="TypoUkrainianEAndY" xml:space="preserve">
+    <value>Ukraynacada karıştırılan “е” ve “и” harflerini düzelt (deneysel)</value>
+  </data>
+  <data name="TypoUkrainianEAndYHint" xml:space="preserve">
+    <value>Sözcüğün son iki harfinde çalışmaz; yanlış ekler olduğu gibi kalır.</value>
+  </data>
+  <data name="TypoNote" xml:space="preserve">
+    <value>Navpaky yazım hatalarını yalnızca Boşluk veya Tab tuşundan sonra, otomatik düzeltme açıkken ve bu tuş yukarıda seçiliyken düzeltir. Başka türden bir hata başka bir sözcüğe dönüşebilir. Ctrl+Z yazdığınız sözcüğü geri getirir ve Navpaky onu bir daha düzeltmez.</value>
+  </data>
   <data name="HotkeyIntro" xml:space="preserve">
     <value>Son sözcüğü veya seçili metni düzeltmek ya da düzeni değiştirmek için kısayol tuşuna basın.</value>
   </data>
@@ -389,6 +410,9 @@
   </data>
   <data name="StatManualCorrections" xml:space="preserve">
     <value>Elle yapılan düzeltmeler</value>
+  </data>
+  <data name="StatTypoCorrections" xml:space="preserve">
+    <value>Yazım hatası düzeltmeleri</value>
   </data>
   <data name="StatUndos" xml:space="preserve">
     <value>Geri almalar</value>

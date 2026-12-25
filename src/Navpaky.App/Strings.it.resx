@@ -225,6 +225,27 @@
   <data name="VerifiedReplacementHint" xml:space="preserve">
     <value>Navpaky rilegge prima la parola, se l’app lo consente.</value>
   </data>
+  <data name="TypoSwappedLetters" xml:space="preserve">
+    <value>Correggi le lettere scambiate</value>
+  </data>
+  <data name="TypoSwappedLettersHint" xml:space="preserve">
+    <value>«wrold» diventa «world». Non in ebraico e georgiano.</value>
+  </data>
+  <data name="TypoNeighbouringKey" xml:space="preserve">
+    <value>Correggi una lettera di un tasto vicino (sperimentale)</value>
+  </data>
+  <data name="TypoNeighbouringKeyHint" xml:space="preserve">
+    <value>Solo in ucraino e inglese, e non nelle ultime due lettere di una parola.</value>
+  </data>
+  <data name="TypoUkrainianEAndY" xml:space="preserve">
+    <value>Correggi «е» e «и» confuse in ucraino (sperimentale)</value>
+  </data>
+  <data name="TypoUkrainianEAndYHint" xml:space="preserve">
+    <value>Non nelle ultime due lettere di una parola, quindi le desinenze sbagliate restano.</value>
+  </data>
+  <data name="TypoNote" xml:space="preserve">
+    <value>Navpaky corregge gli errori di battitura solo dopo Spazio o Tab, mentre la correzione automatica è attiva e quel tasto è scelto sopra. Un errore di altro tipo può diventare un’altra parola. Ctrl+Z ripristina la parola digitata e Navpaky non la corregge più.</value>
+  </data>
   <data name="HotkeyIntro" xml:space="preserve">
     <value>Premi il tasto di scelta rapida per correggere l’ultima parola o il testo selezionato, oppure per cambiare layout.</value>
   </data>
@@ -389,6 +410,9 @@
   </data>
   <data name="StatManualCorrections" xml:space="preserve">
     <value>Correzioni manuali</value>
+  </data>
+  <data name="StatTypoCorrections" xml:space="preserve">
+    <value>Correzioni di errori di battitura</value>
   </data>
   <data name="StatUndos" xml:space="preserve">
     <value>Annullamenti</value>

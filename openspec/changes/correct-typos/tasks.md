@@ -22,8 +22,8 @@ Every task with logic starts with its failing test. Commit per group.
 
 ## 4. App
 
-- [ ] 4.1 Card in the Correction section, view model, row in the statistics window (D6). Verify: page, automation and view-model tests.
-- [ ] 4.2 Texts in 13 languages. Verify: completeness and fit tests; renders looked at.
+- [x] 4.1 Card in the Correction section, view model, row in the statistics window (D6). Verify: page, automation and view-model tests.
+- [x] 4.2 Texts in 13 languages. Verify: completeness and fit tests; renders looked at.
 
 ## 5. Documents and checks
 

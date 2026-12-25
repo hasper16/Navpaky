@@ -225,6 +225,27 @@
   <data name="VerifiedReplacementHint" xml:space="preserve">
     <value>Navpaky vuelve a leer primero la palabra si la aplicación lo permite.</value>
   </data>
+  <data name="TypoSwappedLetters" xml:space="preserve">
+    <value>Corregir letras intercambiadas</value>
+  </data>
+  <data name="TypoSwappedLettersHint" xml:space="preserve">
+    <value>«wrold» pasa a ser «world». No en hebreo ni en georgiano.</value>
+  </data>
+  <data name="TypoNeighbouringKey" xml:space="preserve">
+    <value>Corregir una letra de una tecla vecina (experimental)</value>
+  </data>
+  <data name="TypoNeighbouringKeyHint" xml:space="preserve">
+    <value>Solo en ucraniano e inglés, y no en las dos últimas letras de una palabra.</value>
+  </data>
+  <data name="TypoUkrainianEAndY" xml:space="preserve">
+    <value>Corregir la confusión entre «е» y «и» en ucraniano (experimental)</value>
+  </data>
+  <data name="TypoUkrainianEAndYHint" xml:space="preserve">
+    <value>No en las dos últimas letras de una palabra, así que las terminaciones erróneas se quedan.</value>
+  </data>
+  <data name="TypoNote" xml:space="preserve">
+    <value>Navpaky corrige erratas solo después de Espacio o Tab, mientras la corrección automática está activada y esa tecla está elegida arriba. Una errata de otro tipo puede convertirse en otra palabra. Ctrl+Z recupera la palabra que escribiste y Navpaky ya no la corrige nunca.</value>
+  </data>
   <data name="HotkeyIntro" xml:space="preserve">
     <value>Pulsa la tecla de acceso rápido para corregir la última palabra o el texto seleccionado, o para cambiar la distribución.</value>
   </data>
@@ -389,6 +410,9 @@
   </data>
   <data name="StatManualCorrections" xml:space="preserve">
     <value>Correcciones manuales</value>
+  </data>
+  <data name="StatTypoCorrections" xml:space="preserve">
+    <value>Correcciones de erratas</value>
   </data>
   <data name="StatUndos" xml:space="preserve">
     <value>Correcciones deshechas</value>

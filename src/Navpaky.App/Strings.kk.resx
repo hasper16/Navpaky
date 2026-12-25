@@ -225,6 +225,27 @@
   <data name="VerifiedReplacementHint" xml:space="preserve">
     <value>Қолданба рұқсат берсе, Navpaky алдымен сөзді қайта оқиды.</value>
   </data>
+  <data name="TypoSwappedLetters" xml:space="preserve">
+    <value>Орны ауысқан әріптерді түзету</value>
+  </data>
+  <data name="TypoSwappedLettersHint" xml:space="preserve">
+    <value>«wrold» сөзі «world» болады. Иврит пен грузин тілінде жұмыс істемейді.</value>
+  </data>
+  <data name="TypoNeighbouringKey" xml:space="preserve">
+    <value>Көрші пернедегі әріпті түзету (эксперименттік)</value>
+  </data>
+  <data name="TypoNeighbouringKeyHint" xml:space="preserve">
+    <value>Тек украин және ағылшын тілдерінде, сөздің соңғы екі әрпінде емес.</value>
+  </data>
+  <data name="TypoUkrainianEAndY" xml:space="preserve">
+    <value>Украин тілінде шатастырылған «е» мен «и» әріптерін түзету (эксперименттік)</value>
+  </data>
+  <data name="TypoUkrainianEAndYHint" xml:space="preserve">
+    <value>Сөздің соңғы екі әрпінде емес, сондықтан қате жалғаулар қалады.</value>
+  </data>
+  <data name="TypoNote" xml:space="preserve">
+    <value>Navpaky теру қателерін тек Бос орын немесе Tab пернесінен кейін, автоматты түзету қосулы әрі сол перне жоғарыда таңдалған кезде түзетеді. Басқа түрдегі қате басқа сөзге айналуы мүмкін. Ctrl+Z терілген сөзді қайтарады, содан кейін Navpaky оны ешқашан түзетпейді.</value>
+  </data>
   <data name="HotkeyIntro" xml:space="preserve">
     <value>Соңғы сөзді немесе бөлектелген мәтінді түзету үшін не жайманы ауыстыру үшін жылдам пернені басыңыз.</value>
   </data>
@@ -389,6 +410,9 @@
   </data>
   <data name="StatManualCorrections" xml:space="preserve">
     <value>Қолмен түзетулер</value>
+  </data>
+  <data name="StatTypoCorrections" xml:space="preserve">
+    <value>Теру қателерін түзетулер</value>
   </data>
   <data name="StatUndos" xml:space="preserve">
     <value>Болдырмаулар</value>
