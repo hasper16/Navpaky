@@ -18,6 +18,7 @@ namespace Navpaky.Core {
       Auto,
       Manual,
       Selection,
+      Typo,
     }
 
     // A Correction as typed and as replaced, kept for its Undo. TextAfter is what stands between
@@ -86,12 +87,17 @@ namespace Navpaky.Core {
     private IReadOnlyList<LayoutId> _layoutOrder = [];
     private IReadOnlyList<KeyMap> _keyMapsInOrder = [];
     private WrongLayoutDetector _detector = new([]);
+    private TypoCorrector _typos = new([]);
     private Settings _settings;
     private bool _selfPaused;
 
     // A dead key was left waiting when its Word ended, or is the last key of an ignored Word, and
     // no key has used it up since.
     private bool _deadKeyLeft;
+
+    // Set when the Space typed last ended a common word of the current Layout's Language, all that
+    // a Typo Correction needs to know about the Word before (spec keyboard-capture).
+    private bool _afterCommonWord;
     private PendingReplacement? _pending;
     private CorrectionRecord? _lastCorrection;
     private RecentWord? _recent;
@@ -292,6 +298,8 @@ namespace Navpaky.Core {
     }
 
     private IReadOnlyList<EngineAction> Respond(InputEvent inputEvent) {
+      // Keys decide for themselves in OnKeyDown.
+      _afterCommonWord &= inputEvent is KeyDown or TimePassed;
       switch (inputEvent) {
         case KeyDown keyDown:
           return OnKeyDown(keyDown);
@@ -359,7 +367,8 @@ namespace Navpaky.Core {
         string typed,
         LayoutId layout,
         DecisionKind decision,
-        bool protectedWord) {
+        bool protectedWord,
+        string? typo = null) {
       if (!_settings.AnalysisLogEnabled) {
         return [];
       }
@@ -369,7 +378,7 @@ namespace Navpaky.Core {
           .Select(map => (map.Layout, Text: map.Render(word)))
           .Where(rendering => rendering.Text is not null)
           .Select(rendering => new TargetRendering(rendering.Layout, rendering.Text!))];
-      return [new LogAnalysis(typed, layout, renderings, decision, protectedWord)];
+      return [new LogAnalysis(typed, layout, renderings, decision, protectedWord, typo)];
     }
 
     private EngineAction[] OnKeyDown(KeyDown keyDown) {
@@ -380,6 +389,7 @@ namespace Navpaky.Core {
           EndWord();
           EndRun();
           _earlier.Clear();
+          _afterCommonWord = false;
         }
 
         keyDown = AsTyped(keyDown);
@@ -397,6 +407,7 @@ namespace Navpaky.Core {
       if (keyDown.Timestamp <= _focusSince || !keyDown.FocusConfirmed) {
         ForgetWordBefore(keyDown);
         _word.Drop(keyDown);
+        _afterCommonWord = false;
         _recent = null;
         ForgetEarlierWords();
         EndRun();
@@ -407,11 +418,15 @@ namespace Navpaky.Core {
       if (!CanReadFocus()) {
         ForgetWordBefore(keyDown);
         _recent = null;
+        _afterCommonWord = false;
         ForgetEarlierWords();
         EndRun();
         return [];
       }
 
+      // Only the Word that this key ends may follow the common word.
+      bool afterCommonWord = _afterCommonWord;
+      _afterCommonWord &= !LeavesWord(keyDown);
       FollowEarlierWords(keyDown);
       if (WordTracker.EndsWord(keyDown)) {
         RememberWord();
@@ -424,17 +439,27 @@ namespace Navpaky.Core {
       if (EndsWordForEvaluation(keyDown)) {
         CountEndedWord();
         if (keyDown.Held) {
-          return Evaluate(keyDown);
+          return Evaluate(keyDown, afterCommonWord);
         }
       }
 
-      if (WordTracker.EndsWord(keyDown)
-          || (keyDown.Kind == KeyKind.Backspace && _word.Keystrokes.Count == 0)) {
+      if (WordTracker.EndsWord(keyDown) || DeletesBeforeWord(keyDown)) {
         EndRun();
       }
 
       AddToWord(keyDown);
       return [];
+    }
+
+    private bool DeletesBeforeWord(KeyDown keyDown) {
+      return keyDown.Kind == KeyKind.Backspace && _word.Keystrokes.Count == 0;
+    }
+
+    // After such a key the caret no longer stands in the Word that began after the last Space.
+    private bool LeavesWord(KeyDown keyDown) {
+      return WordTracker.EndsWord(keyDown)
+          || keyDown.Kind == KeyKind.Other
+          || DeletesBeforeWord(keyDown);
     }
 
     // What a key does to the Word in the current Layout: a Space that only completes a dead key
@@ -516,7 +541,7 @@ namespace Navpaky.Core {
 
     // Only a held key has not reached the application yet, so only then can the Word before it
     // be replaced.
-    private EngineAction[] Evaluate(KeyDown trigger) {
+    private EngineAction[] Evaluate(KeyDown trigger, bool afterCommonWord) {
       IReadOnlyList<Keystroke> word = [.. _word.Keystrokes];
       AddToWord(trigger);
       if (CurrentKeyMap() is not { } map
@@ -545,22 +570,23 @@ namespace Navpaky.Core {
           ?? _detector.Decide(word, layout, _settings.Sensitivity);
       EngineAction[] counts = [
           .. Count(StatCounter.WordsAnalysed), .. Count(CounterOf(decision.Kind))];
+      Correction? correction = DeferredWords.Add(decision);
+      if (correction is null) {
+        ContinueOrEndRun(decision, trigger, typed);
+        return [
+            .. counts,
+            .. AfterKeptWord(word, typed, layout, decision, trigger, afterCommonWord),
+        ];
+      }
 
       // The host writes the log synchronously, so it comes after the replacement, whose key
       // has only a few milliseconds to land.
       EngineAction[] analysis =
           Analysis(word, typed, layout, decision.Kind, protectedWord: false);
-      EngineAction[] counted = [.. counts, .. analysis];
-      Correction? correction = DeferredWords.Add(decision);
-      if (correction is null) {
-        ContinueOrEndRun(decision, trigger, typed);
-        return counted;
-      }
-
       string[] typedWords = [.. _run.TakeLast(correction.Texts.Count - 1), typed];
       EndRun();
       if (typedWords.Length != correction.Texts.Count) {
-        return counted;
+        return [.. counts, .. analysis];
       }
 
       var record = new CorrectionRecord(
@@ -575,6 +601,45 @@ namespace Navpaky.Core {
           _earlier.Last(typedWords.Length));
       _pending = new PendingReplacement(record, IsUndo: false);
       return [.. counts, new ReplaceText(record.Typed, record.Rendering), .. analysis];
+    }
+
+    // The wrong-layout Decision changed nothing; the Word may still hold a typo (design D3 of
+    // correct-typos).
+    private EngineAction[] AfterKeptWord(
+        IReadOnlyList<Keystroke> word,
+        string typed,
+        LayoutId layout,
+        Decision decision,
+        KeyDown trigger,
+        bool afterCommonWord) {
+      TypoKinds kinds = _settings.TypoKinds;
+
+      // Spec typo-correction: what an Enter submits can't be undone.
+      bool mayHoldTypo = afterCommonWord
+          && decision.Kind == DecisionKind.Keep
+          && trigger.Kind != KeyKind.Enter;
+      string? corrected = mayHoldTypo ? _typos.Correct(typed, layout, kinds) : null;
+      EngineAction[] analysis =
+          Analysis(word, typed, layout, decision.Kind, protectedWord: false, corrected);
+      if (corrected is null) {
+        _afterCommonWord = kinds != TypoKinds.None
+            && trigger.Kind == KeyKind.Space
+            && _typos.IsCommonWord(typed, layout);
+        return analysis;
+      }
+
+      var record = new CorrectionRecord(
+          typed,
+          corrected,
+          TypedBy(trigger.Kind),
+          layout,
+          layout,
+          trigger.Timestamp,
+          Undoable: true,
+          CorrectionKind.Typo,
+          _earlier.Last(1));
+      _pending = new PendingReplacement(record, IsUndo: false);
+      return [new ReplaceText(typed, corrected), .. analysis];
     }
 
     // Only Words separated by single spaces stay a run on screen.
@@ -659,9 +724,7 @@ namespace Navpaky.Core {
         } else {
           _earlier.AddSpace();
         }
-      } else if (WordTracker.EndsWord(keyDown)
-          || keyDown.Kind == KeyKind.Other
-          || (keyDown.Kind == KeyKind.Backspace && _word.Keystrokes.Count == 0)) {
+      } else if (LeavesWord(keyDown)) {
         _earlier.Clear();
       } else {
         // The key only changes the current Word.
@@ -882,7 +945,7 @@ namespace Navpaky.Core {
       if (pending.IsUndo) {
         _earlier.Settle(record.Words, record.Typed);
         return [
-            SwitchAfter(record, record.Source, finished.Timestamp),
+            .. SwitchAfter(record, record.Source, finished.Timestamp),
             new UndoPerformed(record.Typed, record.Rendering),
             .. Changed(LearnFromUndo(record)),
             .. Count(StatCounter.Undos),
@@ -893,30 +956,37 @@ namespace Navpaky.Core {
       _recent = null;
       _word.Clear();
       _earlier.Settle(record.Words, record.Rendering);
-      StatCounter counter = record.Kind == CorrectionKind.Auto
-          ? StatCounter.AutoCorrections
-          : StatCounter.ManualCorrections;
+      StatCounter counter = record.Kind switch {
+        CorrectionKind.Auto => StatCounter.AutoCorrections,
+        CorrectionKind.Typo => StatCounter.TypoCorrections,
+        _ => StatCounter.ManualCorrections,
+      };
       return [
-          SwitchAfter(record, record.Target, finished.Timestamp),
+          .. SwitchAfter(record, record.Target, finished.Timestamp),
           .. Changed(LearnFromCorrection(record)),
           .. Count(counter, finished.Timestamp - record.Time),
       ];
     }
 
     // The Layout Switch after a Correction or its Undo; from then on the Hotkey goes back, when
-    // the user chose so.
-    private SwitchLayout SwitchAfter(CorrectionRecord record, LayoutId layout, TimeSpan now) {
+    // the user chose so. A typo was typed in the right Layout.
+    private SwitchLayout[] SwitchAfter(CorrectionRecord record, LayoutId layout, TimeSpan now) {
+      if (record.Kind == CorrectionKind.Typo) {
+        return [];
+      }
+
       LayoutId typingIn = record.StaysIn ?? layout;
       if (FixesPreviousWordAfter(record)) {
         _goingBackIn = typingIn;
         _earlierSince = now;
       }
 
-      return new SwitchLayout(typingIn);
+      return [new SwitchLayout(typingIn)];
     }
 
     // Spec word-learning: an Undo protects the Words as typed and forgets the Learned Words the
-    // Correction typed. A converted selection may be a whole sentence, so it teaches nothing.
+    // Correction typed. A converted selection may be a whole sentence, so it teaches nothing. A
+    // Typo Correction never teaches the word it types, so its Undo forgets nothing.
     private bool LearnFromUndo(CorrectionRecord record) {
       if (record.Kind == CorrectionKind.Selection) {
         return false;
@@ -929,7 +999,8 @@ namespace Navpaky.Core {
         changed |= Words.Protect(typed, WordSource.Auto, now);
       }
 
-      if (_languages.ProfileFor(record.Target) is { } profile) {
+      if (record.Kind != CorrectionKind.Typo
+          && _languages.ProfileFor(record.Target) is { } profile) {
         // The same letters a Manual Correction learned.
         foreach (string rendering in WordsOf(record.Rendering)) {
           changed |= Words.Unlearn(
@@ -943,7 +1014,7 @@ namespace Navpaky.Core {
     // Spec word-learning: a Manual Correction of a Word to a Rendering its Language lacks, or to
     // a rare word that would wait, learns that Rendering; any other marks a Learned Word used.
     private bool LearnFromCorrection(CorrectionRecord record) {
-      if (record.Kind == CorrectionKind.Selection
+      if (record.Kind is CorrectionKind.Selection or CorrectionKind.Typo
           || _languages.ProfileFor(record.Target) is not { } profile) {
         return false;
       }
@@ -1027,11 +1098,13 @@ namespace Navpaky.Core {
       _keyMapsInOrder = [.. installed.Layouts
           .Where(_keyMaps.ContainsKey)
           .Select(layout => _keyMaps[layout])];
-      _detector = new WrongLayoutDetector(keyMaps.SelectMany(map =>
+      DetectionLayout[] layouts = [.. keyMaps.SelectMany(map =>
           _languages.ProfileFor(map.Layout) is { } profile
               ? [new DetectionLayout(map, profile, Words.LearnedIn(profile.Language))]
-              : Array.Empty<DetectionLayout>()),
-          _languages.EnglishBeside(ActiveProfiles));
+              : Array.Empty<DetectionLayout>())];
+      LanguageProfile? english = _languages.EnglishBeside(ActiveProfiles);
+      _detector = new WrongLayoutDetector(layouts, english);
+      _typos = new TypoCorrector(layouts, english);
     }
 
     private void OnFocusChanged(FocusChanged focus) {

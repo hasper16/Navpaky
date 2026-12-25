@@ -15,10 +15,10 @@ Every task with logic starts with its failing test. Commit per group.
 
 ## 3. Engine and data
 
-- [ ] 3.1 Three settings (D4). Verify: tests for defaults, saved names, round trip.
-- [ ] 3.2 The flag about the Word before (D2). Verify: an engine test per clearing case of `keyboard-capture`.
-- [ ] 3.3 Typo Correction, Undo, Hotkey, learning (D3). Verify: engine tests from the scenarios, three Sensitivities, every switch off.
-- [ ] 3.4 Counter, totals, diagnostics export, log entry (D5). Verify: tests in Core and Win32; the text form holds no Word.
+- [x] 3.1 Three settings (D4). Verify: tests for defaults, saved names, round trip.
+- [x] 3.2 The flag about the Word before (D2). Verify: an engine test per clearing case of `keyboard-capture`.
+- [x] 3.3 Typo Correction, Undo, Hotkey, learning (D3). Verify: engine tests from the scenarios, three Sensitivities, every switch off.
+- [x] 3.4 Counter, totals, diagnostics export, log entry (D5). Verify: tests in Core and Win32; the text form holds no Word.
 
 ## 4. App
 

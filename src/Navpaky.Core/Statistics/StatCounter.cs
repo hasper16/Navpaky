@@ -16,6 +16,9 @@ namespace Navpaky.Core.Statistics {
     /// <summary>Manual Corrections applied, including converted selections.</summary>
     ManualCorrections,
 
+    /// <summary>Typo Corrections applied.</summary>
+    TypoCorrections,
+
     /// <summary>Undos applied.</summary>
     Undos,
 

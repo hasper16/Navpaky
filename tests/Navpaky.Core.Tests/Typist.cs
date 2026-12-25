@@ -28,9 +28,11 @@ namespace Navpaky.Core.Tests {
     }
 
     // An engine that evaluates Words itself, with the bundled Language Profiles and the same
-    // Layouts.
-    public Typist(Settings settings, TimeProvider? clock = null)
-        : this(new Engine(DetectionWorld.Bundled, settings, clock ?? TimeProvider.System)) {
+    // Layouts; an evaluator, if any, still decides about the Layout.
+    public Typist(
+        Settings settings, TimeProvider? clock = null, WordEvaluator? evaluate = null)
+        : this(new Engine(
+            DetectionWorld.Bundled, settings, clock ?? TimeProvider.System, evaluate)) {
       InstallLayouts();
     }
 

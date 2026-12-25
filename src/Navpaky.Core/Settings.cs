@@ -130,6 +130,18 @@ namespace Navpaky.Core {
   /// the Word before; <see langword="false" /> to let it undo the Correction. The default is
   /// <see langword="false" />.
   /// </param>
+  /// <param name="CorrectSwappedLetters">
+  /// <see langword="true" /> to correct two neighbouring letters typed in the wrong order;
+  /// otherwise, <see langword="false" />. The default is <see langword="false" />.
+  /// </param>
+  /// <param name="CorrectNeighbouringKey">
+  /// <see langword="true" /> to correct a letter of a neighbouring key; otherwise,
+  /// <see langword="false" />. The default is <see langword="false" />.
+  /// </param>
+  /// <param name="CorrectUkrainianEAndY">
+  /// <see langword="true" /> to correct a Ukrainian "е" typed instead of "и", or the reverse;
+  /// otherwise, <see langword="false" />. The default is <see langword="false" />.
+  /// </param>
   // Each setting is a constructor parameter with a default: since .NET 10, source-generated JSON
   // gives an init-only property that the file omits its type default, not its initializer.
   // DiagnosticsConsent: version 1.0.0 saved "diagnosticsConsent" before any server existed, so it
@@ -165,7 +177,10 @@ namespace Navpaky.Core {
       bool? DesktopShortcut = null,
       bool InstallQuestionsAnswered = false,
       DateTimeOffset? DuplicateOfferAfter = null,
-      bool RepeatedHotkeyFixesPreviousWord = false) {
+      bool RepeatedHotkeyFixesPreviousWord = false,
+      bool CorrectSwappedLetters = false,
+      bool CorrectNeighbouringKey = false,
+      bool CorrectUkrainianEAndY = false) {
     /// <summary>
     /// The <see cref="PausedUntil" /> value of a Pause that lasts until Navpaky restarts.
     /// </summary>
@@ -176,6 +191,15 @@ namespace Navpaky.Core {
     /// </summary>
     /// <value>The schema version. The default is 1.</value>
     public int Version { get; } = 1;
+
+    /// <summary>
+    /// Gets the kinds of typos the user turned on.
+    /// </summary>
+    [JsonIgnore]
+    public TypoKinds TypoKinds =>
+        (CorrectSwappedLetters ? TypoKinds.SwappedLetters : TypoKinds.None)
+        | (CorrectNeighbouringKey ? TypoKinds.NeighbouringKey : TypoKinds.None)
+        | (CorrectUkrainianEAndY ? TypoKinds.UkrainianEAndY : TypoKinds.None);
 
     // The UiLanguage when version 1.0.0 doesn't know it, in a field that version skips (design D3
     // of add-interface-languages). JSON alone uses it; reading it replaces the UiLanguage.

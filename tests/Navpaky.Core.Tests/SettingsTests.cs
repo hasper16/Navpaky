@@ -91,6 +91,27 @@ namespace Navpaky.Core.Tests {
     }
 
     [Fact]
+    public void EveryKindOfTypoIsOffUntilTurnedOn() {
+      Assert.Equal(TypoKinds.None, new Settings().TypoKinds);
+      Assert.Equal(TypoKinds.None, Read("{ }").TypoKinds);
+    }
+
+    // Three fields, so a later kind can't make this version refuse the file.
+    [Theory]
+    [InlineData("correctSwappedLetters", TypoKinds.SwappedLetters)]
+    [InlineData("correctNeighbouringKey", TypoKinds.NeighbouringKey)]
+    [InlineData("correctUkrainianEAndY", TypoKinds.UkrainianEAndY)]
+    public void EachKindOfTypoIsSavedInAFieldOfItsOwn(string field, TypoKinds kind) {
+      Settings settings = Read($$"""{ "{{field}}": true }""");
+
+      Assert.Equal(kind, settings.TypoKinds);
+
+      using var document = JsonDocument.Parse(Write(settings));
+      Assert.True(document.RootElement.GetProperty(field).GetBoolean());
+      Assert.False(document.RootElement.TryGetProperty("typoKinds", out _));
+    }
+
+    [Fact]
     public void InstallFieldsRoundTripThroughJson() {
       var settings = new Settings(
           InstallFolder: @"D:\Apps\Navpaky",
