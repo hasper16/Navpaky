@@ -50,7 +50,7 @@ How well Typo Corrections work (change `correct-typos`, spec `typo-correction`).
 dotnet run --project tools/Navpaky.Accuracy -c Release -- data/accuracy tests/fixtures/keymaps --typos --check
 ```
 
-Each Language is measured with only its own Layout active, the hardest case for right text, and English known as always. A mistyped Word counts with every typo of its kind it can have, all equally likely. Real typos are not equally likely, so "corrected" compares rules and promises no share to users.
+Each Language is measured with only its own Layout active, the hardest case for right text, and English known as always. A mistyped Word counts with every typo of its kind it can have, all equally likely. Real typos are not equally likely, so "corrected" compares rules and promises no share to users. The word lists come from subtitles and hold some common misspellings, such as "becuase"; they count as words and are not corrected.
 
 | Limit | Value |
 |---|---|

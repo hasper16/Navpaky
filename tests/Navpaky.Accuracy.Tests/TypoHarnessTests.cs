@@ -35,7 +35,7 @@ namespace Navpaky.Accuracy.Tests {
     [Fact]
     public void TyposAreMadeInEachLowerCaseWordAndCorrectedAfterACommonOne() {
       TypoMeasure measure = Measure(
-          "typos corrected", new Passage(Language.English, "World because The because"));
+          "typos corrected", new Passage(Language.English, "Zorbit world The world"));
 
       // The capitals get no typo, and only the last word follows a common one.
       Assert.Equal(2, measure.Words);

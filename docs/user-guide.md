@@ -114,7 +114,7 @@ Navpaky would rather leave a typo than spoil a right word, so it fixes only some
 - It works only while automatic correction does: not when that is off or paused, not in an app where Navpaky stays off, and not in a word you start right after switching the layout yourself.
 - The word needs at least 4 letters, all of them small. A word with a capital letter, a digit or a sign such as @ or _ inside is left alone.
 - The word before it on the same line must be a common one, such as "the" in "the wrold". A word at the start of a line, or right after a correction, a click or a move of the cursor, stays as typed.
-- A word Navpaky knows in any of your layouts' languages or in English is never changed, and neither is a Protected or Learned Word.
+- A word Navpaky knows in any of your layouts' languages or in English is never changed, and neither is a Protected or Learned Word. Its lists come from real text, so they hold a few common misspellings too, such as "becuase"; those stay.
 - When more than one word could be meant, Navpaky changes nothing, unless one of them is far more common.
 
 A typo of another kind can turn into another word: with a letter missing or one too many, the nearest match may not be the word you meant. Press Ctrl+Z, or the Hotkey right after the correction, and your text comes back; from then on Navpaky leaves that word alone, because it is now a Protected Word. The layout stays the same all the while, and Navpaky plays no sound for a typo.
