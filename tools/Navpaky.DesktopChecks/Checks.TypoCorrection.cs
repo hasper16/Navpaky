@@ -71,16 +71,19 @@ namespace Navpaky.DesktopChecks {
       Attempt first = TypePhrase(box, "wrold", Input.Space, expectReplacement: false);
       ExpectTyped("the first Word of a line stays", first, replaced: false, "wrold ");
 
-      SwitchIn(box, SpecWords.EnglishUs);
-      Input.ClearBox();
-      EventLog.Position mark = _log.Mark();
-      Input.Type("the ");
-      Thread.Sleep(_quiet);
-      Input.Click(box);
-      Thread.Sleep(_quiet);
-      Input.Type("wrold ");
-      Thread.Sleep(_quiet);
-      ExpectTyped("a click forgets the Word before", Read(mark), replaced: false, _typo + " ");
+      Attempt clicked = Attempt.UntilConfirmed(() => {
+        SwitchIn(box, SpecWords.EnglishUs);
+        EmptyBox();
+        Start start = StartTyping();
+        Input.Type("the ");
+        Thread.Sleep(_quiet);
+        Input.Click(box);
+        Thread.Sleep(_quiet);
+        Input.Type("wrold ");
+        Thread.Sleep(_quiet);
+        return Read(start, expected: false);
+      });
+      ExpectTyped("a click forgets the Word before", clicked, replaced: false, _typo + " ");
     }
 
     private void CheckTypoAfterWrongLayout() {
@@ -136,27 +139,31 @@ namespace Navpaky.DesktopChecks {
     }
 
     // Types the phrase and the key in the emptied box in English (US). It waits after "the ",
-    // so that no letter comes while the Space is held back.
+    // so that no letter comes while the Space is held back. An unconfirmed key in either Word
+    // counts, because the typo is corrected only after a Word that Navpaky knows.
     private Attempt TypePhrase(Point box, string phrase, Action key, bool expectReplacement) {
-      SwitchIn(box, SpecWords.EnglishUs);
-      Input.ClearBox();
-      int last = phrase.LastIndexOf(' ') + 1;
-      Input.Type(phrase[..last]);
-      Thread.Sleep(_quiet);
-      EventLog.Position mark = _log.Mark();
-      Input.Type(phrase[last..]);
-      key();
-      if (expectReplacement) {
-        EventLog.WaitFor(() => _log.ReplacementsSince(mark).Count > 0, _replaceWait);
-      }
+      return Attempt.UntilConfirmed(() => {
+        SwitchIn(box, SpecWords.EnglishUs);
+        EmptyBox();
+        Start start = StartTyping();
+        int last = phrase.LastIndexOf(' ') + 1;
+        Input.Type(phrase[..last]);
+        Thread.Sleep(_quiet);
+        start = start with { Mark = _log.Mark() };
+        Input.Type(phrase[last..]);
+        key();
+        if (expectReplacement) {
+          EventLog.WaitFor(() => _log.ReplacementsSince(start.Mark).Count > 0, _replaceWait);
+        }
 
-      Thread.Sleep(_quiet);
-      return Read(mark);
+        Thread.Sleep(_quiet);
+        return Read(start, expectReplacement);
+      });
     }
 
     private void ExpectTyped(string name, Attempt attempt, bool replaced, string text) {
       bool stayed = CurrentLayout() == SpecWords.EnglishUs;
-      bool ended = attempt.SeenTriggers > 0;
+      bool ended = attempt.SeenTriggers > 0 && !attempt.Dropped;
       Expect(
           name,
           ended && attempt.Replaced == replaced && attempt.Text == text && stayed,

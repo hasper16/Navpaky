@@ -222,7 +222,8 @@ namespace Navpaky.DesktopChecks {
         string typed = "ghbdtn vbh",
         string expected = "привет мир") {
       SwitchIn(at, SpecWords.EnglishUs);
-      Input.ClearBox();
+      EmptyBox();
+      Start start = StartTyping();
       Input.Type(typed);
       Input.Control('a');
       Thread.Sleep(_settle);
@@ -230,7 +231,9 @@ namespace Navpaky.DesktopChecks {
       (hotkey ?? DoubleTapShift)();
       EventLog.WaitFor(() => _log.ReplacementsSince(mark).Count > 0, _replaceWait);
       Thread.Sleep(_settle);
-      Attempt attempt = Read(mark);
+
+      // Not repeated: Navpaky reads the selected text, so an unconfirmed key changes nothing here.
+      Attempt attempt = Read(start with { Mark = mark }, expected: true);
 
       // Where the texts part: whether the rest is still as typed, and how much the worker
       // read as selected; lengths and booleans only.
@@ -289,16 +292,19 @@ namespace Navpaky.DesktopChecks {
     }
 
     // Types the text in the emptied box in English (US), performs the Hotkey and waits for the
-    // replacement, if one comes.
+    // replacement, if one comes; again when an unconfirmed key dropped the Word.
     private Attempt PerformHotkey(Point box, string text, Action hotkey) {
-      SwitchIn(box, SpecWords.EnglishUs);
-      Input.ClearBox();
-      Input.Type(text);
-      EventLog.Position mark = _log.Mark();
-      hotkey();
-      EventLog.WaitFor(() => _log.ReplacementsSince(mark).Count > 0, _replaceWait);
-      Thread.Sleep(TimeSpan.FromMilliseconds(300));
-      return Read(mark);
+      return Attempt.UntilConfirmed(() => {
+        SwitchIn(box, SpecWords.EnglishUs);
+        EmptyBox();
+        Start start = StartTyping();
+        Input.Type(text);
+        start = start with { Mark = _log.Mark() };
+        hotkey();
+        EventLog.WaitFor(() => _log.ReplacementsSince(start.Mark).Count > 0, _replaceWait);
+        Thread.Sleep(TimeSpan.FromMilliseconds(300));
+        return Read(start, expected: text.Length > 0);
+      });
     }
 
     private bool IsTestWindow(HWND window) {

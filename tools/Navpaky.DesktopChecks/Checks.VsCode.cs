@@ -107,10 +107,10 @@ namespace Navpaky.DesktopChecks {
       Thread.Sleep(TimeSpan.FromSeconds(2));
       Point editor = Desktop.Center(found);
 
-      // As the owner tried it: one click, then three Words on one line, no click between, at
-      // a person's pace, so the suggestion popup opens while the second and third Words are
-      // typed. Between keys the check looks at UI Automation focus itself, so the run shows that
-      // a suggestion row really took it.
+      // As the owner tried it: one click, then the Words on one line, no click between, at
+      // a person's pace, so the suggestion popup opens while later Words are typed. Between keys
+      // the check looks at UI Automation focus itself, so the run shows that a suggestion row
+      // really took it.
       int rowSamples = 0;
       Action word = () => {
         foreach (char letter in "ghbdtn") {
@@ -122,46 +122,47 @@ namespace Navpaky.DesktopChecks {
         Input.Space();
       };
       int keptBefore = Volatile.Read(ref _focusMovesKeptWord);
-      var results = new List<ReplacementResult?>();
+      var words = new List<(ReplacementResult? Result, KeyChecks Keys)>();
       var traces = new List<string>();
-      for (int number = 1; number <= 3; number++) {
+      VsCodeVerdict verdict;
+      do {
         KeyChecks before = KeysChecked();
-        results.Add(number == 1
+        ReplacementResult? result = words.Count == 0
             ? CorrectIn(editor, word, clear: false)
-            : TypeAndWait(word, _log.Mark(), switched: true));
-        traces.Add($"Word {number}: {KeysChecked().Since(before)} {_trace}");
-      }
+            : TypeAndWait(word, _log.Mark(), switched: true);
+        words.Add((result, KeysChecked().Since(before)));
+        traces.Add($"Word {words.Count}: {words[^1].Keys} {_trace}");
+        verdict = VsCodeWords.Judge(words);
+      } while (verdict == VsCodeVerdict.TypeNext);
 
       _trace = string.Join(' ', traces);
 
       Input.Control('s');
       Thread.Sleep(TimeSpan.FromSeconds(1));
       int kept = Volatile.Read(ref _focusMovesKeptWord) - keptBefore;
-      ExpectVsCodeText(File.ReadAllText(file), results, kept, rowSamples);
-    }
-
-    private KeyChecks KeysChecked() {
-      return Volatile.Read(ref _counts)?.Keys ?? default;
+      List<ReplacementResult?> results = [.. words.Select(typed => typed.Result)];
+      ExpectVsCodeText(File.ReadAllText(file), results, verdict, kept, rowSamples);
     }
 
     // The suggestion list must have taken focus while typing, or the run proves nothing about
     // design D7.
     private void ExpectVsCodeText(
-        string text, List<ReplacementResult?> results, int kept, int rowSamples) {
+        string text,
+        List<ReplacementResult?> results,
+        VsCodeVerdict verdict,
+        int kept,
+        int rowSamples) {
       string[] words = text.Split([' ', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries);
       bool damaged = words.Any(word => word is not ("ghbdtn" or "привет"));
       bool lastCorrected = words.Length > 0 && words[^1] == "привет";
-
-      // The text alone cannot show a replacement: a Word typed in Russian reads the same.
-      bool replaced = IsReplaced(results[^1]);
-      string detail = $"words {words.Length} of 3, damaged {damaged}, last corrected "
+      string detail = $"words {words.Length} of {results.Count}, damaged {damaged}, last corrected "
           + $"{lastCorrected}, replacements {string.Join('/', results)}, suggestion row focused "
           + $"in {rowSamples} samples, focus moves that kept the Word {kept} {_trace}";
-      bool passed = words.Length == 3 && !damaged && lastCorrected && replaced && kept > 0
-          && rowSamples > 0;
+      bool passed = words.Length == results.Count && !damaged && lastCorrected
+          && verdict == VsCodeVerdict.Passed && kept > 0 && rowSamples > 0;
       Expect(
-          "5.4 VS Code: no Word damaged, and the third Word corrected by a replacement while "
-              + "the suggestion list took focus",
+          "5.4 VS Code: no Word damaged, and one corrected by a replacement after at most two "
+              + "Mismatches, while the suggestion list took focus",
           passed,
           detail);
     }

@@ -39,6 +39,7 @@ namespace Navpaky.DesktopChecks {
       }
 
       uint clipboard = PInvoke.GetClipboardSequenceNumber();
+      Step("the first Word of the process", TypeFirstWord);
       Step("2.1 Trigger Keys", CheckTriggerKeys);
       Step("2.1 turned off", CheckTurnedOff);
       Step("2.3 Pause", CheckPause);
@@ -78,6 +79,14 @@ namespace Navpaky.DesktopChecks {
           }
         }
       }
+    }
+
+    // Not judged: in a Debug build the first Word can take longer than a held key may wait, which
+    // the published build does not show (design D5 of close-1-1-findings).
+    private void TypeFirstWord() {
+      Apply(new Settings());
+      Attempt first = Corrected(First().Ordinary, Input.Space);
+      Console.WriteLine($"   not judged: the first Word of this process: {first}");
     }
 
     private void CheckTriggerKeys() {
@@ -171,7 +180,7 @@ namespace Navpaky.DesktopChecks {
           $"reported as the user's {byUser}");
       Expect(
           "3.3 a Word with the user's Layout Switch is left as typed",
-          !skipped.Replaced && skipped.Text == "приdtn ",
+          !skipped.Replaced && !skipped.Dropped && skipped.Text == "приdtn ",
           $"{skipped}, {Compare(skipped.Text, "приdtn ")}");
 
       Apply(new Settings(SkipAfterManualLayoutSwitch: false));
@@ -186,29 +195,40 @@ namespace Navpaky.DesktopChecks {
       Apply(new Settings());
 
       // A switch before the first key covers the Word typed next, and only that Word.
-      SwitchIn(box, SpecWords.Russian);
-      Input.ClearBox();
-      SwitchAsUser(SpecWords.EnglishUs);
-      Attempt first = Type(Input.Space, expectReplacement: false);
-      Attempt second = Type(Input.Space, expectReplacement: true);
+      Attempt[] words = Attempt.UntilConfirmed(() => {
+        SwitchIn(box, SpecWords.Russian);
+        EmptyBox();
+        SwitchAsUser(SpecWords.EnglishUs);
+        return [
+            Type(Input.Space, expectReplacement: false),
+            Type(Input.Space, expectReplacement: true)];
+      });
+      (Attempt first, Attempt second) = (words[0], words[1]);
       Expect(
           "3.3 the Word typed after the user's switch is left alone, the next one corrected",
-          !first.Replaced && second.Replaced && second.Text == "ghbdtn привет ",
+          !first.Replaced && !first.Dropped && second.Replaced && second.Text == "ghbdtn привет ",
           $"first {first}, second {second}, {Compare(second.Text, "ghbdtn привет ")}");
 
       // Navpaky's own switch to Russian must not protect the Word typed after it.
-      Attempt own = Corrected(box, Input.Space);
-      bool russian = WaitForLayout(SpecWords.Russian);
-      EventLog.Position mark = _log.Mark();
-      Input.Type("hello");
-      Input.Space();
-      bool back = EventLog.WaitFor(() => _log.ReplacementsSince(mark).Count > 0, _replaceWait);
-      Thread.Sleep(_settle);
-      string detail = $"{own}, Russian {russian}, next Word corrected {back}, "
-          + Compare(FocusedText(), "привет hello ");
+      bool russian = true;
+      words = Attempt.UntilConfirmed(() => {
+        SwitchIn(box, SpecWords.EnglishUs);
+        EmptyBox();
+        Attempt corrected = Type(Input.Space, expectReplacement: true);
+        russian &= corrected.Dropped || WaitForLayout(SpecWords.Russian);
+        Start start = StartTyping();
+        Input.Type("hello");
+        Input.Space();
+        EventLog.WaitFor(() => _log.ReplacementsSince(start.Mark).Count > 0, _replaceWait);
+        Thread.Sleep(_settle);
+        return [corrected, Read(start, expected: true)];
+      });
+      (Attempt own, Attempt next) = (words[0], words[1]);
+      string detail = $"{own}, Russian {russian}, next Word {next}, "
+          + Compare(next.Text, "привет hello ");
       Expect(
           "3.3 Navpaky's own Layout Switch is not taken for the user's",
-          own.Replaced && russian && back && FocusedText() == "привет hello ",
+          own.Replaced && russian && next.Replaced && next.Text == "привет hello ",
           detail);
     }
 
@@ -372,15 +392,19 @@ namespace Navpaky.DesktopChecks {
 
     // Types "ghb" in Russian, switches to English (US) as the user would, types "dtn" and Space.
     private (Attempt Attempt, bool ByUser) MidWordSwitch(Point box) {
-      SwitchIn(box, SpecWords.Russian);
-      Input.ClearBox();
-      EventLog.Position mark = _log.Mark();
-      Input.Type("ghb");
-      bool byUser = SwitchAsUser(SpecWords.EnglishUs);
-      Input.Type("dtn");
-      Input.Space();
-      Thread.Sleep(_quiet);
-      return (Read(mark), byUser);
+      bool byUser = true;
+      Attempt attempt = Attempt.UntilConfirmed(() => {
+        SwitchIn(box, SpecWords.Russian);
+        EmptyBox();
+        Start start = StartTyping();
+        Input.Type("ghb");
+        byUser &= SwitchAsUser(SpecWords.EnglishUs);
+        Input.Type("dtn");
+        Input.Space();
+        Thread.Sleep(_quiet);
+        return Read(start, expected: false);
+      });
+      return (attempt, byUser);
     }
 
     // Asks the focused window for a Layout the way the language bar does, so the request does
@@ -404,44 +428,73 @@ namespace Navpaky.DesktopChecks {
     }
 
     // Types "ghbdtn" and the key in the emptied box, starting in English (US), and waits for
-    // the replacement.
+    // the replacement; again when an unconfirmed key dropped the Word.
     private Attempt Corrected(Point box, Action key) {
-      SwitchIn(box, SpecWords.EnglishUs);
-      Input.ClearBox();
-      return Type(key, expectReplacement: true);
+      return TypeInEmptied(box, key, expectReplacement: true);
     }
 
     // The same where no replacement should come: waits a moment instead.
     private Attempt NotCorrected(Point box, Action key) {
-      SwitchIn(box, SpecWords.EnglishUs);
-      Input.ClearBox();
-      return Type(key, expectReplacement: false);
+      return TypeInEmptied(box, key, expectReplacement: false);
+    }
+
+    private Attempt TypeInEmptied(Point box, Action key, bool expectReplacement) {
+      return Attempt.UntilConfirmed(() => {
+        SwitchIn(box, SpecWords.EnglishUs);
+        EmptyBox();
+        return Type(key, expectReplacement);
+      });
     }
 
     private Attempt Type(Action key, bool expectReplacement) {
-      EventLog.Position mark = _log.Mark();
+      Start start = StartTyping();
       Input.Type("ghbdtn");
       key();
       if (expectReplacement) {
-        EventLog.WaitFor(() => _log.ReplacementsSince(mark).Count > 0, _replaceWait);
+        EventLog.WaitFor(() => _log.ReplacementsSince(start.Mark).Count > 0, _replaceWait);
         Thread.Sleep(TimeSpan.FromMilliseconds(300));
       } else {
         Thread.Sleep(_quiet);
       }
 
-      return Read(mark);
+      return Read(start, expectReplacement);
     }
 
-    private Attempt Read(EventLog.Position mark) {
-      List<ReplacementResult> results = _log.ReplacementsSince(mark);
-      List<KeyDown> triggers = [.. _log.KeyDownsSince(mark).Where(
+    // Returns once the worker has handled the keys that empty the box: the A of Ctrl+A is a
+    // character key, and one not confirmed must not count for the Word typed next.
+    private void EmptyBox() {
+      EventLog.Position mark = _log.Mark();
+      Input.ClearBox();
+      EventLog.WaitFor(
+          () => _log.KeyDownsSince(mark).Exists(
+              key => key.Kind is KeyKind.Navigation or KeyKind.Other),
+          _settle);
+    }
+
+    private Start StartTyping() {
+      return new Start(_log.Mark(), KeysChecked(), CurrentLayout() == SpecWords.EnglishUs);
+    }
+
+    private KeyChecks KeysChecked() {
+      return Volatile.Read(ref _counts)?.Keys ?? default;
+    }
+
+    private Attempt Read(Start start, bool expected) {
+      List<ReplacementResult> results = _log.ReplacementsSince(start.Mark);
+      List<KeyDown> triggers = [.. _log.KeyDownsSince(start.Mark).Where(
           key => key.Kind is KeyKind.Space or KeyKind.Enter or KeyKind.Tab)];
       int held = triggers.Count(key => key.Held);
 
       // A Tab may have moved focus to the masked box, whose text must not be asked for.
       string? text = PasswordBoxHasFocus() ? null : FocusedText();
       return new Attempt(
-          results.Count == 0 ? null : results[^1], held, triggers.Count, text);
+          results.Count == 0 ? null : results[^1],
+          expected,
+          held,
+          triggers.Count,
+          text,
+          start.English,
+          KeysChecked().Since(start.Keys));
     }
 
     // Gives the worker new settings and waits until its engine has them.
@@ -472,19 +525,8 @@ namespace Navpaky.DesktopChecks {
           .LastOrDefault()?.App;
     }
 
-    // What one typed Word led to; the text is compared by the caller and never printed.
-    private sealed record Attempt(
-        ReplacementResult? Result, int HeldTriggers, int SeenTriggers, string? Text) {
-      public bool Replaced => IsReplaced(Result);
-
-      // The worker saw the Trigger Key and let it pass: a key it never saw proves nothing.
-      public bool LeftAlone => !Replaced && HeldTriggers == 0 && SeenTriggers > 0;
-
-      public override string ToString() {
-        return $"replacement {Result?.ToString() ?? "none"}, Trigger Keys held {HeldTriggers} "
-            + $"of {SeenTriggers}";
-      }
-    }
+    // Where one Word's typing began: what came before it does not count for the Word.
+    private readonly record struct Start(EventLog.Position Mark, KeyChecks Keys, bool English);
 
     // The worker's counters as of the latest input event.
     private sealed record Counts(WordCounts Words, KeyChecks Keys);
