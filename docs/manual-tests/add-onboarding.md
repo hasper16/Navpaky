@@ -10,7 +10,9 @@ Needs the English (US) and Russian Layouts installed and a Debug build. Close ev
 dotnet build && dotnet run --project tools/Navpaky.DesktopChecks -- onboarding
 ```
 
-Do not touch the mouse or keyboard for about 2 minutes. The tool keeps `settings.json`, `words.json` and Navpaky's start-at-sign-in entries aside and puts them back at the end, then starts the Debug app (`src/Navpaky.App/bin/Debug/net11.0-windows/Navpaky.App.exe --check-ui`) with no settings, as at a first start. In this mode the app writes what its tray, indicator, sound and Undo tip did to `%LOCALAPPDATA%\Navpaky\check-ui.txt` and takes the commands `open-settings`, `open-welcome` and `quit` from `check-ui-command.txt` in place of clicks on its tray menu. The tool's own worker only watches Layout changes; the app corrects. The tool reads and presses the welcome window's controls through UI Automation, types only the spec's Word "ghbdtn", and prints one ✅ or ❌ line per check, a summary, and exit code 1 when any check fails. Output carries booleans, counts and codes only, never text.
+Do not touch the mouse or keyboard for about 2 minutes. The tool saves Navpaky's data files and start-at-sign-in entries, puts them back at the end, and starts the Debug app (`src/Navpaky.App/bin/Debug/net11.0-windows/Navpaky.App.exe --check-ui`) with no settings, as at a first start. In this mode the app writes what its tray, indicator, sound and Undo tip did to `%LOCALAPPDATA%\Navpaky\check-ui.txt` and takes the commands `open-settings`, `open-welcome` and `quit` from `check-ui-command.txt` in place of clicks on its tray menu. The tool's own worker only watches Layout changes; the app corrects. The tool reads and presses the welcome window's controls through UI Automation, types only the spec's Word "ghbdtn", and prints one ✅ or ❌ line per check, a summary, and exit code 1 when any check fails. Output carries booleans, counts and codes only, never text.
+
+The data files of Navpaky that a run changes are put back once the app has exited; after a run that was stopped half-way use `restore-data` or `discard-data` ([how](add-keyboard-capture-and-layouts.md)).
 
 | Task | What the tool checks |
 |---|---|
@@ -24,7 +26,9 @@ Do not touch the mouse or keyboard for about 2 minutes. The tool keeps `settings
 
 Since this change, the `tray-and-settings` set and the watchdog checks of the default set start the app with the welcome marked completed, so the welcome window does not take the front from their test windows.
 
-Last run: 9 of 9 at 3530f7a on the owner's desktop, 2026-12-26 (Debug build; English (US), Ukrainian (Enhanced) and Russian Layouts; Firefox as default browser, Windows Terminal as default console) in 27 s; the input-language list unchanged, nothing left running. The app counts the tool's Words in `stats.json`, which the tool does not restore; the file was put back by hand from a copy.
+Last run: 9 of 9 at 499ee1d on the owner's desktop, 2026-12-26 (Debug build; English (US), Ukrainian (Enhanced) and Russian Layouts) in 27 s; the input-language list and Navpaky's data files with their access rights unchanged, the start-at-sign-in entry present. An invented word-analysis log came back as it was.
+
+Run before: 9 of 9 at 3530f7a on the owner's desktop, 2026-12-26 (Debug build; English (US), Ukrainian (Enhanced) and Russian Layouts; Firefox as default browser, Windows Terminal as default console) in 27 s; the input-language list unchanged, nothing left running. At that commit the tool did not yet put back `stats.json`, where the app counts the tool's Words; it was put back by hand from a copy.
 
 Earlier run: 9 of 9 at 812c1f2 on the owner's desktop; `tray-and-settings` 10 of 10 and the default set 36 of 36 on the same commit.
 

@@ -10,7 +10,19 @@ Close every running Navpaky and input probe, then run from the repository root (
 dotnet run --project tools/Navpaky.DesktopChecks
 ```
 
-Do not touch the mouse or keyboard for about 5 minutes. The tool opens its own test windows, a local test page (`tools/Navpaky.DesktopChecks/check-page.html`, invented fields) in the default browser and a console, types invented text, and prints one ✅ or ❌ line per check, a summary, and exit code 1 when any check fails. Output carries counts, kinds and codes only, never typed text. At the end it restores what it changed: the language list, the per-window input setting, Caps Lock, the mouse position and Navpaky's settings and restart-state files; it closes its windows, the test page tab and the console.
+Do not touch the mouse or keyboard for about 5 minutes. The tool opens its own test windows, a local test page (`tools/Navpaky.DesktopChecks/check-page.html`, invented fields) in the default browser and a console, types invented text, and prints one ✅ or ❌ line per check, a summary, and exit code 1 when any check fails. Output carries counts, kinds and codes only, never typed text. At the end it restores what it changed: the language list, the per-window input setting, Caps Lock, the mouse position and Navpaky's data files; it closes its windows, the test page tab and the console.
+
+Before the app starts, the tool copies every file in Navpaky's two data folders, the word-analysis log included, to `%TEMP%\navpaky-desktop-checks-data`; once the app has exited it puts them back and deletes the copy. A run that was stopped half-way leaves the copy, and the next run refuses to start the app until you decide about it. To put the files back, close Navpaky and run the command below. It undoes everything Navpaky saved or deleted since the copy was made, so it also brings back a word-analysis log you deleted in the meantime; it names the time of the copy and waits for Enter.
+
+```bash
+dotnet run --project tools/Navpaky.DesktopChecks -- restore-data
+```
+
+To keep Navpaky's files as they are now and delete the copy instead (but not after a `restore-data` that was interrupted: some files are back and some are not, so run `restore-data` again):
+
+```bash
+dotnet run --project tools/Navpaky.DesktopChecks -- discard-data
+```
 
 | Task | What the tool checks |
 |---|---|
@@ -18,12 +30,14 @@ Do not touch the mouse or keyboard for about 5 minutes. The tool opens its own t
 | 3.2 | A classic masked Win32 edit is a Password Field and keeps nothing; an ordinary edit is not one |
 | 3.3 | On the test page, ten rounds by click and ten by Tab/Shift+Tab, typing at once: the user-name box builds Words, the password box keeps `Word keys = 0` |
 | 4.1 | Adding a spare language (German, French or Italian) shows its Layout within 5 s; removing it drops it; the language list is back as before |
-| 4.3 | Per-window mode: two test windows and a console keep their own Layouts; global mode: the Layout follows to the next window |
+| 4.3 | Per-window mode: two test windows and a console keep their own Layouts; global mode: the Layout follows to the next window, there and back |
 | 4.4 | A verified switch lands in a test window, a browser text box and a console, with no `SwitchNotLanded` |
 | 5.3 | A hook stalled past Windows' limit is dropped and reinstalled; Shift released and Caps Lock toggled while it was gone are resynced; a second drop pauses Navpaky; Resume ends the pause; the Debug app, started with `--check-self-pause --check-auto-resume`, shows the self-pause in its tray with Resume, Resume clears it, and quitting ends the process |
 | 5.5 | Two freezes record `InputFrozen`, then `FreezeRestart`; the Debug app started with `--check-freeze` restarts itself and saves the restart time |
 
-Last run: 36 of 36 at 3530f7a on the owner's desktop, 2026-12-26 (Debug build; English (US), Ukrainian (Enhanced) and Russian Layouts; Firefox as default browser, Windows Terminal as default console) in 154 s; the input-language list unchanged, nothing left running. The watchdog checks add lines to Navpaky's `incidents.jsonl` and do not take them out; the file was put back by hand from a copy.
+Last run: 36 of 36 at 499ee1d on the owner's desktop, 2026-12-26 (Debug build; English (US), Ukrainian (Enhanced) and Russian Layouts) in 154 s; the input-language list and Navpaky's data files with their access rights unchanged, the start-at-sign-in entry present. An invented word-analysis log came back as it was.
+
+Run before: 36 of 36 at 3530f7a on the owner's desktop, 2026-12-26 (Debug build; English (US), Ukrainian (Enhanced) and Russian Layouts; Firefox as default browser, Windows Terminal as default console) in 154 s; the input-language list unchanged, nothing left running. At that commit the tool did not yet put back `incidents.jsonl`, to which the watchdog checks add lines; it was put back by hand from a copy. The app also deleted the word-analysis log when the checks started it, and it was not put back.
 
 Earlier runs: 30 of 30 at a11ca63 and 35 of 35 at e88f8e3 (owner's desktop, Firefox as default browser; product code unchanged since 547e0fc); the language list was restored each time. With the checks by hand below, all desktop checks of this change have passed.
 

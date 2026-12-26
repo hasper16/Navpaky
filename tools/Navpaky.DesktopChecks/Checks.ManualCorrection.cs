@@ -41,11 +41,12 @@ namespace Navpaky.DesktopChecks {
       Step("1.2 double tap of Shift", CheckDoubleShift);
       Step("1.3 custom combination", CheckCustomCombo);
       Step("1.4 Win+Space", CheckWinSpace);
-      Step("2.1 the Hotkey reverts a Correction", CheckRevert);
       Step("3.2 selection", CheckSelection);
       Step("4.2 conflicts", CheckConflicts);
-      bool untouched = PInvoke.GetClipboardSequenceNumber() == clipboard;
-      Expect("3.2 the clipboard is untouched", untouched, $"same sequence number {untouched}");
+
+      // Last, because an Undo makes the typed Word a Protected Word for the rest of the run.
+      Step("2.1 the Hotkey reverts a Correction", CheckRevert);
+      ExpectClipboardUntouched("3.2 the clipboard is untouched", clipboard);
       Apply(new Settings());
       return End();
     }
@@ -157,14 +158,17 @@ namespace Navpaky.DesktopChecks {
       // With nothing to correct the Layout after English (US) in Windows' order comes next.
       IReadOnlyList<LayoutId> order = InstalledLayouts();
       LayoutId next = order[(order.ToList().IndexOf(SpecWords.EnglishUs) + 1) % order.Count];
+      bool english = SwitchIn(box, SpecWords.EnglishUs);
       Attempt empty = PerformHotkey(box, string.Empty, WinSpace);
       Thread.Sleep(_quiet);
       front = PInvoke.GetForegroundWindow();
-      bool switched = FocusShows(box, next);
+      bool switched = english && FocusShows(box, next);
+      detail = $"{empty}, from English (US) {english}, switched {switched}, "
+          + $"test window in front {IsTestWindow(front)}";
       Expect(
           "1.4 Win+Space in an empty box switches to the next Layout and leaves Start closed",
           empty.Result is null && empty.Text == string.Empty && switched && IsTestWindow(front),
-          $"{empty}, switched {switched}, test window in front {IsTestWindow(front)}");
+          detail);
     }
 
     private void CheckRevert() {
@@ -217,8 +221,9 @@ namespace Navpaky.DesktopChecks {
         Action? hotkey = null,
         string typed = "ghbdtn vbh",
         string expected = "привет мир") {
-      SwitchIn(at, SpecWords.EnglishUs);
-      Input.ClearBox();
+      bool landed = SwitchIn(at, SpecWords.EnglishUs);
+      EmptyBox();
+      Start start = StartTyping(landed);
       Input.Type(typed);
       Input.Control('a');
       Thread.Sleep(_settle);
@@ -226,7 +231,9 @@ namespace Navpaky.DesktopChecks {
       (hotkey ?? DoubleTapShift)();
       EventLog.WaitFor(() => _log.ReplacementsSince(mark).Count > 0, _replaceWait);
       Thread.Sleep(_settle);
-      Attempt attempt = Read(mark);
+
+      // Not repeated: Navpaky reads the selected text, so an unconfirmed key changes nothing here.
+      Attempt attempt = Read(start with { Mark = mark }, expected: true);
 
       // Where the texts part: whether the rest is still as typed, and how much the worker
       // read as selected; lengths and booleans only.
@@ -285,16 +292,19 @@ namespace Navpaky.DesktopChecks {
     }
 
     // Types the text in the emptied box in English (US), performs the Hotkey and waits for the
-    // replacement, if one comes.
+    // replacement, if one comes; again when an unconfirmed key dropped the Word.
     private Attempt PerformHotkey(Point box, string text, Action hotkey) {
-      SwitchIn(box, SpecWords.EnglishUs);
-      Input.ClearBox();
-      Input.Type(text);
-      EventLog.Position mark = _log.Mark();
-      hotkey();
-      EventLog.WaitFor(() => _log.ReplacementsSince(mark).Count > 0, _replaceWait);
-      Thread.Sleep(TimeSpan.FromMilliseconds(300));
-      return Read(mark);
+      return Attempt.UntilConfirmed(() => {
+        bool landed = SwitchIn(box, SpecWords.EnglishUs);
+        EmptyBox();
+        Start start = StartTyping(landed);
+        Input.Type(text);
+        start = start with { Mark = _log.Mark() };
+        hotkey();
+        EventLog.WaitFor(() => _log.ReplacementsSince(start.Mark).Count > 0, _replaceWait);
+        Thread.Sleep(TimeSpan.FromMilliseconds(300));
+        return Read(start, expected: text.Length > 0);
+      });
     }
 
     private bool IsTestWindow(HWND window) {

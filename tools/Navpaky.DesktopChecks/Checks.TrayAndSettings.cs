@@ -116,18 +116,11 @@ namespace Navpaky.DesktopChecks {
     // Starts the Debug app with --check-ui and no word lists; a first start has no settings,
     // otherwise the defaults with the welcome completed.
     private bool StartUiApp(bool firstStart = false) {
-      if (Process.GetProcessesByName(_appName).Length > 0) {
-        Expect("prerequisites", false, "close the running Navpaky first");
+      if (!KeepAppData("prerequisites")) {
         return false;
       }
 
       // Defaults: Auto Correction on, the indicator on, the sound off; no learned words.
-      _restorer.Defer("Navpaky settings file", SystemState.KeepFile("settings.json"));
-      _restorer.Defer("Navpaky start at sign-in", SystemState.KeepSignInLaunch());
-      _restorer.Defer("Navpaky word lists", SystemState.KeepFile("words.json"));
-      _restorer.Defer("Navpaky UI check file", SystemState.KeepFile("check-ui.txt"));
-      _restorer.Defer("Navpaky UI command file", SystemState.KeepFile("check-ui-command.txt"));
-      _restorer.Defer("test Navpaky processes", StopTestApps);
       if (firstStart) {
         File.Delete(SystemState.DataFile("settings.json"));
       } else {
@@ -162,7 +155,9 @@ namespace Navpaky.DesktopChecks {
       bool english = SwitchIn(box, SpecWords.EnglishUs)
           && EventLog.WaitFor(() => UiState("language") == "EN", _uiWait);
       Expect(
-          "2.2 the tray shows EN after switching back", english, $"tray {UiState("language")}");
+          "2.2 the tray shows EN after switching back",
+          russian && english,
+          $"RU before {russian}, tray {UiState("language")}");
     }
 
     // Types the spec's Word and Space in the emptied box in English (US); returns whether the
@@ -195,7 +190,10 @@ namespace Navpaky.DesktopChecks {
           detail);
       Thread.Sleep(TimeSpan.FromSeconds(1.5));
       bool gone = !IndicatorVisible();
-      Expect("4.1 the badge disappears after about a second", gone, $"badge hidden {gone}");
+      Expect(
+          "4.1 the badge disappears after about a second",
+          shown && gone,
+          $"badge shown before {shown}, hidden {gone}");
     }
 
     private void CheckSettingApplies() {
