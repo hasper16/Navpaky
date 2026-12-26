@@ -24,7 +24,9 @@ Do not touch the mouse or keyboard for about 2 minutes. The tool keeps `settings
 
 Since this change, the `tray-and-settings` set and the watchdog checks of the default set start the app with the welcome marked completed, so the welcome window does not take the front from their test windows.
 
-Last run: 9 of 9 at 812c1f2 on the owner's desktop; `tray-and-settings` 10 of 10 and the default set 36 of 36 on the same commit.
+Last run: 9 of 9 at 3530f7a on the owner's desktop, 2026-12-26 (Debug build; English (US), Ukrainian (Enhanced) and Russian Layouts; Firefox as default browser, Windows Terminal as default console) in 27 s; the input-language list unchanged, nothing left running. The app counts the tool's Words in `stats.json`, which the tool does not restore; the file was put back by hand from a copy.
+
+Earlier run: 9 of 9 at 812c1f2 on the owner's desktop; `tray-and-settings` 10 of 10 and the default set 36 of 36 on the same commit.
 
 ## By hand
 

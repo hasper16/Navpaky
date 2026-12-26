@@ -24,7 +24,12 @@ Do not touch the mouse or keyboard for about 3 minutes. The tool runs Navpaky's 
 
 `dotnet run --project tools/Navpaky.DesktopChecks -- console-probe` (about two minutes, no Navpaky corrections) types into the default console and into a classic conhost window, seven ways each, and reports per way whether the corrected Word shows, after proving the buffer read by digits typed first, plus each window's class: Backspaces then Unicode characters in one call, Unicode alone, one call per key, a 150 ms pause after the Backspaces, the keys typed in the Russian Layout, the keys by scan code alone, and erase, verified switch to Russian, retype the keys. It decides how Navpaky replaces text in consoles.
 
-Last run: 19 of 19 three times in a row at 67d97a1 (owner's desktop: Windows Terminal as default console, classic conhost, English (US) and Russian Layouts, VS Code installed; 5.4 gave Mismatch/Mismatch/Retyped, the suggestion row focused in 11 samples and 2 focus moves that kept the Word), with the change-4 run 35 of 35; Layout list unchanged; nothing left running.
+Last runs: **not passed.** At 3530f7a on the owner's desktop, 2026-12-26 (Debug build; English (US), Ukrainian (Enhanced) and Russian Layouts; Firefox as default browser, Windows Terminal as default console, VS Code 1.150.0); the input-language list and the clipboard unchanged, nothing left running.
+
+- As shipped: 11 of 19, 100 s. The set is out of date: step 6.1 undoes the Correction of "ghbdtn", and since `add-word-learning` one Undo makes that Word a Protected Word, so the later lines that type it again find nothing corrected (8 failures). The three 6.1 lines where Ctrl+Z is no Undo passed without a Correction before them, so they prove nothing in this run.
+- In a local copy of the tool with the Undo step last (not committed): 18 of 19 twice, 72 s. The line left is 5.4, VS Code: Mismatch/no replacement/Mismatch in both runs, so the third Word was not corrected; no Word was damaged. The cause is not known and is being checked.
+
+Earlier clean run: 19 of 19 three times in a row at 67d97a1 (owner's desktop: Windows Terminal as default console, classic conhost, English (US) and Russian Layouts, VS Code installed; 5.4 gave Mismatch/Mismatch/Retyped, the suggestion row focused in 11 samples and 2 focus moves that kept the Word), with the change-4 run 35 of 35; Layout list unchanged; nothing left running.
 
 If the browser does not expose the page's boxes to UI Automation, the browser lines fail with that reason; make Edge or Chrome the default browser and run again.
 

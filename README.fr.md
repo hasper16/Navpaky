@@ -77,9 +77,9 @@ statistiques d’une copie installée depuis GitHub.
    que fait Navpaky, un champ pour l’essayer et vos premiers choix.
    [En savoir plus](docs/user-guide.md#first-start-the-welcome-window) (en anglais) ; rouvrez-la à
    tout moment avec **Premiers pas** dans le menu de l’icône.
-2. **Vérifiez vos dispositions.** Navpaky corrige entre les dispositions de clavier de ces neuf
-   langues installées dans Windows et nécessite celles d’au moins deux d’entre elles ; voir [langues
-   et dispositions](docs/user-guide.md#languages-and-keyboard-layouts) (en anglais).
+2. **Vérifiez vos dispositions.** Navpaky corrige entre les dispositions de clavier des langues
+   citées plus haut installées dans Windows et nécessite celles d’au moins deux d’entre elles ; voir
+   [langues et dispositions](docs/user-guide.md#languages-and-keyboard-layouts) (en anglais).
 3. **Trouvez l’icône.** Navpaky affiche dans la zone de notification une petite touche avec la
    langue dans laquelle vous tapez, par exemple « EN ». Windows 11 peut la masquer sous la flèche ;
    [le guide de l’utilisateur](docs/user-guide.md#the-tray-icon) montre comment la garder visible.

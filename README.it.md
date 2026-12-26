@@ -76,7 +76,7 @@ statistiche di una copia installata da GitHub.
    fa Navpaky, un campo per provarlo e le tue prime scelte.
    [Ulteriori informazioni](docs/user-guide.md#first-start-the-welcome-window) (in inglese); puoi
    riaprirla in qualsiasi momento con **Primi passi** nel menu dell'icona.
-2. **Controlla i layout.** Navpaky corregge tra i layout di tastiera di queste nove lingue
+2. **Controlla i layout.** Navpaky corregge tra i layout di tastiera delle lingue elencate sopra
    installati in Windows e ha bisogno dei layout di almeno due di esse; vedi [lingue e
    layout](docs/user-guide.md#languages-and-keyboard-layouts) (in inglese).
 3. **Trova l'icona.** Navpaky mostra nell'area di notifica un piccolo tasto con la lingua in cui

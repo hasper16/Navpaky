@@ -78,8 +78,8 @@ installierten Kopie zu übernehmen.
    [Mehr dazu](docs/user-guide.md#first-start-the-welcome-window) (auf Englisch); über **Erste
    Schritte** im Menü des Symbols öffnen Sie es jederzeit wieder.
 2. **Prüfen Sie Ihre Layouts.** Navpaky korrigiert zwischen den in Windows installierten
-   Tastaturlayouts dieser neun Sprachen und benötigt Layouts für mindestens zwei davon; mehr unter
-   [Sprachen und Layouts](docs/user-guide.md#languages-and-keyboard-layouts) (auf Englisch).
+   Tastaturlayouts der oben genannten Sprachen und benötigt Layouts für mindestens zwei davon; mehr
+   unter [Sprachen und Layouts](docs/user-guide.md#languages-and-keyboard-layouts) (auf Englisch).
 3. **Finden Sie das Symbol.** Navpaky zeigt im Infobereich eine kleine Taste mit der Sprache, in der
    Sie gerade tippen, zum Beispiel „EN“. Windows 11 blendet sie eventuell unter dem Pfeil aus;
    [das Benutzerhandbuch](docs/user-guide.md#the-tray-icon) zeigt, wie sie sichtbar bleibt.
