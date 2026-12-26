@@ -256,8 +256,9 @@ namespace Navpaky.DesktopChecks {
     }
 #endif
 
-    // Saves the app's data files before the first start of the app in this run, and says on the
-    // item's line when it cannot start. At the end the app is stopped, then the files come back.
+    // Saves the app's data files and start-at-sign-in entries before the first start of the app in
+    // this run, and says on the item's line when it cannot start. At the end the app is stopped,
+    // then all of it comes back.
     private bool KeepAppData(string item) {
       if (IsAppRunning()) {
         Expect(item, false, "close the running Navpaky first");
@@ -275,6 +276,10 @@ namespace Navpaky.DesktopChecks {
 
       SystemState.AppData.Save();
       _appDataKept = true;
+
+      // Deferred first, so it runs once the app has exited; and only here, because a run that
+      // never starts the app must not undo what the user's own Navpaky changes meanwhile.
+      _restorer.Defer("Navpaky start at sign-in", SystemState.KeepSignInLaunch());
       _restorer.Defer("test Navpaky processes and Navpaky's data files", () => {
         StopTestApps();
         SystemState.RestoreAppData();

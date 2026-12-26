@@ -116,8 +116,6 @@ namespace Navpaky.DesktopChecks {
     // Starts the Debug app with --check-ui and no word lists; a first start has no settings,
     // otherwise the defaults with the welcome completed.
     private bool StartUiApp(bool firstStart = false) {
-      // Deferred first, so it runs once the app has exited.
-      _restorer.Defer("Navpaky start at sign-in", SystemState.KeepSignInLaunch());
       if (!KeepAppData("prerequisites")) {
         return false;
       }
