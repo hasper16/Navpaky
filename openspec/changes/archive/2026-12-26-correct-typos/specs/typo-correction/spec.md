@@ -52,7 +52,7 @@ Navpaky SHALL look for a typo only in a Word whose Decision is to keep it. A Wor
 - **THEN** the deferred Word stays as typed
 
 ### Requirement: Words that may hold a typo
-Navpaky SHALL look for a typo only in a Word of at least 4 letters, all of them lower-case letters of the Language; in Ukrainian and Belarusian an apostrophe may stand inside. Punctuation around the Word SHALL stay as typed. A Word with a capital, a digit, a hyphen, a symbol or a code character, except a colon at its end, SHALL stay as typed (owner decision; the length is a design decision).
+Navpaky SHALL look for a typo only in a Word of 4 to 40 letters, all of them lower-case letters of the Language; in Ukrainian and Belarusian an apostrophe may stand inside. Punctuation around the Word SHALL stay as typed. A Word with a capital, a digit, a hyphen, a symbol or a code character, except a colon at its end, SHALL stay as typed (owner decision; the lengths are a design decision).
 
 #### Scenario: Name
 - **WHEN** all kinds are on and the user types "the Wrold" and Space

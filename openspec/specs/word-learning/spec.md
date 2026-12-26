@@ -40,7 +40,7 @@ When the user undoes a Correction, Navpaky SHALL add the Word to the Protected W
 - **THEN** "yt" does not become a Protected Word
 
 ### Requirement: Learned Words from Manual Correction
-When the user manually corrects a Word whose new Rendering is not a word of the target Language, Navpaky SHALL add that Rendering as a Learned Word of that Language. A Correction to a Learned Word SHALL count as a use of it, also when the Language Profile has the word. A Learned Word SHALL count as a common word of its Language in later Decisions.
+When the user manually corrects a Word whose new Rendering is not a word of the target Language, Navpaky SHALL add that Rendering as a Learned Word of that Language. A Correction to a Learned Word, except a Typo Correction, SHALL count as a use of it, also when the Language Profile has the word. A Learned Word SHALL count as a common word of its Language in later Decisions.
 
 #### Scenario: New slang word
 - **WHEN** the user manually corrects "rhby;" to "кринж" and "кринж" is not in the Russian Language Profile
@@ -64,11 +64,15 @@ When the user manually corrects a Word to a rare word of the target Language tha
 - **THEN** it is no longer a Learned Word, and the next time it is deferred again unless the typed text is protected
 
 ### Requirement: Undoing a learned correction removes the Learned Word
-When the user undoes a Correction whose target Rendering is a Learned Word, Navpaky SHALL remove that Learned Word.
+When the user undoes a Correction whose target Rendering is a Learned Word, Navpaky SHALL remove that Learned Word. The Undo of a Typo Correction SHALL remove no Learned Word (owner decision).
 
 #### Scenario: Learned by mistake
 - **WHEN** "кринж" is a Learned Word and the user undoes a Correction to "кринж"
 - **THEN** "кринж" is no longer a Learned Word
+
+#### Scenario: Undone Typo Correction
+- **WHEN** a word is both in the Language Profile and a Learned Word, and the user undoes a Typo Correction to it
+- **THEN** it is still a Learned Word
 
 ### Requirement: Users manage both lists
 The user SHALL be able to view, search, add and remove Protected Words and Learned Words in settings. Changes SHALL take effect for the next Word. The search SHALL match any part of a word, ignoring case. Each list SHALL show at most its first 100 matching words (design decision) and SHALL say how many more there are; when nothing matches, it SHALL say so.
@@ -172,3 +176,10 @@ Navpaky SHALL save and export the word lists so that version 1.0.0 reads every P
 #### Scenario: Learned Word of a later version
 - **WHEN** the stored lists hold a Learned Word of a Language this version does not know
 - **THEN** every other word is loaded
+
+### Requirement: What a Typo Correction teaches
+A Typo Correction SHALL add no Learned Word and mark none as used. Its Undo SHALL make the Word as typed a Protected Word (requirement "Protection learned from repeated Undos").
+
+#### Scenario: Undo protects the typed Word
+- **WHEN** Navpaky changed "wrold" to "world" and the user presses Ctrl+Z
+- **THEN** "wrold" becomes a Protected Word and is not corrected again

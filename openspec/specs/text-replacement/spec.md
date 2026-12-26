@@ -6,7 +6,7 @@ Defines how a Correction changes the text on screen, keeps the user's keys in or
 ## Requirements
 
 ### Requirement: Replace the Word with its Rendering
-A Correction SHALL replace exactly the characters of the corrected Word(s) with the target Rendering and then switch to the target Layout, except for an earlier Word (spec `manual-correction`, "Layout while going back"). In a window where typed text is not known to arrive, a Correction MUST leave the Word untouched rather than erase it.
+A Correction SHALL replace exactly the characters of the corrected Word(s) with the target Rendering and then switch to the target Layout, except for an earlier Word (spec `manual-correction`, "Layout while going back") and a Typo Correction (spec `typo-correction`). In a window where typed text is not known to arrive, a Correction MUST leave the Word untouched rather than erase it.
 
 #### Scenario: Single Word
 - **WHEN** a Correction changes "ghbdtn" to "привет" in Notepad
@@ -83,7 +83,7 @@ When the text a control returns before the caret ends with the Word but is longe
 - **THEN** the read counts as showing no Word at the caret
 
 ### Requirement: Undo within 5 seconds
-If the user presses Ctrl+Z within the Undo Window (5 seconds, as in the original) of a Correction not triggered by Enter, and before any other key, click or focus change, Navpaky SHALL restore the text as originally typed and, except after a Correction of an earlier Word, the previous Layout, and SHALL NOT pass that Ctrl+Z to the application.
+If the user presses Ctrl+Z within the Undo Window (5 seconds, as in the original) of a Correction not triggered by Enter, and before any other key, click or focus change, Navpaky SHALL restore the text as originally typed and, except after a Correction of an earlier Word or a Typo Correction, the previous Layout, and SHALL NOT pass that Ctrl+Z to the application.
 
 #### Scenario: Immediate undo
 - **WHEN** a Correction changed "ghbdtn " to "привет " and the user presses Ctrl+Z 2 seconds later
@@ -100,6 +100,10 @@ If the user presses Ctrl+Z within the Undo Window (5 seconds, as in the original
 #### Scenario: Other typing in between
 - **WHEN** after a Correction the user types another letter and then presses Ctrl+Z
 - **THEN** Ctrl+Z goes to the application unchanged
+
+#### Scenario: Typo Correction
+- **WHEN** a Typo Correction changed "wrold " to "world " and the user presses Ctrl+Z 2 seconds later
+- **THEN** the text reads "wrold " again and the Layout does not change
 
 ### Requirement: Undo is reported
 Each Undo SHALL be reported to the learning and statistics features with the original Word and the Rendering it was corrected to.

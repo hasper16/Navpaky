@@ -956,7 +956,7 @@ Tests cover what the page and the window contain, their tab stops, their UI Auto
 
 ## correct-typos
 
-Tests cover which Words are corrected, the Trigger Keys, Undo, the Hotkey, the counter, the log and the Settings page. The desktop checks in [correct-typos.md](correct-typos.md) cover the test window and Notepad; they have not been run yet.
+Tests cover which Words are corrected, the Trigger Keys, Undo, the Hotkey, the counter, the log and the Settings page. The desktop checks in [correct-typos.md](correct-typos.md) cover the test window and Notepad; they passed on 2026-12-26.
 
 - [ ] **Everyday typing.** Turn on "Fix swapped letters" and write in Word, a browser, a chat app and VS Code for a while, in English and in Ukrainian.
   Expected: a swapped pair of letters is fixed when you press Space, the text around it is whole, no other word changes, the layout stays and no sound is played.
