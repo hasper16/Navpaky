@@ -24,7 +24,7 @@ Do not touch the mouse or keyboard for about 3 minutes. The tool runs Navpaky's 
 
 `dotnet run --project tools/Navpaky.DesktopChecks -- console-probe` (about two minutes, no Navpaky corrections) types into the default console and into a classic conhost window, seven ways each, and reports per way whether the corrected Word shows, after proving the buffer read by digits typed first, plus each window's class: Backspaces then Unicode characters in one call, Unicode alone, one call per key, a 150 ms pause after the Backspaces, the keys typed in the Russian Layout, the keys by scan code alone, and erase, verified switch to Russian, retype the keys. It decides how Navpaky replaces text in consoles.
 
-Last run: 19 of 19 at 499ee1d on the owner's desktop, 2026-12-26 (Debug build; English (US), Ukrainian (Enhanced) and Russian Layouts; Firefox as default browser, Windows Terminal as default console, VS Code 1.150.0), 64 s; the input-language list and the clipboard unchanged, nothing left running. 5.4 gave Mismatch/Mismatch/Retyped with no unconfirmed key. The rule for dropped Words in 5.4 came after that run.
+Last run: 19 of 19 at 499ee1d on the owner's desktop, 2026-12-26 (Debug build; English (US), Ukrainian (Enhanced) and Russian Layouts, VS Code 1.150.0), 64 s; the input-language list and the clipboard unchanged. 5.4 gave Mismatch/Mismatch/Retyped with no unconfirmed key. The rule for dropped Words in 5.4 came after that run.
 
 Runs before: **not passed.** At 3530f7a on the owner's desktop, 2026-12-26 (Debug build; English (US), Ukrainian (Enhanced) and Russian Layouts; Firefox as default browser, Windows Terminal as default console, VS Code 1.150.0); the input-language list and the clipboard unchanged, nothing left running.
 

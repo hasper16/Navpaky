@@ -27,7 +27,7 @@ None.
 
 ### Modified Capabilities
 
-None. The change touches the checks only, so it declares `skip_specs`. If a product fix joins it later, `/opsx:update` adds the delta and removes the flag.
+None. The change touches the checks only, so it declares `skip_specs`. No product fix joins it: compared on the same day, 1.0.0 and 1.1.0 corrected the same Words.
 
 ## Impact
 

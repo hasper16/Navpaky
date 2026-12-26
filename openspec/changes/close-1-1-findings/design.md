@@ -52,12 +52,12 @@ Rejected: renaming the two data folders aside. It would cover every file without
 
 `InputWorker` already counts rejected keys by cause (`KeyRejects`) and keeps the slowest Password Field check. The tool reads both with the other counters and prints, per Word, the difference in counts. The slowest check is a maximum since the worker started, so the line calls it "slowest so far"; the Word in which it grew is the one that was slow. A value per Word would need product code.
 
-Every line that types a Word prints this for its own Word, and whether English (US) was active before typing. The run at 499ee1d needed it: two lines of `auto-correction` failed with no replacement and nothing said why.
+Every line that types a Word prints this for its own Word, whether the worker saw the Layout Switch before it land, and whether English (US) was active in Windows. A switch that did not land is printed and never a reason to repeat. The run at 499ee1d needed it: two lines of `auto-correction` failed with no replacement and nothing said why.
 
 An unconfirmed key drops the Word. That is the privacy guard of spec keyboard-capture at work, not a fault, so such a Word says nothing about the line's subject and the tool types it again.
 
 - **Only on the counters' word.** The Word is repeated when it got no result and the worker counted an unconfirmed key for it. "No replacement" alone is never repeated; that could be a real fault. A Word with a result was evaluated, so it is never repeated either.
-- **Bounded and printed.** Three tries in all; the line says how many were dropped and why.
+- **Bounded and printed.** Three tries in all; the line says how many were dropped and why. The Pause of line 2.3 is long enough for three.
 - **Both ways.** A dropped Word also stays as typed, so a line that expects exactly that must not pass on one.
 - **Words that belong together** are repeated together, but not when a Word before the dropped one went wrong.
 - **The count starts after the box is empty.** The A of the tool's Ctrl+A is a character key, too; the tool waits until the worker has handled it.

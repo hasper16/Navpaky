@@ -22,7 +22,7 @@ The data files of Navpaky that a run changes are put back once the app has exite
 | 3.1 | With the settings window open and the test window in front, Settings again brings the same window to the front and creates no second one |
 | 4.2 | With "Play a sound after a correction" on, a Correction plays one sound and Ctrl+Z right after it (an Undo) plays none |
 
-Last run: 10 of 10 at 499ee1d on the owner's desktop, 2026-12-26 (Debug build; English (US), Ukrainian (Enhanced) and Russian Layouts; Firefox as default browser, Windows Terminal as default console) in 30 s; the input-language list and Navpaky's data files with their access rights unchanged, the start-at-sign-in entry present, nothing left running. An invented word-analysis log came back as it was.
+Last run: 10 of 10 at 499ee1d on the owner's desktop, 2026-12-26 (Debug build; English (US), Ukrainian (Enhanced) and Russian Layouts) in 30 s; the input-language list and Navpaky's data files with their access rights unchanged, the start-at-sign-in entry present. An invented word-analysis log came back as it was.
 
 Run before: 10 of 10 at 3530f7a on the owner's desktop, 2026-12-26 (Debug build; English (US), Ukrainian (Enhanced) and Russian Layouts; Firefox as default browser, Windows Terminal as default console) in 31 s; the input-language list unchanged, nothing left running. At that commit the tool did not yet put back `stats.json`, where the app counts the tool's Words; it was put back by hand from a copy.
 
