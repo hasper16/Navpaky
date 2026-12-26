@@ -122,11 +122,14 @@ namespace Navpaky.DesktopChecks {
         Input.Space();
       };
       int keptBefore = Volatile.Read(ref _focusMovesKeptWord);
-      var results = new List<ReplacementResult?> { CorrectIn(editor, word, clear: false) };
-      var traces = new List<string> { _trace };
-      for (int attempt = 1; attempt < 3; attempt++) {
-        results.Add(TypeAndWait(word, _log.Mark(), switched: true));
-        traces.Add(_trace);
+      var results = new List<ReplacementResult?>();
+      var traces = new List<string>();
+      for (int number = 1; number <= 3; number++) {
+        KeyChecks before = KeysChecked();
+        results.Add(number == 1
+            ? CorrectIn(editor, word, clear: false)
+            : TypeAndWait(word, _log.Mark(), switched: true));
+        traces.Add($"Word {number}: {KeysChecked().Since(before)} {_trace}");
       }
 
       _trace = string.Join(' ', traces);
@@ -135,6 +138,10 @@ namespace Navpaky.DesktopChecks {
       Thread.Sleep(TimeSpan.FromSeconds(1));
       int kept = Volatile.Read(ref _focusMovesKeptWord) - keptBefore;
       ExpectVsCodeText(File.ReadAllText(file), results, kept, rowSamples);
+    }
+
+    private KeyChecks KeysChecked() {
+      return Volatile.Read(ref _counts)?.Keys ?? default;
     }
 
     // The suggestion list must have taken focus while typing, or the run proves nothing about
@@ -146,7 +153,7 @@ namespace Navpaky.DesktopChecks {
       bool lastCorrected = words.Length > 0 && words[^1] == "привет";
 
       // The text alone cannot show a replacement: a Word typed in Russian reads the same.
-      bool replaced = results[^1] is ReplacementResult.Verified or ReplacementResult.Retyped;
+      bool replaced = IsReplaced(results[^1]);
       string detail = $"words {words.Length} of 3, damaged {damaged}, last corrected "
           + $"{lastCorrected}, replacements {string.Join('/', results)}, suggestion row focused "
           + $"in {rowSamples} samples, focus moves that kept the Word {kept} {_trace}";

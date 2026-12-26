@@ -95,8 +95,8 @@ namespace Navpaky.DesktopChecks {
       KeyDown? shifted = WaitForKeys(afterFirst, 1).FirstOrDefault();
       Expect(
           "5.3 Shift released while the hook was gone is resynced",
-          shifted?.Modifiers == KeyModifiers.None,
-          $"modifiers {shifted?.Modifiers}");
+          reattached && shifted?.Modifiers == KeyModifiers.None,
+          $"hook was gone {reattached}, modifiers {shifted?.Modifiers}");
 
       // Second drop within 10 minutes: Caps Lock toggles while the hook is gone.
       EventLog.Position second = _log.Mark();
@@ -114,17 +114,24 @@ namespace Navpaky.DesktopChecks {
       Input.Type("y");
       KeyDown? capsKey = WaitForKeys(afterSecond, 1).FirstOrDefault();
       bool capsLock = SystemState.CapsLockOn();
+      string caps = $"hook was gone {paused}, Keystroke Caps Lock "
+          + $"{capsKey?.Keystroke.CapsLock}, system {capsLock}";
       Expect(
           "5.3 Caps Lock toggled while the hook was gone is resynced",
-          capsKey?.Keystroke.CapsLock == capsLock,
-          $"Keystroke Caps Lock {capsKey?.Keystroke.CapsLock}, system {capsLock}");
+          paused && capsKey?.Keystroke.CapsLock == capsLock,
+          caps);
       Input.ToggleCapsLock();
 
       EventLog.Position resume = _log.Mark();
       _worker.ResumeSelfPause();
+
+      // The worker answers Resume in the same way when nothing was paused.
       bool resumed = EventLog.WaitFor(
           () => _log.SelfPausesSince(resume).Contains(null), _watchdogWait);
-      Expect("5.3 Resume ends the self-pause", resumed, $"resumed {resumed}");
+      Expect(
+          "5.3 Resume ends the self-pause",
+          paused && resumed,
+          $"was paused {paused}, resumed {resumed}");
     }
 
     private string IncidentsText(EventLog.Position mark) {
@@ -179,7 +186,10 @@ namespace Navpaky.DesktopChecks {
           "5.3 the app's tray shows the self-pause with Resume",
           shown,
           $"tray state {ReadState(state) ?? "not written"}");
-      bool resumed = EventLog.WaitFor(() => ReadState(state) == running, TimeSpan.FromSeconds(10));
+
+      // The tray also starts in this state, so it says something only after a self-pause.
+      bool resumed = shown
+          && EventLog.WaitFor(() => ReadState(state) == running, TimeSpan.FromSeconds(10));
       Expect(
           "5.3 Resume in the app's tray ends the self-pause",
           resumed,

@@ -157,7 +157,9 @@ namespace Navpaky.DesktopChecks {
       bool english = SwitchIn(box, SpecWords.EnglishUs)
           && EventLog.WaitFor(() => UiState("language") == "EN", _uiWait);
       Expect(
-          "2.2 the tray shows EN after switching back", english, $"tray {UiState("language")}");
+          "2.2 the tray shows EN after switching back",
+          russian && english,
+          $"RU before {russian}, tray {UiState("language")}");
     }
 
     // Types the spec's Word and Space in the emptied box in English (US); returns whether the
@@ -190,7 +192,10 @@ namespace Navpaky.DesktopChecks {
           detail);
       Thread.Sleep(TimeSpan.FromSeconds(1.5));
       bool gone = !IndicatorVisible();
-      Expect("4.1 the badge disappears after about a second", gone, $"badge hidden {gone}");
+      Expect(
+          "4.1 the badge disappears after about a second",
+          shown && gone,
+          $"badge shown before {shown}, hidden {gone}");
     }
 
     private void CheckSettingApplies() {

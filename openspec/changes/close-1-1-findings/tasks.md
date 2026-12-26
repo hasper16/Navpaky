@@ -7,12 +7,12 @@
 
 ## 2. Honest lines (design D1, D2)
 
-- [ ] 2.1 Move the Undo last in `text-replacement` and `manual-correction`. Verify: no step that types the Word follows the Undo in any set
-- [ ] 2.2 Ask for the missing evidence in every line of the D2 table. Verify: each condition in the table is in the code; the runs are the orchestrator's
+- [x] 2.1 Move the Undo last in `text-replacement` and `manual-correction`. Verify: no step that types the Word follows the Undo in any set
+- [x] 2.2 Ask for the missing evidence in every line of the D2 table. Verify: each condition in the table is in the code; the runs are the orchestrator's
 
 ## 3. Keys not confirmed (design D4)
 
-- [ ] 3.1 Failing test first in `tests/Navpaky.DesktopChecks.Tests/KeyChecksTests.cs` for the line's text, then print it for each Word of 5.4 and use it in the typing-speed lines. Verify: the test passes; the expectation of 5.4 is unchanged
+- [x] 3.1 Failing test first in `tests/Navpaky.DesktopChecks.Tests/KeyChecksTests.cs` for the line's text, then print it for each Word of 5.4 and use it in the typing-speed lines. Verify: the test passes; the expectation of 5.4 is unchanged
 
 ## 4. Documents
 

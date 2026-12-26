@@ -34,14 +34,15 @@ namespace Navpaky.DesktopChecks {
       Step("3.2 keys typed during a Correction", CheckFastTyping);
       Step("4.1 Deferred run", CheckDeferredRun);
       Step("5.2 changed text", CheckChangedText);
-      Step("6.1 Undo", CheckUndo);
       Step("6.1 Ctrl+Z that is no Undo", CheckRefusedUndo);
       Step("4.1 Notepad", CheckNotepad);
       Step("4.1 browser", CheckBrowserReplacement);
       Step("4.1 console", CheckConsoleReplacement);
       Step("5.4 VS Code", CheckVsCode);
-      bool untouched = PInvoke.GetClipboardSequenceNumber() == clipboard;
-      Expect("4.2 the clipboard is untouched", untouched, $"same sequence number {untouched}");
+
+      // Last, because an Undo makes the typed Word a Protected Word for the rest of the run.
+      Step("6.1 Undo", CheckUndo);
+      ExpectClipboardUntouched("4.2 the clipboard is untouched", clipboard);
       return End();
     }
 
@@ -77,6 +78,11 @@ namespace Navpaky.DesktopChecks {
       bool endsWithSpace = text?.EndsWith(' ') == true;
       return $"as expected {text == expected}, length {text?.Length} of {expected.Length}, "
           + $"first {same} characters agree, ends with a space {endsWithSpace}";
+    }
+
+    // The text alone cannot show a Correction: a Word typed in Russian reads the same.
+    private static bool IsReplaced(ReplacementResult? result) {
+      return result is ReplacementResult.Verified or ReplacementResult.Retyped;
     }
 
     // The Notepad processes running now; the checks close only those they started.
@@ -133,6 +139,16 @@ namespace Navpaky.DesktopChecks {
           + $"Incidents [{string.Join('/', _log.IncidentsSince(mark))}]]";
     }
 
+    // Says something only when the run replaced text.
+    private void ExpectClipboardUntouched(string item, uint before) {
+      bool untouched = PInvoke.GetClipboardSequenceNumber() == before;
+      int replaced = _log.ReplacementsSince(default).Count(result => IsReplaced(result));
+      Expect(
+          item,
+          untouched && replaced > 0,
+          $"same sequence number {untouched}, texts replaced in this run {replaced}");
+    }
+
     private void CheckSpaceAfterWord() {
       ReplacementResult? result = CorrectIn(First().Ordinary, () => {
         Input.Type("ghbdtn");
@@ -141,11 +157,14 @@ namespace Navpaky.DesktopChecks {
       string? text = FocusedText();
       Expect(
           "3.2 test window: the corrected Word, then the Space",
-          text == "привет ",
+          text == "привет " && IsReplaced(result),
           $"{Compare(text, "привет ")}, replacement {result}");
       bool russian = EventLog.WaitFor(
           () => CurrentLayout() == SpecWords.Russian, TimeSpan.FromSeconds(1));
-      Expect("3.2 the Layout is Russian after the Correction", russian, $"{russian}");
+      Expect(
+          "3.2 the Layout is Russian after the Correction",
+          russian && IsReplaced(result),
+          $"{russian}, replacement {result}");
     }
 
     private void CheckFastTyping() {
@@ -160,7 +179,7 @@ namespace Navpaky.DesktopChecks {
       bool inOrder = text is "привет как" or "привет rfr";
       Expect(
           "3.2 keys typed during a Correction follow it in order",
-          inOrder,
+          inOrder && IsReplaced(result),
           $"in order {inOrder}, length {text?.Length} of 10, replacement {result}");
     }
 
@@ -174,7 +193,7 @@ namespace Navpaky.DesktopChecks {
       string? text = FocusedText();
       Expect(
           "4.1 test window: a Deferred run is replaced with its space",
-          text == "не знаю ",
+          text == "не знаю " && IsReplaced(result),
           $"{Compare(text, "не знаю ")}, replacement {result}");
     }
 
@@ -242,7 +261,9 @@ namespace Navpaky.DesktopChecks {
       int undos = _log.UndosSince(mark);
       string detail = $"Ctrl+Z seen by the app {seen}, Undos {undos}, replacement {result} "
           + $"{FocusSince(mark)} {_trace}";
-      Expect(item, seen == 1 && undos == 0, detail);
+
+      // Without a Correction there is nothing the Ctrl+Z could have undone.
+      Expect(item, IsReplaced(result) && seen == 1 && undos == 0, detail);
     }
 
     private void CheckNotepad() {
@@ -319,7 +340,7 @@ namespace Navpaky.DesktopChecks {
           AutomationElement.FromHandle(page).FindFirst(TreeScope.Descendants, sentBox));
       Expect(
           "4.2 Enter in a chat box sends the corrected text",
-          sent == "привет",
+          sent == "привет" && IsReplaced(result),
           $"{Compare(sent, "привет")}, replacement {result}");
     }
 
@@ -381,7 +402,7 @@ namespace Navpaky.DesktopChecks {
       string? text = FocusedText();
       Expect(
           $"{item}: the corrected Word, then the Space",
-          text == "привет ",
+          text == "привет " && IsReplaced(result),
           $"{Compare(text, "привет ")}, replacement {result} {_trace}");
       Expect(
           $"5.1 {item}: the text was checked through UI Automation first",

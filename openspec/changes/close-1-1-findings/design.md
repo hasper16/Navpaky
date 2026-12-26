@@ -26,7 +26,7 @@ A line passes only when the run shows that its subject happened. Reading every s
 | `manual-correction` | Win+Space in an empty box | that the box was in English (US) before |
 | default | 3.3 the password box keeps nothing | that the keys reached the worker and a Password Field had focus |
 | default | 4.3 global mode | a Layout the second window did not already have |
-| default | 5.3 Shift and Caps Lock resynced, Resume (worker and tray) | that the hook was dropped, or the self-pause came |
+| default, `auto-correction` | 5.3 Shift and Caps Lock resynced, Resume (worker and tray); 4.1 after Resume | that the hook was dropped, or the self-pause came |
 | `tray-and-settings` | 2.2 EN after switching back; 4.1 the badge disappears | that RU, or the badge, was shown |
 
 "Replaced" means `Verified` or `Retyped`, as `auto-correction` already defines it. The table in the documents stays true, so no line gets a new name.

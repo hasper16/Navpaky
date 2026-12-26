@@ -35,8 +35,7 @@ namespace Navpaky.DesktopChecks {
 
       // Last, because an Undo makes the typed Word a Protected Word for the rest of the run.
       Step("Undo", CheckTypoUndo);
-      bool untouched = PInvoke.GetClipboardSequenceNumber() == clipboard;
-      Expect("the clipboard is untouched", untouched, $"same sequence number {untouched}");
+      ExpectClipboardUntouched("the clipboard is untouched", clipboard);
       Apply(new Settings());
       return End();
     }
@@ -121,13 +120,19 @@ namespace Navpaky.DesktopChecks {
       bool stayed = CurrentLayout() == SpecWords.EnglishUs;
       string detail = $"{corrected}, Undos {_log.UndosSince(mark)}, English (US) kept {stayed}, "
           + Compare(text, typed + " ");
+      bool undone = corrected.Replaced && text == typed + " " && _log.UndosSince(mark) == 1;
       Expect(
           $"{gesture} right after restores the typed text and switches no Layout",
-          corrected.Replaced && text == typed + " " && _log.UndosSince(mark) == 1 && stayed,
+          undone && stayed,
           detail);
+      string again = $"after {gesture} the same typo stays";
+      if (!undone) {
+        Expect(again, false, "no Undo came before");
+        return;
+      }
 
-      Attempt again = TypePhrase(box, typed, Input.Space, expectReplacement: false);
-      ExpectTyped($"after {gesture} the same typo stays", again, replaced: false, typed + " ");
+      Attempt second = TypePhrase(box, typed, Input.Space, expectReplacement: false);
+      ExpectTyped(again, second, replaced: false, typed + " ");
     }
 
     // Types the phrase and the key in the emptied box in English (US). It waits after "the ",
@@ -151,9 +156,10 @@ namespace Navpaky.DesktopChecks {
 
     private void ExpectTyped(string name, Attempt attempt, bool replaced, string text) {
       bool stayed = CurrentLayout() == SpecWords.EnglishUs;
+      bool ended = attempt.SeenTriggers > 0;
       Expect(
           name,
-          attempt.Replaced == replaced && attempt.Text == text && stayed,
+          ended && attempt.Replaced == replaced && attempt.Text == text && stayed,
           $"{attempt}, English (US) kept {stayed}, {Compare(attempt.Text, text)}");
     }
   }

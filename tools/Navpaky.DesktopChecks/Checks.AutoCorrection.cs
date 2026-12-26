@@ -47,8 +47,7 @@ namespace Navpaky.DesktopChecks {
       Step("3.2 packaged app", CheckPackagedApp);
       Step("4.1 typing speed", MeasureTypingSpeeds);
       Step("4.1 self-pause", CheckSelfPauseGate);
-      bool untouched = PInvoke.GetClipboardSequenceNumber() == clipboard;
-      Expect("4.1 the clipboard is untouched", untouched, $"same sequence number {untouched}");
+      ExpectClipboardUntouched("4.1 the clipboard is untouched", clipboard);
       return End();
     }
 
@@ -94,7 +93,7 @@ namespace Navpaky.DesktopChecks {
       Focus(box);
       Expect(
           "2.1 Tab is not a Trigger Key by default: the Word is left as typed",
-          !tab.Replaced && tab.HeldTriggers == 0 && FocusedText() == "ghbdtn",
+          tab.LeftAlone && FocusedText() == "ghbdtn",
           $"{tab}, {Compare(FocusedText(), "ghbdtn")}");
 
       Attempt enter = Corrected(box, Input.Enter);
@@ -122,7 +121,7 @@ namespace Navpaky.DesktopChecks {
       Attempt enterOff = NotCorrected(box, Input.Enter);
       Expect(
           "2.1 Enter disabled: the Word is left as typed",
-          !enterOff.Replaced && enterOff.HeldTriggers == 0 && enterOff.Text == "ghbdtn",
+          enterOff.LeftAlone && enterOff.Text == "ghbdtn",
           $"{enterOff}, {Compare(enterOff.Text, "ghbdtn")}");
       Apply(new Settings());
     }
@@ -131,7 +130,7 @@ namespace Navpaky.DesktopChecks {
       Apply(new Settings(AutoCorrectionEnabled: false));
       Attempt off = NotCorrected(First().Ordinary, Input.Space);
       GateResult gate = Gate();
-      bool leftAlone = !off.Replaced && off.HeldTriggers == 0 && off.Text == "ghbdtn ";
+      bool leftAlone = off.LeftAlone && off.Text == "ghbdtn ";
       Expect(
           "2.1 turned off: the Word is left as typed and Space is not held",
           leftAlone && gate == GateResult.Off,
@@ -146,8 +145,8 @@ namespace Navpaky.DesktopChecks {
       GateResult during = Gate();
       Expect(
           "2.3 paused: the Word is left as typed and Space is not held",
-          !paused.Replaced && paused.HeldTriggers == 0 && during == GateResult.Paused,
-          $"{paused}, gate {during}");
+          paused.LeftAlone && paused.Text == "ghbdtn " && during == GateResult.Paused,
+          $"{paused}, gate {during}, {Compare(paused.Text, "ghbdtn ")}");
 
       // Nothing tells the worker that the Pause ended: it resumes with the clock.
       TimeSpan left = until - DateTimeOffset.UtcNow + TimeSpan.FromSeconds(1);
@@ -224,8 +223,8 @@ namespace Navpaky.DesktopChecks {
       Apply(new Settings(ExcludedApps: new ExcludedAppList([Environment.ProcessPath!])));
       Attempt excluded = NotCorrected(box, Input.Space);
       GateResult gate = Gate();
-      bool leftAlone = !excluded.Replaced && excluded.HeldTriggers == 0
-          && excluded.Text == "ghbdtn " && gate == GateResult.ExcludedApp;
+      bool leftAlone = excluded.LeftAlone && excluded.Text == "ghbdtn "
+          && gate == GateResult.ExcludedApp;
       Expect(
           "3.1 Excluded App: the Word is left as typed and Space is never held",
           leftAlone,
@@ -242,10 +241,12 @@ namespace Navpaky.DesktopChecks {
       Apply(new Settings(ExcludedApps: new ExcludedAppList([app?.Key ?? string.Empty])));
       Attempt inNotepad = NotCorrected(notepad, Input.Space);
       Attempt inBox = Corrected(box, Input.Space);
+      string detail = $"packaged identity {app?.Aumid is not null}, Notepad {inNotepad}, "
+          + $"{Compare(inNotepad.Text, "ghbdtn ")}, test window {inBox}";
       Expect(
           "3.2 Notepad excluded by its reported identity: left as typed there, corrected elsewhere",
-          app is not null && !inNotepad.Replaced && inNotepad.HeldTriggers == 0 && inBox.Replaced,
-          $"packaged identity {app?.Aumid is not null}, Notepad {inNotepad}, test window {inBox}");
+          app is not null && inNotepad.LeftAlone && inNotepad.Text == "ghbdtn " && inBox.Replaced,
+          detail);
       Apply(new Settings());
     }
 
@@ -317,15 +318,11 @@ namespace Navpaky.DesktopChecks {
       Counts? after = Volatile.Read(ref _counts);
       WordCounts words = after?.Words ?? default;
       WordCounts start = before?.Words ?? default;
-      KeyRejects rejects = after?.Rejects ?? default;
-      KeyRejects rejectsStart = before?.Rejects ?? default;
       long ended = words.Ended - start.Ended;
       string detail = $"Words ended {ended} of {_measuredWords}, evaluated "
           + $"{words.Evaluated - start.Evaluated}, dropped for an unconfirmed key "
-          + $"{words.Unconfirmed - start.Unconfirmed}; keys unconfirmed: queued "
-          + $"{rejects.Queued - rejectsStart.Queued}, during the check "
-          + $"{rejects.DuringCheck - rejectsStart.DuringCheck}, Password Field "
-          + $"{rejects.Password - rejectsStart.Password}";
+          + $"{words.Unconfirmed - start.Unconfirmed}; "
+          + (after?.Keys ?? default).Since(before?.Keys ?? default);
       Expect($"4.1 typing speed, {pace}", ended == _measuredWords, detail);
     }
 
@@ -348,12 +345,14 @@ namespace Navpaky.DesktopChecks {
       Thread.Sleep(_settle);
       Attempt paused = NotCorrected(First().Ordinary, Input.Space);
       GateResult gate = Gate();
-      bool leftAlone = first && second && !paused.Replaced && paused.HeldTriggers == 0
+      bool leftAlone = first && second && paused.LeftAlone && paused.Text == "ghbdtn "
           && gate == GateResult.SelfPaused;
+      string detail = $"hook dropped twice {first && second}, {paused}, gate {gate}, "
+          + Compare(paused.Text, "ghbdtn ");
       Expect(
           "4.1 self-paused: the Word is left as typed and Space is not held",
           leftAlone,
-          $"hook dropped twice {first && second}, {paused}, gate {gate}");
+          detail);
 
       EventLog.Position resume = _log.Mark();
       _worker.ResumeSelfPause();
@@ -362,8 +361,8 @@ namespace Navpaky.DesktopChecks {
       Attempt after = Corrected(First().Ordinary, Input.Space);
       Expect(
           "4.1 after Resume the next Word is corrected",
-          resumed && after.Replaced,
-          $"resumed {resumed}, {after}");
+          first && second && resumed && after.Replaced,
+          $"was paused {first && second}, resumed {resumed}, {after}");
     }
 #else
     private void CheckSelfPauseGate() {
@@ -435,12 +434,14 @@ namespace Navpaky.DesktopChecks {
 
     private Attempt Read(EventLog.Position mark) {
       List<ReplacementResult> results = _log.ReplacementsSince(mark);
-      int held = _log.KeyDownsSince(mark).Count(
-          key => key.Held && key.Kind is KeyKind.Space or KeyKind.Enter or KeyKind.Tab);
+      List<KeyDown> triggers = [.. _log.KeyDownsSince(mark).Where(
+          key => key.Kind is KeyKind.Space or KeyKind.Enter or KeyKind.Tab)];
+      int held = triggers.Count(key => key.Held);
 
       // A Tab may have moved focus to the masked box, whose text must not be asked for.
       string? text = PasswordBoxHasFocus() ? null : FocusedText();
-      return new Attempt(results.Count == 0 ? null : results[^1], held, text);
+      return new Attempt(
+          results.Count == 0 ? null : results[^1], held, triggers.Count, text);
     }
 
     // Gives the worker new settings and waits until its engine has them.
@@ -472,15 +473,20 @@ namespace Navpaky.DesktopChecks {
     }
 
     // What one typed Word led to; the text is compared by the caller and never printed.
-    private sealed record Attempt(ReplacementResult? Result, int HeldTriggers, string? Text) {
-      public bool Replaced => Result is ReplacementResult.Verified or ReplacementResult.Retyped;
+    private sealed record Attempt(
+        ReplacementResult? Result, int HeldTriggers, int SeenTriggers, string? Text) {
+      public bool Replaced => IsReplaced(Result);
+
+      // The worker saw the Trigger Key and let it pass: a key it never saw proves nothing.
+      public bool LeftAlone => !Replaced && HeldTriggers == 0 && SeenTriggers > 0;
 
       public override string ToString() {
-        return $"replacement {Result?.ToString() ?? "none"}, Trigger Keys held {HeldTriggers}";
+        return $"replacement {Result?.ToString() ?? "none"}, Trigger Keys held {HeldTriggers} "
+            + $"of {SeenTriggers}";
       }
     }
 
     // The worker's counters as of the latest input event.
-    private sealed record Counts(WordCounts Words, KeyRejects Rejects);
+    private sealed record Counts(WordCounts Words, KeyChecks Keys);
   }
 }
