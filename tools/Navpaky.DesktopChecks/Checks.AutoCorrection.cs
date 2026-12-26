@@ -72,6 +72,13 @@ namespace Navpaky.DesktopChecks {
           : foreground;
     }
 
+    // Windows' own answer for the focused window; CurrentLayout is the worker's latest report.
+    private static bool WindowsHasEnglish() {
+      HKL layout = PInvoke.GetKeyboardLayout(
+          PInvoke.GetWindowThreadProcessId(FocusedWindow()));
+      return unchecked((ushort)(nint)layout) == SpecWords.EnglishUs.LanguageId;
+    }
+
     private static void CloseCalculator() {
       foreach (Process process in Process.GetProcessesByName(_calculatorProcess)) {
         using (process) {
@@ -468,16 +475,15 @@ namespace Navpaky.DesktopChecks {
     private void EmptyBox() {
       EventLog.Position mark = _log.Mark();
       Input.ClearBox();
-      EventLog.WaitFor(
-          () => _log.KeyDownsSince(mark).Exists(
-              key => key.Kind is KeyKind.Navigation or KeyKind.Other),
-          _settle);
+      if (!EventLog.WaitFor(
+          () => _log.KeyDownsSince(mark).Exists(key => key.Kind == KeyKind.Navigation),
+          _eventWait)) {
+        throw new TimeoutException("The keys that empty the box did not reach the worker.");
+      }
     }
 
-    // The Layout is Windows' view; whether the switch before it landed is the worker's.
     private Start StartTyping(bool landed) {
-      return new Start(
-          _log.Mark(), KeysChecked(), landed, CurrentLayout() == SpecWords.EnglishUs);
+      return new Start(_log.Mark(), KeysChecked(), landed, WindowsHasEnglish());
     }
 
     private KeyChecks KeysChecked() {

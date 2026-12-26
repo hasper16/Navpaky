@@ -140,16 +140,33 @@ namespace Navpaky.DesktopChecks {
       Console.WriteLine(SystemState.WaitingAppData);
 
       // A running Navpaky would save its own data over the restored files.
-      if (Checks.IsAppRunning()) {
-        Console.WriteLine("Close the running Navpaky first, then run restore-data again.");
+      if (RefuseWhileAppRuns()) {
         return 1;
       }
 
       Console.WriteLine("Press Enter to put the files back, or Ctrl+C to stop.");
-      Console.ReadLine();
+      if (Console.ReadLine() is null) {
+        Console.WriteLine("Nobody pressed Enter; nothing was put back.");
+        return 1;
+      }
+
+      // It may have been started while this waited for Enter.
+      if (RefuseWhileAppRuns()) {
+        return 1;
+      }
+
       SystemState.RestoreAppData();
       Console.WriteLine("Navpaky's data files are as they were before the stopped run.");
       return 0;
+    }
+
+    private static bool RefuseWhileAppRuns() {
+      bool running = Checks.IsAppRunning();
+      if (running) {
+        Console.WriteLine("Close the running Navpaky first, then run restore-data again.");
+      }
+
+      return running;
     }
 
     // For a user who used Navpaky after a run was killed and wants to keep what they did since.

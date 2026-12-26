@@ -274,16 +274,17 @@ namespace Navpaky.DesktopChecks {
         return false;
       }
 
+      Action putSignInBack = SystemState.KeepSignInLaunch();
       SystemState.AppData.Save();
-      _appDataKept = true;
 
       // Deferred first, so it runs once the app has exited; and only here, because a run that
       // never starts the app must not undo what the user's own Navpaky changes meanwhile.
-      _restorer.Defer("Navpaky start at sign-in", SystemState.KeepSignInLaunch());
+      _restorer.Defer("Navpaky start at sign-in", putSignInBack);
       _restorer.Defer("test Navpaky processes and Navpaky's data files", () => {
         StopTestApps();
         SystemState.RestoreAppData();
       });
+      _appDataKept = true;
       return true;
     }
 
