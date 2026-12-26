@@ -23,7 +23,9 @@ Do not touch the mouse or keyboard for about 5 minutes. The tool opens its own t
 | 5.3 | A hook stalled past Windows' limit is dropped and reinstalled; Shift released and Caps Lock toggled while it was gone are resynced; a second drop pauses Navpaky; Resume ends the pause; the Debug app, started with `--check-self-pause --check-auto-resume`, shows the self-pause in its tray with Resume, Resume clears it, and quitting ends the process |
 | 5.5 | Two freezes record `InputFrozen`, then `FreezeRestart`; the Debug app started with `--check-freeze` restarts itself and saves the restart time |
 
-Last runs: 30 of 30 at a11ca63 and 35 of 35 at e88f8e3 (owner's desktop, Firefox as default browser; product code unchanged since 547e0fc); the language list was restored each time. With the checks by hand below, all desktop checks of this change have passed.
+Last run: 36 of 36 at 3530f7a on the owner's desktop, 2026-12-26 (Debug build; English (US), Ukrainian (Enhanced) and Russian Layouts; Firefox as default browser, Windows Terminal as default console) in 154 s; the input-language list unchanged, nothing left running. The watchdog checks add lines to Navpaky's `incidents.jsonl` and do not take them out; the file was put back by hand from a copy.
+
+Earlier runs: 30 of 30 at a11ca63 and 35 of 35 at e88f8e3 (owner's desktop, Firefox as default browser; product code unchanged since 547e0fc); the language list was restored each time. With the checks by hand below, all desktop checks of this change have passed.
 
 If the browser does not expose the page's boxes to UI Automation, the 3.3 lines fail with that reason; make Edge or Chrome the default browser and run again.
 

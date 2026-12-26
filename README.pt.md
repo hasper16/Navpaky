@@ -75,8 +75,8 @@ estatísticas de uma cópia instalada do GitHub.
    faz, um campo para experimentar e as primeiras escolhas.
    [Mais informações](docs/user-guide.md#first-start-the-welcome-window) (em inglês); para reabri-la
    a qualquer momento, use **Primeiros passos** no menu do ícone.
-2. **Verifique os layouts.** O Navpaky corrige entre os layouts de teclado desses nove idiomas
-   instalados no Windows e precisa dos layouts de pelo menos dois deles; veja [idiomas e
+2. **Verifique os layouts.** O Navpaky corrige entre os layouts de teclado dos idiomas listados
+   acima instalados no Windows e precisa dos layouts de pelo menos dois deles; veja [idiomas e
    layouts](docs/user-guide.md#languages-and-keyboard-layouts) (em inglês).
 3. **Encontre o ícone.** O Navpaky mostra na área de notificação uma pequena tecla com o idioma em
    uso, por exemplo “EN”. O Windows 11 pode ocultá-la sob a seta;

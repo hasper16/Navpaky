@@ -72,8 +72,8 @@ copy offers to bring over the settings, word lists and statistics of a copy inst
    field to try it, and your first choices.
    [More about it](docs/user-guide.md#first-start-the-welcome-window); reopen it any time with
    **First steps** in the tray menu.
-2. **Check your layouts.** Navpaky corrects between the keyboard layouts of these nine languages
-   installed in Windows and needs layouts of at least two of them; [languages and
+2. **Check your layouts.** Navpaky corrects between the keyboard layouts installed in Windows for
+   the languages listed above and needs layouts of at least two of them; [languages and
    layouts](docs/user-guide.md#languages-and-keyboard-layouts) explains how.
 3. **Find the icon.** Navpaky shows a small key in the notification area with the language you type
    in, such as "EN". Windows 11 may hide it under the arrow;

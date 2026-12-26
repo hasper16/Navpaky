@@ -77,7 +77,7 @@ zainstalowanej z GitHuba.
    [Więcej](docs/user-guide.md#first-start-the-welcome-window) (po angielsku); otworzysz je ponownie
    w każdej chwili przez **Pierwsze kroki** w menu ikony.
 2. **Sprawdź układy.** Navpaky poprawia słowa między zainstalowanymi w Windows układami klawiatury
-   tych dziewięciu języków i potrzebuje układów co najmniej dwóch z nich; więcej: [języki i
+   wymienionych wyżej języków i potrzebuje układów co najmniej dwóch z nich; więcej: [języki i
    układy](docs/user-guide.md#languages-and-keyboard-layouts) (po angielsku).
 3. **Znajdź ikonę.** Navpaky pokazuje w zasobniku systemowym mały klawisz z językiem, w którym
    piszesz, na przykład „EN”. Windows 11 może go ukryć pod strzałką;

@@ -75,7 +75,7 @@ GitHubu.
    vyzkoušení a vaše první volby.
    [Více informací](docs/user-guide.md#first-start-the-welcome-window) (anglicky); kdykoli ho znovu
    otevřete příkazem **První kroky** v nabídce ikony.
-2. **Zkontrolujte rozložení.** Navpaky opravuje mezi rozloženími klávesnice těchto devíti jazyků
+2. **Zkontrolujte rozložení.** Navpaky opravuje mezi rozloženími klávesnice výše uvedených jazyků
    nainstalovanými ve Windows a potřebuje rozložení alespoň dvou z nich; více viz [jazyky a
    rozložení](docs/user-guide.md#languages-and-keyboard-layouts) (anglicky).
 3. **Najděte ikonu.** Navpaky ukazuje v oznamovací oblasti malou klávesu s jazykem, kterým právě

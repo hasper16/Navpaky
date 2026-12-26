@@ -75,9 +75,9 @@ estadísticas de una copia instalada desde GitHub.
    un campo para probarlo y tus primeras opciones.
    [Más información](docs/user-guide.md#first-start-the-welcome-window) (en inglés); puedes volver a
    abrirla cuando quieras con **Primeros pasos** en el menú del icono.
-2. **Comprueba tus distribuciones.** Navpaky corrige entre las distribuciones de teclado de estos
-   nueve idiomas instaladas en Windows y necesita las de al menos dos de ellos; más en [idiomas y
-   distribuciones](docs/user-guide.md#languages-and-keyboard-layouts) (en inglés).
+2. **Comprueba tus distribuciones.** Navpaky corrige entre las distribuciones de teclado de los
+   idiomas mencionados arriba instaladas en Windows y necesita las de al menos dos de ellos; más en
+   [idiomas y distribuciones](docs/user-guide.md#languages-and-keyboard-layouts) (en inglés).
 3. **Encuentra el icono.** Navpaky muestra en la bandeja del sistema una pequeña tecla con el idioma
    en el que escribes, por ejemplo «EN». Windows 11 puede ocultarla bajo la flecha;
    [la guía del usuario](docs/user-guide.md#the-tray-icon) muestra cómo mantenerla a la vista.
