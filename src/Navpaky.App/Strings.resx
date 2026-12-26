@@ -225,6 +225,27 @@
   <data name="VerifiedReplacementHint" xml:space="preserve">
     <value>Navpaky reads the word back first where the app allows it.</value>
   </data>
+  <data name="TypoSwappedLetters" xml:space="preserve">
+    <value>Fix swapped letters</value>
+  </data>
+  <data name="TypoSwappedLettersHint" xml:space="preserve">
+    <value>“wrold” becomes “world”. Not in Hebrew and Georgian.</value>
+  </data>
+  <data name="TypoNeighbouringKey" xml:space="preserve">
+    <value>Fix a letter from a neighbouring key (experimental)</value>
+  </data>
+  <data name="TypoNeighbouringKeyHint" xml:space="preserve">
+    <value>Ukrainian and English only, and not in the last two letters of a word.</value>
+  </data>
+  <data name="TypoUkrainianEAndY" xml:space="preserve">
+    <value>Fix “е” and “и” mixed up in Ukrainian (experimental)</value>
+  </data>
+  <data name="TypoUkrainianEAndYHint" xml:space="preserve">
+    <value>Not in the last two letters of a word, so wrong endings stay.</value>
+  </data>
+  <data name="TypoNote" xml:space="preserve">
+    <value>Navpaky fixes typos only after Space or Tab, and only when the word before is a common one. Automatic correction must be on and that key chosen above. A typo of another kind can turn into another word. Press Ctrl+Z right after to get your word back; Navpaky then never corrects it.</value>
+  </data>
   <data name="HotkeyIntro" xml:space="preserve">
     <value>Press the Hotkey to fix the last word, the selected text, or switch the layout.</value>
   </data>
@@ -389,6 +410,9 @@
   </data>
   <data name="StatManualCorrections" xml:space="preserve">
     <value>Manual corrections</value>
+  </data>
+  <data name="StatTypoCorrections" xml:space="preserve">
+    <value>Typo corrections</value>
   </data>
   <data name="StatUndos" xml:space="preserve">
     <value>Undos</value>

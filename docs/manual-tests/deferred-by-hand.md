@@ -953,3 +953,26 @@ Tests cover what the page and the window contain, their tab stops, their UI Auto
 - [ ] **From 1.0.0 with reports on.** In a portable v1.0.0 turn on both report switches and change another setting, quit, start 1.1.0 on the same data, change a setting, quit, and start v1.0.0 again.
   Expected: 1.1.0 keeps the other setting. Back in v1.0.0 both report switches are off and every other setting is kept.
   Observed:
+
+## correct-typos
+
+Tests cover which Words are corrected, the Trigger Keys, Undo, the Hotkey, the counter, the log and the Settings page. The desktop checks in [correct-typos.md](correct-typos.md) cover the test window and Notepad; they have not been run yet.
+
+- [ ] **Everyday typing.** Turn on "Fix swapped letters" and write in Word, a browser, a chat app and VS Code for a while, in English and in Ukrainian.
+  Expected: a swapped pair of letters is fixed when you press Space, the text around it is whole, no other word changes, the layout stays and no sound is played.
+  Observed:
+- [ ] **Undo in the same apps.** After a fix, press Ctrl+Z; after another, the Hotkey.
+  Expected: only the fixed word comes back as typed, and typing it again leaves it alone.
+  Observed:
+- [ ] **Terminal.** In Windows Terminal type a command with a typo and press Enter.
+  Expected: the command runs as typed.
+  Observed:
+- [ ] **Neighbouring key and "е"/"и".** Turn on both experimental switches and write in Ukrainian for a while.
+  Expected: endings are never changed; note any right word that was.
+  Observed:
+- [ ] **Settings and Narrator.** Open Settings → Correction in the light and the dark theme and go through the three switches with Tab and Narrator.
+  Expected: Narrator reads each label with "experimental" where it says so, and the note under the switches can be reached.
+  Observed:
+- [ ] **Texts.** A speaker of each interface language reads the new texts in Settings and in the statistics window.
+  Expected: natural wording, and the limits are understood.
+  Observed:

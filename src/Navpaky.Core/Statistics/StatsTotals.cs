@@ -9,10 +9,12 @@ namespace Navpaky.Core.Statistics {
     private static readonly TimeSpan _savedPerCorrection = TimeSpan.FromSeconds(5);
 
     /// <summary>
-    /// Gets the number of Corrections applied, automatic and manual.
+    /// Gets the number of Corrections applied: automatic, manual and of typos.
     /// </summary>
     public long Corrections =>
-        Count(StatCounter.AutoCorrections) + Count(StatCounter.ManualCorrections);
+        Count(StatCounter.AutoCorrections)
+        + Count(StatCounter.ManualCorrections)
+        + Count(StatCounter.TypoCorrections);
 
     /// <summary>
     /// Gets the number of Undos.

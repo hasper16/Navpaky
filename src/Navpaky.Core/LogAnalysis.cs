@@ -18,12 +18,16 @@ namespace Navpaky.Core {
   /// <see langword="true" /> if the Word was kept because it is a Protected Word; otherwise,
   /// <see langword="false" />.
   /// </param>
+  /// <param name="Typo">
+  /// The Word without its typo, or <see langword="null" /> when no Typo Correction follows.
+  /// </param>
   public sealed record LogAnalysis(
       string Word,
       LayoutId Layout,
       IReadOnlyList<TargetRendering> Renderings,
       DecisionKind Decision,
-      bool ProtectedWord) : EngineAction {
+      bool ProtectedWord,
+      string? Typo = null) : EngineAction {
     /// <summary>
     /// Appends the lengths of the texts to the text form, so typed text cannot reach logs.
     /// </summary>
@@ -33,7 +37,8 @@ namespace Navpaky.Core {
       builder.Append("Word.Length = ").Append(Word.Length)
           .Append(", Renderings.Count = ").Append(Renderings.Count)
           .Append(", Decision = ").Append(Decision)
-          .Append(", ProtectedWord = ").Append(ProtectedWord);
+          .Append(", ProtectedWord = ").Append(ProtectedWord)
+          .Append(", Typo = ").Append(Typo is not null);
       return true;
     }
   }

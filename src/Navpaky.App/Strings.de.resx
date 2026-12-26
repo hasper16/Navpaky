@@ -225,6 +225,27 @@
   <data name="VerifiedReplacementHint" xml:space="preserve">
     <value>Navpaky liest das Wort zuerst zurück, wenn die App das zulässt.</value>
   </data>
+  <data name="TypoSwappedLetters" xml:space="preserve">
+    <value>Vertauschte Buchstaben korrigieren</value>
+  </data>
+  <data name="TypoSwappedLettersHint" xml:space="preserve">
+    <value>Aus „wrold“ wird „world“. Nicht in Hebräisch und Georgisch.</value>
+  </data>
+  <data name="TypoNeighbouringKey" xml:space="preserve">
+    <value>Buchstaben einer Nachbartaste korrigieren (experimentell)</value>
+  </data>
+  <data name="TypoNeighbouringKeyHint" xml:space="preserve">
+    <value>Nur in Ukrainisch und Englisch und nicht in den letzten zwei Buchstaben eines Wortes.</value>
+  </data>
+  <data name="TypoUkrainianEAndY" xml:space="preserve">
+    <value>Verwechseltes „е“ und „и“ im Ukrainischen korrigieren (experimentell)</value>
+  </data>
+  <data name="TypoUkrainianEAndYHint" xml:space="preserve">
+    <value>Nicht in den letzten zwei Buchstaben eines Wortes, falsche Endungen bleiben also stehen.</value>
+  </data>
+  <data name="TypoNote" xml:space="preserve">
+    <value>Navpaky korrigiert Tippfehler nur nach der Leertaste oder Tab und nur, wenn das Wort davor ein häufiges ist. Die automatische Korrektur muss eingeschaltet und diese Taste oben gewählt sein. Aus einem Tippfehler anderer Art kann ein anderes Wort werden. Drücken Sie gleich danach Strg+Z, um Ihr Wort zurückzuholen; Navpaky korrigiert es dann nie wieder.</value>
+  </data>
   <data name="HotkeyIntro" xml:space="preserve">
     <value>Mit dem Tastenkürzel korrigieren Sie das letzte Wort oder den markierten Text oder wechseln das Layout.</value>
   </data>
@@ -389,6 +410,9 @@
   </data>
   <data name="StatManualCorrections" xml:space="preserve">
     <value>Manuelle Korrekturen</value>
+  </data>
+  <data name="StatTypoCorrections" xml:space="preserve">
+    <value>Tippfehlerkorrekturen</value>
   </data>
   <data name="StatUndos" xml:space="preserve">
     <value>Rückgängig gemacht</value>

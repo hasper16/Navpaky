@@ -114,6 +114,7 @@ namespace Navpaky.Core.Diagnostics {
           Invariant($"Words analysed: {totals.Count(StatCounter.WordsAnalysed)}"),
           Invariant($"Auto Corrections: {totals.Count(StatCounter.AutoCorrections)}"),
           Invariant($"Manual Corrections: {totals.Count(StatCounter.ManualCorrections)}"),
+          Invariant($"Typo Corrections: {totals.Count(StatCounter.TypoCorrections)}"),
           Invariant($"Undos: {totals.Undos}"),
           "Undo share: " + Percent(totals.UndoShare),
           Invariant($"Decisions: correct {totals.Count(StatCounter.CorrectDecisions)}, ")

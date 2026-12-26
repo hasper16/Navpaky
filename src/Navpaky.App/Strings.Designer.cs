@@ -2264,6 +2264,15 @@ namespace Navpaky.App {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Typo corrections.
+        /// </summary>
+        public static string StatTypoCorrections {
+            get {
+                return ResourceManager.GetString("StatTypoCorrections", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Undos.
         /// </summary>
         public static string StatUndos {
@@ -2575,6 +2584,69 @@ namespace Navpaky.App {
         public static string TwoInstalledCopies {
             get {
                 return ResourceManager.GetString("TwoInstalledCopies", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fix a letter from a neighbouring key (experimental).
+        /// </summary>
+        public static string TypoNeighbouringKey {
+            get {
+                return ResourceManager.GetString("TypoNeighbouringKey", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ukrainian and English only, and not in the last two letters of a word..
+        /// </summary>
+        public static string TypoNeighbouringKeyHint {
+            get {
+                return ResourceManager.GetString("TypoNeighbouringKeyHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Navpaky fixes typos only after Space or Tab, and only when the word before is a common one. Automatic correction must be on and that key chosen above. A typo of another kind can turn into another word. Press Ctrl+Z right after to get your word back; Navpaky then never corrects it..
+        /// </summary>
+        public static string TypoNote {
+            get {
+                return ResourceManager.GetString("TypoNote", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fix swapped letters.
+        /// </summary>
+        public static string TypoSwappedLetters {
+            get {
+                return ResourceManager.GetString("TypoSwappedLetters", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to “wrold” becomes “world”. Not in Hebrew and Georgian..
+        /// </summary>
+        public static string TypoSwappedLettersHint {
+            get {
+                return ResourceManager.GetString("TypoSwappedLettersHint", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Fix “е” and “и” mixed up in Ukrainian (experimental).
+        /// </summary>
+        public static string TypoUkrainianEAndY {
+            get {
+                return ResourceManager.GetString("TypoUkrainianEAndY", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Not in the last two letters of a word, so wrong endings stay..
+        /// </summary>
+        public static string TypoUkrainianEAndYHint {
+            get {
+                return ResourceManager.GetString("TypoUkrainianEAndYHint", resourceCulture);
             }
         }
         

@@ -42,6 +42,81 @@ Add `--sample <n>` to read only the first `n` sentences per Language, and `--che
 
 The gibberish ceiling (0.35) barely matters: 0.10 gives 95.93%, 0.50 gives 95.64%, with the same false corrections, so it keeps its initial value. Most remaining misses are Russian typed in a Ukrainian Layout (and back), where the typed text is often itself a word ("ті" for "ты"), and short Words whose run the next Word does not confirm.
 
+## Typos
+
+How well Typo Corrections work (change `correct-typos`, spec `typo-correction`). `--typos` adds these measures, and `--check` then covers them; CI passes both:
+
+```bash
+dotnet run --project tools/Navpaky.Accuracy -c Release -- data/accuracy tests/fixtures/keymaps --typos --check
+```
+
+Each Language is measured with only its own Layout active, the hardest case for right text, and English known as always. A mistyped Word counts with every typo of its kind it can have, all equally likely. Real typos are not equally likely, so "corrected" compares rules and promises no share to users. The word lists come from subtitles and hold some common misspellings, such as "becuase"; they count as words and are not corrected.
+
+| Limit | Value |
+|---|---|
+| Right Words changed, and right Words of technical English prose (`data/accuracy/prose.txt`) | at most 0.05% |
+| Right Words of a related Language that is not active, typed in this Layout | at most 0.25% |
+| Typos of the same kind changed to another word | at most 0.2% |
+| Typos of other sorts changed to another word | at most 0.6% in Ukrainian, 2.5% in English |
+| Swapped letters corrected | at least 30% in Ukrainian, 42% in English |
+| English, Russian and Ukrainian with every kind on | the limits of the wrong-layout Decision |
+
+| Language | Kind | Right Words changed | Worst related Language | Typos corrected | Changed to another word |
+|---|---|---:|---|---:|---:|
+| en | swapped letters | 0.00% | cs 0.19% | 46.46% | 0.00% |
+| en | neighbouring key | 0.00% | ro 0.08% | 22.01% | 0.02% |
+| ru | swapped letters | 0.00% | bg 0.12% | 51.93% | 0.00% |
+| uk | swapped letters | 0.02% | ru 0.06% | 33.63% | 0.02% |
+| uk | neighbouring key | 0.01% | ru 0.03% | 10.89% | 0.01% |
+| uk | "е" and "и" | 0.00% | ru 0.04% | 16.57% | 0.00% |
+| be | swapped letters | 0.01% | ru 0.01% | 30.87% | 0.03% |
+| bg | swapped letters | 0.01% | ru 0.09% | 47.52% | 0.00% |
+| kk | swapped letters | 0.00% | bg 0.01% | 36.64% | 0.04% |
+| hy | swapped letters | 0.01% | – | 36.71% | 0.01% |
+| pl | swapped letters | 0.00% | tr 0.04% | 50.41% | 0.00% |
+| cs | swapped letters | 0.01% | pl 0.16% | 47.63% | 0.00% |
+| el | swapped letters | 0.01% | – | 49.17% | 0.01% |
+| de | swapped letters | 0.00% | pl 0.06% | 46.71% | 0.01% |
+| es | swapped letters | 0.00% | ro 0.14% | 47.30% | 0.01% |
+| fr | swapped letters | 0.01% | pt 0.20% | 45.21% | 0.00% |
+| it | swapped letters | 0.00% | ro 0.12% | 51.72% | 0.00% |
+| pt | swapped letters | 0.00% | es 0.16% | 52.23% | 0.02% |
+| tr | swapped letters | 0.01% | ro 0.05% | 47.98% | 0.02% |
+| sk | swapped letters | 0.00% | lt 0.11% | 40.97% | 0.00% |
+| hu | swapped letters | 0.01% | pt 0.05% | 45.40% | 0.01% |
+| ro | swapped letters | 0.00% | pt 0.12% | 48.63% | 0.01% |
+| lt | swapped letters | 0.01% | it 0.03% | 50.20% | 0.02% |
+
+Technical prose: 3 of 40,021 Words changed by swapped letters, 1 by the neighbouring key.
+
+Typos of other sorts, changed to another word:
+
+| Language | Kind | Letter left out | Doubled | Any other letter | Extra letter |
+|---|---|---:|---:|---:|---:|
+| en | swapped letters | 0.83% | 0.98% | 1.03% | 1.97% |
+| en | neighbouring key | 0.80% | 0.75% | 1.58% | 1.16% |
+| uk | swapped letters | 0.31% | 0.43% | 0.11% | 0.25% |
+| uk | neighbouring key | 0.54% | 0.15% | 0.29% | 0.16% |
+| uk | "е" and "и" | 0.08% | 0.00% | 0.04% | 0.01% |
+
+With every kind on, English, Russian and Ukrainian together still have 95.94% corrections and 0.03% false corrections. A Decision with the typo search has a p99 of about 0.02 ms.
+
+**Ukrainian neighbouring key.** The first draft of the rule also took the more common of two candidates, as in English. Over all possible typos it turned 0.65% of the Words with a letter left out into another word, above the 0.6% limit. Only a single candidate counts now: 0.54%. That costs about one point of the typos corrected, which leaves 10.9%.
+
+### Fresh Ukrainian text
+
+The rules were chosen on the corpus above, so commit 7fc0547 froze them and they were measured once on text they had never seen: the Tatoeba export of Ukrainian sentences of 2026-12-19 (CC BY 2.0 FR, SHA-256 `60140988f498a433ffb03e5e17c80047e480d0e72ebfcef8e7d33d7096801aae`). Of its 188,981 sentences, 3,000 were left out because they are in `data/accuracy` by id, 66 by text, 1,481 because they have one Word and 1,927 because they repeat; 182,507 sentences with 904,382 Words remained. The file is not in the repository and was deleted afterwards.
+
+| Kind | Right Words changed | Typos corrected | Changed to another word | Letter left out | Doubled | Any other letter | Extra letter |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| swapped letters | 0.047% | 33.71% | 0.03% | 0.33% | 0.43% | 0.12% | 0.25% |
+| neighbouring key | 0.02% | 11.07% | 0.01% | 0.54% | 0.15% | 0.28% | 0.17% |
+| "е" and "и" | 0.01% | 16.45% | 0.00% | 0.07% | 0.00% | 0.04% | 0.01% |
+
+Every limit for typos holds. Swapped letters come close to one: 425 right Words changed, 0.047% against 0.05%. Of these Words, 0.02% change in the Belarusian Layout.
+
+The same run also printed the corrections of English, Russian and Ukrainian together as 89.85%, below the 95% of the wrong-layout Decision. That is the mix of this text, not the typo rules: almost all of it is Ukrainian, and Ukrainian typed in the Russian Layout is corrected least. Per stream the shares match the corpus (Ukrainian typed in English 93.22% against 93.51%, in Russian 74.17% against 73.26%), and only 29 Typo Corrections fell on wrong-layout Words. False corrections were 0.14%.
+
 ## Every set, Balanced
 
 "Worst Language" is the highest share of correctly typed Words corrected in one Language's text; "Weakest pair" is the wrong-layout stream corrected least.

@@ -33,6 +33,15 @@ namespace Navpaky.Accuracy {
       }
 
       output.WriteLine();
+      int typos = report.Streams.Sum(stream => stream.TypoCorrections);
+      if (typos > 0) {
+        int inWrongLayout = report.Streams.Where(stream => stream.IsPositive)
+            .Sum(stream => stream.TypoCorrections);
+        output.WriteLine(
+            $"Typo Corrections: {typos}, of them {inWrongLayout} in wrong-layout Words");
+        output.WriteLine();
+      }
+
       output.WriteLine("Most frequent problems:");
       output.WriteLine();
       output.WriteLine("```text");
@@ -42,6 +51,29 @@ namespace Navpaky.Accuracy {
 
       output.WriteLine("```");
       output.WriteLine();
+    }
+
+    /// <summary>
+    /// Writes the measures of Typo Corrections as a Markdown table.
+    /// </summary>
+    /// <param name="measures">The measures.</param>
+    /// <param name="output">The writer to write to.</param>
+    public static void Write(IEnumerable<TypoMeasure> measures, TextWriter output) {
+      output.WriteLine("| Language | Kind | Measure | Words | Hits | Share | Limit | |");
+      output.WriteLine("|---|---|---|---:|---:|---:|---:|---|");
+      foreach (TypoMeasure measure in measures) {
+        string state = measure.IsMet ? "ok" : "BROKEN";
+        output.WriteLine(
+            $"| {measure.Language} | {measure.Kind} | {measure.Name} | {measure.Words} | "
+            + $"{measure.Hits:0.#} | {measure.Share:P3} | {LimitOf(measure)} | {state} |");
+      }
+
+      output.WriteLine();
+    }
+
+    private static string LimitOf(TypoMeasure measure) {
+      string side = measure.IsFloor ? "at least" : "at most";
+      return measure.Limit is { } limit ? $"{side} {limit:P2}" : "–";
     }
   }
 }

@@ -38,6 +38,16 @@ namespace Navpaky.Win32.Tests.Diagnostics {
     }
 
     [Fact]
+    public void OnWritesTheTypoCorrectionBesideTheKeptDecision() {
+      var log = new AnalysisLog(_folder, _time) { Enabled = true };
+
+      log.Write(_entry with { Decision = DecisionKind.Keep, Typo = "plimo" });
+
+      string line = File.ReadAllText(Assert.Single(Directory.GetFiles(_folder)));
+      Assert.EndsWith("\tKeep (typo, meant: plimo)\n", line);
+    }
+
+    [Fact]
     public void OnWritesTheWordItsRenderingsAndTheDecision() {
       var log = new AnalysisLog(_folder, _time) { Enabled = true };
 

@@ -6,7 +6,7 @@ Defines what Navpaky may send over the network about crashes and usage, the cons
 ## Requirements
 
 ### Requirement: Nothing is sent without consent
-Navpaky MUST NOT send crash reports, freeze reports, Usage Digests or the setup signal until the user has agreed. When both report servers exist, the welcome window SHALL offer one switch for all of them, off by default: "Send anonymous usage counters and crash reports". The setup signal follows the Usage Digest consent (owner decision). Settings SHALL keep crash reports and Usage Digests as separate switches, each shown only with its server; the user can change a shown switch at any time.
+Navpaky MUST NOT send crash reports, freeze reports, Usage Digests or the setup signal until the user has agreed. When both report servers exist, the welcome window SHALL offer one switch for all of them, off by default: "Send anonymous usage counters and crash reports". The setup signal follows the Usage Digest consent (owner decision). Settings SHALL keep separate switches for crash reports and Usage Digests, each shown exactly when its server exists and changeable at any time.
 
 #### Scenario: Fresh install, no answer
 - **WHEN** Navpaky is installed and the user closes the welcome window without turning the switch on
@@ -76,7 +76,7 @@ Telemetry SHALL be sent only over HTTPS with standard certificate validation to 
 - **THEN** nothing is sent and the report is retried later or discarded per its rules
 
 ### Requirement: Report controls only with a server
-Navpaky SHALL show a report control only when the server it needs is fixed in the app: the crash-report switch, the Usage Digest switch and the email sign-up each with its own server; "Show what was sent" and the note about what reports carry with either report server; the welcome window's switch only with both. A control that is not shown SHALL be out of the tab order and the UI Automation tree, and SHALL leave no empty card, heading or gap (owner decision, 2026-12-24).
+Navpaky SHALL show a report control when, and only when, the server it needs is fixed in the app: the crash-report switch, the Usage Digest switch and the email sign-up each with its own server; "Show what was sent" and the note about what reports carry with either report server; the welcome window's switch only with both. A control that is not shown SHALL be out of the tab order and the UI Automation tree, and SHALL leave no empty card, heading or gap (owner decision).
 
 #### Scenario: No server
 - **WHEN** no server is fixed in the app and the user opens Settings → Diagnostics and privacy

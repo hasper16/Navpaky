@@ -18,6 +18,11 @@ namespace Navpaky.Accuracy {
   internal sealed record StreamResult(
       string Name, bool IsPositive, int Words, int Hits, int Untypable) {
     /// <summary>
+    /// Gets the number of Typo Corrections among all Corrections of the stream.
+    /// </summary>
+    public int TypoCorrections { get; init; }
+
+    /// <summary>
     /// Gets the share of the Words that were corrected.
     /// </summary>
     public double Share => Words == 0 ? 0 : (double)Hits / Words;

@@ -23,16 +23,24 @@ namespace Navpaky.Accuracy {
     private readonly WrongLayoutDetector _detector;
     private readonly IReadOnlyList<Typist> _typists;
     private readonly bool _typesOnlyRight;
+    private readonly TypoCorrector _typos;
+    private readonly TypoKinds _typoKinds;
 
     private AccuracyHarness(
-        IReadOnlyList<Typist> typists, LanguageSet profiles, bool typesOnlyRight) {
+        IReadOnlyList<Typist> typists,
+        LanguageSet profiles,
+        bool typesOnlyRight,
+        TypoKinds typoKinds) {
       _typists = typists;
       _typesOnlyRight = typesOnlyRight;
       DetectionLayout[] layouts = [.. typists.Select(typist => new DetectionLayout(
           typist.KeyMap,
           profiles.LoadAll().Single(profile => profile.Language == typist.Language)))];
-      _detector = new WrongLayoutDetector(
-          layouts, profiles.EnglishBeside(layouts.Select(layout => layout.Profile)));
+      LanguageProfile? english =
+          profiles.EnglishBeside(layouts.Select(layout => layout.Profile));
+      _detector = new WrongLayoutDetector(layouts, english);
+      _typos = new TypoCorrector(layouts, english);
+      _typoKinds = typoKinds;
     }
 
     /// <summary>
@@ -41,12 +49,30 @@ namespace Navpaky.Accuracy {
     /// <param name="set">The Layouts that are active.</param>
     /// <param name="profiles">The Language Profiles.</param>
     /// <param name="keyMapFolder">The folder that holds the Key Map files.</param>
+    /// <param name="typoKinds">
+    /// A bitwise combination of the enumeration values that specifies the typos to correct too.
+    /// The default is <see cref="TypoKinds.None" />.
+    /// </param>
     /// <returns>The harness.</returns>
     public static AccuracyHarness Create(
-        LayoutSet set, LanguageSet profiles, string keyMapFolder) {
+        LayoutSet set,
+        LanguageSet profiles,
+        string keyMapFolder,
+        TypoKinds typoKinds = TypoKinds.None) {
       Typist[] typists = [.. set.Layouts.Select(layout => new Typist(
           layout.Language, layout.Code, ReadKeyMap(keyMapFolder, layout.Klid)))];
-      return new AccuracyHarness(typists, profiles, set.TypesOnlyRight);
+      return new AccuracyHarness(typists, profiles, set.TypesOnlyRight, typoKinds);
+    }
+
+    /// <summary>
+    /// Reads a captured Key Map.
+    /// </summary>
+    /// <param name="folder">The folder that holds the Key Map files.</param>
+    /// <param name="klid">The Layout's identifier in Windows.</param>
+    /// <returns>The Key Map.</returns>
+    public static KeyMap ReadKeyMap(string folder, string klid) {
+      using FileStream stream = File.OpenRead(Path.Join(folder, $"{klid}.json"));
+      return KeyMapJson.Read(stream);
     }
 
     /// <summary>
@@ -60,7 +86,7 @@ namespace Navpaky.Accuracy {
         IReadOnlyList<Passage> natural,
         IReadOnlyList<Passage> technical,
         Sensitivity sensitivity) {
-      var tally = new Tally(_detector, sensitivity);
+      var tally = new Tally(_detector, sensitivity, _typos, _typoKinds);
       foreach (Typist typist in _typists) {
         string[] words =
             [.. natural.Where(p => p.Language == typist.Language).SelectMany(Words)];
@@ -109,11 +135,6 @@ namespace Navpaky.Accuracy {
 
       tally.Stream("technical", isPositive: false, technical.SelectMany(TechnicalWords));
       return tally.Report(_worstCount);
-    }
-
-    private static KeyMap ReadKeyMap(string folder, string klid) {
-      using FileStream stream = File.OpenRead(Path.Join(folder, $"{klid}.json"));
-      return KeyMapJson.Read(stream);
     }
 
     private static IEnumerable<string> Words(Passage passage) {
@@ -210,7 +231,11 @@ namespace Navpaky.Accuracy {
       }
     }
 
-    private sealed class Tally(WrongLayoutDetector detector, Sensitivity sensitivity) {
+    private sealed class Tally(
+        WrongLayoutDetector detector,
+        Sensitivity sensitivity,
+        TypoCorrector typos,
+        TypoKinds typoKinds) {
       private readonly List<StreamResult> _streams = [];
       private readonly List<TimeSpan> _latencies = [];
       private readonly Dictionary<string, int> _problems = [];
@@ -219,26 +244,48 @@ namespace Navpaky.Accuracy {
         var run = new DeferredRun();
         var history = new List<TypedWord>();
         var corrections = new List<string?>();
+        int typoCorrections = 0;
+        bool afterCommonWord = false;
         foreach (TypedWord word in AsTyped(words)) {
           // A Layout Switch by the user drops the waiting Words (design D4).
           if (history.Count > 0 && history[^1].Current != word.Current) {
             run.Reset();
+            afterCommonWord = false;
           }
 
           history.Add(word);
           corrections.Add(null);
           if (!word.IsEvaluated) {
             run.Reset();
+            afterCommonWord = false;
             continue;
           }
 
-          IReadOnlyList<string> texts = run.Add(Decide(word))?.Texts ?? [];
+          long start = Stopwatch.GetTimestamp();
+          Decision decision = Decide(word);
+          IReadOnlyList<string> texts = run.Add(decision)?.Texts ?? [];
+          if (typoKinds != TypoKinds.None && texts.Count == 0) {
+            // As the engine does (design D3 of correct-typos).
+            bool mayHaveTypo = afterCommonWord && decision.Kind == DecisionKind.Keep;
+            texts = mayHaveTypo ? WithoutTypo(word) : [];
+            typoCorrections += texts.Count;
+          }
+
+          afterCommonWord = typoKinds != TypoKinds.None && texts.Count == 0
+              && typos.IsCommonWord(word.Shown ?? string.Empty, word.Current.Layout);
+
+          if (word.Keys is not null) {
+            _latencies.Add(Stopwatch.GetElapsedTime(start));
+          }
+
           for (int i = 0; i < texts.Count; i++) {
             corrections[history.Count - texts.Count + i] = texts[i];
           }
         }
 
-        _streams.Add(Count(name, isPositive, history, corrections));
+        _streams.Add(Count(name, isPositive, history, corrections) with {
+          TypoCorrections = typoCorrections,
+        });
       }
 
       public AccuracyReport Report(int worstCount) {
@@ -294,16 +341,16 @@ namespace Navpaky.Accuracy {
             : sorted[Math.Min(sorted.Length - 1, (int)(sorted.Length * share))];
       }
 
-      private Decision Decide(TypedWord word) {
-        if (word.Keys is null) {
-          return Decision.Keep;
-        }
+      private IReadOnlyList<string> WithoutTypo(TypedWord word) {
+        string? text =
+            typos.Correct(word.Shown ?? string.Empty, word.Current.Layout, typoKinds);
+        return text is null ? [] : [text];
+      }
 
-        long start = Stopwatch.GetTimestamp();
-        Decision decision = detector.Decide(
-            word.Keys, word.Current.Layout, sensitivity);
-        _latencies.Add(Stopwatch.GetElapsedTime(start));
-        return decision;
+      private Decision Decide(TypedWord word) {
+        return word.Keys is null
+            ? Decision.Keep
+            : detector.Decide(word.Keys, word.Current.Layout, sensitivity);
       }
 
       private StreamResult Count(

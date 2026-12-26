@@ -27,6 +27,7 @@ namespace Navpaky.Core.Tests.Diagnostics {
       Assert.Contains("04190419 (RU)", report, StringComparison.Ordinal);
       Assert.Contains("sensitivity: balanced", report, StringComparison.Ordinal);
       Assert.Contains("Auto Corrections: 4", report, StringComparison.Ordinal);
+      Assert.Contains("Typo Corrections: 1", report, StringComparison.Ordinal);
       Assert.Contains("HookReinstalled", report, StringComparison.Ordinal);
       Assert.Contains("Language.Russian", report, StringComparison.Ordinal);
     }
@@ -97,7 +98,8 @@ namespace Navpaky.Core.Tests.Diagnostics {
       var stats = new StatsDocument([
           DayStats.Empty(DateOnly.FromDateTime(_monday.Date))
               .Add(StatCounter.AutoCorrections).Add(StatCounter.AutoCorrections)
-              .Add(StatCounter.AutoCorrections).Add(StatCounter.AutoCorrections),
+              .Add(StatCounter.AutoCorrections).Add(StatCounter.AutoCorrections)
+              .Add(StatCounter.TypoCorrections),
       ]);
       return new DiagnosticsFacts(
           _monday,

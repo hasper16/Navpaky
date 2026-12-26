@@ -54,6 +54,27 @@
     </Border>
     <Border Style="{StaticResource SettingsCard}">
       <StackPanel>
+        <u:SettingRow Label="{u:Loc TypoSwappedLetters}" Hint="{u:Loc TypoSwappedLettersHint}">
+          <ui:ToggleSwitch IsChecked="{Binding CorrectSwappedLetters}"
+                           AutomationProperties.Name="{u:Loc TypoSwappedLetters}" />
+        </u:SettingRow>
+        <u:SettingRow Label="{u:Loc TypoNeighbouringKey}" Hint="{u:Loc TypoNeighbouringKeyHint}">
+          <ui:ToggleSwitch IsChecked="{Binding CorrectNeighbouringKey}"
+                           AutomationProperties.Name="{u:Loc TypoNeighbouringKey}" />
+        </u:SettingRow>
+        <u:SettingRow Label="{u:Loc TypoUkrainianEAndY}" Hint="{u:Loc TypoUkrainianEAndYHint}">
+          <ui:ToggleSwitch IsChecked="{Binding CorrectUkrainianEAndY}"
+                           AutomationProperties.Name="{u:Loc TypoUkrainianEAndY}" />
+        </u:SettingRow>
+        <TextBlock Text="{u:Loc TypoNote}"
+                   TextWrapping="Wrap"
+                   Margin="16,12"
+                   Foreground="{DynamicResource BrandTextTertiary}"
+                   Focusable="True" />
+      </StackPanel>
+    </Border>
+    <Border Style="{StaticResource SettingsCard}">
+      <StackPanel>
         <u:SettingRow Label="{u:Loc SkipAfterManualSwitch}" Hint="{u:Loc SkipAfterManualSwitchHint}">
           <ui:ToggleSwitch IsChecked="{Binding SkipAfterManualLayoutSwitch}"
                            AutomationProperties.Name="{u:Loc SkipAfterManualSwitch}" />

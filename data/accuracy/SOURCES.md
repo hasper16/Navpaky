@@ -27,6 +27,8 @@ Held-out text for `tools/Navpaky.Accuracy`. None of it is used to generate Langu
 | `ro.tsv` | Tatoeba Romanian sentences, export `ron_sentences.tsv.bz2` of 2026-12-19, SHA-256 `ed73e9165a8a7c8dc097088ce25304157df4f2e03afcf046520160b240f80796` | CC BY 2.0 FR |
 | `lt.tsv` | Tatoeba Lithuanian sentences, export `lit_sentences.tsv.bz2` of 2026-12-19, SHA-256 `a78724258af69910c7bf4b87d3caa507ed5a67f0754a1ad9c60489eb4ffa0cb2` | CC BY 2.0 FR |
 | `technical.tsv` | Written for this project: technical and mixed-language text | GPL-3.0-or-later, as the repository |
+| `prose.txt` | 40,000 words of this repository's own English Markdown at commit `c37d246`, drawn by `sample_prose.py` | GPL-3.0-or-later, as the repository |
+| `sample_prose.py` | Written for this project: draws `prose.txt` | GPL-3.0-or-later, as the repository |
 | `sample_tatoeba.py` | Written for this project: draws the Tatoeba samples | GPL-3.0-or-later, as the repository |
 
 Tatoeba exports come from `https://downloads.tatoeba.org/exports/per_language/<code>/`. Attribution: sentences from Tatoeba (https://tatoeba.org), each line starting with its Tatoeba sentence id, so the author is found at `https://tatoeba.org/sentences/show/<id>`.
@@ -37,7 +39,14 @@ Tatoeba exports come from `https://downloads.tatoeba.org/exports/per_language/<c
 python -I -X utf8 data/accuracy/sample_tatoeba.py <export folder> data/accuracy [<code>...]
 ```
 
+`sample_prose.py` leaves out code blocks, headings, tables, link addresses and personal names. The same commit gives the same file:
+
+```bash
+python -I -X utf8 data/accuracy/sample_prose.py
+```
+
 ## File format
 
 - `<code>.tsv`: `<Tatoeba id>` tab `<sentence>`, one per line.
+- `prose.txt`: one paragraph per line.
 - `technical.tsv`: `<code>` tab `<text>`, where the code names the Language of the Cyrillic words; Latin words are typed in English (US).

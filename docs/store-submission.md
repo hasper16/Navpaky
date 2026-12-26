@@ -18,6 +18,8 @@ Navpaky's second channel beside GitHub Releases (`add-store-package`). The relea
 >
 > It corrects between English, Russian, Ukrainian, Belarusian, Bulgarian, Kazakh, Georgian, Armenian, Hebrew, Greek, Polish, Czech, Slovak, German, Spanish, French, Italian, Portuguese, Turkish, Hungarian, Romanian and Lithuanian.
 >
+> It can also fix some typos: swapped letters in 20 of these languages and, as an experiment, a letter from a neighbouring key in English and Ukrainian and "е" and "и" mixed up in Ukrainian. These switches are off until you turn them on.
+>
 > Navpaky can have one installed copy per user: if you installed it from GitHub before, the Store copy offers to bring your settings and word lists over and to remove the GitHub copy.
 >
 > Uninstalling the Store copy removes its settings, word lists and statistics with it.

@@ -225,6 +225,27 @@
   <data name="VerifiedReplacementHint" xml:space="preserve">
     <value>Navpaky първо прочита думата отново, когато приложението го позволява.</value>
   </data>
+  <data name="TypoSwappedLetters" xml:space="preserve">
+    <value>Коригиране на разменени букви</value>
+  </data>
+  <data name="TypoSwappedLettersHint" xml:space="preserve">
+    <value>„wrold“ става „world“. Не и на иврит и грузински.</value>
+  </data>
+  <data name="TypoNeighbouringKey" xml:space="preserve">
+    <value>Коригиране на буква от съседен клавиш (експериментално)</value>
+  </data>
+  <data name="TypoNeighbouringKeyHint" xml:space="preserve">
+    <value>Само на украински и английски и не в последните две букви на думата.</value>
+  </data>
+  <data name="TypoUkrainianEAndY" xml:space="preserve">
+    <value>Коригиране на объркани „е“ и „и“ на украински (експериментално)</value>
+  </data>
+  <data name="TypoUkrainianEAndYHint" xml:space="preserve">
+    <value>Не в последните две букви на думата, така че грешните окончания остават.</value>
+  </data>
+  <data name="TypoNote" xml:space="preserve">
+    <value>Navpaky коригира печатни грешки само след интервал или Tab и само когато предишната дума е често срещана. Автоматичното коригиране трябва да е включено и този клавиш да е избран по-горе. Грешка от друг вид може да се превърне в друга дума. Натиснете веднага Ctrl+Z, за да върнете своята дума; Navpaky повече никога няма да я коригира.</value>
+  </data>
   <data name="HotkeyIntro" xml:space="preserve">
     <value>Натиснете клавиша за бърз достъп, за да коригирате последната дума или избрания текст, или за да превключите подредбата.</value>
   </data>
@@ -389,6 +410,9 @@
   </data>
   <data name="StatManualCorrections" xml:space="preserve">
     <value>Ръчни корекции</value>
+  </data>
+  <data name="StatTypoCorrections" xml:space="preserve">
+    <value>Корекции на печатни грешки</value>
   </data>
   <data name="StatUndos" xml:space="preserve">
     <value>Отмени</value>

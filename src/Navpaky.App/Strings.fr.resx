@@ -225,6 +225,27 @@
   <data name="VerifiedReplacementHint" xml:space="preserve">
     <value>Navpaky relit d’abord le mot lorsque l’application le permet.</value>
   </data>
+  <data name="TypoSwappedLetters" xml:space="preserve">
+    <value>Corriger les lettres inversées</value>
+  </data>
+  <data name="TypoSwappedLettersHint" xml:space="preserve">
+    <value>« wrold » devient « world ». Pas en hébreu ni en géorgien.</value>
+  </data>
+  <data name="TypoNeighbouringKey" xml:space="preserve">
+    <value>Corriger une lettre tapée sur une touche voisine (expérimental)</value>
+  </data>
+  <data name="TypoNeighbouringKeyHint" xml:space="preserve">
+    <value>Seulement en ukrainien et en anglais, et pas dans les deux dernières lettres d’un mot.</value>
+  </data>
+  <data name="TypoUkrainianEAndY" xml:space="preserve">
+    <value>Corriger la confusion entre « е » et « и » en ukrainien (expérimental)</value>
+  </data>
+  <data name="TypoUkrainianEAndYHint" xml:space="preserve">
+    <value>Pas dans les deux dernières lettres d’un mot : les terminaisons fausses restent.</value>
+  </data>
+  <data name="TypoNote" xml:space="preserve">
+    <value>Navpaky ne corrige les fautes de frappe qu’après Espace ou Tab, et seulement si le mot précédent est courant. La correction automatique doit être activée et cette touche choisie ci-dessus. Une faute d’un autre type peut devenir un autre mot. Appuyez aussitôt sur Ctrl+Z pour retrouver votre mot ; Navpaky ne le corrigera alors plus jamais.</value>
+  </data>
   <data name="HotkeyIntro" xml:space="preserve">
     <value>Appuyez sur le raccourci pour corriger le dernier mot ou le texte sélectionné, ou pour changer de disposition.</value>
   </data>
@@ -389,6 +410,9 @@
   </data>
   <data name="StatManualCorrections" xml:space="preserve">
     <value>Corrections manuelles</value>
+  </data>
+  <data name="StatTypoCorrections" xml:space="preserve">
+    <value>Corrections de fautes de frappe</value>
   </data>
   <data name="StatUndos" xml:space="preserve">
     <value>Annulations</value>

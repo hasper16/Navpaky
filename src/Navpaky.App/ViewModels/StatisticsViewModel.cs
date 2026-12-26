@@ -30,6 +30,7 @@ namespace Navpaky.App.ViewModels {
           Row(Strings.StatCorrections, day, month, totals => Number(totals.Corrections)),
           Counter(Strings.StatAutoCorrections, StatCounter.AutoCorrections, day, month),
           Counter(Strings.StatManualCorrections, StatCounter.ManualCorrections, day, month),
+          Counter(Strings.StatTypoCorrections, StatCounter.TypoCorrections, day, month),
           Row(Strings.StatUndos, day, month, totals => Number(totals.Undos)),
           Row(Strings.StatUndoShare, day, month, totals => Share(totals.UndoShare)),
           Counter(Strings.StatCorrectDecisions, StatCounter.CorrectDecisions, day, month),

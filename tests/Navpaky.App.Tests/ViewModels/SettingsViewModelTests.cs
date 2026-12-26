@@ -42,6 +42,21 @@ namespace Navpaky.App.Tests.ViewModels {
       Assert.True(_hub.Current.AnalysisLogEnabled);
     }
 
+    [Fact]
+    public void EachTypoSwitchTurnsOnItsOwnKind() {
+      _model.CorrectSwappedLetters = true;
+      Assert.Equal(TypoKinds.SwappedLetters, _hub.Current.TypoKinds);
+
+      _model.CorrectSwappedLetters = false;
+      _model.CorrectNeighbouringKey = true;
+      Assert.Equal(TypoKinds.NeighbouringKey, _hub.Current.TypoKinds);
+
+      _model.CorrectNeighbouringKey = false;
+      _model.CorrectUkrainianEAndY = true;
+      Assert.Equal(TypoKinds.UkrainianEAndY, _hub.Current.TypoKinds);
+      Assert.True(_model.CorrectUkrainianEAndY);
+    }
+
     // Spec telemetry: settings change crash reports and the Usage Digest separately.
     [Fact]
     public void TelemetrySwitchesChangeOneConsentEach() {

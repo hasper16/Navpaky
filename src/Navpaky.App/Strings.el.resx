@@ -225,6 +225,27 @@
   <data name="VerifiedReplacementHint" xml:space="preserve">
     <value>Το Navpaky ξαναδιαβάζει πρώτα τη λέξη, όπου το επιτρέπει η εφαρμογή.</value>
   </data>
+  <data name="TypoSwappedLetters" xml:space="preserve">
+    <value>Διόρθωση γραμμάτων σε λάθος σειρά</value>
+  </data>
+  <data name="TypoSwappedLettersHint" xml:space="preserve">
+    <value>Το «wrold» γίνεται «world». Όχι στα εβραϊκά και στα γεωργιανά.</value>
+  </data>
+  <data name="TypoNeighbouringKey" xml:space="preserve">
+    <value>Διόρθωση γράμματος από γειτονικό πλήκτρο (πειραματικό)</value>
+  </data>
+  <data name="TypoNeighbouringKeyHint" xml:space="preserve">
+    <value>Μόνο στα ουκρανικά και στα αγγλικά, και όχι στα δύο τελευταία γράμματα μιας λέξης.</value>
+  </data>
+  <data name="TypoUkrainianEAndY" xml:space="preserve">
+    <value>Διόρθωση μπερδεμένων «е» και «и» στα ουκρανικά (πειραματικό)</value>
+  </data>
+  <data name="TypoUkrainianEAndYHint" xml:space="preserve">
+    <value>Όχι στα δύο τελευταία γράμματα μιας λέξης, άρα οι λάθος καταλήξεις μένουν.</value>
+  </data>
+  <data name="TypoNote" xml:space="preserve">
+    <value>Το Navpaky διορθώνει τυπογραφικά λάθη μόνο μετά το Διάστημα ή το Tab και μόνο όταν η προηγούμενη λέξη είναι συνηθισμένη. Η αυτόματη διόρθωση πρέπει να είναι ενεργή και το πλήκτρο αυτό επιλεγμένο παραπάνω. Ένα λάθος άλλου είδους μπορεί να γίνει άλλη λέξη. Πατήστε αμέσως μετά Ctrl+Z για να πάρετε πίσω τη λέξη σας· το Navpaky δεν θα τη διορθώσει ποτέ ξανά.</value>
+  </data>
   <data name="HotkeyIntro" xml:space="preserve">
     <value>Πατήστε το πλήκτρο συντόμευσης για να διορθώσετε την τελευταία λέξη ή το επιλεγμένο κείμενο ή για να αλλάξετε διάταξη.</value>
   </data>
@@ -389,6 +410,9 @@
   </data>
   <data name="StatManualCorrections" xml:space="preserve">
     <value>Μη αυτόματες διορθώσεις</value>
+  </data>
+  <data name="StatTypoCorrections" xml:space="preserve">
+    <value>Διορθώσεις τυπογραφικών λαθών</value>
   </data>
   <data name="StatUndos" xml:space="preserve">
     <value>Αναιρέσεις</value>
