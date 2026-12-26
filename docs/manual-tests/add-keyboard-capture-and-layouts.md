@@ -18,7 +18,7 @@ Before the app starts, the tool copies every file in Navpaky's two data folders,
 dotnet run --project tools/Navpaky.DesktopChecks -- restore-data
 ```
 
-To keep Navpaky's files as they are now and delete the copy instead:
+To keep Navpaky's files as they are now and delete the copy instead (but not after a `restore-data` that was interrupted: some files are back and some are not, so run `restore-data` again):
 
 ```bash
 dotnet run --project tools/Navpaky.DesktopChecks -- discard-data
