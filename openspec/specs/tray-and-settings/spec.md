@@ -94,14 +94,14 @@ When enabled (default on, design decision), after each Layout Switch made by Nav
 - **AND** typing continues in the same window without interruption
 
 #### Scenario: Change style
-- **WHEN** the user chooses Underline in Settings and a Correction happens
+- **WHEN** the user chooses Underline in Settings and a Correction switches the Layout
 - **THEN** the mark shows the Language code underlined, without a background
 
 ### Requirement: Switch sound
 When enabled (default off, design decision), Navpaky SHALL play the chosen sound after each Correction that switches the Layout and not after an Undo. The user SHALL be able to choose among twelve sounds (owner decision) and preview them: Key click, Soft tick, Chime, Bandura, Wooden spoons, Drop, Glass, Cymbals, Sopilka, Jaw harp, Frame drum and Navpaky. The default sound SHALL be Navpaky (owner decision), which rises in pitch when the new Language is not English and falls when it is English. A sound chosen before this change SHALL stay chosen.
 
 #### Scenario: Sound on
-- **WHEN** the switch sound is on and a Correction happens
+- **WHEN** the switch sound is on and a Correction switches the Layout
 - **THEN** the chosen sound plays once
 
 #### Scenario: Navpaky sound direction
