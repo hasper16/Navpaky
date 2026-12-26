@@ -31,7 +31,7 @@ A line passes only when the run shows that its subject happened. Reading every s
 
 "Replaced" means `Verified` or `Retyped`, as `auto-correction` already defines it. The table in the documents stays true, so no line gets a new name.
 
-The typing-speed lines stay as they are: their numbers are the result, and their document says so. The VS Code line stays too (D4).
+The typing-speed lines stay as they are: their numbers are the result, and their document says so. What the VS Code line expects changed (D4).
 
 ### D3. The app's data files
 
@@ -48,6 +48,26 @@ Before the first start of the app the tool copies every file in the app's two da
 
 Rejected: renaming the two data folders aside. It would cover every file without a copy, but a packaged program that starts the tool sees a merged view of these folders, and what a rename does there is not known.
 
-### D4. Why a key was not confirmed
+### D4. Why a key was not confirmed, and when a Word is typed again
 
 `InputWorker` already counts rejected keys by cause (`KeyRejects`) and keeps the slowest Password Field check. The tool reads both with the other counters and prints, per Word, the difference in counts. The slowest check is a maximum since the worker started, so the line calls it "slowest so far"; the Word in which it grew is the one that was slow. A value per Word would need product code.
+
+Every line that types a Word prints this for its own Word, and whether English (US) was active before typing. The run at 499ee1d needed it: two lines of `auto-correction` failed with no replacement and nothing said why.
+
+An unconfirmed key drops the Word. That is the privacy guard of spec keyboard-capture at work, not a fault, so such a Word says nothing about the line's subject and the tool types it again.
+
+- **Only on the counters' word.** The Word is repeated when it got no result and the worker counted an unconfirmed key for it. "No replacement" alone is never repeated; that could be a real fault. A Word with a result was evaluated, so it is never repeated either.
+- **Bounded and printed.** Three tries in all; the line says how many were dropped and why.
+- **Both ways.** A dropped Word also stays as typed, so a line that expects exactly that must not pass on one.
+- **Words that belong together** are repeated together, but not when a Word before the dropped one went wrong.
+- **The count starts after the box is empty.** The A of the tool's Ctrl+A is a character key, too; the tool waits until the worker has handled it.
+
+Not repeated: the selection lines of `manual-correction`, where Navpaky reads the selected text and not the typed keys.
+
+Line 5.4 follows the same rule. It expected the third Word to be retyped, which fails when a key drops one of the first two. It now counts two Mismatches before the retyped Word, passes over dropped Words, and stops after six Words. A Word without a result and without an unconfirmed key fails the line.
+
+### D5. One Word before line 2.1
+
+`auto-correction` types one Word before 2.1 and prints its result without judging it. The first Word of a process takes much longer than the next ones, and in a Debug build it was `TooLate` in 2 of 4 runs. The build that users get does not show this: in 10 runs of builds like the published one, five each of 1.0.0 and 1.1.0, the first Word was corrected every time. The line is about the Trigger Key, so it should not fail for how the tool is built. The time itself, 20 to 25 ms against the 5 ms of spec wrong-layout-detection, is a proposal in the roadmap.
+
+Rejected: running the sets from a Release build. The checks of the watchdogs and the self-pause need the Debug build.

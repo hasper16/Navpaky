@@ -26,7 +26,9 @@ The data files of Navpaky that a run changes are put back once the app has exite
 
 Since this change, the `tray-and-settings` set and the watchdog checks of the default set start the app with the welcome marked completed, so the welcome window does not take the front from their test windows.
 
-Last run: 9 of 9 at 3530f7a on the owner's desktop, 2026-12-26 (Debug build; English (US), Ukrainian (Enhanced) and Russian Layouts; Firefox as default browser, Windows Terminal as default console) in 27 s; the input-language list unchanged, nothing left running. At that commit the tool did not yet put back `stats.json`, where the app counts the tool's Words; it was put back by hand from a copy.
+Last run: 9 of 9 at 499ee1d on the owner's desktop, 2026-12-26 (Debug build; English (US), Ukrainian (Enhanced) and Russian Layouts; Firefox as default browser, Windows Terminal as default console) in 27 s; the input-language list and Navpaky's data files with their access rights unchanged, the start-at-sign-in entry present, nothing left running. An invented word-analysis log came back as it was.
+
+Run before: 9 of 9 at 3530f7a on the owner's desktop, 2026-12-26 (Debug build; English (US), Ukrainian (Enhanced) and Russian Layouts; Firefox as default browser, Windows Terminal as default console) in 27 s; the input-language list unchanged, nothing left running. At that commit the tool did not yet put back `stats.json`, where the app counts the tool's Words; it was put back by hand from a copy.
 
 Earlier run: 9 of 9 at 812c1f2 on the owner's desktop; `tray-and-settings` 10 of 10 and the default set 36 of 36 on the same commit.
 

@@ -21,7 +21,26 @@ Do not touch the mouse or keyboard for about 4 minutes. The tool runs Navpaky's 
 | 3.3 | A Layout request sent to the focused window the way the language bar sends it is reported as the user's; a Word begun in Russian and finished after that switch is left as typed; with "Don't correct after I switch Layout" off the same Word is evaluated; a Word typed right after such a switch is left alone and the next one corrected; after Navpaky's own switch to Russian, "hello" typed there is corrected back, so Navpaky's switch is not taken for the user's |
 | 4.1 | Self-pause (the hook is dropped twice, as in the change-4 checks): the Word is left as typed and Space is not held; after Resume the next Word is corrected. Typing speed (design D8): 20 invented Words at 120, 60, 30 and 10 ms between keys and with each Word sent in one burst; each line gives Words ended, evaluated, dropped for an unconfirmed key, the unconfirmed keys by cause, and the slowest Password Field check so far. These lines fail only when Words go missing altogether: the counts are the measurement |
 
-Last runs: **not passed cleanly.** 26, 27 and 26 of 27 in three runs at 3530f7a on the owner's desktop, 2026-12-26 (Debug build; English (US), Ukrainian (Enhanced) and Russian Layouts; Firefox as default browser, Windows Terminal as default console), 125 s; the input-language list and the clipboard unchanged, nothing left running. The same line failed both times: 2.1, "ghbdtn" + Space, the first Word a fresh Debug process evaluates. It was left as typed with `TooLate`: the held Space was older than the 50 ms limit before the replacement began. The cause, and whether the published build is affected, are being checked.
+Each line that types a Word says why it was not corrected: whether English (US) was active before typing, and the unconfirmed keys of that Word by cause. A key that cannot be confirmed outside a Password Field drops its Word; that is a privacy guard, not a fault. When these counters show such a key and the Word got no result, the tool types it again, three times in all, and prints how many tries were dropped and why. It never repeats a Word only because it was not corrected. A line that expects a Word left as typed fails when the Word was dropped each time, because it then proves nothing.
+
+Before 2.1 the tool types one Word and prints its result without judging it: the first Word of a Debug process can take too long ([design D5](../../openspec/changes/close-1-1-findings/design.md)).
+
+Last run: **not passed.** 25 of 27 at 499ee1d on the owner's desktop, 2026-12-26 (Debug build; English (US), Ukrainian (Enhanced) and Russian Layouts; Firefox as default browser, Windows Terminal as default console), 129 s; the input-language list and the clipboard unchanged, nothing left running. Two lines failed: 3.3, "with the setting off the same Word is evaluated", and 3.2, "excluding the Store app turns Auto Correction off there and not elsewhere". In both the Space was held, no replacement came and the Word stayed as typed. Both had passed in the three runs before. The cause is open, because the lines did not print it; they do now. The set has not been run since.
+
+Runs before, at 3530f7a the same day: 26, 27 and 26 of 27, 125 s. The same line failed both times: 2.1, "ghbdtn" + Space, the first Word of a fresh Debug process. It was left as typed with `TooLate`: the held Space was older than the 50 ms limit before the replacement began. It passed at 499ee1d, so it failed in 2 of 4 runs.
+
+### Comparison of 1.0.0 with 1.1.0
+
+2026-12-26, owner's desktop, v1.0.0 against 3530f7a, both built like the published app (Release, self-contained, ReadyToRun):
+
+| | 1.0.0 | 1.1.0 |
+|---|---|---|
+| First Word of a fresh process, 5 runs each | corrected 5 of 5 times | corrected 5 of 5 times |
+| Engine time for that Word, ms | 13.1 to 21.9 | 19.8 to 25.6 |
+| From reading the key to the start of the replacement, ms | 15.9 to 24.5 | 23.8 to 30.3 |
+| Engine time for the second Word, ms | 0.3 to 0.6 | 0.6 to 1.1 |
+
+The first Word takes about 6 ms more in 1.1.0 and stays under the 50 ms limit in both.
 
 Earlier clean run: 27 of 27 at a8cdcf0 (owner's desktop: Firefox as default browser, Windows Terminal as default console, English (US) and Russian Layouts; product code unchanged since 7e86ff8), with the `text-replacement` run 19 of 19 and the change-4 run 36 of 36 twice in a row on the same commit; no test tab left, Layout list unchanged, nothing left running. Notepad was identified by a packaged identity and Calculator by its own application user model id and path.
 

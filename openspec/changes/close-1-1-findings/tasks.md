@@ -14,11 +14,15 @@
 ## 3. Keys not confirmed (design D4)
 
 - [x] 3.1 Failing test first in `tests/Navpaky.DesktopChecks.Tests/KeyChecksTests.cs` for the line's text, then print it for each Word of 5.4 and use it in the typing-speed lines. Verify: the test passes; the expectation of 5.4 is unchanged
+- [x] 3.2 Failing tests first in `AttemptTests.cs`: a dropped Word is typed again, bounded and with its cause printed; "no replacement" alone and a Word with a result are not; a fault before a dropped Word is not hidden. Then `Attempt`, used wherever a set types a Word and reads what it led to. Verify: the tests pass, and each fails when its rule is broken
+- [x] 3.3 Failing tests first in `VsCodeWordsTests.cs` for the rule of 5.4, then use it. Verify: as in 3.2
+- [x] 3.4 (design D5) Type one Word before 2.1 of `auto-correction`. Verify: its result is printed and not judged
 
 ## 4. Documents
 
 - [x] 4.1 Correct the pages in `docs/manual-tests/` that say the files are not restored or describe the old order, and add `restore-data`. The recorded results stay. Verify: no page says that a set leaves these files changed, except the records of past runs
 - [x] 4.2 Row N9 in `docs/roadmap.md`. Verify: it follows N8
+- [x] 4.3 Record the runs at 499ee1d and the comparison with 1.0.0; add the proposal to warm up the engine to `docs/roadmap.md`. Verify: `auto-correction` reads as not passed
 
 ## 5. Verification
 
