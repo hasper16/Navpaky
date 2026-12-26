@@ -24,6 +24,18 @@ namespace Navpaky.DesktopChecks {
         return HostWindow.Run(args[1]);
       }
 
+      // Two runs would type into each other's windows and overwrite each other's copy of
+      // Navpaky's data files. Windows drops the name when the process ends, also when killed.
+      using var only = new Mutex(false, "navpaky-desktop-checks", out bool first);
+      if (!first) {
+        Console.WriteLine("The desktop checks are already running; wait until they end.");
+        return 1;
+      }
+
+      return Run(args);
+    }
+
+    private static int Run(string[] args) {
       if (args is ["restore-languages"]) {
         return RestoreLanguages();
       }

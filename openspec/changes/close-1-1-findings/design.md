@@ -39,6 +39,7 @@ Before the first start of the app the tool copies the files a run can change to 
 
 - **On disk, not in memory.** Ctrl+C, a closed console or a crash ends the tool without its cleanup. The next run then finds the copy, refuses to start the app, and names `restore-data`, as the language list already does with `restore-languages`. Restoring by itself was rejected: Navpaky may have been used since, and the user should choose the moment.
 - **The copy is complete or absent.** It is written under a draft name and renamed when whole. Restoring leaves it in place until every file is back, then renames it before deleting it. Either can stop anywhere and be repeated.
+- **One run at a time.** The tool holds a named mutex for as long as it lives, `restore-data` included, so two runs never share the copy.
 - **Only known names are deleted.** A file on the list that was not there before is deleted; anything else in the folders is left alone.
 - **Access rights go with the file.** The word-analysis log allows only the user and the system. Each copy gets the rights of its source, both ways.
 
