@@ -7,42 +7,54 @@ namespace Navpaky.DesktopChecks {
   internal sealed class AppDataBackup {
     private readonly string _folder;
     private readonly string _unfinished;
-    private readonly Func<string, string> _pathOf;
+    private readonly (string Name, string Path)[] _dataFolders;
 
-    // The function tells where the app keeps a file of that name.
-    public AppDataBackup(string folder, Func<string, string> pathOf) {
+    // The name of a data folder is the one its files get in the copy.
+    public AppDataBackup(string folder, (string Name, string Path)[] dataFolders) {
       _folder = folder;
       _unfinished = folder + ".unfinished";
-      _pathOf = pathOf;
+      _dataFolders = dataFolders;
     }
 
     public bool Exists => Directory.Exists(_folder);
 
+    // Renaming keeps this time.
+    public DateTime MadeAt => Directory.GetLastWriteTime(_folder);
+
+    // Saves every file, so one the app starts to write in a later version is not forgotten.
     // Renamed only once it is whole, so a file missing from the copy was missing before the run.
-    public void Save(IEnumerable<string> names) {
+    public void Save() {
       DeleteUnfinished();
       Directory.CreateDirectory(_unfinished);
-      foreach (string name in names.Where(name => File.Exists(_pathOf(name)))) {
-        Copy(_pathOf(name), Path.Join(_unfinished, name));
+      foreach ((string from, string to) in _dataFolders.SelectMany(
+          folder => Files(folder.Path, Path.Join(_unfinished, folder.Name)))) {
+        Copy(from, to);
       }
 
       Directory.Move(_unfinished, _folder);
     }
 
-    // Deletes only listed files that were not there before. The copy stays until every file is
-    // back, so a restore that failed can be repeated.
-    public void Restore(IEnumerable<string> names) {
-      string[] kept = [.. Directory.EnumerateFiles(_folder).Select(file => Path.GetFileName(file))];
-      foreach (string name in names.Except(kept, StringComparer.OrdinalIgnoreCase)
-          .Where(name => File.Exists(_pathOf(name)))) {
-        File.Delete(_pathOf(name));
+    // Puts every saved file back, and deletes those of the files the app creates that were not
+    // there before. The copy stays until every file is back, so a restore that failed can be
+    // repeated.
+    public void Restore(IEnumerable<string> created) {
+      (string From, string To)[] saved = [.. _dataFolders.SelectMany(
+          folder => Files(Path.Join(_folder, folder.Name), folder.Path))];
+      foreach (string path in created
+          .Except(saved.Select(file => file.To), StringComparer.OrdinalIgnoreCase)
+          .Where(File.Exists)) {
+        File.Delete(path);
       }
 
-      foreach (string name in kept) {
-        Directory.CreateDirectory(Path.GetDirectoryName(_pathOf(name))!);
-        Copy(Path.Join(_folder, name), _pathOf(name));
+      foreach ((string from, string to) in saved) {
+        Copy(from, to);
       }
 
+      Discard();
+    }
+
+    // Renamed first, so a copy that is only partly deleted is never put back.
+    public void Discard() {
       DeleteUnfinished();
       Directory.Move(_folder, _unfinished);
       DeleteUnfinished();
@@ -55,8 +67,17 @@ namespace Navpaky.DesktopChecks {
       }
     }
 
+    // Every file in the folder and its subfolders, with its place in the other folder.
+    private static IEnumerable<(string From, string To)> Files(string from, string to) {
+      return Directory.Exists(from)
+          ? Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories)
+              .Select(file => (file, Path.Join(to, Path.GetRelativePath(from, file))))
+          : [];
+    }
+
     // The word-analysis log is open to the user and the system only, so rights go with the file.
     private static void Copy(string from, string to) {
+      Directory.CreateDirectory(Path.GetDirectoryName(to)!);
       File.Copy(from, to, overwrite: true);
       var security = new FileSecurity();
       security.SetSecurityDescriptorBinaryForm(

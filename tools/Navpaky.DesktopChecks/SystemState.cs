@@ -34,12 +34,11 @@ namespace Navpaky.DesktopChecks {
     private static readonly string _localFolder = Path.Join(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Navpaky");
 
-    private static readonly string _analysisFolder = Path.Join(_localFolder, "analysis");
-
-    // What a run of the Debug app can change: its own data and the files it writes for the checks.
-    private static readonly string[] _appFiles = [
+    // What a run of the Debug app can create: its own data and the files it writes for the checks.
+    private static readonly string[] _createdFiles = [
         "settings.json", "words.json", "stats.json", "incidents.jsonl", "restart-state.txt",
-        "word-counts.txt", "check-tray.txt", "check-ui.txt", "check-ui-command.txt"];
+        "store-copy-notice.txt", "word-counts.txt", "check-tray.txt", "check-ui.txt",
+        "check-ui-command.txt"];
 
     // Where the language list is saved before the checks change it, so a crashed run can still
     // be undone with the restore-languages command.
@@ -47,8 +46,17 @@ namespace Navpaky.DesktopChecks {
         Path.Join(Path.GetTempPath(), "navpaky-desktop-checks-languages.txt");
 
     // The app's data files as they were before the checks started it.
-    public static AppDataBackup AppData { get; } =
-        new(Path.Join(Path.GetTempPath(), "navpaky-desktop-checks-data"), DataFile);
+    public static AppDataBackup AppData { get; } = new(
+        Path.Join(Path.GetTempPath(), "navpaky-desktop-checks-data"),
+        [("settings", _settingsFolder), ("local", _localFolder)]);
+
+    // What the user must know to choose: they may have used Navpaky since, also to delete data.
+    public static string WaitingAppData =>
+        string.Create(
+            CultureInfo.InvariantCulture,
+            $"A run stopped; its copy of Navpaky's files is of {AppData.MadeAt:yyyy-MM-dd HH:mm}")
+        + "; restore-data puts it back and undoes everything Navpaky saved or deleted since then; "
+        + "discard-data deletes the copy and keeps Navpaky's files as they are now.";
 
     public static LanguageList ReadLanguages() {
       return LanguageList.Parse(PowerShell(LanguageList.ReadScript));
@@ -107,28 +115,14 @@ namespace Navpaky.DesktopChecks {
 
     // Where the app keeps a data file of this name.
     public static string DataFile(string name) {
-      if (name.StartsWith("analysis-", StringComparison.Ordinal)) {
-        return Path.Join(_analysisFolder, name);
-      }
-
       bool roams = name is "settings.json" or "words.json";
       return Path.Join(roams ? _settingsFolder : _localFolder, name);
-    }
-
-    // The word-analysis log is saved too: the app deletes it when it starts with the log off, as
-    // the checks start it.
-    public static void SaveAppData() {
-      IEnumerable<string> analysis = Directory.Exists(_analysisFolder)
-          ? Directory.EnumerateFiles(_analysisFolder, "analysis-*.log")
-              .Select(file => Path.GetFileName(file))
-          : [];
-      AppData.Save([.. _appFiles, .. analysis]);
     }
 
     // Call it only once the app has exited: it saves its data on quit.
     public static void RestoreAppData() {
       try {
-        AppData.Restore(_appFiles);
+        AppData.Restore(_createdFiles.Select(DataFile));
       } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
         throw new RecoveryException(
             "Navpaky's data files are not all back; close Navpaky and any program that has them "

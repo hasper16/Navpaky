@@ -12,7 +12,9 @@ namespace Navpaky.DesktopChecks.Tests {
 
     public AppDataBackupTests() {
       Directory.CreateDirectory(Data(string.Empty));
-      _backup = new AppDataBackup(Path.Join(_root, "backup"), Data);
+      _backup = new AppDataBackup(
+          Path.Join(_root, "backup"),
+          [("data", Data(string.Empty)), ("absent", Data("no folder"))]);
     }
 
     public void Dispose() {
@@ -23,15 +25,19 @@ namespace Navpaky.DesktopChecks.Tests {
     public void ChangedDeletedAndNewFilesComeBackAsTheyWere() {
       File.WriteAllText(Data("changed"), "before");
       File.WriteAllText(Data("deleted"), "before");
-      _backup.Save(["changed", "deleted", "new"]);
+      Directory.CreateDirectory(Data("logs"));
+      File.WriteAllText(Data("logs/deleted"), "before");
+      _backup.Save();
       File.WriteAllText(Data("changed"), "after");
       File.Delete(Data("deleted"));
+      Directory.Delete(Data("logs"), recursive: true);
       File.WriteAllText(Data("new"), "after");
 
-      _backup.Restore(["changed", "deleted", "new"]);
+      _backup.Restore([Data("changed"), Data("new")]);
 
       Assert.Equal("before", File.ReadAllText(Data("changed")));
       Assert.Equal("before", File.ReadAllText(Data("deleted")));
+      Assert.Equal("before", File.ReadAllText(Data("logs/deleted")));
       Assert.False(File.Exists(Data("new")));
       Assert.False(_backup.Exists);
       Assert.Equal([Data(string.Empty)], Directory.GetFileSystemEntries(_root));
@@ -39,10 +45,10 @@ namespace Navpaky.DesktopChecks.Tests {
 
     [Fact]
     public void AFileNotOnTheListIsLeftAlone() {
-      _backup.Save(["listed"]);
+      _backup.Save();
       File.WriteAllText(Data("other"), "the user's");
 
-      _backup.Restore(["listed"]);
+      _backup.Restore([Data("listed")]);
 
       Assert.Equal("the user's", File.ReadAllText(Data("other")));
     }
@@ -52,13 +58,13 @@ namespace Navpaky.DesktopChecks.Tests {
       File.WriteAllText(Data("a"), "before");
       File.WriteAllText(Data("b"), "before");
       using (File.Open(Data("b"), FileMode.Open, FileAccess.Read, FileShare.None)) {
-        Assert.ThrowsAny<IOException>(() => _backup.Save(["a", "b"]));
+        Assert.ThrowsAny<IOException>(() => _backup.Save());
       }
 
       Assert.False(_backup.Exists);
       _backup.DeleteUnfinished();
       Assert.Equal([Data(string.Empty)], Directory.GetFileSystemEntries(_root));
-      _backup.Save(["a", "b"]);
+      _backup.Save();
       Assert.True(_backup.Exists);
     }
 
@@ -66,15 +72,15 @@ namespace Navpaky.DesktopChecks.Tests {
     public void ARestoreThatStoppedHalfWayCanBeRepeated() {
       File.WriteAllText(Data("a"), "before");
       File.WriteAllText(Data("b"), "before");
-      _backup.Save(["a", "b"]);
+      _backup.Save();
       File.WriteAllText(Data("a"), "after");
       File.WriteAllText(Data("b"), "after");
       using (File.Open(Data("b"), FileMode.Open, FileAccess.Read, FileShare.None)) {
-        Assert.ThrowsAny<IOException>(() => _backup.Restore(["a", "b"]));
+        Assert.ThrowsAny<IOException>(() => _backup.Restore([]));
       }
 
       Assert.True(_backup.Exists);
-      _backup.Restore(["a", "b"]);
+      _backup.Restore([]);
 
       Assert.Equal("before", File.ReadAllText(Data("a")));
       Assert.Equal("before", File.ReadAllText(Data("b")));
@@ -83,13 +89,36 @@ namespace Navpaky.DesktopChecks.Tests {
     [Fact]
     public void AWaitingCopyIsNeverOverwritten() {
       File.WriteAllText(Data("a"), "before");
-      _backup.Save(["a"]);
+      _backup.Save();
       File.WriteAllText(Data("a"), "after");
 
-      Assert.ThrowsAny<IOException>(() => _backup.Save(["a"]));
-      _backup.Restore(["a"]);
+      Assert.ThrowsAny<IOException>(() => _backup.Save());
+      _backup.Restore([]);
 
       Assert.Equal("before", File.ReadAllText(Data("a")));
+    }
+
+    // The user may have deleted typed Words since a run was killed; then nothing may come back.
+    [Fact]
+    public void ADiscardedCopyLeavesTheFilesAsTheyAre() {
+      File.WriteAllText(Data("changed"), "before");
+      File.WriteAllText(Data("deleted"), "before");
+      _backup.Save();
+      File.WriteAllText(Data("changed"), "after");
+      File.Delete(Data("deleted"));
+
+      _backup.Discard();
+
+      Assert.Equal("after", File.ReadAllText(Data("changed")));
+      Assert.False(File.Exists(Data("deleted")));
+      Assert.Equal([Data(string.Empty)], Directory.GetFileSystemEntries(_root));
+    }
+
+    [Fact]
+    public void TheCopySaysWhenItWasMade() {
+      DateTime before = DateTime.Now.AddSeconds(-2);
+      _backup.Save();
+      Assert.InRange(_backup.MadeAt, before, DateTime.Now.AddSeconds(2));
     }
 
     // The word-analysis log allows only the user and the system; neither the copy nor the file
@@ -106,10 +135,10 @@ namespace Navpaky.DesktopChecks.Tests {
       new FileInfo(Data("private")).SetAccessControl(security);
       string rights = Rights(Data("private"));
 
-      _backup.Save(["private"]);
-      Assert.Equal(rights, Rights(Path.Join(_root, "backup", "private")));
+      _backup.Save();
+      Assert.Equal(rights, Rights(Path.Join(_root, "backup", "data", "private")));
       File.Delete(Data("private"));
-      _backup.Restore(["private"]);
+      _backup.Restore([]);
 
       Assert.Equal(rights, Rights(Data("private")));
     }

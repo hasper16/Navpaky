@@ -15,7 +15,8 @@ namespace Navpaky.DesktopChecks {
   /// <remarks>
   /// Output carries counts, kinds and codes only, never typed text. With <c>host</c> it instead
   /// shows one of the test windows the checks drive. <c>restore-data</c> and
-  /// <c>restore-languages</c> put back what a run that was stopped half-way had changed.
+  /// <c>restore-languages</c> put back what a run that was stopped half-way had changed;
+  /// <c>discard-data</c> deletes the saved data files instead.
   /// </remarks>
   internal static class Program {
     [STAThread]
@@ -43,6 +44,10 @@ namespace Navpaky.DesktopChecks {
 
       if (args is ["restore-data"]) {
         return RestoreData();
+      }
+
+      if (args is ["discard-data"]) {
+        return DiscardData();
       }
 
       if (args is ["text-replacement"]) {
@@ -132,14 +137,30 @@ namespace Navpaky.DesktopChecks {
         return 0;
       }
 
+      Console.WriteLine(SystemState.WaitingAppData);
+
       // A running Navpaky would save its own data over the restored files.
       if (Checks.IsAppRunning()) {
         Console.WriteLine("Close the running Navpaky first, then run restore-data again.");
         return 1;
       }
 
+      Console.WriteLine("Press Enter to put the files back, or Ctrl+C to stop.");
+      Console.ReadLine();
       SystemState.RestoreAppData();
       Console.WriteLine("Navpaky's data files are as they were before the stopped run.");
+      return 0;
+    }
+
+    // For a user who used Navpaky after a run was killed and wants to keep what they did since.
+    private static int DiscardData() {
+      if (SystemState.AppData.Exists) {
+        SystemState.AppData.Discard();
+      } else {
+        SystemState.AppData.DeleteUnfinished();
+      }
+
+      Console.WriteLine("No saved data files are left; Navpaky's own files were not touched.");
       return 0;
     }
 

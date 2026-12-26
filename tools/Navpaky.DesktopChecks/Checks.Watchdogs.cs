@@ -269,14 +269,11 @@ namespace Navpaky.DesktopChecks {
       }
 
       if (SystemState.AppData.Exists) {
-        Expect(
-            item,
-            false,
-            "Navpaky's data files saved by an earlier run are waiting; run restore-data first");
+        Expect(item, false, SystemState.WaitingAppData);
         return false;
       }
 
-      SystemState.SaveAppData();
+      SystemState.AppData.Save();
       _appDataKept = true;
       _restorer.Defer("test Navpaky processes and Navpaky's data files", () => {
         StopTestApps();
