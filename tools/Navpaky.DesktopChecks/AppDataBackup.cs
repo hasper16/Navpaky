@@ -48,6 +48,13 @@ namespace Navpaky.DesktopChecks {
       DeleteUnfinished();
     }
 
+    // What a run stopped during Save or at the end of Restore leaves; it can hold typed Words.
+    public void DeleteUnfinished() {
+      if (Directory.Exists(_unfinished)) {
+        Directory.Delete(_unfinished, recursive: true);
+      }
+    }
+
     // The word-analysis log is open to the user and the system only, so rights go with the file.
     private static void Copy(string from, string to) {
       File.Copy(from, to, overwrite: true);
@@ -57,12 +64,6 @@ namespace Navpaky.DesktopChecks {
               .GetSecurityDescriptorBinaryForm(),
           AccessControlSections.Access);
       new FileInfo(to).SetAccessControl(security);
-    }
-
-    private void DeleteUnfinished() {
-      if (Directory.Exists(_unfinished)) {
-        Directory.Delete(_unfinished, recursive: true);
-      }
     }
   }
 }

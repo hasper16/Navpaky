@@ -114,6 +114,7 @@ namespace Navpaky.DesktopChecks {
     // Puts back Navpaky's data files saved by a run that stopped before it could restore them.
     private static int RestoreData() {
       if (!SystemState.AppData.Exists) {
+        SystemState.AppData.DeleteUnfinished();
         Console.WriteLine("No saved data files; nothing to restore.");
         return 0;
       }

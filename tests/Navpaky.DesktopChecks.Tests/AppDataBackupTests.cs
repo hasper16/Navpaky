@@ -56,6 +56,8 @@ namespace Navpaky.DesktopChecks.Tests {
       }
 
       Assert.False(_backup.Exists);
+      _backup.DeleteUnfinished();
+      Assert.Equal([Data(string.Empty)], Directory.GetFileSystemEntries(_root));
       _backup.Save(["a", "b"]);
       Assert.True(_backup.Exists);
     }
