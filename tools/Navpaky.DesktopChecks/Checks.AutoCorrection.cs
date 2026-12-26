@@ -23,6 +23,8 @@ namespace Navpaky.DesktopChecks {
     private const string _keptWord = "zxqwr";
     private const int _measuredWords = 20;
 
+    // Longer than three tries of one Word take.
+    private static readonly TimeSpan _pause = TimeSpan.FromSeconds(15);
     private static readonly TimeSpan _quiet = TimeSpan.FromMilliseconds(700);
     private static readonly Settings _allTriggers =
         new(TriggerKeys: TriggerKeys.Space | TriggerKeys.Enter | TriggerKeys.Tab);
@@ -148,7 +150,7 @@ namespace Navpaky.DesktopChecks {
     }
 
     private void CheckPause() {
-      DateTimeOffset until = DateTimeOffset.UtcNow.AddSeconds(8);
+      DateTimeOffset until = DateTimeOffset.UtcNow.Add(_pause);
       Apply(new Settings(PausedUntil: until));
       Attempt paused = NotCorrected(First().Ordinary, Input.Space);
       GateResult during = Gate();
@@ -198,10 +200,10 @@ namespace Navpaky.DesktopChecks {
       Attempt[] words = Attempt.UntilConfirmed(() => {
         SwitchIn(box, SpecWords.Russian);
         EmptyBox();
-        SwitchAsUser(SpecWords.EnglishUs);
+        bool switched = SwitchAsUser(SpecWords.EnglishUs);
         return [
-            Type(Input.Space, expectReplacement: false),
-            Type(Input.Space, expectReplacement: true)];
+            Type(Input.Space, expectReplacement: false, switched),
+            Type(Input.Space, expectReplacement: true, switched)];
       });
       (Attempt first, Attempt second) = (words[0], words[1]);
       Expect(
@@ -212,11 +214,12 @@ namespace Navpaky.DesktopChecks {
       // Navpaky's own switch to Russian must not protect the Word typed after it.
       bool russian = true;
       words = Attempt.UntilConfirmed(() => {
-        SwitchIn(box, SpecWords.EnglishUs);
+        bool landed = SwitchIn(box, SpecWords.EnglishUs);
         EmptyBox();
-        Attempt corrected = Type(Input.Space, expectReplacement: true);
-        russian &= corrected.Dropped || WaitForLayout(SpecWords.Russian);
-        Start start = StartTyping();
+        Attempt corrected = Type(Input.Space, expectReplacement: true, landed);
+        bool followed = WaitForLayout(SpecWords.Russian);
+        russian &= corrected.Dropped || followed;
+        Start start = StartTyping(followed);
         Input.Type("hello");
         Input.Space();
         EventLog.WaitFor(() => _log.ReplacementsSince(start.Mark).Count > 0, _replaceWait);
@@ -394,9 +397,9 @@ namespace Navpaky.DesktopChecks {
     private (Attempt Attempt, bool ByUser) MidWordSwitch(Point box) {
       bool byUser = true;
       Attempt attempt = Attempt.UntilConfirmed(() => {
-        SwitchIn(box, SpecWords.Russian);
+        bool landed = SwitchIn(box, SpecWords.Russian);
         EmptyBox();
-        Start start = StartTyping();
+        Start start = StartTyping(landed);
         Input.Type("ghb");
         byUser &= SwitchAsUser(SpecWords.EnglishUs);
         Input.Type("dtn");
@@ -440,14 +443,14 @@ namespace Navpaky.DesktopChecks {
 
     private Attempt TypeInEmptied(Point box, Action key, bool expectReplacement) {
       return Attempt.UntilConfirmed(() => {
-        SwitchIn(box, SpecWords.EnglishUs);
+        bool landed = SwitchIn(box, SpecWords.EnglishUs);
         EmptyBox();
-        return Type(key, expectReplacement);
+        return Type(key, expectReplacement, landed);
       });
     }
 
-    private Attempt Type(Action key, bool expectReplacement) {
-      Start start = StartTyping();
+    private Attempt Type(Action key, bool expectReplacement, bool landed) {
+      Start start = StartTyping(landed);
       Input.Type("ghbdtn");
       key();
       if (expectReplacement) {
@@ -471,8 +474,10 @@ namespace Navpaky.DesktopChecks {
           _settle);
     }
 
-    private Start StartTyping() {
-      return new Start(_log.Mark(), KeysChecked(), CurrentLayout() == SpecWords.EnglishUs);
+    // The Layout is Windows' view; whether the switch before it landed is the worker's.
+    private Start StartTyping(bool landed) {
+      return new Start(
+          _log.Mark(), KeysChecked(), landed, CurrentLayout() == SpecWords.EnglishUs);
     }
 
     private KeyChecks KeysChecked() {
@@ -493,6 +498,7 @@ namespace Navpaky.DesktopChecks {
           held,
           triggers.Count,
           text,
+          start.Landed,
           start.English,
           KeysChecked().Since(start.Keys));
     }
@@ -526,7 +532,8 @@ namespace Navpaky.DesktopChecks {
     }
 
     // Where one Word's typing began: what came before it does not count for the Word.
-    private readonly record struct Start(EventLog.Position Mark, KeyChecks Keys, bool English);
+    private readonly record struct Start(
+        EventLog.Position Mark, KeyChecks Keys, bool Landed, bool English);
 
     // The worker's counters as of the latest input event.
     private sealed record Counts(WordCounts Words, KeyChecks Keys);

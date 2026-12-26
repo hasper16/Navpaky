@@ -72,9 +72,9 @@ namespace Navpaky.DesktopChecks {
       ExpectTyped("the first Word of a line stays", first, replaced: false, "wrold ");
 
       Attempt clicked = Attempt.UntilConfirmed(() => {
-        SwitchIn(box, SpecWords.EnglishUs);
+        bool landed = SwitchIn(box, SpecWords.EnglishUs);
         EmptyBox();
-        Start start = StartTyping();
+        Start start = StartTyping(landed);
         Input.Type("the ");
         Thread.Sleep(_quiet);
         Input.Click(box);
@@ -143,9 +143,9 @@ namespace Navpaky.DesktopChecks {
     // counts, because the typo is corrected only after a Word that Navpaky knows.
     private Attempt TypePhrase(Point box, string phrase, Action key, bool expectReplacement) {
       return Attempt.UntilConfirmed(() => {
-        SwitchIn(box, SpecWords.EnglishUs);
+        bool landed = SwitchIn(box, SpecWords.EnglishUs);
         EmptyBox();
-        Start start = StartTyping();
+        Start start = StartTyping(landed);
         int last = phrase.LastIndexOf(' ') + 1;
         Input.Type(phrase[..last]);
         Thread.Sleep(_quiet);

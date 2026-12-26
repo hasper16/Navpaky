@@ -10,7 +10,7 @@ namespace Navpaky.DesktopChecks.Tests {
     private static readonly KeyChecks _confirmed = new(default, 10);
     private static readonly KeyChecks _unconfirmed = new(new KeyRejects(0, 1, 0), 52);
     private static readonly Attempt _corrected =
-        new(ReplacementResult.Verified, true, 1, 1, "text", true, _confirmed);
+        new(ReplacementResult.Verified, true, 1, 1, "text", true, true, _confirmed);
 
     private static readonly Attempt _missed = _corrected with { Result = null };
     private static readonly Attempt _dropped = _missed with { Keys = _unconfirmed };
@@ -79,6 +79,17 @@ namespace Navpaky.DesktopChecks.Tests {
 
       Assert.Equal(2, typed);
       Assert.All(last, attempt => Assert.True(attempt.Replaced));
+    }
+
+    [Fact]
+    public void ASwitchTheWorkerDidNotSeeIsPrintedAndNotRepeated() {
+      (Attempt last, int typed) = Type(_missed with { Landed = false }, _corrected);
+
+      Assert.Equal(1, typed);
+      Assert.Contains(
+          "switch landed False, English (US) before typing True",
+          last.ToString(),
+          StringComparison.Ordinal);
     }
 
     private static (Attempt Last, int Typed) Type(params Attempt[] attempts) {

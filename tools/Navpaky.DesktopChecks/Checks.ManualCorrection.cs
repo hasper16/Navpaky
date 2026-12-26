@@ -221,9 +221,9 @@ namespace Navpaky.DesktopChecks {
         Action? hotkey = null,
         string typed = "ghbdtn vbh",
         string expected = "привет мир") {
-      SwitchIn(at, SpecWords.EnglishUs);
+      bool landed = SwitchIn(at, SpecWords.EnglishUs);
       EmptyBox();
-      Start start = StartTyping();
+      Start start = StartTyping(landed);
       Input.Type(typed);
       Input.Control('a');
       Thread.Sleep(_settle);
@@ -295,9 +295,9 @@ namespace Navpaky.DesktopChecks {
     // replacement, if one comes; again when an unconfirmed key dropped the Word.
     private Attempt PerformHotkey(Point box, string text, Action hotkey) {
       return Attempt.UntilConfirmed(() => {
-        SwitchIn(box, SpecWords.EnglishUs);
+        bool landed = SwitchIn(box, SpecWords.EnglishUs);
         EmptyBox();
-        Start start = StartTyping();
+        Start start = StartTyping(landed);
         Input.Type(text);
         start = start with { Mark = _log.Mark() };
         hotkey();

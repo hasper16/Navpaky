@@ -8,6 +8,7 @@ namespace Navpaky.DesktopChecks {
       int HeldTriggers,
       int SeenTriggers,
       string? Text,
+      bool Landed,
       bool English,
       KeyChecks Keys) {
     private const int _mostTries = 3;
@@ -59,7 +60,8 @@ namespace Navpaky.DesktopChecks {
           ? string.Empty
           : $", tries dropped before {Earlier.Count} ({string.Join("; ", Earlier)})";
       return $"replacement {Result?.ToString() ?? "none"}, Trigger Keys held {HeldTriggers} "
-          + $"of {SeenTriggers}, English (US) before typing {English}, {Keys}{earlier}";
+          + $"of {SeenTriggers}, switch landed {Landed}, English (US) before typing {English}, "
+          + $"{Keys}{earlier}";
     }
   }
 }
