@@ -17,7 +17,7 @@ Do not touch the mouse or keyboard for about 3 minutes. The tool runs Navpaky's 
 | 1.2 | With Auto Correction off, a double tap of Shift after "ghbdtn" gives "привет" and the Layout Russian; after "yt " it gives "не " |
 | 1.3 | With Ctrl+Alt+K as the Hotkey, "ghbdtn" in Notepad becomes "привет" and nothing else: the K never reaches Notepad |
 | 1.4 | With Win+Space as the Hotkey, "ghbdtn" becomes "привет", the Layout is Russian and stays Russian (no second switch), and the test window is still in front (Start did not open); in an empty box Win+Space only switches to the Layout after English (US) in Windows' order, again with the test window in front |
-| 2.1 | With Auto Correction on, "ghbdtn" + Space is corrected and a double tap of Shift right after it reverts the text to "ghbdtn ", records one Undo and switches back to English (US) |
+| 2.1 | With Auto Correction on, "ghbdtn" + Space is corrected and a double tap of Shift right after it reverts the text to "ghbdtn ", records one Undo and switches back to English (US). This is the last step, because an Undo makes the Word a Protected Word for the rest of the run |
 | 3.2 | "ghbdtn vbh" selected with Ctrl+A becomes "привет мир" in the test window, in Notepad (with the Shift taps and with Ctrl+Alt+K) and in the browser test page, and "ghbdtn" alone becomes "привет" in Notepad; a failing line also says how many characters the worker read as selected, whether the rest of the text is still as typed, and the kinds of the characters that differ |
 | 4.2 | Win+Space as a custom combination is reported as the Windows Layout Switch shortcut; Ctrl+Alt+K is free, and is reported as taken while another thread holds it as a registered hotkey |
 

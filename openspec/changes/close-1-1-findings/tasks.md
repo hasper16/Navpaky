@@ -16,8 +16,8 @@
 
 ## 4. Documents
 
-- [ ] 4.1 Correct the pages in `docs/manual-tests/` that say the files are not restored or describe the old order, and add `restore-data`. The recorded results stay. Verify: no page says that a set leaves these files changed, except the records of past runs
-- [ ] 4.2 Row N9 in `docs/roadmap.md`. Verify: it follows N8
+- [x] 4.1 Correct the pages in `docs/manual-tests/` that say the files are not restored or describe the old order, and add `restore-data`. The recorded results stay. Verify: no page says that a set leaves these files changed, except the records of past runs
+- [x] 4.2 Row N9 in `docs/roadmap.md`. Verify: it follows N8
 
 ## 5. Verification
 
