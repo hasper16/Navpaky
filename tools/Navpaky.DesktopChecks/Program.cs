@@ -25,8 +25,9 @@ namespace Navpaky.DesktopChecks {
       }
 
       // Two runs would type into each other's windows and overwrite each other's copy of
-      // Navpaky's data files. Windows drops the name when the process ends, also when killed.
-      using var only = new Mutex(false, "navpaky-desktop-checks", out bool first);
+      // Navpaky's data files. The name is global because a console and a remote session of one user
+      // share that copy. Windows drops it when the process ends, also when killed.
+      using var only = new Mutex(false, @"Global\navpaky-desktop-checks", out bool first);
       if (!first) {
         Console.WriteLine("The desktop checks are already running; wait until they end.");
         return 1;
