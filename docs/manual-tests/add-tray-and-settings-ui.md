@@ -12,7 +12,7 @@ dotnet build && dotnet run --project tools/Navpaky.DesktopChecks -- tray-and-set
 
 Do not touch the mouse or keyboard for about 2 minutes. The tool starts the Debug app (`src/Navpaky.App/bin/Debug/net11.0-windows/Navpaky.App.exe --check-ui`) with default settings, the welcome marked completed so its window stays closed (since `add-onboarding`), and no word lists (it puts Navpaky's data files and the start-at-sign-in entries back at the end). In this mode the app writes what its tray, indicator and sound did to `%LOCALAPPDATA%\Navpaky\check-ui.txt` and takes the commands `open-settings` and `quit` from `check-ui-command.txt` in place of clicks on its tray menu. The tool's own worker only watches Layout changes; the app corrects. The tool types the spec's Word "ghbdtn" into its test window, changes switches in the settings window through UI Automation (no mouse), and prints one ✅ or ❌ line per check, a summary, and exit code 1 when any check fails. Output carries booleans, counts and codes only, never text.
 
-The data files of Navpaky that a run changes are put back once the app has exited; after a run that was stopped half-way use `restore-data` ([how](add-keyboard-capture-and-layouts.md)).
+The data files of Navpaky that a run changes are put back once the app has exited; after a run that was stopped half-way use `restore-data` or `discard-data` ([how](add-keyboard-capture-and-layouts.md)).
 
 | Task | What the tool checks |
 |---|---|

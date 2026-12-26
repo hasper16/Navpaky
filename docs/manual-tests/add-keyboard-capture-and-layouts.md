@@ -12,10 +12,16 @@ dotnet run --project tools/Navpaky.DesktopChecks
 
 Do not touch the mouse or keyboard for about 5 minutes. The tool opens its own test windows, a local test page (`tools/Navpaky.DesktopChecks/check-page.html`, invented fields) in the default browser and a console, types invented text, and prints one ✅ or ❌ line per check, a summary, and exit code 1 when any check fails. Output carries counts, kinds and codes only, never typed text. At the end it restores what it changed: the language list, the per-window input setting, Caps Lock, the mouse position and Navpaky's data files; it closes its windows, the test page tab and the console.
 
-Before the app starts, the tool copies every data file a run can change (`settings.json`, `words.json`, `stats.json`, `incidents.jsonl`, `restart-state.txt`, the Debug build's check files and the word-analysis log) to `%TEMP%\navpaky-desktop-checks-data`; once the app has exited it puts them back and deletes the copy. A run that was stopped half-way leaves the copy, and the next run refuses to start the app until you undo it, with Navpaky closed:
+Before the app starts, the tool copies every file in Navpaky's two data folders, the word-analysis log included, to `%TEMP%\navpaky-desktop-checks-data`; once the app has exited it puts them back and deletes the copy. A run that was stopped half-way leaves the copy, and the next run refuses to start the app until you decide about it. To put the files back, close Navpaky and run the command below. It undoes everything Navpaky saved or deleted since the copy was made, so it also brings back a word-analysis log you deleted in the meantime; it names the time of the copy and waits for Enter.
 
 ```bash
 dotnet run --project tools/Navpaky.DesktopChecks -- restore-data
+```
+
+To keep Navpaky's files as they are now and delete the copy instead:
+
+```bash
+dotnet run --project tools/Navpaky.DesktopChecks -- discard-data
 ```
 
 | Task | What the tool checks |
@@ -29,7 +35,7 @@ dotnet run --project tools/Navpaky.DesktopChecks -- restore-data
 | 5.3 | A hook stalled past Windows' limit is dropped and reinstalled; Shift released and Caps Lock toggled while it was gone are resynced; a second drop pauses Navpaky; Resume ends the pause; the Debug app, started with `--check-self-pause --check-auto-resume`, shows the self-pause in its tray with Resume, Resume clears it, and quitting ends the process |
 | 5.5 | Two freezes record `InputFrozen`, then `FreezeRestart`; the Debug app started with `--check-freeze` restarts itself and saves the restart time |
 
-Last run: 36 of 36 at 3530f7a on the owner's desktop, 2026-12-26 (Debug build; English (US), Ukrainian (Enhanced) and Russian Layouts; Firefox as default browser, Windows Terminal as default console) in 154 s; the input-language list unchanged, nothing left running. At that commit the tool did not yet put back `incidents.jsonl`, to which the watchdog checks add lines; it was put back by hand from a copy.
+Last run: 36 of 36 at 3530f7a on the owner's desktop, 2026-12-26 (Debug build; English (US), Ukrainian (Enhanced) and Russian Layouts; Firefox as default browser, Windows Terminal as default console) in 154 s; the input-language list unchanged, nothing left running. At that commit the tool did not yet put back `incidents.jsonl`, to which the watchdog checks add lines; it was put back by hand from a copy. The app also deleted the word-analysis log when the checks started it, and it was not put back.
 
 Earlier runs: 30 of 30 at a11ca63 and 35 of 35 at e88f8e3 (owner's desktop, Firefox as default browser; product code unchanged since 547e0fc); the language list was restored each time. With the checks by hand below, all desktop checks of this change have passed.
 

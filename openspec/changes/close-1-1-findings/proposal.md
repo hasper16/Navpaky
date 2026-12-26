@@ -13,7 +13,7 @@ The desktop-check sets were run on main (3530f7a) before the 1.1.0 release. Two 
 
 - `text-replacement` and `manual-correction` do their Undo last.
 - A line passes only when the thing it is about happened in that run. The lines found by reading every set are listed in design D2.
-- The sets that start the app save its data files first and put them back at the end, once the app has exited. The copy is on disk, so a run that is killed half-way can be undone with the new command `restore-data`.
+- The sets that start the app save every file in its data folders first and put them back at the end, once the app has exited. The copy is on disk, so a run that is killed half-way can be undone with the new command `restore-data`, or the copy dropped with `discard-data`.
 - For each Word of the VS Code line the tool prints how many keys were not confirmed, by cause, and the slowest Password Field check in ms. What the line expects stays as it is.
 - The documents of the sets say what the tool does now, and `docs/roadmap.md` gets row N9.
 
@@ -30,5 +30,5 @@ None. The change touches the checks only, so it declares `skip_specs`. If a prod
 ## Impact
 
 - `tools/Navpaky.DesktopChecks`, `tests/Navpaky.DesktopChecks.Tests` and documents. Nothing under `src/`.
-- While a set that starts the app runs, copies of Navpaky's data files, which can hold typed Words, lie in the user's temp folder with the originals' access rights. They are deleted at the end.
+- While a set that starts the app runs, copies of Navpaky's data files, which can hold typed Words, lie in the user's temp folder with the originals' access rights. They are deleted at the end; after a killed run they stay until `restore-data` or `discard-data`.
 - No new dependency and no network call.
