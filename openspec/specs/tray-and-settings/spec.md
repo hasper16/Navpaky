@@ -86,7 +86,7 @@ The Hotkey section SHALL let the user choose a Hotkey option or record a custom 
 - **THEN** the conflict warning is shown before the Hotkey changes
 
 ### Requirement: Cursor indicator
-When enabled (default on, design decision), after each Correction or Layout Switch made by Navpaky the app SHALL show a small mark with the new Language code next to the text caret for about one second (design decision), without taking focus. The user SHALL choose its style in Settings: pill (translucent, with a dot in the theme accent; default, owner decision), tag (solid accent with a tail toward the caret) or underline (accent letters, no background). When the caret position is unknown, the mark SHALL appear next to the mouse pointer.
+When enabled (default on, design decision), after each Layout Switch made by Navpaky, a Correction's included, the app SHALL show a small mark with the new Language code next to the text caret for about one second (design decision), without taking focus. The user SHALL choose its style in Settings: pill (translucent, with a dot in the theme accent; default, owner decision), tag (solid accent with a tail toward the caret) or underline (accent letters, no background). When the caret position is unknown, the mark SHALL appear next to the mouse pointer.
 
 #### Scenario: After a Correction
 - **WHEN** a Correction switches to Russian
@@ -98,7 +98,7 @@ When enabled (default on, design decision), after each Correction or Layout Swit
 - **THEN** the mark shows the Language code underlined, without a background
 
 ### Requirement: Switch sound
-When enabled (default off, design decision), Navpaky SHALL play the chosen sound after each Correction and not after an Undo. The user SHALL be able to choose among twelve sounds (owner decision) and preview them: Key click, Soft tick, Chime, Bandura, Wooden spoons, Drop, Glass, Cymbals, Sopilka, Jaw harp, Frame drum and Navpaky. The default sound SHALL be Navpaky (owner decision), which rises in pitch when the new Language is not English and falls when it is English. A sound chosen before this change SHALL stay chosen.
+When enabled (default off, design decision), Navpaky SHALL play the chosen sound after each Correction that switches the Layout and not after an Undo. The user SHALL be able to choose among twelve sounds (owner decision) and preview them: Key click, Soft tick, Chime, Bandura, Wooden spoons, Drop, Glass, Cymbals, Sopilka, Jaw harp, Frame drum and Navpaky. The default sound SHALL be Navpaky (owner decision), which rises in pitch when the new Language is not English and falls when it is English. A sound chosen before this change SHALL stay chosen.
 
 #### Scenario: Sound on
 - **WHEN** the switch sound is on and a Correction happens
@@ -340,3 +340,21 @@ The Hotkey section of Settings SHALL let the user choose what pressing the Hotke
 #### Scenario: Back to version 1.0.0
 - **WHEN** the user chose "Fix the previous word" and then starts version 1.0.0 with the same settings
 - **THEN** version 1.0.0 keeps every setting it knows, and a repeated Hotkey undoes the Correction
+
+### Requirement: Typo switches in Settings
+The Correction section SHALL offer a switch for each kind of Typo Correction in a card of its own under the Auto Correction card, all off by default. The neighbouring key and "е/и" SHALL be marked experimental. Each switch SHALL be usable with the keyboard and SHALL have its name for screen readers. A settings file with any choice SHALL stay readable by version 1.0.0.
+
+#### Scenario: Turn a kind on
+- **WHEN** the user turns on "Swapped letters"
+- **THEN** the next such typo is corrected, without a restart
+
+#### Scenario: Back to version 1.0.0
+- **WHEN** the user turned all kinds on and then starts version 1.0.0 with the same settings
+- **THEN** version 1.0.0 keeps every setting it knows and corrects no typos
+
+### Requirement: Honest text beside the typo switches
+The card SHALL say that typos are corrected only after Space or Tab, after a common word and while Auto Correction is on, that "е/и" is not corrected in the last two letters, that a typo of another sort can become another word, and that Ctrl+Z brings the typed word back and makes it a Protected Word.
+
+#### Scenario: Read before turning on
+- **WHEN** the user opens the Correction section in any interface language
+- **THEN** all of this can be read in full, before any switch is turned on

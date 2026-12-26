@@ -6,7 +6,7 @@ Defines what Navpaky counts and records on the user's computer, how users view i
 ## Requirements
 
 ### Requirement: Usage counters
-When statistics are on (default), Navpaky SHALL count Words analysed, Auto Corrections, Manual Corrections, Undos, Decisions by reason, and replacement duration, per day, for the last 30 days (design decision). Counters SHALL contain no words or text.
+When statistics are on (default), Navpaky SHALL count Words analysed, Auto Corrections, Manual Corrections, Typo Corrections, Undos, Decisions by reason, and replacement duration, per day, for the last 30 days (design decision). Counters SHALL contain no words or text.
 
 #### Scenario: A Correction is counted
 - **WHEN** an Auto Correction happens
@@ -16,8 +16,12 @@ When statistics are on (default), Navpaky SHALL count Words analysed, Auto Corre
 - **WHEN** the user turns statistics off
 - **THEN** no counters are updated and stored counters are deleted
 
+#### Scenario: A Typo Correction is counted
+- **WHEN** a Typo Correction happens
+- **THEN** today's Typo Correction count increases by one and the Auto Correction count does not
+
 ### Requirement: Statistics window
-The tray menu SHALL open a statistics window showing today's and the last 30 days' counters, the share of Corrections that were undone, the Decision breakdown, and replacement duration (minimum, median, maximum, average).
+The tray menu SHALL open a statistics window showing today's and the last 30 days' counters, Typo Corrections among them, the share of Corrections that were undone, the Decision breakdown, and replacement duration (minimum, median, maximum, average).
 
 #### Scenario: Open statistics
 - **WHEN** the user selects Statistics in the tray menu
@@ -35,7 +39,7 @@ Navpaky SHALL keep a local log of Incidents with time, type and non-text details
 - **THEN** the oldest Incident is removed
 
 ### Requirement: Word-analysis log is opt-in and local
-Navpaky SHALL keep a word-analysis log only when the user turns it on (default off). The log SHALL record each analysed Word, its Renderings and the Decision, SHALL keep at most the last 7 days (design decision), SHALL be readable only by the current Windows user, and MUST NOT be sent anywhere by Navpaky.
+Navpaky SHALL keep a word-analysis log only when the user turns it on (default off). The log SHALL record each analysed Word, its Renderings, the Decision and the word meant instead of a typo, if any, SHALL keep at most the last 7 days (design decision), SHALL be readable only by the current Windows user, and MUST NOT be sent anywhere by Navpaky.
 
 #### Scenario: Default
 - **WHEN** Navpaky is freshly installed
@@ -48,6 +52,10 @@ Navpaky SHALL keep a word-analysis log only when the user turns it on (default o
 #### Scenario: Turned off
 - **WHEN** the user turns the word-analysis log off
 - **THEN** the existing log file is deleted
+
+#### Scenario: Typo Correction in the log
+- **WHEN** the log is on and Navpaky changes "wrold" to "world"
+- **THEN** the entry of that Word shows the kept Decision and "world" as the word meant
 
 ### Requirement: Diagnostics export with preview
 The user SHALL be able to export diagnostics to the clipboard or a file. Before export, Navpaky SHALL show the exact content. The export SHALL include versions, Windows version, installed Layouts, settings, counters and Incidents, and SHALL exclude typed text, Protected Words, Learned Words and window titles unless the user explicitly adds the word-analysis log.
@@ -72,7 +80,7 @@ Exported diagnostics SHALL replace the user's profile path and Windows user name
 - **THEN** the export shows `%USERPROFILE%\AppData\Local\Navpaky`
 
 ### Requirement: Estimate of the time saved
-Navpaky SHALL estimate the time its Corrections saved as 5 seconds for each Correction that was not undone (design decision): Corrections minus Undos of the same days, never below zero. The estimate SHALL be computed from the existing counters, SHALL NOT be stored or sent, and SHALL be labelled as an estimate wherever it is shown.
+Navpaky SHALL estimate the time its Corrections saved as 5 seconds for each Correction that was not undone (design decision): Auto, Manual and Typo Corrections minus Undos of the same days, never below zero. The estimate SHALL be computed from the existing counters, SHALL NOT be stored or sent, and SHALL be labelled as an estimate wherever it is shown.
 
 #### Scenario: Corrections and Undos
 - **WHEN** the last 7 days hold 130 Corrections and 10 Undos

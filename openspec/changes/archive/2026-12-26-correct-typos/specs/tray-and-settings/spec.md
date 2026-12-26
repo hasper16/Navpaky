@@ -12,7 +12,7 @@ The Correction section SHALL offer a switch for each kind of Typo Correction in 
 - **THEN** version 1.0.0 keeps every setting it knows and corrects no typos
 
 ### Requirement: Honest text beside the typo switches
-The card SHALL say that typos are corrected only after Space or Tab while Auto Correction is on, that "е/и" is not corrected in the last two letters, that a typo of another sort can become another word, and that Ctrl+Z brings the typed word back and makes it a Protected Word.
+The card SHALL say that typos are corrected only after Space or Tab, after a common word and while Auto Correction is on, that "е/и" is not corrected in the last two letters, that a typo of another sort can become another word, and that Ctrl+Z brings the typed word back and makes it a Protected Word.
 
 #### Scenario: Read before turning on
 - **WHEN** the user opens the Correction section in any interface language

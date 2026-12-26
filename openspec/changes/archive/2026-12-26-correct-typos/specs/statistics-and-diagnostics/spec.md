@@ -23,7 +23,7 @@ The tray menu SHALL open a statistics window showing today's and the last 30 day
 - **THEN** a window shows Words analysed, Corrections, Undos and the undo share for today and the last 30 days
 
 ### Requirement: Word-analysis log is opt-in and local
-Navpaky SHALL keep a word-analysis log only when the user turns it on (default off). The log SHALL record each analysed Word, its Renderings, the Decision and the result of a Typo Correction, if any, SHALL keep at most the last 7 days (design decision), SHALL be readable only by the current Windows user, and MUST NOT be sent anywhere by Navpaky.
+Navpaky SHALL keep a word-analysis log only when the user turns it on (default off). The log SHALL record each analysed Word, its Renderings, the Decision and the word meant instead of a typo, if any, SHALL keep at most the last 7 days (design decision), SHALL be readable only by the current Windows user, and MUST NOT be sent anywhere by Navpaky.
 
 #### Scenario: Default
 - **WHEN** Navpaky is freshly installed
@@ -39,7 +39,7 @@ Navpaky SHALL keep a word-analysis log only when the user turns it on (default o
 
 #### Scenario: Typo Correction in the log
 - **WHEN** the log is on and Navpaky changes "wrold" to "world"
-- **THEN** the entry of that Word shows the kept Decision and "world" as a Typo Correction
+- **THEN** the entry of that Word shows the kept Decision and "world" as the word meant
 
 ### Requirement: Estimate of the time saved
 Navpaky SHALL estimate the time its Corrections saved as 5 seconds for each Correction that was not undone (design decision): Auto, Manual and Typo Corrections minus Undos of the same days, never below zero. The estimate SHALL be computed from the existing counters, SHALL NOT be stored or sent, and SHALL be labelled as an estimate wherever it is shown.
