@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -14,6 +15,10 @@ namespace Navpaky.DesktopChecks {
     private static readonly TimeSpan _freeze = TimeSpan.FromSeconds(7);
     private static readonly TimeSpan _watchdogWait = TimeSpan.FromSeconds(4);
 #endif
+
+    public static bool IsAppRunning() {
+      return Process.GetProcessesByName(_appName).Length > 0;
+    }
 
     // The app builds for the same target framework as this tool, so its folder has our name.
     private static string AppPath() {
@@ -148,16 +153,11 @@ namespace Navpaky.DesktopChecks {
     }
 
     private void CheckAppTray() {
-      if (Process.GetProcessesByName(_appName).Length > 0) {
-        Expect("5.3 the app's tray shows the self-pause", false, "close the running Navpaky first");
+      if (!KeepAppData("5.3 the app's tray shows the self-pause")) {
         return;
       }
 
       string state = SystemState.DataFile("check-tray.txt");
-      _restorer.Defer("Navpaky settings file", SystemState.KeepFile("settings.json"));
-      _restorer.Defer("Navpaky restart state", SystemState.KeepFile("restart-state.txt"));
-      _restorer.Defer("Navpaky tray check file", SystemState.KeepFile("check-tray.txt"));
-      _restorer.Defer("test Navpaky processes", StopTestApps);
       SystemState.UseDefaultSettings();
       File.Delete(state);
 
@@ -204,15 +204,11 @@ namespace Navpaky.DesktopChecks {
 #endif
 
     private void CheckRestart() {
-      if (Process.GetProcessesByName(_appName).Length > 0) {
-        Expect("5.5 Navpaky restarts itself", false, "close the running Navpaky first");
+      if (!KeepAppData("5.5 Navpaky restarts itself")) {
         return;
       }
 
       string app = AppPath();
-      _restorer.Defer("Navpaky settings file", SystemState.KeepFile("settings.json"));
-      _restorer.Defer("Navpaky restart state", SystemState.KeepFile("restart-state.txt"));
-      _restorer.Defer("test Navpaky processes", StopTestApps);
 
       // A recent real restart or saved settings could stop the test restart; start clean.
       SystemState.UseDefaultSettings();
@@ -250,14 +246,64 @@ namespace Navpaky.DesktopChecks {
     }
 #endif
 
+    // Saves the app's data files before the first start of the app in this run, and says on the
+    // item's line when it cannot start. At the end the app is stopped, then the files come back.
+    private bool KeepAppData(string item) {
+      if (IsAppRunning()) {
+        Expect(item, false, "close the running Navpaky first");
+        return false;
+      }
+
+      if (_appDataKept) {
+        return true;
+      }
+
+      if (SystemState.AppData.Exists) {
+        Expect(
+            item,
+            false,
+            "Navpaky's data files saved by an earlier run are waiting; run restore-data first");
+        return false;
+      }
+
+      SystemState.SaveAppData();
+      _appDataKept = true;
+      _restorer.Defer("test Navpaky processes and Navpaky's data files", () => {
+        StopTestApps();
+        SystemState.RestoreAppData();
+      });
+      return true;
+    }
+
+    // Returns once every Navpaky this run started has exited, also one that a restarting Navpaky
+    // started meanwhile; an app still running would save its data over the restored files.
     private void StopTestApps() {
+      bool stopped = EventLog.WaitFor(() => KillTestApps() == 0, TimeSpan.FromSeconds(10));
+      if (!stopped) {
+        throw new RecoveryException(
+            "a Navpaky started by the checks did not stop; end it in Task Manager, then run "
+            + "restore-data");
+      }
+    }
+
+    // Returns how many it found still running.
+    private int KillTestApps() {
+      int found = 0;
       foreach (Process process in Process.GetProcessesByName(_appName)) {
         using (process) {
-          if (process.StartTime >= _startedAt) {
-            Kill(process);
+          try {
+            if (process.StartTime >= _startedAt && !process.HasExited) {
+              found++;
+              process.Kill();
+            }
+          } catch (Exception e) when (e is InvalidOperationException or Win32Exception) {
+            // It exited or is exiting; the next look tells.
+            found++;
           }
         }
       }
+
+      return found;
     }
   }
 }

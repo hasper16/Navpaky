@@ -116,18 +116,13 @@ namespace Navpaky.DesktopChecks {
     // Starts the Debug app with --check-ui and no word lists; a first start has no settings,
     // otherwise the defaults with the welcome completed.
     private bool StartUiApp(bool firstStart = false) {
-      if (Process.GetProcessesByName(_appName).Length > 0) {
-        Expect("prerequisites", false, "close the running Navpaky first");
+      // Deferred first, so it runs once the app has exited.
+      _restorer.Defer("Navpaky start at sign-in", SystemState.KeepSignInLaunch());
+      if (!KeepAppData("prerequisites")) {
         return false;
       }
 
       // Defaults: Auto Correction on, the indicator on, the sound off; no learned words.
-      _restorer.Defer("Navpaky settings file", SystemState.KeepFile("settings.json"));
-      _restorer.Defer("Navpaky start at sign-in", SystemState.KeepSignInLaunch());
-      _restorer.Defer("Navpaky word lists", SystemState.KeepFile("words.json"));
-      _restorer.Defer("Navpaky UI check file", SystemState.KeepFile("check-ui.txt"));
-      _restorer.Defer("Navpaky UI command file", SystemState.KeepFile("check-ui-command.txt"));
-      _restorer.Defer("test Navpaky processes", StopTestApps);
       if (firstStart) {
         File.Delete(SystemState.DataFile("settings.json"));
       } else {

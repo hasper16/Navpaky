@@ -25,6 +25,7 @@ namespace Navpaky.DesktopChecks {
     private Point? _chatBox;
     private HWND? _page;
     private Point? _console;
+    private bool _appDataKept;
 
     // Written on the worker thread, read by the checks.
     private int _focusMovesKeptWord;

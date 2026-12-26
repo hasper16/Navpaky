@@ -14,7 +14,8 @@ namespace Navpaky.DesktopChecks {
   /// </summary>
   /// <remarks>
   /// Output carries counts, kinds and codes only, never typed text. With <c>host</c> it instead
-  /// shows one of the test windows the checks drive.
+  /// shows one of the test windows the checks drive. <c>restore-data</c> and
+  /// <c>restore-languages</c> put back what a run that was stopped half-way had changed.
   /// </remarks>
   internal static class Program {
     [STAThread]
@@ -25,6 +26,10 @@ namespace Navpaky.DesktopChecks {
 
       if (args is ["restore-languages"]) {
         return RestoreLanguages();
+      }
+
+      if (args is ["restore-data"]) {
+        return RestoreData();
       }
 
       if (args is ["text-replacement"]) {
@@ -103,6 +108,24 @@ namespace Navpaky.DesktopChecks {
       Console.WriteLine("Navpaky now corrects the spec's example Words typed in English (US).");
       Console.WriteLine("Press Enter in this window to stop.");
       Console.ReadLine();
+      return 0;
+    }
+
+    // Puts back Navpaky's data files saved by a run that stopped before it could restore them.
+    private static int RestoreData() {
+      if (!SystemState.AppData.Exists) {
+        Console.WriteLine("No saved data files; nothing to restore.");
+        return 0;
+      }
+
+      // A running Navpaky would save its own data over the restored files.
+      if (Checks.IsAppRunning()) {
+        Console.WriteLine("Close the running Navpaky first, then run restore-data again.");
+        return 1;
+      }
+
+      SystemState.RestoreAppData();
+      Console.WriteLine("Navpaky's data files are as they were before the stopped run.");
       return 0;
     }
 

@@ -2,8 +2,8 @@
 
 ## 1. Data files (design D3)
 
-- [ ] 1.1 Failing tests first in `tests/Navpaky.DesktopChecks.Tests/AppDataBackupTests.cs`: a changed, a deleted and a new file come back as they were; a file not on the list is left alone; an unfinished copy does not count; a restore that failed can be repeated; access rights are kept. Then `AppDataBackup`. Verify: the tests pass
-- [ ] 1.2 Use it in the default set, `tray-and-settings` and `onboarding`, after the test app has exited; add `restore-data`; refuse to start the app while a copy waits. Verify: Debug and Release builds pass; the runs are the orchestrator's
+- [x] 1.1 Failing tests first in `tests/Navpaky.DesktopChecks.Tests/AppDataBackupTests.cs`: a changed, a deleted and a new file come back as they were; a file not on the list is left alone; an unfinished copy does not count; a restore that failed can be repeated; access rights are kept. Then `AppDataBackup`. Verify: the tests pass
+- [x] 1.2 Use it in the default set, `tray-and-settings` and `onboarding`, after the test app has exited; add `restore-data`; refuse to start the app while a copy waits. Verify: Debug and Release builds pass; the runs are the orchestrator's
 
 ## 2. Honest lines (design D1, D2)
 
