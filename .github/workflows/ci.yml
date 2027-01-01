@@ -3,47 +3,20 @@ on: push
 permissions:
   contents: read
 jobs:
-  spike:
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { os: windows-latest, rid: win-x64, lib: navpaky_engine.dll }
-          - { os: ubuntu-latest, rid: linux-x64, lib: libnavpaky_engine.so }
-          - { os: macos-latest, rid: osx-arm64, lib: libnavpaky_engine.dylib }
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
-    defaults: { run: { shell: bash } }
+  probe:
+    runs-on: macos-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with: { persist-credentials: false }
-      - uses: actions/setup-dotnet@v6
-        with: { global-json-file: global.json }
-      - name: Publish
+      - run: |
+          sw_vers; swift --version 2>&1 | head -2
+          swiftc -swift-version 5 spike/probe.swift -o probe && ./probe
+      - if: always()
         run: |
-          time dotnet publish spike/Spike.csproj -c Release -r ${{ matrix.rid }} -o out
-          ls -l out
-      - name: C host (Unix)
-        if: runner.os != 'Windows'
-        run: |
-          cc -O2 spike/c/main.c -o host -ldl
-          K=tests/fixtures/keymaps
-          for i in 1 2 3; do ./host ./out/${{ matrix.lib }} "$K/00000409.json;$K/00000419.json;$K/00020422.json"; done
-          if [ "$RUNNER_OS" = Linux ]; then ldd out/${{ matrix.lib }}; objdump -T out/${{ matrix.lib }} | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1; else otool -L out/${{ matrix.lib }}; otool -l out/${{ matrix.lib }} | grep -A3 BUILD_VERSION; fi
-      - name: osx-x64 from arm64
-        if: runner.os == 'macOS' && !cancelled()
-        run: |
-          dotnet publish spike/Spike.csproj -c Release -r osx-x64 -o out64
-          cc -arch x86_64 -O2 spike/c/main.c -o host64
-          K=tests/fixtures/keymaps
-          ./host64 ./out64/${{ matrix.lib }} "$K/00000409.json;$K/00000419.json;$K/00020422.json"
-      - name: All of Core rooted
-        if: '!cancelled()'
-        run: dotnet publish spike/Spike.csproj -c Release -r ${{ matrix.rid }} -p:RootAll=true -o outall | grep -E "warn|error|IL[0-9]" || echo "no warnings"
-      - name: Core tests
-        if: '!cancelled()'
-        run: dotnet test --project tests/Navpaky.Core.Tests -c Release
-      - name: Core tests, invariant globalization
-        if: '!cancelled()'
-        env: { DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: 1 }
-        run: dotnet test --project tests/Navpaky.Core.Tests -c Release
+          H=$(xcrun --show-sdk-path)/System/Library/Frameworks
+          T=$H/Carbon.framework/Frameworks/HIToolbox.framework/Headers
+          grep -n -i "thread\|deprecat" $T/TextInputSources.h | head -20
+          for f in TISSelectInputSource TISCreateInputSourceList; do grep -n "$f()" -A45 $T/TextInputSources.h | head -60; done
+          grep -n "SecureEventInput" -B3 -A30 $T/CarbonEventsCore.h | head -90
+          grep -n "ListenEventAccess\|PostEventAccess" -B8 $H/CoreGraphics.framework/Headers/CGEvent.h
