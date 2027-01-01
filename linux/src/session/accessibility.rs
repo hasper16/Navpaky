@@ -190,13 +190,13 @@ impl Accessibility {
         })
     }
 
-    /// Chromium searches a page with 5,000 elements for about a second and shows nothing new
-    /// meanwhile. But it announces each change of the focus, also when a window gets it back.
+    /// Chromium cannot search a page with 5,000 elements within the limit. But it announces each
+    /// change of the focus, also when a window gets it back.
     async fn is_chromium(&self, (app, _): &Element) -> Result<bool> {
         let application: Proxy = proxy::Builder::new(&self.connection)
-            .destination(app.as_str())?
-            .path(ROOT)?
-            .interface("org.a11y.atspi.Application")?
+            .destination(app.as_str())
+            .path(ROOT)
+            .interface("org.a11y.atspi.Application")
             .cache_properties(CacheProperties::No)
             .build()
             .await?;
