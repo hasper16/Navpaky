@@ -30,19 +30,15 @@ jobs:
         run: cargo fmt --check
 
       - name: Clippy
-        if: ${{ !cancelled() }}
         run: cargo clippy --locked --all-targets -- -D warnings
 
       - name: Test
-        if: ${{ !cancelled() }}
         run: cargo test --locked
 
       - name: Build
-        if: ${{ !cancelled() }}
         run: cargo build --locked --release
 
       - uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() }}
         with:
           name: prototype
           path: |
@@ -52,7 +48,6 @@ jobs:
   # Real Wayland sessions: a headless compositor opens no input devices (design D6).
   session:
     needs: prototype
-    if: ${{ !cancelled() }}
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     strategy:

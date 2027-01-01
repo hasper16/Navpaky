@@ -58,7 +58,7 @@ mod linux {
         if keyboards.is_empty() {
             return Err(io::Error::other("no keyboard can be read"));
         }
-        let output = virtual_keyboard()?;
+        let output = virtual_keyboard(&keyboards)?;
         thread::sleep(DESKTOP_OPENS_KEYBOARD);
 
         let (sender, events) = mpsc::channel();
@@ -95,9 +95,13 @@ mod linux {
             })
     }
 
-    fn virtual_keyboard() -> io::Result<VirtualDevice> {
-        // Every key below the mouse buttons.
-        let keys: AttributeSet<KeyCode> = (1..=248).map(KeyCode::new).collect();
+    fn virtual_keyboard(keyboards: &[Device]) -> io::Result<VirtualDevice> {
+        // The kernel drops a key that the virtual keyboard did not announce.
+        let keys: AttributeSet<KeyCode> = keyboards
+            .iter()
+            .filter_map(Device::supported_keys)
+            .flat_map(|keys| keys.iter())
+            .collect();
         VirtualDevice::builder()?
             .name("Navpaky virtual keyboard")
             .with_keys(&keys)?
