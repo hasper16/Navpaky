@@ -226,7 +226,13 @@ def check_password(machine, window):
     machine.type([*SHORT, "spc"])
     time.sleep(1)
     wrong = expect(window.out, SHORT_WRONG + " ")
-    return wrong or (None if active_layout() == 0 else "the Layout changed")
+    if wrong or active_layout() != 0:
+        return wrong or "the Layout changed"
+    # A refusal by the session part, not a Correction that never started.
+    log = guest("sudo journalctl -u navpaky-keys -o cat -n 2").splitlines()
+    if len(log) < 2 or log[0] == "no session part" or not log[1].startswith("switched: false"):
+        return "nobody refused the switch"
+    return None
 
 
 def check_access(machine, _):

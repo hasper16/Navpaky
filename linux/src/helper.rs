@@ -271,6 +271,7 @@ mod linux {
                         let request = [self.request];
                         let sent = self.session.as_mut().map(|s| s.write_all(&request));
                         if !matches!(sent, Some(Ok(()))) {
+                            println!("no session part");
                             self.session = None;
                             self.finish(corrector, false)?;
                         }
