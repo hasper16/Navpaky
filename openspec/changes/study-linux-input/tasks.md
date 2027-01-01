@@ -25,7 +25,7 @@ Group 1 is done with the documents. The owner accepted this specification on 202
 ## 4. Evidence from real sessions
 
 - [x] 4.1 CI job that starts a GNOME and a Plasma session in a virtual machine. Verify: each prints its desktop version, and without Navpaky the wrong text stays
-- [ ] 4.2 The rows of "Pass and fail" on Words, held keys, switches, recovery and access. Verify: the limits are met, or the failure is recorded
+- [x] 4.2 The rows of "Pass and fail" on Words, held keys, switches, recovery and access. Verify: the limits are met, or the failure is recorded
 - [x] 4.3 The delay of ordinary keys. Verify: median and 99% in the job's log against the limits
 - [ ] 4.4 Password Fields and browsers. Verify: the limits are met in GTK 4, Qt, Firefox and Chromium, or the failure is recorded
 - [ ] 4.5 GNOME under load with four Layouts, with and without the wait for `keymap-changed`. Verify: a check fails without the wait, or the study says that the wait stays unproven
@@ -34,7 +34,7 @@ Group 1 is done with the documents. The owner accepted this specification on 202
 
 ## 5. Decision
 
-- [ ] 5.1 Section `study-linux-input` in `docs/manual-tests/deferred-by-hand.md`: a laptop keyboard with its special keys, Bluetooth, unplugging, sleep, the Caps Lock light, and the delay a typist feels. Verify: every "by hand" of the design has a step
+- [x] 5.1 Section `study-linux-input` in `docs/manual-tests/deferred-by-hand.md`: a laptop keyboard with its special keys, Bluetooth, unplugging, sleep, the Caps Lock light, and the delay a typist feels. Verify: every "by hand" of the design has a step
 - [ ] 5.2 Study and ADR brought to the new evidence; the ADR recommends, limits or drops the route by the rules of the design. Verify: every claim in the ADR is in the study, and every assumption is proven, refuted or named as open
 - [ ] 5.3 `/ponytail-review branch` and the security review in guidance mode. Verify: recorded in the PR body
 - [ ] 5.4 `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build`. Verify: both pass at the head commit
