@@ -300,9 +300,12 @@ namespace Navpaky.DesktopChecks {
           counted == userWords.Count,
           $"{counted} of {userWords.Count} rounds counted up");
       int kept = secretKeys.Count(keys => keys > 0);
+
+      // Keys that never arrived, or arrived in another box, prove nothing about a Password Field.
+      bool empty = secretKeys.TrueForAll(keys => keys == 0) && secretFocus > 0;
       string detail = $"Word keys above 0 in {kept} of {secretKeys.Count} rounds; a Password "
           + $"Field had focus before typing in {secretFocus} rounds; {FocusTrace(start)}";
-      Expect($"{path}: the password box keeps nothing", kept == 0, detail);
+      Expect($"{path}: the password box keeps nothing", empty, detail);
     }
 
     private void ExpectNothingKept(string item, EventLog.Position mark) {

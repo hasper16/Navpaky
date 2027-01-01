@@ -10,7 +10,9 @@ Needs the English (US) and Russian Layouts installed and a Debug build. Close ev
 dotnet build && dotnet run --project tools/Navpaky.DesktopChecks -- tray-and-settings
 ```
 
-Do not touch the mouse or keyboard for about 2 minutes. The tool starts the Debug app (`src/Navpaky.App/bin/Debug/net11.0-windows/Navpaky.App.exe --check-ui`) with default settings, the welcome marked completed so its window stays closed (since `add-onboarding`), and no word lists (it keeps `settings.json`, `words.json` and the start-at-sign-in entries aside and puts them back at the end). In this mode the app writes what its tray, indicator and sound did to `%LOCALAPPDATA%\Navpaky\check-ui.txt` and takes the commands `open-settings` and `quit` from `check-ui-command.txt` in place of clicks on its tray menu. The tool's own worker only watches Layout changes; the app corrects. The tool types the spec's Word "ghbdtn" into its test window, changes switches in the settings window through UI Automation (no mouse), and prints one ✅ or ❌ line per check, a summary, and exit code 1 when any check fails. Output carries booleans, counts and codes only, never text.
+Do not touch the mouse or keyboard for about 2 minutes. The tool starts the Debug app (`src/Navpaky.App/bin/Debug/net11.0-windows/Navpaky.App.exe --check-ui`) with default settings, the welcome marked completed so its window stays closed (since `add-onboarding`), and no word lists (it puts Navpaky's data files and the start-at-sign-in entries back at the end). In this mode the app writes what its tray, indicator and sound did to `%LOCALAPPDATA%\Navpaky\check-ui.txt` and takes the commands `open-settings` and `quit` from `check-ui-command.txt` in place of clicks on its tray menu. The tool's own worker only watches Layout changes; the app corrects. The tool types the spec's Word "ghbdtn" into its test window, changes switches in the settings window through UI Automation (no mouse), and prints one ✅ or ❌ line per check, a summary, and exit code 1 when any check fails. Output carries booleans, counts and codes only, never text.
+
+The data files of Navpaky that a run changes are put back once the app has exited; after a run that was stopped half-way use `restore-data` or `discard-data` ([how](add-keyboard-capture-and-layouts.md)).
 
 | Task | What the tool checks |
 |---|---|
@@ -20,7 +22,9 @@ Do not touch the mouse or keyboard for about 2 minutes. The tool starts the Debu
 | 3.1 | With the settings window open and the test window in front, Settings again brings the same window to the front and creates no second one |
 | 4.2 | With "Play a sound after a correction" on, a Correction plays one sound and Ctrl+Z right after it (an Undo) plays none |
 
-Last run: 10 of 10 at 3530f7a on the owner's desktop, 2026-12-26 (Debug build; English (US), Ukrainian (Enhanced) and Russian Layouts; Firefox as default browser, Windows Terminal as default console) in 31 s; the input-language list unchanged, nothing left running. The app counts the tool's Words in `stats.json`, which the tool does not restore; the file was put back by hand from a copy.
+Last run: 10 of 10 at 499ee1d on the owner's desktop, 2026-12-26 (Debug build; English (US), Ukrainian (Enhanced) and Russian Layouts) in 30 s; the input-language list and Navpaky's data files with their access rights unchanged, the start-at-sign-in entry present. An invented word-analysis log came back as it was.
+
+Run before: 10 of 10 at 3530f7a on the owner's desktop, 2026-12-26 (Debug build; English (US), Ukrainian (Enhanced) and Russian Layouts; Firefox as default browser, Windows Terminal as default console) in 31 s; the input-language list unchanged, nothing left running. At that commit the tool did not yet put back `stats.json`, where the app counts the tool's Words; it was put back by hand from a copy.
 
 Earlier run: 10 of 10 at e1e3631 on the owner's desktop (prerequisites; 2.2 tray RU and EN; 4.1 badge appears and hides; 3.2 Auto Correction off and on from the settings window; 3.1 Settings reuses the open window; 4.2 one sound per Correction and none on Undo; 2.2 Quit ends the app); the language list and `settings.json` were unchanged afterwards.
 

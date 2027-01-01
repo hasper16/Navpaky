@@ -6,6 +6,7 @@ GetClipboardSequenceNumber
 GetCursorPos
 GetForegroundWindow
 GetGUIThreadInfo
+GetKeyboardLayout
 GetKeyboardLayoutList
 PostMessage
 WM_CLOSE

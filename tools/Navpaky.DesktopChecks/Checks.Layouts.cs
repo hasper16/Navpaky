@@ -69,10 +69,17 @@ namespace Navpaky.DesktopChecks {
 
       SystemState.SetPerWindowInput(false);
       Thread.Sleep(_settle);
+
+      // The second window still has its Layout from above, so only the way back shows that the
+      // Layout follows.
       SwitchIn(First().Ordinary, second);
-      bool shared = FocusShows(Second().Ordinary, second);
-      Expect("4.3 global mode: the Layout follows to the next window", shared, $"{shared}");
-      SwitchIn(First().Ordinary, first);
+      bool there = FocusShows(Second().Ordinary, second);
+      bool switched = SwitchIn(First().Ordinary, first);
+      bool back = FocusShows(Second().Ordinary, first);
+      Expect(
+          "4.3 global mode: the Layout follows to the next window",
+          there && switched && back,
+          $"to the second Layout {there}, switched back {switched}, back to the first {back}");
     }
 
     private void CheckLayoutList() {

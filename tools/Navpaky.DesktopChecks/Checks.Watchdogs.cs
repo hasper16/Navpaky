@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -14,6 +15,10 @@ namespace Navpaky.DesktopChecks {
     private static readonly TimeSpan _freeze = TimeSpan.FromSeconds(7);
     private static readonly TimeSpan _watchdogWait = TimeSpan.FromSeconds(4);
 #endif
+
+    public static bool IsAppRunning() {
+      return Process.GetProcessesByName(_appName).Length > 0;
+    }
 
     // The app builds for the same target framework as this tool, so its folder has our name.
     private static string AppPath() {
@@ -90,8 +95,8 @@ namespace Navpaky.DesktopChecks {
       KeyDown? shifted = WaitForKeys(afterFirst, 1).FirstOrDefault();
       Expect(
           "5.3 Shift released while the hook was gone is resynced",
-          shifted?.Modifiers == KeyModifiers.None,
-          $"modifiers {shifted?.Modifiers}");
+          reattached && shifted?.Modifiers == KeyModifiers.None,
+          $"hook was gone {reattached}, modifiers {shifted?.Modifiers}");
 
       // Second drop within 10 minutes: Caps Lock toggles while the hook is gone.
       EventLog.Position second = _log.Mark();
@@ -109,17 +114,24 @@ namespace Navpaky.DesktopChecks {
       Input.Type("y");
       KeyDown? capsKey = WaitForKeys(afterSecond, 1).FirstOrDefault();
       bool capsLock = SystemState.CapsLockOn();
+      string caps = $"hook was gone {paused}, Keystroke Caps Lock "
+          + $"{capsKey?.Keystroke.CapsLock}, system {capsLock}";
       Expect(
           "5.3 Caps Lock toggled while the hook was gone is resynced",
-          capsKey?.Keystroke.CapsLock == capsLock,
-          $"Keystroke Caps Lock {capsKey?.Keystroke.CapsLock}, system {capsLock}");
+          paused && capsKey?.Keystroke.CapsLock == capsLock,
+          caps);
       Input.ToggleCapsLock();
 
       EventLog.Position resume = _log.Mark();
       _worker.ResumeSelfPause();
+
+      // The worker answers Resume in the same way when nothing was paused.
       bool resumed = EventLog.WaitFor(
           () => _log.SelfPausesSince(resume).Contains(null), _watchdogWait);
-      Expect("5.3 Resume ends the self-pause", resumed, $"resumed {resumed}");
+      Expect(
+          "5.3 Resume ends the self-pause",
+          paused && resumed,
+          $"was paused {paused}, resumed {resumed}");
     }
 
     private string IncidentsText(EventLog.Position mark) {
@@ -148,16 +160,11 @@ namespace Navpaky.DesktopChecks {
     }
 
     private void CheckAppTray() {
-      if (Process.GetProcessesByName(_appName).Length > 0) {
-        Expect("5.3 the app's tray shows the self-pause", false, "close the running Navpaky first");
+      if (!KeepAppData("5.3 the app's tray shows the self-pause")) {
         return;
       }
 
       string state = SystemState.DataFile("check-tray.txt");
-      _restorer.Defer("Navpaky settings file", SystemState.KeepFile("settings.json"));
-      _restorer.Defer("Navpaky restart state", SystemState.KeepFile("restart-state.txt"));
-      _restorer.Defer("Navpaky tray check file", SystemState.KeepFile("check-tray.txt"));
-      _restorer.Defer("test Navpaky processes", StopTestApps);
       SystemState.UseDefaultSettings();
       File.Delete(state);
 
@@ -179,7 +186,10 @@ namespace Navpaky.DesktopChecks {
           "5.3 the app's tray shows the self-pause with Resume",
           shown,
           $"tray state {ReadState(state) ?? "not written"}");
-      bool resumed = EventLog.WaitFor(() => ReadState(state) == running, TimeSpan.FromSeconds(10));
+
+      // The tray also starts in this state, so it says something only after a self-pause.
+      bool resumed = shown
+          && EventLog.WaitFor(() => ReadState(state) == running, TimeSpan.FromSeconds(10));
       Expect(
           "5.3 Resume in the app's tray ends the self-pause",
           resumed,
@@ -204,15 +214,11 @@ namespace Navpaky.DesktopChecks {
 #endif
 
     private void CheckRestart() {
-      if (Process.GetProcessesByName(_appName).Length > 0) {
-        Expect("5.5 Navpaky restarts itself", false, "close the running Navpaky first");
+      if (!KeepAppData("5.5 Navpaky restarts itself")) {
         return;
       }
 
       string app = AppPath();
-      _restorer.Defer("Navpaky settings file", SystemState.KeepFile("settings.json"));
-      _restorer.Defer("Navpaky restart state", SystemState.KeepFile("restart-state.txt"));
-      _restorer.Defer("test Navpaky processes", StopTestApps);
 
       // A recent real restart or saved settings could stop the test restart; start clean.
       SystemState.UseDefaultSettings();
@@ -250,14 +256,67 @@ namespace Navpaky.DesktopChecks {
     }
 #endif
 
+    // Saves the app's data files and start-at-sign-in entries before the first start of the app in
+    // this run, and says on the item's line when it cannot start. At the end the app is stopped,
+    // then all of it comes back.
+    private bool KeepAppData(string item) {
+      if (IsAppRunning()) {
+        Expect(item, false, "close the running Navpaky first");
+        return false;
+      }
+
+      if (_appDataKept) {
+        return true;
+      }
+
+      if (SystemState.AppData.Exists) {
+        Expect(item, false, SystemState.WaitingAppData);
+        return false;
+      }
+
+      Action putSignInBack = SystemState.KeepSignInLaunch();
+      SystemState.AppData.Save();
+
+      // Deferred first, so it runs once the app has exited; and only here, because a run that
+      // never starts the app must not undo what the user's own Navpaky changes meanwhile.
+      _restorer.Defer("Navpaky start at sign-in", putSignInBack);
+      _restorer.Defer("test Navpaky processes and Navpaky's data files", () => {
+        StopTestApps();
+        SystemState.RestoreAppData();
+      });
+      _appDataKept = true;
+      return true;
+    }
+
+    // Returns once every Navpaky this run started has exited, also one that a restarting Navpaky
+    // started meanwhile; an app still running would save its data over the restored files.
     private void StopTestApps() {
+      bool stopped = EventLog.WaitFor(() => KillTestApps() == 0, TimeSpan.FromSeconds(10));
+      if (!stopped) {
+        throw new RecoveryException(
+            "a Navpaky started by the checks did not stop; end it in Task Manager, then run "
+            + "restore-data");
+      }
+    }
+
+    // Returns how many it found still running.
+    private int KillTestApps() {
+      int found = 0;
       foreach (Process process in Process.GetProcessesByName(_appName)) {
         using (process) {
-          if (process.StartTime >= _startedAt) {
-            Kill(process);
+          try {
+            if (process.StartTime >= _startedAt && !process.HasExited) {
+              found++;
+              process.Kill();
+            }
+          } catch (Exception e) when (e is InvalidOperationException or Win32Exception) {
+            // It exited or is exiting; the next look tells.
+            found++;
           }
         }
       }
+
+      return found;
     }
   }
 }

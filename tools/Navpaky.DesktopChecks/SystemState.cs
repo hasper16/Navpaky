@@ -34,10 +34,29 @@ namespace Navpaky.DesktopChecks {
     private static readonly string _localFolder = Path.Join(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Navpaky");
 
+    // What a run of the Debug app can create: its own data and the files it writes for the checks.
+    private static readonly string[] _createdFiles = [
+        "settings.json", "words.json", "stats.json", "incidents.jsonl", "restart-state.txt",
+        "store-copy-notice.txt", "word-counts.txt", "check-tray.txt", "check-ui.txt",
+        "check-ui-command.txt"];
+
     // Where the language list is saved before the checks change it, so a crashed run can still
     // be undone with the restore-languages command.
     public static string LanguageSnapshot { get; } =
         Path.Join(Path.GetTempPath(), "navpaky-desktop-checks-languages.txt");
+
+    // The app's data files as they were before the checks started it.
+    public static AppDataBackup AppData { get; } = new(
+        Path.Join(Path.GetTempPath(), "navpaky-desktop-checks-data"),
+        [("settings", _settingsFolder), ("local", _localFolder)]);
+
+    // What the user must know to choose: they may have used Navpaky since, also to delete data.
+    public static string WaitingAppData =>
+        string.Create(
+            CultureInfo.InvariantCulture,
+            $"A run stopped; its copy of Navpaky's files is of {AppData.MadeAt:yyyy-MM-dd HH:mm}")
+        + "; restore-data puts it back and undoes everything Navpaky saved or deleted since then; "
+        + "discard-data deletes the copy and keeps Navpaky's files as they are now.";
 
     public static LanguageList ReadLanguages() {
       return LanguageList.Parse(PowerShell(LanguageList.ReadScript));
@@ -100,17 +119,16 @@ namespace Navpaky.DesktopChecks {
       return Path.Join(roams ? _settingsFolder : _localFolder, name);
     }
 
-    // Returns how to put a Navpaky data file back as it was, present or absent.
-    public static Action KeepFile(string name) {
-      string path = DataFile(name);
-      byte[]? before = File.Exists(path) ? File.ReadAllBytes(path) : null;
-      return () => {
-        if (before is null) {
-          File.Delete(path);
-        } else {
-          File.WriteAllBytes(path, before);
-        }
-      };
+    // Call it only once the app has exited: it saves its data on quit.
+    public static void RestoreAppData() {
+      try {
+        AppData.Restore(_createdFiles.Select(DataFile));
+      } catch (Exception e) when (e is IOException or UnauthorizedAccessException) {
+        throw new RecoveryException(
+            "Navpaky's data files are not all back; close Navpaky and any program that has them "
+            + "open, then run restore-data.",
+            e);
+      }
     }
 
     // Default settings with the welcome already completed, so the welcome window does not take

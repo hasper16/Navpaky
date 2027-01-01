@@ -14,7 +14,9 @@ namespace Navpaky.DesktopChecks {
   /// </summary>
   /// <remarks>
   /// Output carries counts, kinds and codes only, never typed text. With <c>host</c> it instead
-  /// shows one of the test windows the checks drive.
+  /// shows one of the test windows the checks drive. <c>restore-data</c> and
+  /// <c>restore-languages</c> put back what a run that was stopped half-way had changed;
+  /// <c>discard-data</c> deletes the saved data files instead.
   /// </remarks>
   internal static class Program {
     [STAThread]
@@ -23,8 +25,29 @@ namespace Navpaky.DesktopChecks {
         return HostWindow.Run(args[1]);
       }
 
+      // Two runs would type into each other's windows and overwrite each other's copy of
+      // Navpaky's data files. The name is global because a console and a remote session of one user
+      // share that copy. Windows drops it when the process ends, also when killed.
+      using var only = new Mutex(false, @"Global\navpaky-desktop-checks", out bool first);
+      if (!first) {
+        Console.WriteLine("The desktop checks are already running; wait until they end.");
+        return 1;
+      }
+
+      return Run(args);
+    }
+
+    private static int Run(string[] args) {
       if (args is ["restore-languages"]) {
         return RestoreLanguages();
+      }
+
+      if (args is ["restore-data"]) {
+        return RestoreData();
+      }
+
+      if (args is ["discard-data"]) {
+        return DiscardData();
       }
 
       if (args is ["text-replacement"]) {
@@ -103,6 +126,58 @@ namespace Navpaky.DesktopChecks {
       Console.WriteLine("Navpaky now corrects the spec's example Words typed in English (US).");
       Console.WriteLine("Press Enter in this window to stop.");
       Console.ReadLine();
+      return 0;
+    }
+
+    // Puts back Navpaky's data files saved by a run that stopped before it could restore them.
+    private static int RestoreData() {
+      if (!SystemState.AppData.Exists) {
+        SystemState.AppData.DeleteUnfinished();
+        Console.WriteLine("No saved data files; nothing to restore.");
+        return 0;
+      }
+
+      Console.WriteLine(SystemState.WaitingAppData);
+
+      // A running Navpaky would save its own data over the restored files.
+      if (RefuseWhileAppRuns()) {
+        return 1;
+      }
+
+      Console.WriteLine("Press Enter to put the files back, or Ctrl+C to stop.");
+      if (Console.ReadLine() is null) {
+        Console.WriteLine("Nobody pressed Enter; nothing was put back.");
+        return 1;
+      }
+
+      // It may have been started while this waited for Enter.
+      if (RefuseWhileAppRuns()) {
+        return 1;
+      }
+
+      SystemState.RestoreAppData();
+      Console.WriteLine("Navpaky's data files are as they were before the stopped run.");
+      return 0;
+    }
+
+    private static bool RefuseWhileAppRuns() {
+      bool running = Checks.IsAppRunning();
+      if (running) {
+        Console.WriteLine("Close the running Navpaky first, then run restore-data again.");
+      }
+
+      return running;
+    }
+
+    // For a user who used Navpaky after a run was killed and wants to keep what they did since.
+    private static int DiscardData() {
+      if (SystemState.AppData.Exists) {
+        SystemState.AppData.Discard();
+      } else {
+        SystemState.AppData.DeleteUnfinished();
+      }
+
+      Console.WriteLine("No saved data files are left; Navpaky's own files were not touched.");
       return 0;
     }
 

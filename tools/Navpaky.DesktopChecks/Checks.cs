@@ -25,6 +25,7 @@ namespace Navpaky.DesktopChecks {
     private Point? _chatBox;
     private HWND? _page;
     private Point? _console;
+    private bool _appDataKept;
 
     // Written on the worker thread, read by the checks.
     private int _focusMovesKeptWord;
@@ -48,7 +49,9 @@ namespace Navpaky.DesktopChecks {
             inputEvent is FocusChanged or FocusLost ? _worker.LastFocusMove : null);
         Volatile.Write(ref _focusMovesKeptWord, _worker.FocusMovesKeptWord);
         Volatile.Write(ref _gate, (int)_worker.Gate);
-        Volatile.Write(ref _counts, new Counts(_worker.WordCounts, _worker.KeyRejects));
+        Volatile.Write(ref _counts, new Counts(
+            _worker.WordCounts,
+            new KeyChecks(_worker.KeyRejects, _worker.SlowestKeyCheckMilliseconds)));
       };
       _worker.SelfPauseChanged += _log.AddSelfPause;
       _worker.Replaced += _log.AddReplacement;
