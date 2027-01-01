@@ -3,8 +3,10 @@
 //!
 //! It serves one connection and ends with it; systemd starts it again.
 
+mod accessibility;
 mod gnome;
 mod kde;
+mod measure;
 
 use std::error::Error;
 use std::io::{Read, Write};
@@ -14,6 +16,7 @@ use std::thread;
 
 use gnome::Gnome;
 use kde::Kde;
+use measure::SecondSource;
 use navpaky_linux::messages::{Answer, Control, Request, RequestKind};
 use zbus::{Connection, block_on};
 
@@ -30,6 +33,7 @@ enum Event {
 enum Desktop {
     Gnome(Gnome),
     Kde(Kde),
+    Measured(Gnome, SecondSource),
 }
 
 impl Desktop {
@@ -38,13 +42,21 @@ impl Desktop {
         match self {
             Self::Gnome(gnome) => gnome.focus().await,
             Self::Kde(kde) => kde.focus().await,
+            Self::Measured(gnome, source) => {
+                let control = gnome.focus().await?;
+                Ok(if control.is_some() && source.allows().await {
+                    control
+                } else {
+                    None
+                })
+            }
         }
     }
 
     /// Whether `from` was active and the desktop confirmed `to`.
     async fn switch(&self, from: u32, to: u32) -> Result<bool> {
         match self {
-            Self::Gnome(gnome) => gnome.switch(from, to).await,
+            Self::Gnome(gnome) | Self::Measured(gnome, _) => gnome.switch(from, to).await,
             Self::Kde(kde) => kde.switch(from, to).await,
         }
     }
@@ -66,7 +78,11 @@ fn run() -> Result<()> {
     let mut desktop = match argument("--desktop")?.as_str() {
         "gnome" => {
             gnome::report_moves(&bus, sender.clone())?;
-            Desktop::Gnome(block_on(Gnome::connect(&bus))?)
+            let gnome = block_on(Gnome::connect(&bus))?;
+            match argument("--measure") {
+                Ok(name) => Desktop::Measured(gnome, block_on(SecondSource::connect(&name, &bus))?),
+                Err(_) => Desktop::Gnome(gnome),
+            }
         }
         "plasma" => Desktop::Kde(block_on(Kde::connect(&bus))?),
         _ => return Err("--desktop is gnome or plasma".into()),

@@ -3,21 +3,22 @@
 
 Usage: target.py KIND OUT
 KIND is entry, view or password (GTK 4), or firefox-text, firefox-password, chromium-text or
-chromium-password: a page with 5,000 elements around the field.
+chromium-password: a page with 5,000 elements around the field. firefox-signin has a field for the
+name before the password and starts there.
 OUT gets the text, OUT.enter the text at the moment Enter arrived, OUT.active exists while the
 field has the keyboard. Only the invented words of check.py are ever typed here.
 """
 
 import http.server
-import os
 import pathlib
 import subprocess
 import sys
 
 KIND, OUT = sys.argv[1], sys.argv[2]
 PAGE = """<!doctype html><meta charset="utf-8"><title>target</title>
-<body>%(filler)s<input id="field" type="%(type)s" autofocus>%(filler)s<script>
+<body>%(filler)s%(name)s<input id="field" type="%(type)s" autofocus>%(filler)s<script>
 const field = document.getElementById('field');
+const first = document.querySelector('input');
 let sent = '', active = false, busy = false;
 async function post() {
   if (busy) return;
@@ -26,7 +27,7 @@ async function post() {
     sent = field.value;
     await fetch('/text', {method: 'POST', body: sent});
   }
-  const now = document.hasFocus() && document.activeElement === field;
+  const now = document.hasFocus() && document.activeElement === first;
   if (now !== active) {
     active = now;
     await fetch('/active', {method: 'POST', body: active ? '1' : ''});
@@ -35,11 +36,7 @@ async function post() {
 }
 field.addEventListener('input', post);
 setInterval(post, 50);
-window.addEventListener('load', () => field.focus());
-// Temporary: the way through a sign-in form, first the name and then the password.
-const name = document.body.insertBefore(document.createElement('input'), document.body.firstChild);
-setTimeout(() => name.focus(), 2000);
-setTimeout(() => field.focus(), 3000);
+window.addEventListener('load', () => first.focus());
 </script>"""
 BROWSERS = {
     "firefox": ["firefox", "--kiosk"],
@@ -65,8 +62,12 @@ def set_active(active):
 class Handler(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         known = self.path == "/"
-        kind = "password" if KIND.endswith("password") else "text"
-        page = PAGE % {"filler": "<p>filler</p>" * 2500, "type": kind} if known else ""
+        values = {
+            "filler": "<p>filler</p>" * 2500,
+            "name": "<input autofocus>" if KIND.endswith("signin") else "",
+            "type": "text" if KIND.endswith("text") else "password",
+        }
+        page = PAGE % values if known else ""
         self.answer(200 if known else 404, page.encode())
 
     def do_POST(self):
@@ -90,11 +91,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
 def browser(name):
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-    # Temporary: only the calls that carry no text.
-    calls = r"zwp_text_input_v3[@#][0-9]+\.(enable|disable|set_content_type|enter|leave|commit|done)\("
-    command = ["sh", "-c", f"\"$@\" 2>&1 | grep --line-buffered -oE '{calls}[^\"]*'", "sh"]
-    with subprocess.Popen([*command, *BROWSERS[name], f"http://127.0.0.1:{server.server_port}/"],
-                          env={**os.environ, "WAYLAND_DEBUG": "client"}):
+    with subprocess.Popen([*BROWSERS[name], f"http://127.0.0.1:{server.server_port}/"]):
         server.serve_forever()
 
 

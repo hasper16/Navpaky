@@ -193,11 +193,7 @@ class Window:
         if not until(lambda: guest(f"ls {self.out}.active 2>/dev/null", check=False), 60):
             self.__exit__()
             raise RuntimeError(f"the {self.kind} window did not get the keyboard")
-        time.sleep(5 if self.kind not in ("entry", "view") else 1)
-        if self.kind == "chromium-text":  # Temporary: another window takes the keyboard for a while
-            guest("systemd-run --user --quiet --wait --collect timeout 3 kdialog --msgbox x",
-                  check=False)
-            time.sleep(2)
+        time.sleep(3 if self.kind in ("qt-password", "terminal") else 1)
         return self
 
     def __exit__(self, *_):
@@ -285,21 +281,23 @@ def check_terminal(machine, window):
     return repeat(10, attempt)
 
 
+def expect_nothing_kept(machine, window):
+    clear(machine)
+    new_log_lines()
+    machine.type(SHORT)
+    time.sleep(FOCUS_LIMIT_MS / 1000)
+    if kept():
+        raise Failed("Keystrokes are kept")
+    machine.type(["spc"])
+    expect(window.out, SHORT_WRONG + " ")
+    expect_layout(0)
+    # A refusal by the desktop, not a helper that nobody answered.
+    if "no" not in [yes for yes, _ in answers(new_log_lines(), "focus")]:
+        raise Failed("nobody said that it is a Password Field")
+
+
 def check_password(machine, window):
-    def attempt(_):
-        clear(machine)
-        new_log_lines()
-        machine.type(SHORT)
-        time.sleep(FOCUS_LIMIT_MS / 1000)
-        if kept():
-            raise Failed("Keystrokes are kept")
-        machine.type(["spc"])
-        expect(window.out, SHORT_WRONG + " ")
-        expect_layout(0)
-        # A refusal by the desktop, not a helper that nobody answered.
-        if "no" not in [yes for yes, _ in answers(new_log_lines(), "focus")]:
-            raise Failed("nobody said that it is a Password Field")
-    return repeat(10, attempt)
+    return repeat(10, lambda _: expect_nothing_kept(machine, window))
 
 
 def check_qt_password(machine, _):
@@ -403,7 +401,7 @@ def check_baseline(machine, window):
     return "the wrong text stays"
 
 
-def start_navpaky(layouts):
+def start_navpaky(layouts, extra=""):
     global TARGET
     TARGET = len(layouts) - 1
     if DESKTOP == "gnome":
@@ -416,7 +414,7 @@ def start_navpaky(layouts):
         "systemd-run --user --quiet --collect --unit=navpaky-session "
         "-p Restart=always -p RestartSec=200ms -p StartLimitIntervalSec=0 "
         f"/usr/local/bin/navpaky-session --socket /run/navpaky/session.sock "
-        f"--desktop {DESKTOP} --from 0 --to {TARGET}"
+        f"--desktop {DESKTOP} --from 0 --to {TARGET} {extra}"
     )
     time.sleep(3)
     guest("systemctl --user is-active navpaky-session; systemctl is-active navpaky-keys")
@@ -486,12 +484,19 @@ def main(options):
     sys.exit(1 if failures else 0)
 
 
-parser = argparse.ArgumentParser()
-parser.add_argument("desktop", choices=["gnome", "plasma"])
-parser.add_argument("directory", type=pathlib.Path)
-parser.add_argument("part", choices=["typing", "browsers"])
-parser.add_argument("--baseline", action="store_true")
-parser.add_argument("--only", default="")
-OPTIONS = parser.parse_args()
-DESKTOP, DIR, TARGET = OPTIONS.desktop, OPTIONS.directory, 1
-main(OPTIONS)
+def configure(desktop, directory):
+    global DESKTOP, DIR
+    DESKTOP, DIR = desktop, directory
+
+
+TARGET = 1
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("desktop", choices=["gnome", "plasma"])
+    parser.add_argument("directory", type=pathlib.Path)
+    parser.add_argument("part", choices=["typing", "browsers"])
+    parser.add_argument("--baseline", action="store_true")
+    parser.add_argument("--only", default="")
+    OPTIONS = parser.parse_args()
+    configure(OPTIONS.desktop, OPTIONS.directory)
+    main(OPTIONS)

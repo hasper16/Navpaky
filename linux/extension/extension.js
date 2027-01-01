@@ -12,6 +12,8 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {getInputSourceManager} from 'resource:///org/gnome/shell/ui/status/keyboard.js';
 import {getKeyboardManager} from 'resource:///org/gnome/shell/misc/keyboardManager.js';
 
+import {exportMeasure} from './measure.js';
+
 // Focus and Moved give the number of the focused control, or 0 for a Password Field or none.
 const INTERFACE = `
 <node>
@@ -35,6 +37,7 @@ export default class NavpakyExtension {
         this._focusChanges = 1;
         this._bus = Gio.DBusExportedObject.wrapJSObject(INTERFACE, this);
         this._bus.export(Gio.DBus.session, '/io/github/hasper16/Navpaky');
+        this._measure = exportMeasure();
         this._stopWatching = watchFocus(() => {
             this._focusChanges++;
             this._bus.emit_signal('Moved', new GLib.Variant('(u)', [this.Focus()]));
@@ -43,6 +46,8 @@ export default class NavpakyExtension {
 
     disable() {
         this._stopWatching();
+        this._measure.unexport();
+        this._measure = null;
         this._bus.unexport();
         this._bus = null;
     }
@@ -78,7 +83,6 @@ function watchFocus(onChange) {
                 // The same focus object serves every field of an app, so its assignment counts.
                 const changed = name === '_currentFocus' || next !== value;
                 value = next;
-                console.log(`navpaky-debug ${name} ${name === '_purpose' ? next : Boolean(next)}`);
                 if (changed)
                     onChange();
             },

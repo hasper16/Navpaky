@@ -74,13 +74,13 @@ jobs:
       matrix:
         desktop: [gnome, plasma]
         # Two machines per desktop, so the result comes sooner.
-        part: [typing, browsers]
-        include:
-          - {desktop: gnome, part: typing, only: (password)}
-          - {desktop: plasma, part: typing, only: terminal}
-          - {desktop: gnome, part: browsers, only: firefox-password}
-          - {desktop: plasma, part: browsers, only: chromium-text}
+        part: [typing, browsers, measure-bus, measure-leave-out]
+        # Firefox on GNOME only, for the owner's decision; not part of the limits.
+        exclude:
+          - {desktop: plasma, part: measure-bus}
+          - {desktop: plasma, part: measure-leave-out}
     env:
+      APPS: ${{ matrix.part == 'typing' && 'typing' || 'browsers' }}
       VM: ${{ github.workspace }}/vm
     steps:
       - uses: actions/checkout@v7
@@ -97,22 +97,30 @@ jobs:
           sudo apt-get -q update > /dev/null
           sudo apt-get -q -y install --no-install-recommends qemu-system-x86 qemu-utils cloud-image-utils > /dev/null
           sudo chmod 666 /dev/kvm
-          linux/vm/start.sh ${{ matrix.desktop }} ${{ matrix.part }} "$VM"
+          linux/vm/start.sh ${{ matrix.desktop }} "$APPS" "$VM"
 
       - name: Without Navpaky
-        run: linux/vm/check.py ${{ matrix.desktop }} "$VM" ${{ matrix.part }} --baseline
+        run: linux/vm/check.py ${{ matrix.desktop }} "$VM" "$APPS" --baseline
 
-      - name: Pass and fail
+      - name: Install the prototype
         run: |
           chmod +x bin/*
           linux/vm/install.sh "$VM" bin
-          linux/vm/check.py ${{ matrix.desktop }} "$VM" ${{ matrix.part }} --only "${{ matrix.only || 'e' }}"
+
+      - name: Measure
+        if: ${{ startsWith(matrix.part, 'measure-') }}
+        env:
+          PART: ${{ matrix.part }}
+        run: python3 linux/vm/measure.py "$VM" "${PART#measure-}"
+
+      - name: Pass and fail
+        if: ${{ !startsWith(matrix.part, 'measure-') }}
+        run: |
+          linux/vm/check.py ${{ matrix.desktop }} "$VM" ${{ matrix.part }}
 
       # Errors of the programs; they write no typed text.
       - name: Logs
-        if: ${{ always() }}
+        if: ${{ failure() }}
         run: |
-          ssh -F "$VM/ssh_config" guest 'snap list; sudo journalctl -q --no-pager -o cat -p warning -n 60 -u navpaky-keys
-            journalctl --user -q --no-pager -o short-monotonic -n 150 -u navpaky-session -u target
-            journalctl --user -q --no-pager -o short-monotonic -g navpaky-debug | tail -60
-            sudo journalctl -k -q --no-pager -o short-monotonic -g DENIED | grep -E "a11y|atspi" | tail -20'
+          ssh -F "$VM/ssh_config" guest 'sudo journalctl -q --no-pager -o cat -p warning -n 60 -u navpaky-keys
+            journalctl --user -q --no-pager -o short-monotonic -n 60 -u navpaky-session -u target'
