@@ -175,7 +175,7 @@ fn refused_switch_leaves_the_word() {
     let mut t = Typist::new();
     t.reach_switch(SPACE);
     check(&t.switched(false), &[down(SPACE)]);
-    assert!(t.corrector.kept() == 0);
+    assert_eq!(t.corrector.kept(), 0);
 }
 
 #[test]
@@ -297,7 +297,7 @@ fn key_repeat_drops_the_word() {
     let mut t = Typist::new();
     t.type_word();
     t.corrector.repeated();
-    assert!(t.corrector.kept() == 0);
+    assert_eq!(t.corrector.kept(), 0);
     check(&t.press(SPACE), &[down(SPACE)]);
 }
 
@@ -310,7 +310,7 @@ fn shortcut_is_no_trigger_key() {
         t.type_word();
         t.press(modifier);
         check(&t.press(SPACE), &[down(SPACE)]);
-        assert!(t.corrector.kept() == 0);
+        assert_eq!(t.corrector.kept(), 0);
     }
 }
 
@@ -323,7 +323,7 @@ fn moved_caret_and_longer_word_are_not_corrected() {
             t.focus(control(1));
         }
         check(&t.press(SPACE), &[down(SPACE)]);
-        assert!(t.corrector.kept() == 0);
+        assert_eq!(t.corrector.kept(), 0);
     }
 }
 
@@ -333,9 +333,9 @@ fn moved_caret_and_longer_word_are_not_corrected() {
 fn focus_is_asked_once_when_a_word_starts() {
     let mut t = Typist::new();
     t.tap(&[E, E, E]);
-    assert!(t.requests.len() == 1);
+    assert_eq!(t.requests.len(), 1);
     assert!(t.asked(RequestKind::Focus));
-    assert!(t.corrector.kept() == 3);
+    assert_eq!(t.corrector.kept(), 3);
 }
 
 #[test]
@@ -343,10 +343,10 @@ fn password_field_drops_the_keystrokes_and_keeps_no_more() {
     let mut t = Typist::new();
     t.tap(&[Q]);
     t.focus(None);
-    assert!(t.corrector.kept() == 0);
+    assert_eq!(t.corrector.kept(), 0);
     check(&t.tap(&[W, SPACE, Q, W]), &taps(&[W, SPACE, Q, W]));
-    assert!(t.corrector.kept() == 0);
-    assert!(t.requests.len() == 1);
+    assert_eq!(t.corrector.kept(), 0);
+    assert_eq!(t.requests.len(), 1);
 }
 
 #[test]
@@ -355,13 +355,13 @@ fn no_answer_in_time_is_a_password_field() {
     t.tap(&[Q]);
     t.wait(FOCUS_LIMIT.saturating_sub(MILLISECOND));
     t.tap(&[W]);
-    assert!(t.corrector.kept() == 2);
-    assert!(t.corrector.deadline() == Some(t.now + MILLISECOND));
+    assert_eq!(t.corrector.kept(), 2);
+    assert_eq!(t.corrector.deadline(), Some(t.now + MILLISECOND));
     t.wait(MILLISECOND);
-    assert!(t.corrector.kept() == 0);
+    assert_eq!(t.corrector.kept(), 0);
     t.focus(control(1));
     check(&t.tap(&[Q, W, SPACE]), &taps(&[Q, W, SPACE]));
-    assert!(t.corrector.kept() == 0);
+    assert_eq!(t.corrector.kept(), 0);
 }
 
 #[test]
@@ -372,8 +372,8 @@ fn key_that_can_move_the_focus_ends_the_silence() {
         t.focus(None);
         t.tap(&[key]);
         t.tap(&[Q]);
-        assert!(t.requests.len() == 2);
-        assert!(t.corrector.kept() == 1);
+        assert_eq!(t.requests.len(), 2);
+        assert_eq!(t.corrector.kept(), 1);
     }
 }
 
@@ -383,7 +383,7 @@ fn another_control_at_the_end_drops_the_word() {
     t.type_word();
     check(&t.press(SPACE), &[]);
     check(&t.focus(control(2)), &[down(SPACE)]);
-    assert!(t.corrector.kept() == 0);
+    assert_eq!(t.corrector.kept(), 0);
 }
 
 #[test]
@@ -393,7 +393,7 @@ fn password_field_at_the_end_drops_the_word() {
     t.press(SPACE);
     check(&t.focus(None), &[down(SPACE)]);
     t.tap(&[E]);
-    assert!(t.corrector.kept() == 0);
+    assert_eq!(t.corrector.kept(), 0);
 }
 
 #[test]
@@ -405,7 +405,7 @@ fn no_answer_at_the_end_delivers_the_trigger_key() {
     let mut expected = vec![down(SPACE)];
     expected.extend(taps(&[E]));
     check(&t.wait(FOCUS_LIMIT), &expected);
-    assert!(t.corrector.kept() == 0);
+    assert_eq!(t.corrector.kept(), 0);
 }
 
 #[test]
@@ -435,18 +435,18 @@ fn trigger_key_waits_for_the_first_answer_too() {
         }),
         &[down(SPACE)],
     );
-    assert!(password.corrector.kept() == 0);
+    assert_eq!(password.corrector.kept(), 0);
 }
 
 #[test]
 fn pause_ends_the_word() {
     let mut t = Typist::new();
     t.type_word();
-    assert!(t.corrector.deadline() == Some(t.now + WORD_GAP));
+    assert_eq!(t.corrector.deadline(), Some(t.now + WORD_GAP));
     t.wait(WORD_GAP.saturating_sub(MILLISECOND));
-    assert!(t.corrector.kept() == 2);
+    assert_eq!(t.corrector.kept(), 2);
     t.wait(MILLISECOND);
-    assert!(t.corrector.kept() == 0);
+    assert_eq!(t.corrector.kept(), 0);
     check(&t.press(SPACE), &[down(SPACE)]);
 }
 
@@ -457,19 +457,25 @@ fn reported_focus_change_ends_the_word() {
     t.send(Answer::Moved {
         control: control(1),
     });
-    assert!(t.corrector.kept() == 2, "the same control");
+    assert_eq!(t.corrector.kept(), 2, "the same control");
     t.send(Answer::Moved {
         control: control(2),
     });
-    assert!(t.corrector.kept() == 0);
+    assert_eq!(t.corrector.kept(), 0);
+
+    t.tap(&[Q]);
+    t.send(Answer::Moved {
+        control: control(2),
+    });
+    assert_eq!(t.corrector.kept(), 0, "before the first answer");
 
     t.type_word();
     t.send(Answer::Moved { control: None });
     t.tap(&[E]);
-    assert!(t.corrector.kept() == 0, "a Password Field");
+    assert_eq!(t.corrector.kept(), 0, "a Password Field");
     t.send(Answer::Moved {
         control: control(3),
     });
     t.tap(&[E]);
-    assert!(t.corrector.kept() == 1, "an ordinary control again");
+    assert_eq!(t.corrector.kept(), 1, "an ordinary control again");
 }

@@ -9,11 +9,11 @@ Group 1 is done with the documents. The owner accepted this specification on 202
 
 ## 2. Package and pure logic
 
-- [ ] 2.1 `linux/` package with the rules of D9 and `.github/workflows/linux.yml` (format, lint, test, `cargo deny check`). Verify: a wrong format, an undocumented public item, a suppression without a reason and a forbidden licence each fail the job once
-- [ ] 2.2 Keystrokes, requests and answers as types. Verify: a test that a request holds only a number and a kind
-- [ ] 2.3 A Word and a Trigger Key: ask, then Backspaces, Keystrokes and Trigger Key after a confirmed switch; only the Trigger Key after a refused or late one. Verify: `cargo test`, each rule red first
-- [ ] 2.4 Keys pressed while waiting, keys still held, Shift, shortcuts, Backspace, key repeat. Verify: `cargo test`, each rule red first
-- [ ] 2.5 Password Fields (D6): unconfirmed Keystrokes, the 300 ms limit, another control at the end, the 2 second gap. Verify: `cargo test` with a stand-in clock; the count of kept Keystrokes is 0 after "no" and after the limit
+- [x] 2.1 `linux/` package with the rules of D9 and `.github/workflows/linux.yml` (format, lint, test, `cargo deny check`). Verify: a wrong format, an undocumented public item, a suppression without a reason and a forbidden licence each fail the job once
+- [x] 2.2 Keystrokes, requests and answers as types. Verify: a test that a request holds only a number and a kind
+- [x] 2.3 A Word and a Trigger Key: ask, then Backspaces, Keystrokes and Trigger Key after a confirmed switch; only the Trigger Key after a refused or late one. Verify: `cargo test`, each rule red first
+- [x] 2.4 Keys pressed while waiting, keys still held, Shift, shortcuts, Backspace, key repeat. Verify: `cargo test`, each rule red first
+- [x] 2.5 Password Fields (D6): unconfirmed Keystrokes, the 300 ms limit, another control at the end, the 2 second gap. Verify: `cargo test` with a stand-in clock; the count of kept Keystrokes is 0 after "no" and after the limit
 
 ## 3. Adapters
 

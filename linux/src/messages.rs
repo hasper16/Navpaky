@@ -4,6 +4,10 @@
 
 use std::num::NonZeroU32;
 
+const FOCUS: u8 = 1;
+const SWITCH: u8 = 2;
+const MOVED: u8 = 3;
+
 /// What the helper wants to know or to have done.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum RequestKind {
@@ -29,13 +33,22 @@ impl Request {
     /// The request as it is sent.
     #[must_use]
     pub fn to_bytes(self) -> [u8; Self::LENGTH] {
-        [0; Self::LENGTH]
+        let kind = match self.kind {
+            RequestKind::Focus => FOCUS,
+            RequestKind::Switch => SWITCH,
+        };
+        [self.number, kind]
     }
 
     /// Reads a request; `None` when its kind is unknown.
     #[must_use]
-    pub fn from_bytes(_bytes: [u8; Self::LENGTH]) -> Option<Self> {
-        None
+    pub fn from_bytes([number, kind]: [u8; Self::LENGTH]) -> Option<Self> {
+        let kind = match kind {
+            FOCUS => RequestKind::Focus,
+            SWITCH => RequestKind::Switch,
+            _ => return None,
+        };
+        Some(Self { number, kind })
     }
 }
 
@@ -75,12 +88,29 @@ impl Answer {
     /// The answer as it is sent.
     #[must_use]
     pub fn to_bytes(self) -> [u8; Self::LENGTH] {
-        [0; Self::LENGTH]
+        let id = |control: Option<Control>| control.map_or(0, |control| control.0.get());
+        let (kind, number, value) = match self {
+            Self::Focus { number, control } => (FOCUS, number, id(control)),
+            Self::Switch { number, switched } => (SWITCH, number, u32::from(switched)),
+            Self::Moved { control } => (MOVED, 0, id(control)),
+        };
+        let [a, b, c, d] = value.to_le_bytes();
+        [kind, number, a, b, c, d]
     }
 
     /// Reads an answer; `None` when it makes no sense.
     #[must_use]
-    pub fn from_bytes(_bytes: [u8; Self::LENGTH]) -> Option<Self> {
-        None
+    pub fn from_bytes([kind, number, a, b, c, d]: [u8; Self::LENGTH]) -> Option<Self> {
+        let value = u32::from_le_bytes([a, b, c, d]);
+        let control = NonZeroU32::new(value).map(Control);
+        match (kind, value) {
+            (FOCUS, _) => Some(Self::Focus { number, control }),
+            (SWITCH, 0 | 1) => Some(Self::Switch {
+                number,
+                switched: value == 1,
+            }),
+            (MOVED, _) => Some(Self::Moved { control }),
+            _ => None,
+        }
     }
 }
