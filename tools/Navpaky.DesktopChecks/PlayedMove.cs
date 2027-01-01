@@ -27,5 +27,11 @@ namespace Navpaky.DesktopChecks {
     public static bool IsLate(bool expected, IReadOnlyList<ReplacementResult> results) {
       return expected && results is [ReplacementResult.TooLate];
     }
+
+    // An Undo is reported only once it is applied, so a late one never shows as arrived.
+    public static bool IsLate(
+        MoveKind kind, bool arrived, bool expected, IReadOnlyList<ReplacementResult> results) {
+      return (arrived || kind == MoveKind.Undo) && IsLate(expected, results);
+    }
   }
 }

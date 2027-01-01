@@ -117,7 +117,9 @@ namespace Navpaky.DesktopChecks {
           + $"then {learned}, after the Undo {after}";
       bool taught = outcome.Passed && learned == before + 1;
       return new LineTry(
-          taught && undo.Passed && after == before, taught && undo.Late, detail);
+          taught && undo.Passed && after == before,
+          taught && undo.Late && after == learned,
+          detail);
     }
   }
 }

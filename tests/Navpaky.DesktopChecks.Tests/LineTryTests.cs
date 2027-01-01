@@ -60,6 +60,19 @@ namespace Navpaky.DesktopChecks.Tests {
       Assert.Equal(late, PlayedMove.IsLate(expected, results));
     }
 
+    // An Undo is reported only once it is applied; of every other move Navpaky saw the keys.
+    [Theory]
+    [InlineData(nameof(MoveKind.Type), false, false)]
+    [InlineData(nameof(MoveKind.Type), true, true)]
+    [InlineData(nameof(MoveKind.Hotkey), false, false)]
+    [InlineData(nameof(MoveKind.Undo), false, true)]
+    public void AMoveWhoseKeysDidNotArriveIsNotLate(string move, bool arrived, bool late) {
+      MoveKind kind = Enum.Parse<MoveKind>(move);
+
+      Assert.Equal(
+          late, PlayedMove.IsLate(kind, arrived, expected: true, [ReplacementResult.TooLate]));
+    }
+
     [Fact]
     public void AnOutcomeIsLateWhenNothingElseWentWrong() {
       Assert.True(new Outcome([_good, _lateMove], 2).Late);

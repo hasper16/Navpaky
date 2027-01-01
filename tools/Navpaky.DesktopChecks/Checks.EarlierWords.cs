@@ -277,6 +277,12 @@ namespace Navpaky.DesktopChecks {
     private LineTry GoBackInVsCode(string file, IReadOnlyList<ReplacementResult?> warmUps) {
       string typed = Scenarios.GuideTexts[0];
       (ReplacementResult? first, KeyChecks keys) = CorrectLastInVsCode(typed, endLine: false);
+      if (first == ReplacementResult.TooLate) {
+        // The next try begins on a line of its own.
+        Input.Enter();
+        return new LineTry(Passed: false, Late: true, $"first press {first}, {keys}");
+      }
+
       LayoutId? layout = CurrentLayout();
       EventLog.Position mark = _log.Mark();
       for (int press = 0; press < 2; press++) {
@@ -300,13 +306,7 @@ namespace Navpaky.DesktopChecks {
       string detail = $"first Words [{string.Join('/', warmed)}], first press {first}, {keys}, "
           + $"next presses seen {requests} of 2, their replacements "
           + $"[{string.Join('/', later)}], same Layout {sameLayout}, {Compare(last, expected)}";
-      bool late = PlayedMove.IsLate(true, first is { } result ? [result] : []);
-      if (late) {
-        // The next try begins on a line of its own.
-        Input.Enter();
-      }
-
-      return new LineTry(passed, late, detail);
+      return new LineTry(passed, Late: false, detail);
     }
 
     // Types the text on a line of its own and presses the Hotkey once. Repeats only when a key

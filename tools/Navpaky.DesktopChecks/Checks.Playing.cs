@@ -228,7 +228,7 @@ namespace Navpaky.DesktopChecks {
           HasResult: results.Count > 0,
           Unconfirmed: move.Keys.Count > 0 && checks.AnyUnconfirmed,
           WordsEvaluated: evaluated == rehearsed,
-          Late: PlayedMove.IsLate(changes, results),
+          Late: PlayedMove.IsLate(move.Kind, arrived, changes, results),
           Detail: detail);
     }
 
