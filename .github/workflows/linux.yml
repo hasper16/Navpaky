@@ -2,31 +2,79 @@ name: Linux
 
 on:
   push:
-    branches: [change/study-linux-input]
+    branches: [main]
+    paths: [linux/**, .github/workflows/linux.yml]
+  pull_request:
     paths: [linux/**, .github/workflows/linux.yml]
 
 permissions:
   contents: read
 
 jobs:
-  probe:
+  prototype:
     runs-on: ubuntu-26.04
     timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: linux
     steps:
-      - name: What the runner allows
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Format
+        run: cargo fmt --check
+
+      - name: Clippy
+        if: ${{ !cancelled() }}
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Test
+        if: ${{ !cancelled() }}
+        run: cargo test
+
+      - name: Build
+        run: cargo build --release
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: prototype
+          path: |
+            linux/target/release/navpaky-keys
+            linux/target/release/navpaky-session
+            linux/Cargo.lock
+
+  # Real Wayland sessions: a headless compositor opens no input devices (design D6).
+  session:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        desktop: [gnome, plasma]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Virtual machine tools
         run: |
-          uname -r; id; nproc; free -g; df -h /
-          ls -l /dev/kvm /dev/uinput /dev/input || true
-          sudo modprobe uinput && ls -l /dev/uinput || echo "no uinput"
-          sudo modprobe evdev || echo "no evdev module"
-          sudo modprobe vkms || echo "no vkms"
-          ls -l /dev/input /dev/dri || true
-          cargo --version
-      - name: Guest image speed
-        run: |
-          time curl -sfLO https://cloud-images.ubuntu.com/resolute/current/resolute-server-cloudimg-amd64.img
-          ls -lh *.img
-          time (sudo apt-get update -q && sudo apt-get install -y -q qemu-system-x86 qemu-utils cloud-image-utils ovmf) | tail -3
-          sudo apt-get install --no-install-recommends -s gnome-shell gnome-session gdm3 gnome-text-editor | grep -c ^Inst
-          sudo apt-get install --no-install-recommends --print-uris -y plasma-desktop plasma-session-wayland sddm kwin-wayland kwrite 2>&1 | awk '/^.http/{s+=$3}END{print s/1e6 " MB plasma"}'
-          sudo apt-get install --no-install-recommends --print-uris -y gnome-shell gnome-session gdm3 gnome-text-editor 2>&1 | awk '/^.http/{s+=$3}END{print s/1e6 " MB gnome"}'
+          sudo apt-get -q update > /dev/null
+          sudo apt-get -q -y install --no-install-recommends \
+            qemu-system-x86 qemu-utils cloud-image-utils > /dev/null
+          sudo chmod 666 /dev/kvm
+
+      - name: Start a ${{ matrix.desktop }} session
+        run: linux/vm/start.sh "${{ matrix.desktop }}" "$RUNNER_TEMP/vm"
+
+      - name: Without Navpaky
+        run: python3 linux/vm/check.py "${{ matrix.desktop }}" "$RUNNER_TEMP/vm" --baseline
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: failure-${{ matrix.desktop }}
+          path: |
+            ${{ runner.temp }}/vm/*.png
+            ${{ runner.temp }}/vm/serial.log
+          if-no-files-found: ignore
