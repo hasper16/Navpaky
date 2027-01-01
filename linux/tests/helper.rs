@@ -208,12 +208,12 @@ fn keys_pass_in_order_and_the_own_keyboard_is_not_read() {
     assert!(!files.contains(&own_keyboard), "own keys would be read");
 
     // No letters, so nobody has to be asked. A reader's buffer in the kernel holds 64 events.
-    for round in 0..50 {
-        let codes: Vec<u16> = (0..20).map(|key| 59 + (key * 7 + round) % 10).collect();
+    for round in 0..100 {
+        let codes: Vec<u16> = (0..10).map(|key| 59 + (key * 7 + round) % 10).collect();
         for &code in &codes {
             bench.tap(code);
         }
-        assert!(bench.receive(40) == taps(&codes), "round {round}");
+        assert!(bench.receive(20) == taps(&codes), "round {round}");
     }
     wait_for("the delay of 1,000 keys", || {
         bench.log().contains("delay of 1000 keys").then_some(())
@@ -251,7 +251,8 @@ fn password_field_is_left_alone_and_not_kept() {
     bench.type_word();
     let mut expected = word_as_typed();
     expected.extend(taps(&[SPACE]));
-    assert!(bench.receive(expected.len()) == expected);
+    let received = bench.receive(expected.len());
+    assert!(received == expected, "the keys did not pass unchanged");
     bench.tap(WORD[0]);
     bench.receive(2);
     thread::sleep(Duration::from_millis(50));
