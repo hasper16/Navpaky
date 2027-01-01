@@ -2,16 +2,16 @@
 
 ## Why
 
-The macOS app stands on three things that only the system can give: reading keys, retyping a Word in another app, and switching the Layout. Apple documents them thinly, and each needs a permission the user grants by hand. A small Swift program shows whether they work together, and how fast, before an app is designed around them.
+The macOS app stands on three things that only the system can give: reading keys, retyping a Word in another app, and switching the Layout. Apple documents them thinly, and the first two need a permission that macOS 27.3 has just made much harder to grant. A small Swift program shows whether they work together, and how fast, before an app is designed around them.
 
 ## What Changes
 
-- A Swift package under `macos/` with a command-line program, `navpaky-typing`. It is a prototype: no menu bar, settings, packaging or signing.
+- A Swift package under `macos/` with a small app, a prototype: one window with the state of each permission, a text field to try it in, and the results. No menu bar item, settings, updates or installer.
 - It reads keys with an event tap, sends them to the engine library of `add-engine-library`, erases and retypes the Word the engine corrects, and switches the Layout with Text Input Sources.
 - It builds each Layout's Key Map from macOS and translates macOS key numbers with the table of `docs/engine-library.md`.
-- It says which permission is missing and what that stops, and asks for it only when the user starts the step that needs it.
+- It names a missing permission as the running macOS version calls it, says what that stops, and asks only when the user starts the step that needs it. Without permissions it still runs the checks that need none.
 - It keeps nothing while macOS protects the keyboard for a password, or while the focused control is or may be a Password Field.
-- CI runs it on GitHub's macOS runner against a text field of its own.
+- CI builds it, tests it against a text field of its own, and offers it as a ready app that starts from any folder without administrator rights.
 - A report, `docs/research/macos-typing.md`, with what works, what it costs and what stays open. The next change, the macOS app, is proposed from it.
 
 The Windows app, `Navpaky.Core` and the engine library are not changed.
@@ -28,27 +28,39 @@ None.
 
 ## Impact
 
-- New: `macos/`, `.github/workflows/macos.yml`, `docs/research/macos-typing.md`. Changed: the security table in `docs/agents/orchestration.md` (`macos/**` reads and injects keys), `AGENTS.md` (Swift style and tests).
-- Needs `add-engine-library` merged. No third-party Swift package.
+- New: `macos/`, `.github/workflows/macos.yml`, `docs/research/macos-typing.md`, `docs/manual-tests/add-macos-typing-prototype.md`, a section in `docs/manual-tests/deferred-by-hand.md`.
+- Changed: `GLOSSARY.md` (a Layout is not only a Windows one), the security table of `docs/agents/orchestration.md`, `AGENTS.md` (rules for Swift and Rust, design D8; the owner approves that text first).
+- Needs `add-engine-library` merged. No third-party Swift package, no Apple Developer account.
 - macOS 14 or later, which .NET 11 needs.
-- No Apple Developer account. On a developer's own Mac the program runs under the permissions of the terminal that started it.
 
-## What CI can prove and what needs a real Mac
+## What can be proven where
 
-A probe on GitHub's `macos-latest` runner (macOS 26.7, 2027-01-01) found that programs there already hold the permissions for Accessibility, listening and posting. Both kinds of event tap saw posted keys, US and Russian could be enabled and selected, and `UCKeyTranslate` read both.
+A probe on GitHub's `macos-latest` runner (macOS 26.7, 2027-01-01) found that programs there already hold the permissions for Accessibility, listening and posting. Both kinds of event tap saw posted keys, US and Russian could be enabled and selected, and `UCKeyTranslate` read both. GitHub offers macOS 15 and 26, and no macOS 27 yet.
 
-| | CI | Real Mac |
-|---|---|---|
-| The library works in a Swift program | yes | |
-| Key Maps, key table, Layout list and switch | yes, with Apple's Layouts | third-party Layouts, a physical ISO keyboard |
-| A posted Word is corrected in our own text field | yes | |
-| Our own events are told apart from the user's | yes | |
-| Physical key presses, held keys, key repeat | no: CI can only post events | yes |
-| Permission prompts, refusal, revoking while running | no: all are granted already | yes |
-| Safari, Chrome, Electron apps, Terminal, Microsoft Office | no | yes |
-| Secure input and password fields of other apps | our own field only | yes |
-| Delay a typist feels, sleep and wake, fast user switching | no | yes |
-| Input methods such as Japanese | selecting them | typing with them |
-| Current macOS 27 | only if GitHub offers a runner | yes |
+The owner has one Mac, for checks only: a company machine with restricted rights. Its macOS version, processor and restrictions are not known yet. Nothing is built there.
 
-Without a Mac, the change can finish the CI column and its report stays open on the other one. **Question for the owner: is there a Mac to test on, and with which macOS version?** A virtual Mac in the cloud can show the prompts, but not a physical keyboard.
+| | CI runner | Company Mac, no permission granted | A Mac where the permissions can be granted |
+|---|---|---|---|
+| The engine library in a Swift app | yes | yes | yes |
+| An app that is not notarized can be opened | no: nothing is quarantined there | yes, also when the answer is no | yes |
+| Key table, Key Maps, Layout list and switch | Apple's Layouts | the user's own Layouts | also an ISO keyboard and third-party Layouts |
+| Names and states of the permissions | macOS 15 and 26, all granted | its version, all missing | prompts, granting, refusing, revoking |
+| Typing is untouched without permissions | no | yes | yes |
+| A posted Word is corrected in our own field | yes | no | yes |
+| Our own events are told apart from the user's | yes | no | yes |
+| Physical keys, held keys, key repeat | no: CI can only post events | no | yes |
+| Safari, Chrome, Electron apps, Terminal, Office | no | no | yes |
+| Password Fields of other apps | our own field only | no | yes |
+| Delay a typist feels, sleep and wake, fast user switching | no | no | yes |
+| macOS 27.3 and its new permission | not until GitHub offers it | only if it runs that version, and without granting | if it runs that version |
+
+Apple's documents suggest that the company Mac will not get past the middle column (design, Permissions). The rest is then recorded as **not done**, never as passed, and never worked around.
+
+### If the company Mac is unusable
+
+Any of these gives the missing evidence; the owner chooses. Until one does, the report stays open and the macOS app (M2) is not started.
+
+1. The company's administrator allows the app and its permission on that Mac, if policy permits. The owner asks; the project does not.
+2. Another Mac with a user who is its administrator: borrowed, or a used one. It should run macOS 27.3 or later.
+3. A rented Mac in the cloud with administrator rights. It shows prompts, other apps and macOS 27.3, but no physical keyboard. It costs money and needs an account, so only the owner can order it.
+4. A volunteer with a Mac who follows the by-hand checks and reports results without text.

@@ -1,11 +1,12 @@
 # Tasks
 
-Starts after `add-engine-library` is merged. Every task with logic starts with its failing test.
+Starts after `add-engine-library` is merged and the owner has accepted this specification. Every task with logic starts with its failing test.
 
 ## 1. Package
 
-- [ ] 1.1 `macos/` package with the engine library as a C module, and `.github/workflows/macos.yml`. Verify: a Swift test creates an engine and reads its version on the runner.
-- [ ] 1.2 `Codable` types for the messages used here. Verify: each JSON example of `docs/engine-library.md` for them is written and read the same.
+- [ ] 1.1 `macos/` package with the engine library as a C module, and `.github/workflows/macos.yml`. Verify: a Swift test creates an engine and reads its version on the runner; format check, warnings as errors and CodeQL run, and a wrong format fails the job.
+- [ ] 1.2 `AGENTS.md`, `GLOSSARY.md` and the security table (D8), after the owner approved the text. Verify: they name `macos/`, and the C# rules are unchanged.
+- [ ] 1.3 `Codable` types for the messages used here. Verify: each JSON example of `docs/engine-library.md` for them is written and read the same.
 
 ## 2. Layouts
 
@@ -15,8 +16,8 @@ Starts after `add-engine-library` is merged. Every task with logic starts with i
 
 ## 3. Keys
 
-- [ ] 3.1 Permission checks and their messages (D2). Verify: tests for each missing permission with a stand-in for macOS; prompts by hand on a Mac.
-- [ ] 3.2 Event tap with the queue, held keys and re-enabling (D3). Verify: posted keys arrive in order; a disabled tap comes back and sends `inputLost`; the callback's median is below 1 ms.
+- [ ] 3.1 Permission states and their names per macOS version (D2). Verify: tests for each missing permission and for 26, 27.2 and 27.3 with a stand-in for macOS; prompts by hand.
+- [ ] 3.2 Event tap with the queue, held keys and re-enabling (D3). Verify: posted keys arrive in order; a disabled tap comes back and sends `inputLost`; the callback's median is below 1 ms; a withdrawn permission removes the tap (stand-in).
 - [ ] 3.3 Focus, Password Fields and secure input (D6). Verify: no key of the secure field reaches the engine in the test window.
 
 ## 4. Correction
@@ -25,9 +26,13 @@ Starts after `add-engine-library` is merged. Every task with logic starts with i
 - [ ] 4.2 The whole way from key to Layout Switch. Verify: the end-to-end test of D7, also with letters typed during the replacement.
 - [ ] 4.3 Output without text. Verify: a test searches the whole output of 4.2 for the typed and corrected Word.
 
-## 5. Report
+## 5. App for the checks
 
-- [ ] 5.1 `docs/manual-tests/add-macos-typing-prototype.md`: the real-Mac column of the proposal as steps. Verify: each row has a step.
-- [ ] 5.2 `docs/research/macos-typing.md`: figures, permissions as observed, applications that ignore the posted text, and what the app must do differently. Verify: each open question of the design is answered or named as open.
-- [ ] 5.3 `AGENTS.md` and the security table. Verify: both name `macos/`.
-- [ ] 5.4 Security review in guidance mode. Verify: recorded in the PR body.
+- [ ] 5.1 Window with permission states, Layout list and switch, a text field and the results without text. Verify: a test that the steps without permissions run when all are missing.
+- [ ] 5.2 Signed ad hoc, one archive per processor as a workflow artifact (D2a). Verify: the job unpacks it into a user folder, checks the signature, and starts it.
+
+## 6. Report
+
+- [ ] 6.1 `docs/manual-tests/add-macos-typing-prototype.md` with parts A and B, and a section in `deferred-by-hand.md`. Verify: each row of the proposal's table that CI cannot prove has a step, the build is named, and "not done" is a possible result.
+- [ ] 6.2 `docs/research/macos-typing.md`: figures, permissions as observed per version, applications that ignore the posted text, and what the app must do differently. Verify: each assumption of the design is proven, refuted or named as open.
+- [ ] 6.3 `/ponytail-review branch` and the security review in guidance mode. Verify: recorded in the PR body.

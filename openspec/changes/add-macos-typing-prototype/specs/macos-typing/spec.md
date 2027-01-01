@@ -28,15 +28,30 @@ Keys that the user presses while a Word is being replaced SHALL reach the applic
 - **THEN** the new letters stand after the corrected Word and its Space
 
 ### Requirement: Permissions
-The program SHALL check each permission before the step that needs it, name a missing one and the setting where the user grants it, and ask macOS for it only after the user started that step. Without a permission it SHALL leave typing untouched.
+The program SHALL check each permission before the step that needs it, name a missing one and the setting where the running version of macOS lists it, and ask macOS for it only after the user started that step. Without a permission it SHALL leave typing untouched, and SHALL still offer the steps that need none.
 
-#### Scenario: Accessibility not granted
-- **WHEN** the program starts without the Accessibility permission
-- **THEN** it says that it cannot hold and retype keys without it, and typing in all applications works as before
+#### Scenario: Permission missing up to macOS 26
+- **WHEN** the program starts on macOS 26 without the Accessibility permission
+- **THEN** it names Accessibility, says that it cannot hold and retype keys without it, and typing in all applications works as before
+
+#### Scenario: Permission missing from macOS 27.3
+- **WHEN** the program starts on macOS 27.3 without the permission
+- **THEN** it names System & App Protection Override and not Accessibility
 
 #### Scenario: Permission taken away while running
 - **WHEN** the user revokes the permission while the program runs
 - **THEN** the program stops reading keys, says so, and the keyboard goes on working
+
+### Requirement: Checks without administrator rights
+The program SHALL start from a folder of the user without an installation and without administrator rights. It SHALL respect a refusal by macOS or by the device's administrator, and SHALL NOT offer a way around it.
+
+#### Scenario: Standard user without permissions
+- **WHEN** a standard user starts the program and grants nothing
+- **THEN** it shows the state of each permission and lists and switches the Layouts
+
+#### Scenario: Setting locked by an administrator
+- **WHEN** the permission cannot be granted on a managed Mac
+- **THEN** the program reports the steps that need it as not done
 
 ### Requirement: Passwords are not read
 The program SHALL keep no Keystrokes while secure event input is on, while the focused control is a Password Field, or while it cannot tell which control is focused.
