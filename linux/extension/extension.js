@@ -46,13 +46,13 @@ export default class NavpakyExtension {
     async _switch(from, to) {
         const manager = getInputSourceManager();
         const source = manager.inputSources[to];
-        if (!source || from === to || manager.currentSource.index !== from || inPasswordField())
+        if (!source || from === to || manager.currentSource.index !== from)
             return false;
 
         // activate() returns before the compositor uses the new keymap.
         const applied = keymapChanged();
         source.activate(true);
-        return await applied && manager.currentSource === source;
+        return true;
     }
 }
 
