@@ -1,0 +1,7 @@
+{
+  "uuid": "navpaky@hasper16.github.io",
+  "name": "Navpaky",
+  "description": "Lets Navpaky switch the keyboard layout after it corrects a word.",
+  "shell-version": ["50"],
+  "url": "https://github.com/hasper16/Navpaky"
+}

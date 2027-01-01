@@ -1,0 +1,102 @@
+name: Linux
+
+on:
+  push:
+    branches: [main]
+    paths: [linux/**, .github/workflows/linux.yml]
+  pull_request:
+    paths: [linux/**, .github/workflows/linux.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: linux-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  prototype:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: linux
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Format
+        run: cargo fmt --check
+
+      - name: Clippy
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: Test
+        run: cargo test --locked
+
+      - name: Build
+        run: cargo build --locked --release
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: prototype
+          path: |
+            linux/target/release/navpaky-keys
+            linux/target/release/navpaky-session
+
+  # Real Wayland sessions: a headless compositor opens no input devices (design D6).
+  session:
+    needs: prototype
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        desktop: [gnome, plasma]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Virtual machine tools
+        run: |
+          sudo apt-get -q update > /dev/null
+          sudo apt-get -q -y install --no-install-recommends \
+            qemu-system-x86 qemu-utils cloud-image-utils > /dev/null
+          sudo chmod 666 /dev/kvm
+
+      - name: Start a ${{ matrix.desktop }} session
+        run: linux/vm/start.sh "${{ matrix.desktop }}" "$RUNNER_TEMP/vm"
+
+      - name: Without Navpaky
+        run: python3 linux/vm/check.py "${{ matrix.desktop }}" "$RUNNER_TEMP/vm" --baseline
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: prototype
+          path: ${{ runner.temp }}/prototype
+
+      - name: Install the prototype
+        run: |
+          chmod +x "$RUNNER_TEMP"/prototype/navpaky-*
+          linux/vm/install.sh "$RUNNER_TEMP/vm" "$RUNNER_TEMP/prototype"
+
+      - name: With Navpaky
+        run: python3 linux/vm/check.py "${{ matrix.desktop }}" "$RUNNER_TEMP/vm"
+
+      - name: Logs of the prototype
+        if: ${{ !cancelled() }}
+        run: |
+          ssh -F "$RUNNER_TEMP/vm/ssh_config" guest \
+            'sudo journalctl -b -u navpaky-keys -o cat --no-pager | tail -600;
+             journalctl --user -b -u navpaky-session -o cat --no-pager | tail -60'
+
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: failure-${{ matrix.desktop }}
+          path: |
+            ${{ runner.temp }}/vm/*.png
+            ${{ runner.temp }}/vm/serial.log
+          if-no-files-found: ignore

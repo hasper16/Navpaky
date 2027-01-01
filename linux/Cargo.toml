@@ -1,0 +1,31 @@
+[package]
+name = "navpaky-linux-prototype"
+version = "0.0.0"
+edition = "2024"
+license = "GPL-3.0-only"
+publish = false
+description = "Study: can Navpaky correct a Word on a Wayland desktop? Not a product."
+
+[lib]
+name = "navpaky_linux"
+
+[[bin]]
+name = "navpaky-keys"
+path = "src/helper.rs"
+
+[[bin]]
+name = "navpaky-session"
+path = "src/session.rs"
+
+[target.'cfg(target_os = "linux")'.dependencies]
+evdev = "0.13.2"
+libc = "0.2"
+serde = "1"
+zbus = "6.12"
+
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+undocumented_unsafe_blocks = "deny"
