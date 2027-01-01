@@ -26,7 +26,7 @@ namespace Navpaky.DesktopChecks {
           where deadKey.Accent == typed.Text
           from combination in deadKey.Combinations
           where combination.Key.Length == 1 && direct.ContainsKey(combination.Key[0])
-          select (combination.Value, Keys: (Keystroke[])[key, .. direct[combination.Key[0]]]);
+          select (combination.Value, Keys: direct[combination.Key[0]].Prepend(key).ToArray());
       foreach ((string text, Keystroke[] keys) in combined) {
         Add(text, keys);
       }

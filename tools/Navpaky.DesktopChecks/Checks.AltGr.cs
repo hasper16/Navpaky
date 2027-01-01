@@ -92,9 +92,9 @@ namespace Navpaky.DesktopChecks {
       string corrected = rehearsal.Hotkey().Text;
       var letter = new Keystroke(_aScan, false, false, AltGr: true);
       EventLog.Position mark = _log.Mark();
-      ScanInput.Hotkey(letter);
-      ScanInput.HoldAltGr();
-      EventLog.WaitFor(() => _log.ReplacementsSince(mark).Count > 0, _replaceWait);
+      ScanInput.HotkeyThenHoldAltGr(letter);
+      bool untilDone = EventLog.WaitFor(
+          () => _log.ReplacementsSince(mark).Count > 0, _replaceWait);
       Thread.Sleep(_quiet);
       ScanInput.ReleaseAltGr();
       Thread.Sleep(_quiet);
@@ -102,10 +102,11 @@ namespace Navpaky.DesktopChecks {
       string withLetter = corrected
           + Finder().TextOf(TypingLanguages.Polish, [letter]);
       bool during = _log.KeyDownsSince(mark).Exists(
-          key => key.Held && key.Keystroke.ScanCode == _aScan);
+          key => key.Held && key.Keystroke.AltGr && key.Keystroke.ScanCode == _aScan);
       List<ReplacementResult> results = _log.ReplacementsSince(mark);
       string down = ScanInput.ModifiersDown();
-      bool passed = outcome.Passed && during && results.Count == 1 && Attempt.IsReplaced(results[0])
+      bool passed = outcome.Passed && during && untilDone && results.Count == 1
+          && Attempt.IsReplaced(results[0])
           && (text == corrected || text == withLetter) && down == "none";
       string detail = $"{outcome}; the key waited for the Correction {during}, replacements "
           + $"[{string.Join('/', results)}], letter typed {text == withLetter}, "

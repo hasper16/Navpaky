@@ -133,12 +133,11 @@ namespace Navpaky.DesktopChecks {
           .OrderBy(word => rarestFirst ? -word.Value : word.Value)
           .Select(word => word.Key)
           .Where(IsWritable);
-      foreach (string word in words) {
-        if (_keys[layout].KeysOf(word) is { } keys
-            && (withAltGr || !keys.Any(key => key.AltGr))) {
-          yield return (word, keys);
-        }
-      }
+      return
+          from word in words
+          let keys = _keys[layout].KeysOf(word)
+          where keys is not null && (withAltGr || !keys.Any(key => key.AltGr))
+          select (word, keys);
     }
 
     // Without a dead key where it is typed, so each key shows its own character.

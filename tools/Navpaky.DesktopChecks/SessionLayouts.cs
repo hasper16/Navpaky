@@ -19,6 +19,8 @@ namespace Navpaky.DesktopChecks {
   internal sealed class SessionLayouts {
     private const string _guardCommand = "guard-layouts";
 
+    private static readonly TimeSpan _dropWait = TimeSpan.FromSeconds(10);
+
     private readonly string _recordFile;
 
     public SessionLayouts(string recordFile) {
@@ -45,7 +47,13 @@ namespace Navpaky.DesktopChecks {
       }
 
       var layouts = new SessionLayouts(args[2]);
-      if (layouts.IsWaiting) {
+      if (!layouts.IsWaiting) {
+        return 0;
+      }
+
+      // A next run that has started already unloads these itself, and the note may be its own.
+      using Mutex only = Program.SingleRun(out bool first);
+      if (first) {
         layouts.Restore();
       }
 
@@ -61,7 +69,10 @@ namespace Navpaky.DesktopChecks {
 
     // Notes what is loaded now and starts the guard for the process that runs the checks.
     public void Begin(string tool, int processId) {
-      File.WriteAllText(_recordFile, new LayoutRecord(Handles(), []).ToText());
+      // Whole or not at all: a note cut short would block every later run.
+      string whole = _recordFile + ".new";
+      File.WriteAllText(whole, new LayoutRecord(Handles(), []).ToText());
+      File.Move(whole, _recordFile, overwrite: true);
       var start = new ProcessStartInfo(tool) { UseShellExecute = false, CreateNoWindow = true };
       start.ArgumentList.Add(_guardCommand);
       start.ArgumentList.Add(processId.ToString(CultureInfo.InvariantCulture));
@@ -69,9 +80,10 @@ namespace Navpaky.DesktopChecks {
       Process.Start(start)?.Dispose();
     }
 
-    public void Load(LayoutId layout) {
+    // Returns the handle, also when the Layout was loaded before.
+    public uint Load(LayoutId layout) {
       File.AppendAllText(_recordFile, LayoutRecord.LineOf(layout));
-      LoadHandle(layout);
+      return ValueOf(LoadHandle(layout));
     }
 
     public void Unload(LayoutId layout) {
@@ -82,10 +94,16 @@ namespace Navpaky.DesktopChecks {
     public void Restore() {
       LayoutRecord record = Read();
       foreach (LayoutId layout in record.Planned) {
-        Unload(layout, record.Before);
+        try {
+          Unload(layout, record.Before);
+        } catch (Win32Exception) {
+          // The others still have to go; the comparison below shows whether this one is left.
+        }
       }
 
-      if (!Handles().Order().SequenceEqual(record.Before.Order())) {
+      // Windows can take a moment to drop a Layout from its list.
+      if (!EventLog.WaitFor(
+          () => Handles().Order().SequenceEqual(record.Before.Order()), _dropWait)) {
         throw new RecoveryException(
             "The loaded Layouts differ from those before the run; signing out of Windows unloads "
             + "every Layout that is not in the language list.");

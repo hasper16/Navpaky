@@ -869,7 +869,7 @@ Written against the `change/add-typing-languages` branch. Unit tests cover the K
 
 - [ ] **Each new Language.** With English (US) and the Layout (Belarusian, Bulgarian, Kazakh, Georgian, Armenian, Hebrew) installed, type a common word of the Language in English (US) and press Space, then an English word in the other Layout and press Space. Do it in Notepad, a field in Edge or Chrome, and Word.
   Expected: both words are corrected and the Layout switches; Ctrl+Z puts the word back. The tray icon shows the Language's code.
-  Checked by: Set `typing-languages`, not run yet: every Language in the test window, Hebrew also in Notepad and a browser. By hand: Word and the code on the tray icon.
+  Checked by: Set `typing-languages`, not run yet: every Language in the test window, Hebrew also in Notepad and a browser. By hand: the other five in Notepad and a browser, all six in Word, and the code on the tray icon.
   Observed:
 - [ ] **Right-to-left text.** With Hebrew, correct a word at the start, in the middle and at the end of a line that also holds an English word, in Notepad with right-to-left reading order on and off, in Word and in a browser field. Repeat with the Hotkey, with a selection, and with "Fix the previous word" over three words.
   Expected: exactly the wrong word changes, the text around it and the caret's place in typing order stay, and Undo restores it.
@@ -943,7 +943,7 @@ Written against the `change/add-more-typing-languages` branch. Unit tests cover 
 
 - [ ] **Each new Language.** With Russian or Ukrainian and the Layout (Greek, Polish, Czech, Slovak, German, Spanish, French, Italian, Portuguese, Turkish, Hungarian, Romanian, Lithuanian) installed, type a common word of the Language without AltGr letters in the Cyrillic Layout and press Space, then a Cyrillic word in the other Layout and press Space. Do it in Notepad and in a field of Edge or Chrome.
   Expected: both words are corrected and the Layout switches; Ctrl+Z puts the word back. The tray icon shows the Language's code.
-  Checked by: Set `typing-languages`, not run yet: every Language beside Russian in the test window, Greek also in Notepad and a browser. By hand: the code on the tray icon.
+  Checked by: Set `typing-languages`, not run yet: every Language beside Russian in the test window, Greek also in Notepad and a browser. By hand: the other twelve in Notepad and a browser, and the code on the tray icon.
   Observed:
 - [ ] **English in another Latin Layout.** With only German and Ukrainian installed, write a few English sentences in the German Layout.
   Expected: Navpaky changes nothing.

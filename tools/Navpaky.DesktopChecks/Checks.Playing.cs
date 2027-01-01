@@ -28,6 +28,12 @@ namespace Navpaky.DesktopChecks {
     private (LayoutsInstalledChanged Installed, WordFinder Finder)? _finder;
     private Point? _boxInUse;
 
+    private static bool IsFirstOfItsLanguage(
+        LayoutId layout, IReadOnlyList<LayoutId> installed) {
+      return installed.FirstOrDefault(other => other.LanguageCode == layout.LanguageCode)
+          == layout;
+    }
+
     private static ushort WindowsLanguage() {
       HKL layout = PInvoke.GetKeyboardLayout(
           PInvoke.GetWindowThreadProcessId(FocusedWindow()));
@@ -52,13 +58,15 @@ namespace Navpaky.DesktopChecks {
       }
 
       IReadOnlyList<LayoutId> installed = InstalledLayouts();
-      bool enough = installed.Contains(SpecWords.EnglishUs)
-          && installed.Contains(SpecWords.Russian);
+
+      // First of its Language: Navpaky corrects to the first, and the lines name these two.
+      bool enough = IsFirstOfItsLanguage(SpecWords.EnglishUs, installed)
+          && IsFirstOfItsLanguage(SpecWords.Russian, installed);
       if (!enough) {
         Expect(
             "prerequisites",
             false,
-            "install the English (US) and Russian Layouts, then run again");
+            "make English (US) and Russian the first Layouts of their languages, then run again");
       }
 
       return enough;
@@ -187,14 +195,15 @@ namespace Navpaky.DesktopChecks {
       Thread.Sleep(TimeSpan.FromMilliseconds(100));
       string? text = FocusedText();
       List<ReplacementResult> results = _log.ReplacementsSince(mark);
-      bool replaced = results.Count > 0 && Attempt.IsReplaced(results[^1]);
+      bool replaced = results.Count == rehearsal.Replacements - changesBefore
+          && results.TrueForAll(result => Attempt.IsReplaced(result));
       KeyChecks checks = KeysChecked().Since(keys);
       string detail = $"reached Navpaky {arrived}, replacements [{string.Join('/', results)}], "
           + $"one expected {changes}, Layout as expected {layout}, "
           + $"{Compare(text, rehearsal.Text)}, {checks}";
       return new PlayedMove(
           move.Kind,
-          Seen: arrived && replaced == changes,
+          Seen: arrived && replaced,
           TextAsExpected: text == rehearsal.Text,
           LayoutAsExpected: layout,
           HasResult: results.Count > 0,
@@ -233,8 +242,8 @@ namespace Navpaky.DesktopChecks {
         case MoveKind.Type or MoveKind.TypeAtOnce:
           List<KeyDown> seen = [.. _log.KeyDownsSince(mark)
               .Where(key => key.Kind is KeyKind.Character or KeyKind.Space)];
-          return seen.Count == move.Keys.Count
-              && seen.Count(key => key.Keystroke.AltGr) == move.Keys.Count(key => key.AltGr);
+          return seen.Select(key => (key.Keystroke.ScanCode, key.Keystroke.AltGr))
+              .SequenceEqual(move.Keys.Select(key => (key.ScanCode, key.AltGr)));
         case MoveKind.Undo:
           return _log.UndosSince(mark) > 0;
         case MoveKind.SwitchLayout:

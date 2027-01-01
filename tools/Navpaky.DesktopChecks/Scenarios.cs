@@ -112,8 +112,8 @@ namespace Navpaky.DesktopChecks {
           SpecWords.EnglishUs,
           FixingEarlierWords,
           3,
-          Move.Type([.. Enumerable.Range(0, 3).SelectMany(_ => (Keystroke[])[
-              .. finder.Corrected(SpecWords.EnglishUs, TypingLanguages.Hebrew).Keys, _space])]),
+          Move.Type([.. Enumerable.Range(0, 3).SelectMany(_ =>
+              finder.Corrected(SpecWords.EnglishUs, TypingLanguages.Hebrew).Keys.Append(_space))]),
           Move.Hotkey,
           Move.Hotkey,
           Move.Hotkey);

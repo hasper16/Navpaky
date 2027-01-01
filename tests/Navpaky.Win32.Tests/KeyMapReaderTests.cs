@@ -1,8 +1,10 @@
 using Navpaky.Core.Detection;
 using Navpaky.Core.Languages;
+using Navpaky.Win32.Tests.Layouts;
 using Xunit;
 
 namespace Navpaky.Win32.Tests {
+  [Collection(nameof(LoadsLayouts))]
   public sealed class KeyMapReaderTests {
     private static readonly LayoutId _englishUs = new(0x00000409);
 

@@ -14,7 +14,9 @@ namespace Navpaky.DesktopChecks.Tests {
   // These load Layouts into the session, which a developer's PC may not have, so they run on CI
   // only.
   public sealed class SessionLayoutsTests : IClassFixture<SessionLayoutsLock>, IDisposable {
-    private static readonly TimeSpan _wait = TimeSpan.FromSeconds(10);
+    // Windows drops a Layout at once, but on a busy CI machine the worker was seen to read the
+    // list 10 s late.
+    private static readonly TimeSpan _wait = TimeSpan.FromSeconds(30);
     private static readonly string _tool =
         Path.Join(AppContext.BaseDirectory, "Navpaky.DesktopChecks.exe");
 
@@ -28,8 +30,12 @@ namespace Navpaky.DesktopChecks.Tests {
 
     public static bool IsCI => Environment.GetEnvironmentVariable("CI") is not null;
 
+    // The note goes only with the Layouts it names; if that fails, the guard still has it.
     public void Dispose() {
-      File.Delete(_record);
+      var layouts = new SessionLayouts(_record);
+      if (layouts.IsWaiting) {
+        layouts.Restore();
+      }
     }
 
     [Fact(Skip = "Loads Layouts; runs on CI only.", SkipUnless = nameof(IsCI))]
@@ -57,8 +63,12 @@ namespace Navpaky.DesktopChecks.Tests {
         }
 
         layouts.Unload(layout);
+        if (!SessionLayouts.Handles().SequenceEqual(handles)) {
+          problems.Add($"{layout.Value:X8} stays loaded");
+        }
+
         if (!EventLog.WaitFor(() => Volatile.Read(ref seen).SequenceEqual(before), _wait)) {
-          problems.Add($"{layout.Value:X8} did not go");
+          problems.Add($"Navpaky still lists {layout.Value:X8}");
         }
       }
 
@@ -79,10 +89,9 @@ namespace Navpaky.DesktopChecks.Tests {
         List<string> problems = [];
         foreach (LayoutId layout in _klids.Select(klid => new LayoutId(klid))) {
           uint[] known = SessionLayouts.Handles();
-          layouts.Load(layout);
-          uint added = SessionLayouts.Handles().Except(known).SingleOrDefault();
+          uint added = layouts.Load(layout);
           Request(host, added);
-          if (added == 0 || !EventLog.WaitFor(() => LayoutOf(host) == added, _wait)) {
+          if (!EventLog.WaitFor(() => LayoutOf(host) == added, _wait)) {
             problems.Add($"{layout.Value:X8} not taken, handle {added:X8}");
           }
 
@@ -108,9 +117,8 @@ namespace Navpaky.DesktopChecks.Tests {
       using Process run = StartWindow(out _);
       var layouts = new SessionLayouts(_record);
       layouts.Begin(_tool, run.Id);
-      layouts.Load(new LayoutId(0x0000040E));
-      layouts.Load(new LayoutId(0x00010427));
-      Assert.Equal(handles.Length + 2, SessionLayouts.Handles().Length);
+      Assert.Contains(layouts.Load(new LayoutId(0x0000040E)), SessionLayouts.Handles());
+      Assert.Contains(layouts.Load(new LayoutId(0x00010427)), SessionLayouts.Handles());
 
       run.Kill();
 

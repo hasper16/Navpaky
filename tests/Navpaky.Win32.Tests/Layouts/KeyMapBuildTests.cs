@@ -4,6 +4,7 @@ using Xunit;
 
 namespace Navpaky.Win32.Tests.Layouts {
   // Task 4.2: Key Maps built from this Windows match the fixtures captured in add-language-scorer.
+  [Collection(nameof(LoadsLayouts))]
   public sealed class KeyMapBuildTests {
     public static TheoryData<string> Klids { get; } = [.. KeyMapFixtures.Klids];
 

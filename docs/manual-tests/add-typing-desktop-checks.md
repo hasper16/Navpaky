@@ -4,7 +4,7 @@ Three functions of 1.1.0 on a real desktop: "Fix the previous word", AltGr lette
 
 ## Automated: `tools/Navpaky.DesktopChecks`
 
-Needs the English (US) and Russian Layouts installed. Close every running Navpaky, then run from the repository root (Debug build, the default), one after the other:
+Needs the English (US) and Russian Layouts installed, each the first of its language. Close every running Navpaky, then run from the repository root (Debug build, the default), one after the other:
 
 ```bash
 dotnet run --project tools/Navpaky.DesktopChecks -- earlier-words
@@ -19,6 +19,8 @@ The Words come from the shipped Language Profiles at run time. The engine plays 
 ### Layouts
 
 `altgr-and-dead-keys` and `typing-languages` load the Layouts they need for the Windows session only. Nothing is added to the language list or the registry, and Windows downloads nothing. One Language at a time is loaded beside the PC's own Layouts. The last line compares the loaded Layouts and the language list with those before the run.
+
+Navpaky can notice late that a Layout is gone. The set then unloads it once more, prints its code and goes on; a Layout that is missing fails the lines that need it, and one still loaded at the end fails the last line.
 
 When a run is stopped halfway, a guard process unloads the Layouts. If that was stopped too, the next run of either set does it, or:
 

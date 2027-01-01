@@ -40,22 +40,31 @@ namespace Navpaky.DesktopChecks {
     // The Hotkey of the scenarios, Ctrl+Alt+K, and keys right behind it in the same call, so they
     // reach Navpaky while it still corrects.
     public static void Hotkey(params IEnumerable<Keystroke> behind) {
+      Send([.. HotkeyKeys(), .. behind.SelectMany(Stroke)]);
+    }
+
+    // AltGr goes down right behind the Hotkey and stays down after the letter, so it is held
+    // from before the Correction to ReleaseAltGr.
+    public static void HotkeyThenHoldAltGr(Keystroke letter) {
       Send([
+          .. HotkeyKeys(),
+          Key(_alt, up: false, extended: true),
+          Key(letter.ScanCode, up: false),
+          Key(letter.ScanCode, up: true)]);
+    }
+
+    public static void ReleaseAltGr() {
+      Send([Key(_alt, up: true, extended: true)]);
+    }
+
+    private static INPUT[] HotkeyKeys() {
+      return [
           Key(_control, up: false),
           Key(_alt, up: false),
           Key(_k, up: false),
           Key(_k, up: true),
           Key(_alt, up: true),
-          Key(_control, up: true),
-          .. behind.SelectMany(Stroke)]);
-    }
-
-    public static void HoldAltGr() {
-      Send([Key(_alt, up: false, extended: true)]);
-    }
-
-    public static void ReleaseAltGr() {
-      Send([Key(_alt, up: true, extended: true)]);
+          Key(_control, up: true)];
     }
 
     private static INPUT[] Stroke(Keystroke key) {

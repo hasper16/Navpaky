@@ -4,6 +4,9 @@ using Navpaky.Core.Languages;
 namespace Navpaky.DesktopChecks {
   // The Layouts a set loads for the Windows session only (design D1 of add-typing-desktop-checks).
   internal sealed partial class Checks {
+    // Navpaky reads the list every 2 s, and later when its thread is busy. Waited for twice.
+    private static readonly TimeSpan _sessionListWait = TimeSpan.FromSeconds(8);
+
     private readonly SessionLayouts _session = new(SessionLayouts.DefaultRecordFile);
     private readonly HashSet<LayoutId> _loaded = [];
 
@@ -48,8 +51,7 @@ namespace Navpaky.DesktopChecks {
       });
     }
 
-    // Leaves these Layouts loaded beside the PC's own, and waits until Navpaky's list has exactly
-    // them: a further one could change what it decides.
+    // Leaves these Layouts loaded beside the PC's own, and waits until Navpaky's list shows it.
     private void UseLayouts(params LayoutId[] wanted) {
       LayoutId[] unneeded = [.. _loaded.Except(wanted)];
       if (unneeded.Length > 0) {
@@ -71,10 +73,13 @@ namespace Navpaky.DesktopChecks {
         _loaded.Add(layout);
       }
 
-      HashSet<LayoutId> expected = [.. _own, .. wanted];
-      if (!EventLog.WaitFor(
-          () => expected.SetEquals(InstalledLayouts()), _layoutListWait)) {
-        throw new RecoveryException("Navpaky's Layout list does not show the loaded Layout");
+      IReadOnlyList<LayoutId> staying = LayoutListWait.Until(
+          [.. _own.Union(wanted)], InstalledLayouts, _session.Unload, _sessionListWait);
+      foreach (LayoutId layout in staying) {
+        // Unloaded again before the next Language; the last line of the run still fails for it.
+        _loaded.Add(layout);
+        Console.WriteLine(
+            $"   {LayoutListWait.KlidOf(layout)} stays loaded after two tries; the run goes on");
       }
     }
 
