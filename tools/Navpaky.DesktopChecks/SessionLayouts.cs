@@ -49,7 +49,7 @@ namespace Navpaky.DesktopChecks {
       var layouts = new SessionLayouts(args[2]);
       while (layouts.IsWaiting) {
         // While a next run is going, the note may be that run's own.
-        using (Mutex only = Program.SingleRun(out bool first)) {
+        using (Program.SingleRun(out bool first)) {
           if (first) {
             layouts.Restore();
             return 0;
