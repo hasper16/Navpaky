@@ -92,10 +92,15 @@ mod linux {
             }
             Desktop::Kde { accessibility } => {
                 let limit = Instant::now() + FOCUS_LIMIT;
-                let role = focused_role(accessibility, limit).await;
-                println!("focus: role {role:?}");
-                // Without an answer it may be a Password Field.
-                if role.is_none_or(|role| role == AT_SPI_ROLE_PASSWORD_TEXT)
+                let Ok((windows, roles)) = focused_roles(accessibility, limit).await else {
+                    println!("focus: an app did not answer");
+                    return Ok(false);
+                };
+                println!("focus: {windows} active windows, roles {roles:?}");
+                // Anything but one clear answer may hide a Password Field.
+                if windows != 1
+                    || roles.len() != 1
+                    || roles[0] == AT_SPI_ROLE_PASSWORD_TEXT
                     || kde_layout(bus).await? != from
                     || Instant::now() > limit
                 {
@@ -148,55 +153,56 @@ mod linux {
             .await?)
     }
 
-    /// The role of the element with the focus, or `None` when no app tells.
+    /// The number of active windows and the roles of all elements in them that claim the focus.
     ///
     /// Following focus events is not enough: GTK sends none for the first field of a new window.
-    async fn focused_role(accessibility: &Connection, limit: Instant) -> Option<u32> {
+    async fn focused_roles(
+        accessibility: &Connection,
+        limit: Instant,
+    ) -> Result<(usize, Vec<u32>)> {
         let registry = (
             "org.a11y.atspi.Registry".to_owned(),
-            OwnedObjectPath::try_from("/org/a11y/atspi/accessible/root").ok()?,
+            OwnedObjectPath::try_from("/org/a11y/atspi/accessible/root")?,
         );
         let mut elements = Vec::new();
-        for app in children(accessibility, &registry).await {
-            for window in children(accessibility, &app).await {
-                if has_state(accessibility, &window, AT_SPI_STATE_ACTIVE).await {
+        for app in children(accessibility, &registry).await? {
+            for window in children(accessibility, &app).await? {
+                if has_state(accessibility, &window, AT_SPI_STATE_ACTIVE).await? {
                     elements.push(window);
                 }
             }
         }
+        let windows = elements.len();
+        let mut roles = Vec::new();
         while let Some(element) = elements.pop() {
             if Instant::now() > limit {
-                return None;
+                return Err("too many elements".into());
             }
-            if has_state(accessibility, &element, AT_SPI_STATE_FOCUSED).await {
+            if has_state(accessibility, &element, AT_SPI_STATE_FOCUSED).await? {
                 let role = accessible(accessibility, &element, "GetRole").await?;
-                return role.body().deserialize().ok();
+                roles.push(role.body().deserialize()?);
             }
-            elements.extend(children(accessibility, &element).await);
+            elements.extend(children(accessibility, &element).await?);
         }
-        None
+        Ok((windows, roles))
     }
 
-    async fn children(accessibility: &Connection, element: &Element) -> Vec<Element> {
-        match accessible(accessibility, element, "GetChildren").await {
-            Some(reply) => reply.body().deserialize().unwrap_or_default(),
-            None => Vec::new(),
-        }
+    async fn children(accessibility: &Connection, element: &Element) -> Result<Vec<Element>> {
+        let reply = accessible(accessibility, element, "GetChildren").await?;
+        Ok(reply.body().deserialize()?)
     }
 
-    async fn has_state(accessibility: &Connection, element: &Element, state: u32) -> bool {
-        let Some(reply) = accessible(accessibility, element, "GetState").await else {
-            return false;
-        };
-        let states: Vec<u32> = reply.body().deserialize().unwrap_or_default();
-        states.first().is_some_and(|bits| bits & (1 << state) != 0)
+    async fn has_state(accessibility: &Connection, element: &Element, state: u32) -> Result<bool> {
+        let reply = accessible(accessibility, element, "GetState").await?;
+        let states: Vec<u32> = reply.body().deserialize()?;
+        Ok(states.first().is_some_and(|bits| bits & (1 << state) != 0))
     }
 
     async fn accessible(
         accessibility: &Connection,
         (app, path): &Element,
         method: &str,
-    ) -> Option<zbus::Message> {
+    ) -> zbus::Result<zbus::Message> {
         accessibility
             .call_method(
                 Some(app.as_str()),
@@ -206,6 +212,5 @@ mod linux {
                 &(),
             )
             .await
-            .ok()
     }
 }

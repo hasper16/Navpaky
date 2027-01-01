@@ -89,8 +89,8 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           ssh -F "$RUNNER_TEMP/vm/ssh_config" guest \
-            'sudo journalctl -b -u navpaky-keys -o cat --no-pager | tail -80;
-             journalctl --user -b -u navpaky-session -o cat --no-pager | tail -20'
+            'sudo journalctl -b -u navpaky-keys -o cat --no-pager | tail -600;
+             journalctl --user -b -u navpaky-session -o cat --no-pager | tail -60'
 
       - uses: actions/upload-artifact@v7
         if: failure()
