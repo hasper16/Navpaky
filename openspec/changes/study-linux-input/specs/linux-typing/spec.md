@@ -47,7 +47,7 @@ The program SHALL NOT treat the keys it presses itself as typing.
 - **THEN** none of the keys it pressed is part of the current Word
 
 ### Requirement: Keystrokes stay in the privileged part
-The part that reads the keyboards SHALL run as its own system user and SHALL pass no Keystroke, Word or Rendering to any other process. It SHALL accept a connection only from the signed-in user it was set up for. No other program of that user SHALL gain access to the keyboards through the program's installation.
+The part that reads the keyboards SHALL run as its own system user and SHALL pass no Keystroke, Word or Rendering to any other process, except as key presses on its virtual keyboard. It SHALL accept a connection only from the signed-in user it was set up for. No other program of that user SHALL gain access to the keyboards through the program's installation.
 
 #### Scenario: Program of the same user
 - **WHEN** another program of the signed-in user opens the keyboards or the virtual keyboard
@@ -77,7 +77,7 @@ The program SHALL keep a Keystroke only after the desktop has confirmed that the
 - **THEN** the Word is dropped without a Correction
 
 #### Scenario: Known limit — focus moves in the middle of a Word
-- **WHEN** a page moves the focus into a Password Field in the middle of a Word and the desktop does not report it
+- **WHEN** the user clicks into a Password Field less than 2 seconds after typing elsewhere and goes on typing, or a page moves the focus there, and the desktop does not report it
 - **THEN** the Keystrokes typed there may stay in memory until the Word ends, or for 2 seconds after the last key, and are then dropped (waits for the owner's decision)
 
 #### Scenario: Known limit — field the desktop does not describe

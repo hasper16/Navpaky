@@ -50,15 +50,15 @@ It holds no privileges.
 
 The helper asks the session part twice per Word: after the first key and at the Trigger Key. The answer is either "ordinary control" with a number that stands for that control, or "no". Every key goes to the application at once; only the remembered copy depends on the answer.
 
-- "No", or no answer within 300 ms, drops the copy. The helper then remembers nothing until the session part reports another focus or a key that can move it (Tab, Enter, Escape, a shortcut) is pressed.
+- "No", or no answer within 300 ms, drops the copy. The helper then remembers nothing until a key that can move the focus (Tab, Enter, Escape, a shortcut) is pressed or, on GNOME, the session part reports another focus. On KDE, where focus events came too late in the spike, a click after a Password Field therefore brings no Corrections back until such a key.
 - A different number at the end means that the focus moved inside the Word, so the Word is dropped.
 - A Word is dropped 2 seconds after its last key, as on Windows.
 
-Asking for every key, as Windows does, was rejected: the session part would then see the rhythm of all typing, passwords included, and any program of the user could take its place. Two requests per Word show only where Words begin and end. The price is the known limit in the spec.
+Asking for every key, as Windows does, was rejected: the session part would then see the rhythm of all typing, passwords included, and any program of the user could take its place. Two requests per Word show only where Words begin and end. The price is the known limit in the spec, and it is weaker than on Windows in a common case: type a user name, click the password box and go on typing within 2 seconds. Those Keystrokes join the Word and stay until the Trigger Key or the 2 seconds. The prototype does not read the mouse; the product has to end the Word on a click and on a reported focus change, also for taps on a touchpad, which evdev does not report as clicks.
 
 Where the answer comes from:
 
-- **GNOME**: the input purpose in the Shell's input method object, with a count of its focus changes. This is not a public interface. The count is unproven.
+- **GNOME**: the input purpose in the Shell's input method object, with a count of its focus changes. This is not a public interface. The count is unproven. When no text input has the focus there, the answer is "no", so an app that does not talk to the input method, such as some X11 apps, gets no Corrections.
 - **KDE**: the accessibility bus (AT-SPI, role "password text"). KWin does not export the input purpose. Focus events came too late in the spike, and Qt marks several elements as focused, so the session part asks the active window and refuses when any of them is a Password Field. Apps describe themselves only after `org.a11y.Status IsEnabled` is set for the whole session, which lets any program of the user read what apps show.
 
 ### D7. Evidence comes from virtual machines, not from a headless compositor
@@ -110,8 +110,8 @@ Each row runs on GNOME and on Plasma unless it names one. "Spike" is the result 
 
 **What a failure leads to:**
 
-- Key order, delay, keyboard recovery or the user's own access fails on both desktops: the route is disproved. The ADR turns to the input method.
-- Passwords or browsers fail on one desktop: that desktop is not supported by this route. The ADR says so, and the other one goes on.
+- Any row fails on one desktop: that desktop is not supported by this route. The ADR says so, and the other one goes on.
+- Rows fail on both desktops, the same or different ones: the route is disproved. The ADR turns to the input method.
 - A limit is not loosened to make a check pass. Changing one goes back to this design and the owner.
 
 ## Risks / Trade-offs
@@ -130,7 +130,8 @@ Nothing here is proven yet; each has the task that proves it.
 |---|---|
 | The session part can number the focused control on both desktops | 3.3, 3.4 |
 | The first answer arrives within 300 ms in a large web page | 4.4 |
-| Firefox and Chromium describe their fields on the accessibility bus once it is switched on | 4.4 |
+| Firefox and Chromium describe their fields on the accessibility bus once it is switched on (KDE) | 4.4 |
+| Firefox and Chromium tell GNOME Shell the purpose of their fields without extra switches | 4.4 |
 | The helper's delay stays within the limits at hardware speed | 4.3 in the virtual machine, by hand on a laptop |
 | The wait for `keymap-changed` is needed | 4.5 |
 | Real keyboards behave like the virtual machine's | by hand |
@@ -140,7 +141,7 @@ Nothing here is proven yet; each has the task that proves it.
 For the owner, with a recommended answer each:
 
 1. May Navpaky for Linux install a privileged helper? It needs administrator rights once, and rules out Flatpak and a plain AppImage. Recommended: yes, because no other route works in every app on both desktops.
-2. Are the two known limits for passwords acceptable (focus moved by a page in the middle of a Word; fields the desktop does not describe)? Recommended: yes for the prototype, which never runs on a user's machine; decide for the product with its evidence.
+2. Is this weaker password protection than on Windows acceptable for the prototype? The helper holds the first keys in memory for up to 300 ms until the desktop answers; after a click into a password box within 2 seconds of typing elsewhere it may hold them until the Word ends; and it cannot recognise fields the desktop does not describe, such as `sudo` in a terminal. Recommended: yes for the prototype, which never runs on a user's machine. The product has to end the Word on a click and a focus change, and is decided with the evidence.
 3. May Navpaky on KDE switch on the accessibility bus for the whole session? Any program of the user can then read what apps show. Recommended: yes, but the product asks the user first and says this.
 4. Is Ubuntu 26.04 with GNOME the first target and KDE the second? Recommended: yes, and if KDE fails its browser or password checks, GNOME goes on alone.
 5. May Navpaky ship its own GNOME Shell extension, which needs a check with every GNOME release, twice a year? Recommended: yes, GNOME has no other way to switch the Layout for a program.
