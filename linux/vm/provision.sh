@@ -8,7 +8,8 @@ part=$2
 # The generic kernel has the graphics, input and uinput modules the cloud kernel lacks.
 packages=(linux-generic python3-gi gir1.2-gtk-4.0 at-spi2-core dbus-user-session)
 case $desktop in
-  gnome) packages+=(gnome-session gnome-shell gdm3 gnome-terminal ibus dconf-cli kdialog libqt6waylandclient6) ;;
+  gnome) packages+=(gnome-session gnome-shell gdm3 gnome-terminal ibus dconf-cli kdialog
+      libqt6waylandclient6 libqt6wlshellintegration6) ;;
   plasma) packages+=(plasma-desktop plasma-session-wayland kwin-wayland sddm konsole kdialog libgl1-mesa-dri) ;;
   *) echo "unknown desktop: $desktop" >&2; exit 2 ;;
 esac

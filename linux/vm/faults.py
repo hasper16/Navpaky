@@ -67,6 +67,7 @@ if os.environ["EXIT_STATUS"] == "KILL":
         fcntl.ioctl(file, 0x40044590, 1)
     time.sleep(8)
 """
+EXTENSION = "/usr/share/gnome-shell/extensions/navpaky@hasper16.github.io/extension.js"
 # Faults of the installation: row and what is done in the guest before it.
 SETUP = {
     "keyboard-not-given-back": (
@@ -79,10 +80,12 @@ SETUP = {
         "sudo systemctl daemon-reload; sudo chmod 666 /dev/input/event* /dev/uinput"),
     "no-watchdog": ("helper frozen", "sudo sed -i 's/^WatchdogSec=.*/WatchdogSec=0/' "
                     "/etc/systemd/system/navpaky-keys.service; sudo systemctl daemon-reload"),
+    # The Shell reads the extension only when it starts.
+    "old-purpose-kept": (
+        "Qt", f"sudo sed -i 's/if (!focus)/if (false)/' {EXTENSION}; sudo systemctl reboot"),
     "hints-ignored": (
-        "Qt Password Field", "sudo sed -i 's/^const SECRET_HINTS = .*/const SECRET_HINTS = 0;/' "
-        "/usr/share/gnome-shell/extensions/navpaky@hasper16.github.io/extension.js; "
-        "sudo systemctl reboot"),
+        "Qt Password Field", f"sudo sed -i 's/(method.content_hints & SECRET_HINTS) !== 0/false/' "
+        f"{EXTENSION}; sudo systemctl reboot"),
 }
 
 

@@ -4,9 +4,9 @@
 // Any program of the user can call this. It learns the active Layout and when the focus moves,
 // and nothing about the text.
 
+import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
-import IBus from 'gi://IBus';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {getInputSourceManager} from 'resource:///org/gnome/shell/ui/status/keyboard.js';
@@ -30,7 +30,8 @@ const INTERFACE = `
 </node>`;
 
 // Qt sends only these for a Password Field and leaves the purpose "normal".
-const SECRET_HINTS = IBus.InputHints.HIDDEN_TEXT | IBus.InputHints.PRIVATE;
+const SECRET_HINTS = Clutter.InputContentHintFlags.HIDDEN_TEXT |
+    Clutter.InputContentHintFlags.SENSITIVE_DATA;
 
 // Less than the helper waits for a Layout Switch.
 const KEYMAP_LIMIT_MS = 400;
@@ -60,10 +61,10 @@ export default class NavpakyExtension {
     }
 
     Focus() {
-        const {_currentFocus: focus, _purpose: purpose, _hints: hints} = Main.inputMethod;
-        const secret = purpose === IBus.InputPurpose.PASSWORD ||
-            purpose === IBus.InputPurpose.PIN || (hints & SECRET_HINTS) !== 0;
-        return focus && !secret ? this._focusChanges : 0;
+        const method = Main.inputMethod;
+        const secret = method.content_purpose === Clutter.InputContentPurpose.PASSWORD ||
+            (method.content_hints & SECRET_HINTS) !== 0;
+        return method._currentFocus && !secret ? this._focusChanges : 0;
     }
 
     async SwitchAsync([from, to], invocation) {
@@ -72,35 +73,41 @@ export default class NavpakyExtension {
     }
 }
 
-// GNOME Shell announces neither the focused text field nor its purpose and hints. It keeps them in
-// private fields of its input method object, so the assignments are watched.
+// GNOME Shell does not announce the focused text field. It keeps it in a private field of its input
+// method object, so the assignments are watched.
 function watchFocus(onChange) {
     const method = Main.inputMethod;
-    const names = ['_currentFocus', '_purpose', '_hints'];
-    for (const name of names) {
-        let value = method[name];
-        Object.defineProperty(method, name, {
+    let focus = method._currentFocus;
+    const forgetContent = () => {
+        // Clutter would pass the purpose and the hints on to the next field, and Qt sends none for
+        // an ordinary one.
+        if (!focus) {
+            method.content_purpose = Clutter.InputContentPurpose.NORMAL;
+            method.content_hints = 0;
+        }
+    };
+    forgetContent();
+    const handlers = ['notify::content-purpose', 'notify::content-hints'].map(
+        signal => method.connect(signal, onChange));
+    Object.defineProperty(method, '_currentFocus', {
+        configurable: true,
+        enumerable: true,
+        get: () => focus,
+        set: next => {
+            // The same focus object serves every field of an app, so each assignment counts.
+            focus = next;
+            forgetContent();
+            onChange();
+        },
+    });
+    return () => {
+        handlers.forEach(handler => method.disconnect(handler));
+        Object.defineProperty(method, '_currentFocus', {
             configurable: true,
             enumerable: true,
-            get: () => value,
-            set: next => {
-                // The same focus object serves every field of an app, so its assignment counts.
-                const changed = name === '_currentFocus' || next !== value;
-                value = next;
-                if (changed)
-                    onChange();
-            },
+            writable: true,
+            value: focus,
         });
-    }
-    return () => {
-        for (const name of names) {
-            Object.defineProperty(method, name, {
-                configurable: true,
-                enumerable: true,
-                writable: true,
-                value: method[name],
-            });
-        }
     };
 }
 

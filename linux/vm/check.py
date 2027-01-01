@@ -211,7 +211,8 @@ class Window:
             program = {"gnome": "gnome-terminal --wait --", "plasma": "konsole --nofork -e"}
             command = f"{program[DESKTOP]} {reader}"
         elif self.kind in QT_DIALOGS:
-            dialog = f"kdialog {QT_DIALOGS[self.kind]} :"
+            # Without its plugins for Wayland, Qt would quietly become an X11 app.
+            dialog = f"env QT_QPA_PLATFORM=wayland kdialog {QT_DIALOGS[self.kind]} :"
             command = f"sh -c 'touch {self.out}.active; exec {dialog} > {self.out}'"
         else:
             command = f"navpaky-target {self.kind} {self.out}"
