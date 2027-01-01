@@ -1,0 +1,21 @@
+[package]
+name = "navpaky-linux-prototype"
+version = "0.0.0"
+edition = "2024"
+license = "GPL-3.0-only"
+publish = false
+description = "Study: can Navpaky correct a Word on a Wayland desktop? Not a product."
+
+[lib]
+name = "navpaky_linux"
+
+[lints.rust]
+missing_docs = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+all = { level = "deny", priority = -1 }
+pedantic = { level = "deny", priority = -1 }
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+undocumented_unsafe_blocks = "deny"

@@ -30,7 +30,7 @@ None.
 - New: `linux/`, `.github/workflows/linux.yml`, ADR 0008, a section in `docs/manual-tests/deferred-by-hand.md`. The Windows build and the existing workflows do not change.
 - The prototype reads every key of the machine it runs on, so it runs only in the CI virtual machine.
 - New Rust dependencies, used by the prototype only: `evdev`, `zbus`, `serde`, `libc`.
-- Nothing merges before `v1.1.0` is tagged.
+- The owner allowed the code to start before `v1.1.0` is tagged; nothing merges before the tag.
 
 ## What is known today
 
