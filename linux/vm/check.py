@@ -13,7 +13,7 @@ import sys
 import time
 
 DESKTOP, DIR = sys.argv[1], pathlib.Path(sys.argv[2])
-OUT = "/tmp/navpaky-check"
+OUT = "/home/tester/navpaky-check"
 
 # Invented words, typed with the English Layout active and expected in the Ukrainian one.
 # A capital letter means the key is pressed with Shift.
@@ -161,8 +161,7 @@ class Window:
             program = {"gnome": "gnome-terminal --wait --", "plasma": "konsole --nofork -e"}
             command = f"{program[DESKTOP]} {reader}"
         elif self.kind == "qt-password":
-            dialog = "exec kdialog --password invented"
-            command = f"sh -c 'touch {self.out}.active; {dialog} > {self.out}'"
+            command = f"sh -c 'touch {self.out}.active; exec kdialog --password : > {self.out}'"
         else:
             command = f"navpaky-target {self.kind} {self.out}"
         guest(f"systemd-run --user --quiet --collect --unit=target {command}")
@@ -293,11 +292,9 @@ def start_navpaky(layouts):
     guest("systemctl --user is-active navpaky-session; systemctl is-active navpaky-keys")
 
 
-def main():
-    machine = Machine()
-    machine.chord("esc")  # GNOME starts in the overview
-    time.sleep(1)
-    plan = [
+def plan():
+    """What to check: with which Layouts, in which window, and how."""
+    checks = [
         ("word and Space, repeated", "view", check_word),
         ("keys typed during the Correction", "view", check_typing_on),
         ("keys that overlap", "view", check_overlap),
@@ -308,32 +305,40 @@ def main():
         ("helper killed", "entry", lambda m, w: check_helper_gone(m, w, "KILL", 0.5)),
         ("helper stopped", "entry", lambda m, w: check_helper_gone(m, w, "STOP", 5)),
     ]
-    if DESKTOP == "plasma":
-        plan.insert(6, ("password dialog of KDE", "qt-password", check_password))
-    rounds = [(["us", "ua"], plan)]
-    if DESKTOP == "gnome":
-        # The fourth Layout is in another keymap of GNOME Shell than the first three.
-        rounds.append((["us", "de", "fr", "ua"], plan[:2]))
     if "--baseline" in sys.argv:
-        rounds = [(None, [("without Navpaky", kind, check_baseline) for kind in ("view", "entry")])]
+        return [(None, [("without Navpaky", kind, check_baseline) for kind in ("view", "entry")])]
+    if DESKTOP == "plasma":
+        checks.insert(6, ("password dialog of KDE", "qt-password", check_password))
+        return [(["us", "ua"], checks)]
+    # The fourth Layout is in another keymap of GNOME Shell than the first three.
+    return [(["us", "ua"], checks), (["us", "de", "fr", "ua"], checks[:2])]
 
+
+def run(machine, layouts, kind, check):
+    try:
+        if layouts:
+            set_layout(0)  # not possible once a Password Field has the focus
+        with Window(kind) as window:
+            return check(machine, window)
+    except (RuntimeError, subprocess.TimeoutExpired) as error:
+        return str(error)
+
+
+def main():
+    machine = Machine()
+    machine.chord("esc")  # GNOME starts in the overview
+    time.sleep(1)
     failures = 0
-    for layouts, checks in rounds:
+    for layouts, checks in plan():
         if layouts:
             start_navpaky(layouts)
+        count = f", {len(layouts)} Layouts" if layouts else ""
         for name, kind, check in checks:
-            try:
-                if layouts:
-                    set_layout(0)  # not possible once a Password Field has the focus
-                with Window(kind) as window:
-                    wrong = check(machine, window)
-            except (RuntimeError, subprocess.TimeoutExpired) as error:
-                wrong = str(error)
+            wrong = run(machine, layouts, kind, check)
             if wrong:
                 failures += 1
                 picture = DIR / f"failure-{failures}.png"
                 machine.qmp("screendump", filename=str(picture.resolve()), format="png")
-            count = f", {len(layouts)} Layouts" if layouts else ""
             print(f"{'FAIL' if wrong else 'pass'}  {name} ({kind}{count})"
                   + (f": {wrong}" if wrong else ""), flush=True)
     sys.exit(1 if failures else 0)

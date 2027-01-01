@@ -10,7 +10,7 @@ image=https://cloud-images.ubuntu.com/resolute/current/resolute-server-cloudimg-
 
 mkdir -p "$dir"
 cd "$dir"
-curl -sfL "$image" -o disk.img
+curl --proto '=https' -sfL "$image" -o disk.img
 qemu-img resize -q disk.img 16G
 ssh-keygen -q -t ed25519 -N '' -f key
 cat > user-data <<EOF
@@ -47,10 +47,10 @@ Host guest
 EOF
 
 wait_for() { # seconds, command in the guest
-  local end=$((SECONDS + $1))
-  until ssh -F ssh_config guest "$2" > /dev/null 2>&1; do
+  local end=$((SECONDS + $1)) command=$2
+  until ssh -F ssh_config guest "$command" > /dev/null 2>&1; do
     if ((SECONDS > end)); then
-      echo "timed out waiting for: $2" >&2
+      echo "timed out waiting for: $command" >&2
       return 1
     fi
     sleep 1
@@ -68,5 +68,6 @@ wait_for 120 'systemctl --user is-active graphical-session.target'
 case $desktop in
   gnome) ssh -F ssh_config guest 'gnome-shell --version' ;;
   plasma) ssh -F ssh_config guest 'kwin_wayland --version' ;;
+  *) ;; # provision.sh refused it already
 esac
 ssh -F ssh_config guest 'loginctl show-session $(loginctl list-sessions --no-legend | awk "/seat0/ {print \$1}") -p Type -p Desktop -p Class; uname -r'

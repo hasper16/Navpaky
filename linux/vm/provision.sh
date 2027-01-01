@@ -43,6 +43,7 @@ EOF
     printf '[Daemon]\nAutolock=false\nLockOnResume=false\n' > ~tester/.config/kscreenlockerrc
     chown -R tester: ~tester/.config
     ;;
+  *) ;; # refused above
 esac
 systemctl set-default graphical.target > /dev/null 2>&1
 install -m 755 target.py /usr/local/bin/navpaky-target
