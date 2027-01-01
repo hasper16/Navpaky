@@ -9,6 +9,14 @@ description = "Study: can Navpaky correct a Word on a Wayland desktop? Not a pro
 [lib]
 name = "navpaky_linux"
 
+[[bin]]
+name = "navpaky-keys"
+path = "src/helper.rs"
+
+[[bin]]
+name = "navpaky-session"
+path = "src/session.rs"
+
 [target.'cfg(target_os = "linux")'.dependencies]
 evdev = "0.13.2"
 futures-lite = "2"

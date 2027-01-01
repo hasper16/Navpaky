@@ -7,7 +7,7 @@ export DEBIAN_FRONTEND=noninteractive
 common=(linux-generic python3-gi gir1.2-gtk-4.0 at-spi2-core dbus-user-session)
 case $1 in
   gnome) packages=(gnome-session gnome-shell gdm3 gnome-terminal ibus dconf-cli) ;;
-  plasma) packages=(plasma-desktop plasma-workspace kwin-wayland sddm konsole libgl1-mesa-dri) ;;
+  plasma) packages=(plasma-desktop plasma-session-wayland kwin-wayland sddm konsole libgl1-mesa-dri) ;;
   *) echo "unknown desktop: $1" >&2; exit 2 ;;
 esac
 apt-get -q update > /dev/null
@@ -36,7 +36,6 @@ EOF
     printf '[Layout]\nUse=true\nLayoutList=us,ua\n' > ~tester/.config/kxkbrc
     printf '[Daemon]\nAutolock=false\nLockOnResume=false\n' > ~tester/.config/kscreenlockerrc
     chown -R tester: ~tester/.config
-    ls /usr/share/wayland-sessions
     ;;
 esac
 systemctl set-default graphical.target > /dev/null 2>&1

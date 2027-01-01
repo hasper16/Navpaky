@@ -111,7 +111,10 @@ impl Corrector {
         if keys::is_shift(code) {
             return;
         }
-        let shortcut = self.down.iter().any(|&held| keys::is_shortcut_modifier(held));
+        let shortcut = self
+            .down
+            .iter()
+            .any(|&held| keys::is_shortcut_modifier(held));
         if keys::is_character(code) && !shortcut {
             let shift = self.down.iter().any(|&held| keys::is_shift(held));
             self.word.push(Keystroke { code, shift });

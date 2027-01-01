@@ -256,7 +256,6 @@ def check_helper_gone(machine, window, signal, seconds):
 
 def check_baseline(machine, window):
     """Without Navpaky the wrong text stays: the checks see what was really typed."""
-    clear(machine)
     machine.type([*SHORT, "spc"])
     return expect(window.out, SHORT_WRONG + " ")
 
