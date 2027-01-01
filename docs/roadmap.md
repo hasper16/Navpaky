@@ -82,7 +82,7 @@ Version 1.1.0 (owner decision, 2026-12-22) follows the v1.0.0 release. Its chang
 | N8 | `correct-typos` | auto-correction, tray-and-settings: Navpaky can also correct typos in a Word, without a Layout Switch: swapped neighbouring letters (every Language but Hebrew and Georgian) and two kinds marked experimental: a neighbouring key (Ukrainian and English) and the Ukrainian е/и mix-up. The missing space moved to P3 (owner decision, 2026-12-25). Each kind has its own switch, all off by default; decisions use only the word data shipped with Navpaky, and typed Words are not recorded | N7a |
 | N9 | `close-1-1-findings` | none (tools and documents): the desktop-check sets undo last, pass a line only when its subject happened, put back every data file of Navpaky they change, and say why a key was not confirmed in VS Code. No product fix joins it: 1.0.0 and 1.1.0 behaved the same in the comparison | N8 |
 
-macOS and Linux (owner decision, 2027-01-01): a macOS app in Swift and a Linux app in Rust with GTK 4, both on the engine of `Navpaky.Core` as a native library (ADR 0007). Each change is a short branch with its own PR into `main`. E1 comes first; after it the two systems go on side by side, each in its own order. Work has started on E1 and on the proposal of M1 only; the rows after them are the planned order and get their scope when they are proposed.
+macOS and Linux (owner decision, 2027-01-01): a macOS app in Swift and a Linux app in Rust with GTK 4, both on the engine of `Navpaky.Core` as a native library (ADR 0007). Each change is a short branch with its own PR into `main`. E1 comes first; after it the two systems go on side by side, each in its own order. Work has started on E1 and on the proposals of M1 and L1; the rows after them are the planned order and get their scope when they are proposed.
 
 | # | Change | Capability | Depends on |
 |---|---|---|---|
@@ -90,7 +90,7 @@ macOS and Linux (owner decision, 2027-01-01): a macOS app in Swift and a Linux a
 | M1 | `add-macos-typing-prototype` | A Swift program under `macos/` that reads keys, retypes a Word and switches the Layout, with the permissions each step needs. It shows what works on a real Mac before any app is built | E1 |
 | M2 | macOS app (no change name yet) | Menu bar app with Auto Correction, Manual Correction and Undo, Password Fields, Excluded Apps, settings and word lists | M1 |
 | M3 | macOS release (no change name yet) | Signing, notarization, packaging and updates; needs the owner's Apple Developer account | M2 |
-| L1 | Linux typing prototype (named by the Linux study) | Reading keys, retyping and Layout Switches under X11 and Wayland, in Rust under `linux/` | E1; the Linux study |
+| L1 | `study-linux-input` | linux-typing (new): a study and a prototype in Rust under `linux/` that reads keys, retypes a Word and switches the Layout on GNOME and KDE under Wayland, with evidence from virtual machines. X11 is left out: GNOME 50 and Plasma 6.8 have no X11 session | E1, only for the check that loads the engine library |
 | L2 | Linux app (no change name yet) | GTK 4 app with the same functions as M2 | L1 |
 | L3 | Linux release (no change name yet) | Packages and updates | L2 |
 

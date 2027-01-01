@@ -126,8 +126,9 @@ Not proven by this change:
 
 | Assumption | Proven by |
 |---|---|
-| The .NET runtime lives beside the Swift and the Rust runtime in one process, signal handlers included | the first task of each prototype |
-| The library works in a process that forbids writable and executable memory, as the Linux helper would be | the Linux prototype |
+| The .NET runtime lives beside the Swift runtime in one process, signal handlers included | task 1.1 of `add-macos-typing-prototype` |
+| The same beside the Rust runtime | task 4.6 of `study-linux-input`, which loads the library in the restricted systemd unit of the Linux helper |
+| The library works in a process that forbids writable and executable memory, as the Linux helper would be | the same task 4.6 |
 | glibc 2.34 is old enough for the Linux users Navpaky wants | the Linux release |
 | The answer to a Correction gives each host what it needs to retype | see the open question |
 
