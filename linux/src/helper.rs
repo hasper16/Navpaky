@@ -143,7 +143,9 @@ mod linux {
 
     fn receive_answers(mut stream: UnixStream, sender: &Sender<Event>) -> io::Result<()> {
         let lost = |_| io::Error::other("the helper is ending");
-        sender.send(Event::Session(stream.try_clone()?)).map_err(lost)?;
+        sender
+            .send(Event::Session(stream.try_clone()?))
+            .map_err(lost)?;
         let mut answer = [0; 2];
         loop {
             stream.read_exact(&mut answer)?;
@@ -243,7 +245,10 @@ mod linux {
             let waited = self.asked.take().map_or(Duration::ZERO, |a| a.elapsed());
             let actions = corrector.switched(switched);
             self.perform(corrector, actions)?;
-            println!("switched: {switched}, answer after {} ms", waited.as_millis());
+            println!(
+                "switched: {switched}, answer after {} ms",
+                waited.as_millis()
+            );
             Ok(())
         }
 

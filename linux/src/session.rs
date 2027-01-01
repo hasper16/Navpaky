@@ -23,8 +23,7 @@ mod linux {
     use std::time::Duration;
 
     use futures_lite::StreamExt;
-    use zbus::zvariant::{OwnedValue, Value};
-    use zbus::{Connection, MatchRule, MessageStream, block_on, message};
+    use zbus::{Connection, MatchRule, MessageStream, OwnedVariant, Variant, block_on, message};
 
     type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
@@ -139,7 +138,7 @@ mod linux {
                 path,
                 Some("org.freedesktop.DBus.Properties"),
                 "Set",
-                &("org.a11y.Status", "IsEnabled", Value::from(true)),
+                &("org.a11y.Status", "IsEnabled", Variant::from(true)),
             )
             .await?;
         let address: String = session
@@ -147,7 +146,7 @@ mod linux {
             .await?
             .body()
             .deserialize()?;
-        let bus = zbus::connection::Builder::address(address.as_str())?
+        let bus = zbus::connection::Builder::address(address.as_str())
             .build()
             .await?;
         bus.call_method(
@@ -160,9 +159,9 @@ mod linux {
         .await?;
         let rule = MatchRule::builder()
             .msg_type(message::Type::Signal)
-            .interface("org.a11y.atspi.Event.Object")?
-            .member("StateChanged")?
-            .build();
+            .interface("org.a11y.atspi.Event.Object")
+            .member("StateChanged")
+            .build()?;
         let mut changes = MessageStream::for_match_rule(rule, &bus, None).await?;
         while let Some(change) = changes.next().await {
             let change = change?;
@@ -176,7 +175,7 @@ mod linux {
     }
 
     fn gained_focus(change: &zbus::Message) -> bool {
-        type Body = (String, i32, i32, OwnedValue, HashMap<String, OwnedValue>);
+        type Body = (String, i32, i32, OwnedVariant, HashMap<String, OwnedVariant>);
         change
             .body()
             .deserialize::<Body>()
