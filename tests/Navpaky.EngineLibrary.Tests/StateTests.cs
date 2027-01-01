@@ -60,5 +60,20 @@ namespace Navpaky.EngineLibrary.Tests {
       // 10 seconds after the Space.
       Assert.Equal(11_500_000, (long?)host.LastState["timePassedAt"]);
     }
+
+    // The engine keeps the earlier Words until the replacement ends, whatever the time.
+    [Fact]
+    public void TimeThatHasPassedIsNotAskedForAgain() {
+      Host host = new Host(
+          Host.Settings(s => s["repeatedHotkeyFixesPreviousWord"] = true)).WithEnglishAndRussian();
+      host.Type(Host.Hello).Key(0x39, "space");
+      Assert.Equal("replaceText", Host.TypesOf(host.Send("manualCorrectionRequested")));
+
+      host.Wait(TimeSpan.FromSeconds(20));
+      host.Send("timePassed");
+
+      // Only the last Word is left to forget.
+      Assert.Equal(121_500_000, (long?)host.LastState["timePassedAt"]);
+    }
   }
 }

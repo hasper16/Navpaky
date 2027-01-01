@@ -286,7 +286,7 @@ Carry the actions out in their order. `state` is how the engine stands after the
 - `heldTriggerKeys`: the keys to keep from the application until the answer to them. After that answer the host lets the key through, or types it after the replacement.
 - `gate`: `applies`, or the first reason why Auto Correction is off: `off`, `paused`, `selfPaused`, `excludedApp`, `passwordField`, `elevated`, `layoutSwitchedByUser`.
 - `offersLastWord`: whether `leaveLastWordAlone` would do something.
-- `timePassedAt`: when to send `timePassed`, or `null`.
+- `timePassedAt`: when to send `timePassed`, always later than the event just handled, or `null`.
 - `activeLanguages`: the Languages of the installed Layouts whose Language Profiles are loaded.
 
 ## Actions

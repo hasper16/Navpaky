@@ -12,14 +12,17 @@ namespace Navpaky.EngineLibrary {
     private static readonly TriggerKeys[] _triggerKeys =
         [TriggerKeys.Space, TriggerKeys.Enter, TriggerKeys.Tab];
 
-    public static StateMessage Of(Engine engine) {
+    public static StateMessage Of(Engine engine, TimeSpan now) {
       TriggerKeys held = engine.HeldTriggerKeys;
+
+      // The engine keeps some Words past their time while a replacement is under way; a host
+      // that asked again at once would do so without end.
       TimeSpan?[] expiries = [engine.LastWordExpiry, engine.EarlierWordsExpiry];
       return new StateMessage(
           [.. _triggerKeys.Where(key => (held & key) != 0)],
           engine.Gate,
           engine.OffersLastWord,
-          Messages.Microseconds(expiries.Min()),
+          Messages.Microseconds(expiries.Where(time => time > now).Min()),
           [.. engine.ActiveProfiles.Select(profile => profile.Language)]);
     }
   }

@@ -89,6 +89,10 @@ namespace Navpaky.EngineLibrary.Tests {
       return string.Join(' ', actions.Select(action => action!["type"]!.GetValue<string>()));
     }
 
+    public void Wait(TimeSpan time) {
+      _now += (long)time.TotalMicroseconds;
+    }
+
     public Host WithEnglishAndRussian() {
       Install(Layout("00000409", English, "en"), Layout("00000419", Russian, "ru"));
       return this;

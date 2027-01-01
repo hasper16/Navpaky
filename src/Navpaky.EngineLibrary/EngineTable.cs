@@ -35,7 +35,16 @@ namespace Navpaky.EngineLibrary {
     }
 
     public static EngineStatus Destroy(ulong number) {
-      return _engines.TryRemove(number, out _) ? EngineStatus.Ok : EngineStatus.UnknownEngine;
+      if (!_engines.TryGetValue(number, out EngineSession? session)) {
+        return EngineStatus.UnknownEngine;
+      }
+
+      EngineStatus status = session.End();
+      if (status == EngineStatus.Ok) {
+        _engines.TryRemove(number, out _);
+      }
+
+      return status;
     }
   }
 }

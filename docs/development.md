@@ -9,10 +9,19 @@
 
 ## Build, test, run
 
+On Windows:
+
 ```bash
 dotnet build
 dotnet test
 dotnet run --project src/Navpaky.App
+```
+
+On macOS and Linux, where the app does not build:
+
+```bash
+dotnet test --project tests/Navpaky.Core.Tests
+dotnet test --project tests/Navpaky.EngineLibrary.Tests
 ```
 
 `dotnet build -c Release` builds the release configuration. Warnings fail the build: the

@@ -51,7 +51,7 @@ int32_t navpaky_engine_words(uint64_t engine, uint8_t **answer, int32_t *answer_
 /* Releases an answer; null is allowed. */
 void navpaky_engine_free(uint8_t *answer);
 
-/* Forgets an engine. */
+/* Forgets an engine, unless another call is running for it. */
 int32_t navpaky_engine_destroy(uint64_t engine);
 
 #ifdef __cplusplus

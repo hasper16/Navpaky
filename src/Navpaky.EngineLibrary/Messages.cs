@@ -22,10 +22,13 @@ namespace Navpaky.EngineLibrary {
     }
 
     public static byte[] Write(
-        IReadOnlyList<EngineAction> actions, Engine engine, LayoutNumbers layouts) {
+        IReadOnlyList<EngineAction> actions,
+        Engine engine,
+        LayoutNumbers layouts,
+        TimeSpan now) {
       var answer = new AnswerMessage(
           [.. actions.Select(action => ActionMessage.Of(action, layouts))],
-          StateMessage.Of(engine));
+          StateMessage.Of(engine, now));
       return JsonSerializer.SerializeToUtf8Bytes(
           answer, MessagesJsonContext.Default.AnswerMessage);
     }

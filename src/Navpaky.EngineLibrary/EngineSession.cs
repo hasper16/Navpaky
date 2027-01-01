@@ -13,6 +13,7 @@ namespace Navpaky.EngineLibrary {
   internal sealed class EngineSession {
     private readonly Engine _engine;
     private readonly LayoutNumbers _layouts = new();
+    private bool _ended;
     private bool _failed;
     private int _running;
 
@@ -32,6 +33,7 @@ namespace Navpaky.EngineLibrary {
         settings = start.Settings.ToSettings();
         words = new WordLists(Messages.Checked(start.Words ?? WordListsDocument.Empty));
       } catch (Exception) {
+        // Whatever is wrong with the message, it is the host's to mend.
         return EngineStatus.InvalidMessage;
       }
 
@@ -42,6 +44,7 @@ namespace Navpaky.EngineLibrary {
             new Engine(languages, settings, TimeProvider.System, words: words));
         return EngineStatus.Ok;
       } catch (Exception) {
+        // A host is told by a status: an exception would end its process.
         return EngineStatus.Failed;
       }
     }
@@ -54,6 +57,18 @@ namespace Navpaky.EngineLibrary {
       return Alone(WordsAlone, [], out answer);
     }
 
+    // A failed engine can end too.
+    public EngineStatus End() {
+      if (Interlocked.Exchange(ref _running, 1) != 0) {
+        return EngineStatus.Busy;
+      }
+
+      EngineStatus status = _ended ? EngineStatus.UnknownEngine : EngineStatus.Ok;
+      _ended = true;
+      Volatile.Write(ref _running, 0);
+      return status;
+    }
+
     private EngineStatus Alone(Call call, ReadOnlySpan<byte> json, out byte[]? answer) {
       answer = null;
       if (Interlocked.Exchange(ref _running, 1) != 0) {
@@ -61,6 +76,10 @@ namespace Navpaky.EngineLibrary {
       }
 
       try {
+        if (_ended) {
+          return EngineStatus.UnknownEngine;
+        }
+
         return _failed ? EngineStatus.Failed : call(json, out answer);
       } catch (Exception) {
         // The engine may have stopped half-way.
@@ -81,7 +100,8 @@ namespace Navpaky.EngineLibrary {
         return EngineStatus.InvalidMessage;
       }
 
-      answer = Messages.Write(_engine.Handle(inputEvent), _engine, _layouts);
+      answer = Messages.Write(
+          _engine.Handle(inputEvent), _engine, _layouts, inputEvent.Timestamp);
       return EngineStatus.Ok;
     }
 

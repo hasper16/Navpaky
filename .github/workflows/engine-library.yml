@@ -62,6 +62,9 @@ jobs:
                 case $rid in osx-x64) arch=x86_64 ;; *) arch=arm64 ;; esac
                 cc $flags -arch $arch $source -o out/$rid/smoke \
                   out/$rid/libnavpaky_engine.dylib -Wl,-rpath,@executable_path ;;
+              *)
+                echo "No smoke test for $rid"
+                exit 1 ;;
             esac
             out/$rid/smoke $MAPS
           done

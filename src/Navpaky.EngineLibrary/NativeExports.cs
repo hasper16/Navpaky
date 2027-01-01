@@ -5,6 +5,9 @@ namespace Navpaky.EngineLibrary {
   /// <summary>
   /// The functions of <c>navpaky_engine.h</c>, which describes them for hosts.
   /// </summary>
+  /// <remarks>
+  /// An exception that leaves one of them ends the host's process, so each catches everything.
+  /// </remarks>
   [SuppressMessage(
       "Security",
       "S6640:Using unsafe code blocks is security-sensitive",

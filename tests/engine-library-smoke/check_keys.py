@@ -21,12 +21,12 @@ def main():
     found = {name: int(number, 0) for name, number in re.findall(
         r"^(?:#define)?\s*(kVK_\w+|KEY_\w+)\s*=?\s*(0x[0-9A-Fa-f]+|\d+)\b", text, re.MULTILINE)}
     mac = any(name.startswith("kVK_") for name in found)
-    expected = {row[1]: int(row[2]) for row in rows} if mac else {
-        row[3]: int(row[0]) for row in rows}
+    expected = [(row[1], int(row[2])) if mac else (row[3], int(row[0])) for row in rows]
     wrong = [f"{name}: {number} here, {found.get(name)} in the header"
-             for name, number in expected.items() if found.get(name) != number]
-    if len(rows) != KEYS_IN_TABLE or wrong:
-        sys.exit("\n".join([f"{len(rows)} keys in the table", *wrong]))
+             for name, number in expected if found.get(name) != number]
+    names = len({name for name, _ in expected})
+    if len(rows) != KEYS_IN_TABLE or names != KEYS_IN_TABLE or wrong:
+        sys.exit("\n".join([f"{len(rows)} keys in the table, {names} names", *wrong]))
     print(f"{len(expected)} keys match {sys.argv[2]}")
 
 

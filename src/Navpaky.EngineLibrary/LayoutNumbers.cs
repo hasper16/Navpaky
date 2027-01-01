@@ -35,13 +35,11 @@ namespace Navpaky.EngineLibrary {
 
       var known = new Dictionary<string, Known>(_known);
       int next = _firstVariant + _names.Count;
-      foreach (LayoutMessage layout in layouts) {
-        if (!known.TryGetValue(layout.Id, out Known before)
-            || before.Language != layout.Language) {
-          uint variant = checked((ushort)next++);
-          known[layout.Id] = new Known(
-              layout.Language, new LayoutId((variant << 16) | WindowsNumberOf(layout.Language)));
-        }
+      foreach (LayoutMessage layout in layouts.Where(given =>
+          !_known.TryGetValue(given.Id, out Known before) || before.Language != given.Language)) {
+        uint variant = checked((ushort)next++);
+        known[layout.Id] = new Known(
+            layout.Language, new LayoutId((variant << 16) | WindowsNumberOf(layout.Language)));
       }
 
       LayoutId[] numbers = [.. layouts.Select(layout => known[layout.Id].Number)];

@@ -42,6 +42,38 @@ namespace Navpaky.EngineLibrary.Tests {
     }
 
     [Fact]
+    public void DestroyDuringACallIsRefused() {
+      EngineSession? session = null;
+      var during = new List<EngineStatus>();
+      session = new EngineSession(EngineThatAsks((_, _) => {
+        during.Add(Task.Run(() => session!.End()).Result);
+        return Decision.Keep;
+      }));
+      Host host = new Host(session).WithEnglishAndRussian();
+
+      host.Type(Host.Hello).HoldSpace();
+
+      Assert.Equal([EngineStatus.Busy], during);
+      Assert.Equal(EngineStatus.Ok, session.Handle(_click, out _));
+      Assert.Equal(EngineStatus.Ok, session.End());
+
+      // A call that found the engine just before it ended.
+      Assert.Equal(EngineStatus.UnknownEngine, session.Handle(_click, out _));
+      Assert.Equal(EngineStatus.UnknownEngine, session.Words(out _));
+      Assert.Equal(EngineStatus.UnknownEngine, session.End());
+    }
+
+    [Fact]
+    public void FailedEngineCanBeDestroyed() {
+      var session = new EngineSession(
+          EngineThatAsks((_, _) => throw new InvalidOperationException("text")));
+      new Host(session).WithEnglishAndRussian().Type(Host.Hello);
+      session.Handle(HeldSpace(), out _);
+
+      Assert.Equal(EngineStatus.Ok, session.End());
+    }
+
+    [Fact]
     public void DestroyedEngineIsUnknown() {
       Assert.Equal(EngineStatus.Ok, EngineTable.Create(Host.Start(), out ulong first));
       Assert.Equal(EngineStatus.Ok, EngineTable.Create(Host.Start(), out ulong second));
