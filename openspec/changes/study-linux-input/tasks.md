@@ -23,5 +23,5 @@
 ## 5. Decision
 
 - [x] 5.1 ADR draft with the decision, the evidence and the open points. Verify: every claim in it is in the study
-- [ ] 5.2 Security review in guidance mode. Verify: recorded in the PR body
-- [ ] 5.3 `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build`. Verify: both pass at the head commit
+- [x] 5.2 Security review in guidance mode. Verify: recorded in the PR body
+- [x] 5.3 `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build`. Verify: both pass at the last commit that changes code

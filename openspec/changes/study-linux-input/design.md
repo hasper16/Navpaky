@@ -42,7 +42,7 @@ The helper runs as its own system user without a login, started by systemd with 
 
 It holds no privileges. It switches only if the expected Layout is active and the focus is not in a Password Field, so both are checked at the moment of the Correction.
 
-- **KDE**: `org.kde.keyboard` on the session bus (`getLayout`, `setLayout`). KWin does not export the input purpose, so the Password Field comes from the accessibility bus (AT-SPI, role "password text"). The session part asks for the focused element at that moment; focus events are not reliable (see the study).
+- **KDE**: `org.kde.keyboard` on the session bus (`getLayout`, `setLayout`). KWin does not export the input purpose, so the Password Field comes from the accessibility bus (AT-SPI, role "password text"). The session part asks for the focused element at that moment; focus events are not reliable, and Qt marks several elements as focused, so one password field among them is enough to refuse (see the study).
 - **GNOME**: GNOME has no interface for other programs, so a small Shell extension provides one. It answers after the `keymap-changed` signal and not after `activate()`, because GNOME Shell applies the keymap asynchronously. It reads the input purpose from the Shell's input method object, which is not a public interface.
 
 ### D6. Evidence comes from virtual machines, not from a headless compositor
@@ -56,7 +56,7 @@ GNOME's headless mode does not open input devices (`META_SEAT_NATIVE_FLAG_NO_LIB
 | keys typed during the Correction | keys lost, or out of order |
 | keys overlapping as in fast typing | letters missing in the replay |
 | terminal | the route depends on the toolkit |
-| password entry | Navpaky changes a password |
+| password entry, and a Qt password dialog on KDE | Navpaky changes a password |
 | four Layouts | on GNOME the fourth is in another keymap |
 | helper killed, helper stopped | the keyboard stays dead |
 | the user's own access | the user can read `/dev/input` |

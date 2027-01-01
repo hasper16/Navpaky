@@ -77,9 +77,13 @@ An extension must name the GNOME versions it supports, so it needs at least a ch
 | | Source | State |
 |---|---|---|
 | GNOME | the input purpose that GNOME Shell passes on to IBus. The extension reads it from a private field, `Main.inputMethod._purpose` | run, with a GTK 4 password entry |
-| KDE | KWin knows the input purpose but gives it only to the chosen input method (`inputmethod.cpp`). The accessibility bus (AT-SPI) gives the role of the focused field, "password text" among them | run, with a GTK 4 password entry |
+| KDE | KWin knows the input purpose but gives it only to the chosen input method (`inputmethod.cpp`). The accessibility bus (AT-SPI) gives the role of the focused field, "password text" among them | run, with a GTK 4 password entry and the Qt password dialog of KDE |
 
-On KDE, following focus events was tried first and failed: every field of a new GTK 4 window was refused. A GTK app asks who listens only after it has registered on the accessibility bus (`gtkatspiroot.c`, 4.22), and by then the first field has the focus already. So the prototype asks the active window for its focused element when a Word is about to be corrected, and refuses when no app answers within 300 ms.
+On KDE, following focus events was tried first and failed: every field of a new GTK 4 window was refused. A GTK app asks who listens only after it has registered on the accessibility bus (`gtkatspiroot.c`, 4.22), and by then the first field has the focus already. So the prototype asks the active window for its focused element when a Word is about to be corrected. It refuses when any focused element is a password field, when none is focused, or when an app does not answer within 300 ms.
+
+"Any" matters. GTK marks one element as focused, but Qt marks several: 8 in Konsole, and 3 in KDE's password dialog, where the password field was only one of them. An earlier version took the first and could have missed it. An app that marks the wrong element only is not caught at all.
+
+Qt apps describe their widgets only after the session part sets `org.a11y.Status IsEnabled`. That holds for the whole session: from then on any program of the user can read from the accessibility bus what the apps show. Users without a screen reader do not have this exposure today.
 
 Both are weaker than on Windows:
 
@@ -108,6 +112,7 @@ What remains:
 
 - A program of the same user can take the session part's place. It then learns when a Correction happens and can refuse or fake the switch. It cannot read keys.
 - The helper sees every key of the machine, including those typed at the lock screen and by other users who sign in on the same seat. The product must stop listening when the signed-in user's session is not the active one.
+- On KDE the accessibility bus is switched on for every app (see Password Fields).
 - Any program of the user can ask the GNOME extension for the active Layout, or switch it.
 
 ## What the engine library means for this route
@@ -120,7 +125,7 @@ ADR 0007 gives the apps the C# engine as a native library. Read in the draft of 
 
 ## Evidence
 
-The CI job starts an Ubuntu 26.04 virtual machine, signs a user in to a Wayland session and presses keys on the machine's own keyboard through QEMU. Run [53155147869](https://github.com/hasper16/Navpaky/actions/runs/53155147869), commit 6e27006:
+The CI job starts an Ubuntu 26.04 virtual machine, signs a user in to a Wayland session and presses keys on the machine's own keyboard through QEMU. Run [53162208294](https://github.com/hasper16/Navpaky/actions/runs/53162208294), commit be3eb33:
 
 | Check | GNOME Shell 50.1 | KWin 6.6.7 |
 |---|---|---|
@@ -131,13 +136,14 @@ The CI job starts an Ubuntu 26.04 virtual machine, signs a user in to a Wayland 
 | Enter as the Trigger Key: the app gets it after the corrected Word | pass | pass |
 | Terminal (GNOME Terminal, Konsole) | pass | pass |
 | GTK 4 password entry: the text and the Layout stay, and the session part refused | pass | pass |
+| KDE password dialog (Qt): the same | – | pass |
 | The user can open no keyboard and no uinput; another user is disconnected | pass | pass |
 | Helper killed: the keyboard works after 0.5 s | pass | pass |
 | Helper frozen: the keyboard works after 5 s (watchdog limit 2 s) | pass | pass |
 | The first two again with four Layouts, the target in another keymap | pass | not run |
-| Switch confirmed, from request to answer | 50 of 50, 26 ms on average, 38 ms at most | 33 of 33, 8 ms on average, 13 ms at most |
+| Switch confirmed, from request to answer | 63 of 63, 18 ms on average, 32 ms at most | 33 of 33, 17 ms on average, 119 ms at most |
 
-The time on KDE includes the question for the focused element, in a window with one field. A browser window has thousands of elements and was not tried.
+The time on KDE includes the question for the focused element, mostly in a window with one field. A browser window has thousands of elements and was not tried.
 
 **The checks can fail.** Faults were planted on purpose and reverted:
 
@@ -158,6 +164,6 @@ What the CI runner allows was probed first (run [53149395553](https://github.com
 - Real keyboards: laptops, Bluetooth, several keyboards at once, unplugging, sleep, the Caps Lock light (the desktop now sets it on the virtual keyboard).
 - Clicks and focus changes that move the caret. A tap on a touchpad is not a button event in evdev, so the product needs focus changes from the desktop and has to treat touches as clicks.
 - Apps other than a GTK 4 window and the desktop's terminal: browsers, Electron, LibreOffice, games and Xwayland windows.
-- Password Fields outside GTK 4.
+- Password Fields in other apps than a GTK 4 entry and, on KDE, one Qt dialog. Browsers above all.
 - Keys above 248, such as a laptop's touchpad switch. The virtual keyboard announces every key of the real ones, but the virtual machine cannot press these.
 - Running next to another program that holds the keyboard, such as keyd.

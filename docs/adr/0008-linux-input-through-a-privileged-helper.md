@@ -6,7 +6,7 @@ On Wayland an ordinary program cannot see keys typed into other windows, and GNO
 
 Keystrokes never leave the helper, so the engine library of ADR 0007 runs inside it. Putting the user in the `input` group, or sending keys to the session over a socket, would let every program of the user read every key.
 
-The evidence is in `linux/docs/input-routes.md`. A prototype corrected every Word in real Wayland sessions of GNOME 50.1 and Plasma 6.6.7 on Ubuntu 26.04, in a CI virtual machine: repeated Words, keys typed during the Correction, Enter, terminals. It left a password entry alone, and the keyboard came back after the helper was killed or frozen. Newer versions, other distributions, real keyboards, browsers and the C# engine inside the helper have not been tried.
+The evidence is in `linux/docs/input-routes.md`. A prototype corrected every Word in real Wayland sessions of GNOME 50.1 and Plasma 6.6.7 on Ubuntu 26.04, in a CI virtual machine: repeated Words, keys typed during the Correction, Enter, terminals. It left a GTK 4 password entry alone, and on Plasma a Qt password dialog, and the keyboard came back after the helper was killed or frozen. Newer versions, other distributions, real keyboards, browsers and the C# engine inside the helper have not been tried.
 
 Consequences:
 
@@ -15,6 +15,7 @@ Consequences:
 - The helper also holds the settings and the word lists, which the engine needs. The app in the session sends it the focused app, the Layouts and the Password Field state.
 - uinput presses keys and cannot send characters. The Layout has to be switched before the text is replaced, the other way round than on Windows, and a Typo Correction needs a table from characters to keys.
 - On GNOME Navpaky depends on internal modules of GNOME Shell, which have to be checked for every GNOME release.
+- On KDE the Password Field is known only from the accessibility bus, which Navpaky has to switch on for the whole session. Any program of the user can then read there what the apps show.
 - The helper receives passwords like any other keys. It must drop them as soon as the desktop reports a Password Field, and the desktop does not report every one. This is weaker than on Windows, and it is the main open point for the owner.
 
 Considered:
