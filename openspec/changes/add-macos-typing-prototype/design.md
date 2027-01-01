@@ -26,9 +26,9 @@ Apple's pages were read on 2027-01-01. Text Input Sources and secure event input
 | Focused control, Password Field, text before the caret | `AXUIElement` | Accessibility | Accessibility |
 | List and switch Layouts | `TISCreateInputSourceList`, `TISSelectInputSource` | none | — |
 
-Apple documents the [tap options](https://developer.apple.com/documentation/coregraphics/cgeventtapoptions) and [trust for Accessibility](https://developer.apple.com/documentation/applicationservices/1459186-axisprocesstrustedwithoptions). Which permission belongs to which tap is stated only by Apple's engineers and by developers in the [forums](https://developer.apple.com/forums/thread/707680) ([posting](https://developer.apple.com/forums/thread/744440)), so the prototype tests it on a real Mac. The Space must be held until the Word is replaced, so the program uses `.defaultTap`, and Accessibility should be the one permission users have to grant. If that holds, Input Monitoring is never asked for.
+Apple documents the [tap options](https://developer.apple.com/documentation/coregraphics/cgeventtapoptions) and [trust for Accessibility](https://developer.apple.com/documentation/applicationservices/1459186-axisprocesstrustedwithoptions). Which permission belongs to which tap is stated only in Apple's developer forums ([tap options](https://developer.apple.com/forums/thread/707680), [posting](https://developer.apple.com/forums/thread/744440); read as search excerpts, not in full), so the prototype tests it on a real Mac. The Space must be held until the Word is replaced, so the program uses `.defaultTap`, and Accessibility should be the one permission users have to grant. If that holds, Input Monitoring is never asked for.
 
-A [forum thread](https://developer.apple.com/forums/thread/857997) reports that macOS 27.3 beta 2 has a fault in the posting permission and that `.defaultTap` fails for one developer. The report names the macOS versions it was tested on.
+A [forum thread](https://developer.apple.com/forums/thread/857997), also read as an excerpt, reports that macOS 27.3 beta 2 has a fault in the posting permission and that `.defaultTap` fails for one developer. The report names the macOS versions it was tested on.
 
 ### D3. Threads
 - The **tap thread** runs a run loop with the event tap. Its callback copies the event into a queue and returns; it holds a Trigger Key when the last answer of the engine says so. While a key is held, later keys are held too.
@@ -61,7 +61,7 @@ Where Accessibility gives the text before the caret, it is compared with `expect
 
 - [The permissions of CI differ from a user's Mac] → nothing about prompts is called proven by CI.
 - [A command-line program gets the permissions of its terminal] → enough to learn the steps; the app's own identity, and permissions that survive an update, need signing and belong to the release change.
-- [Accessibility is not open to sandboxed apps, which the Mac App Store requires] → the report says so; distribution is the owner's later decision.
+- [The Mac App Store requires the sandbox, and it is not confirmed that a sandboxed app can hold keys or read other apps through Accessibility] → the prototype runs without a sandbox; the report answers this before the owner decides on distribution.
 - [No page on Apple's site for Text Input Sources] → the functions are not marked deprecated in the SDK of macOS 26; the report repeats the check with the SDK of macOS 27.
 - [A fault holds the keyboard] → the program ends itself when a key was held longer than one second, and macOS then drops the tap.
 
