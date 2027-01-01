@@ -50,7 +50,7 @@ All items together take about 10 minutes. `typing-languages` alone needs 4, so A
 
 ### D6. Existing sets stay as they are
 
-New code lives in new files, with its own test page. `Program.cs` gets branches for the new commands and `NativeMethods.txt` new names; no check of the seven sets changes. Two shared helpers do: `Compare` says more when a text differs, and the start of VS Code takes further options, which the older set does not pass.
+New code lives in new files, with its own test page. `Program.cs` gets branches for the new commands and `NativeMethods.txt` new names; no check of the seven sets changes. Two shared helpers do: `Compare` says more when a text differs, and the separate VS Code of `text-replacement` and `earlier-words` is started in one place, with all its folders in the test folder. A separate profile alone was not enough: the storage that all profiles share holds sign-ins, and a VS Code that cannot decrypt them removes them. A line in both sets compares the last write time of that storage before and after, so a later VS Code version cannot do this unnoticed.
 
 ## Risks / Trade-offs
 

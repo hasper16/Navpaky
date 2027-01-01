@@ -318,18 +318,7 @@ namespace Navpaky.DesktopChecks {
             ["workbench.startupEditor"] = "none",
             ["update.mode"] = "none",
           }));
-
-      // Without it VS Code also writes to a folder that all its profiles share.
-      Process vsCode = StartVsCode(
-          code, folder, file, "--shared-data-dir", Path.Join(folder, "shared"));
-      _restorer.Defer("VS Code", () => {
-        if (!vsCode.HasExited) {
-          vsCode.Kill(entireProcessTree: true);
-        }
-
-        vsCode.WaitForExit(TimeSpan.FromSeconds(5));
-        vsCode.Dispose();
-      });
+      StartVsCode(code, folder, file);
       HWND window = Desktop.FindWindow(fileName, TimeSpan.FromSeconds(40))
           ?? throw new RecoveryException("the VS Code window did not appear");
 

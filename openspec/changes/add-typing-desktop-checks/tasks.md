@@ -18,6 +18,7 @@
 - [x] 3.4 `typing-languages` and `restore-layouts`. Verify: as in 3.2
 
 - [x] 3.5 After the first run, failing tests first: a Word typed at once may be dropped, the Ukrainian Layout of the PC is found, a text that differs says where and how, and a Word Navpaky did not evaluate does not pass. Verify: the tests pass, and those of the two rules fail when the rule is broken
+- [x] 3.6 Keep every folder of the separate VS Code in the test folder, in `text-replacement` too, with a line that fails when the shared storage was written. Verify: a unit test on the arguments; the line itself on the desktop (5.2)
 
 ## 4. Documents
 
@@ -27,4 +28,4 @@
 ## 5. Verification
 
 - [x] 5.1 Release build, and the test projects that open no window and load no Layout locally (Core, DesktopChecks, Accuracy, ProfileBuilder, ReleaseSigning); CI runs all of them. Verify: both pass at the head commit
-- [ ] 5.2 The orchestrator runs the three sets on the pinned head. Verify: the results are in `docs/manual-tests/`
+- [ ] 5.2 The orchestrator runs the three sets, and `text-replacement` as its VS Code start changed, on the pinned head. Verify: the results are in `docs/manual-tests/`
