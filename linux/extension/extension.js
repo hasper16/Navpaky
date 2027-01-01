@@ -78,6 +78,7 @@ function watchFocus(onChange) {
                 // The same focus object serves every field of an app, so its assignment counts.
                 const changed = name === '_currentFocus' || next !== value;
                 value = next;
+                console.log(`navpaky-debug ${name} ${name === '_purpose' ? next : Boolean(next)}`);
                 if (changed)
                     onChange();
             },

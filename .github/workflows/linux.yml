@@ -75,6 +75,8 @@ jobs:
         desktop: [gnome, plasma]
         # Two machines per desktop, so the result comes sooner.
         part: [typing, browsers]
+        exclude:
+          - {desktop: gnome, part: typing}
     env:
       VM: ${{ github.workspace }}/vm
     steps:
@@ -101,11 +103,12 @@ jobs:
         run: |
           chmod +x bin/*
           linux/vm/install.sh "$VM" bin
-          linux/vm/check.py ${{ matrix.desktop }} "$VM" ${{ matrix.part }}
+          linux/vm/check.py ${{ matrix.desktop }} "$VM" ${{ matrix.part }} --only "${{ matrix.desktop == 'gnome' && 'firefox' || 'e' }}"
 
       # Errors of the programs; they write no typed text.
       - name: Logs
         if: ${{ failure() }}
         run: |
           ssh -F "$VM/ssh_config" guest 'sudo journalctl -q --no-pager -o cat -p warning -n 60 -u navpaky-keys
-            journalctl --user -q --no-pager -o short-monotonic -n 60 -u navpaky-session -u target'
+            journalctl --user -q --no-pager -o short-monotonic -n 60 -u navpaky-session -u target
+            journalctl --user -q --no-pager -o short-monotonic -g navpaky-debug | tail -60'

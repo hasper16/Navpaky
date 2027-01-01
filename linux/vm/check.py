@@ -182,7 +182,7 @@ class Window:
     def __enter__(self):
         guest(f"mkdir -p {OUT}; rm -f {self.out}*")
         if self.kind == "terminal":
-            reader = f"sh -c 'touch {self.out}.active; exec cat > {self.out}'"
+            reader = f"sh -c 'touch {self.out}.active; exec cat >> {self.out}'"
             program = {"gnome": "gnome-terminal --wait --", "plasma": "konsole --nofork -e"}
             command = f"{program[DESKTOP]} {reader}"
         elif self.kind == "qt-password":
@@ -197,7 +197,8 @@ class Window:
         return self
 
     def __exit__(self, *_):
-        guest("systemctl --user stop target", check=False)
+        # A snap moves itself out of the unit that started it.
+        guest("systemctl --user stop target 'snap.firefox*' 'snap.chromium*'", check=False)
         guest("systemctl --user reset-failed 2>/dev/null", check=False)
         time.sleep(0.5)
 
@@ -302,6 +303,7 @@ def check_qt_password(machine, _):
     def attempt(_):
         with Window("qt-password") as window:
             set_layout(0)
+            machine.chord("ctrl")  # the helper may still be silent from the last dialog
             new_log_lines()
             machine.type(SHORT)
             time.sleep(FOCUS_LIMIT_MS / 1000)

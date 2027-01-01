@@ -79,7 +79,9 @@ fn run() -> Result<()> {
             Event::Asked(Request { number, kind }) => match kind {
                 RequestKind::Focus => Answer::Focus {
                     number,
-                    control: block_on(desktop.focus()).unwrap_or_default(),
+                    control: block_on(desktop.focus())
+                        .inspect_err(|error| eprintln!("focus: {error}"))
+                        .unwrap_or_default(),
                 },
                 RequestKind::Switch => Answer::Switch {
                     number,

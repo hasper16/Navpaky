@@ -85,9 +85,12 @@ impl Kde {
     pub async fn focus(&mut self) -> Result<Option<Control>> {
         let limit = Instant::now() + SEARCH_LIMIT;
         let mut focused = Vec::new();
-        for window in self.active_windows().await? {
+        let windows = self.active_windows().await?;
+        eprintln!("{} active windows", windows.len());
+        for window in windows {
             focused.extend(self.focused_in(window, limit).await?);
         }
+        eprintln!("{} focused", focused.len());
         for element in &focused {
             if self.ask::<u32>(element, "GetRole").await? == PASSWORD {
                 return Ok(None);
@@ -125,7 +128,7 @@ impl Kde {
     async fn focused_in(&self, window: Element, limit: Instant) -> Result<Vec<Element>> {
         match self.search(&window).await {
             // The app answered that it has no search.
-            Err(zbus::Error::MethodError(..)) => {}
+            Err(zbus::Error::MethodError(name, ..)) => eprintln!("no search: {name}"),
             result => return Ok(result?),
         }
         let mut focused = Vec::new();
