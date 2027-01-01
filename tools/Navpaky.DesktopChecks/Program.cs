@@ -25,6 +25,10 @@ namespace Navpaky.DesktopChecks {
         return HostWindow.Run(args[1]);
       }
 
+      if (SessionLayouts.IsGuardCommand(args)) {
+        return SessionLayouts.RunGuard(args);
+      }
+
       // Two runs would type into each other's windows and overwrite each other's copy of
       // Navpaky's data files. The name is global because a console and a remote session of one user
       // share that copy. Windows drops it when the process ends, also when killed.

@@ -10,6 +10,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="..\SessionLayoutsLock.cs" Link="SessionLayoutsLock.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\tools\Navpaky.DesktopChecks\Navpaky.DesktopChecks.csproj" />
   </ItemGroup>
 
