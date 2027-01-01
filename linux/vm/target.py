@@ -9,6 +9,7 @@ field has the keyboard. Only the invented words of check.py are ever typed here.
 """
 
 import http.server
+import os
 import pathlib
 import subprocess
 import sys
@@ -85,7 +86,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
 def browser(name):
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-    with subprocess.Popen([*BROWSERS[name], f"http://127.0.0.1:{server.server_port}/"]):
+    # Temporary: only the calls that carry no text.
+    calls = r"zwp_text_input_v3[@#][0-9]+\.(enable|disable|set_content_type|enter|leave|commit|done)\("
+    command = ["sh", "-c", f"\"$@\" 2>&1 | grep --line-buffered -oE '{calls}[^\"]*'", "sh"]
+    with subprocess.Popen([*command, *BROWSERS[name], f"http://127.0.0.1:{server.server_port}/"],
+                          env={**os.environ, "WAYLAND_DEBUG": "client"}):
         server.serve_forever()
 
 

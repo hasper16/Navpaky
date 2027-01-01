@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
 use navpaky_linux::messages::Control;
-use zbus::{Connection, OwnedObjectPath, Proxy, connection};
+use zbus::{Connection, OwnedObjectPath, Proxy, connection, fdo};
 
 use crate::Result;
 
@@ -114,7 +114,11 @@ impl Kde {
         let mut active = Vec::new();
         for app in self.children(&registry).await? {
             // An app that does not answer cannot say that one of its windows is active.
-            for window in self.children(&app).await.unwrap_or_default() {
+            let windows = self.children(&app).await;
+            eprintln!("app with {:?} windows", windows.as_ref().map(Vec::len));
+            for window in windows.unwrap_or_default() {
+                let states = self.ask::<Vec<u32>>(&window, "GetState").await;
+                eprintln!("window state {states:x?}");
                 if self.has_state(&window, ACTIVE).await.unwrap_or_default() {
                     active.push(window);
                 }
@@ -123,12 +127,11 @@ impl Kde {
         Ok(active)
     }
 
-    /// The app searches itself if it can, as GTK 3 and the browsers do. Otherwise each element is asked, which takes too long in
-    /// a large window.
+    /// The app searches itself if it can, as GTK 3 and the browsers do. Otherwise each element is
+    /// asked, which takes too long in a large window.
     async fn focused_in(&self, window: Element, limit: Instant) -> Result<Vec<Element>> {
         match self.search(&window).await {
-            // The app answered that it has no search.
-            Err(zbus::Error::MethodError(name, ..)) => eprintln!("no search: {name}"),
+            Err(zbus::Error::FDO(error)) if has_no_search(&error) => {}
             result => return Ok(result?),
         }
         let mut focused = Vec::new();
@@ -189,4 +192,12 @@ impl Kde {
             .await?;
         Ok(reply.body().deserialize()?)
     }
+}
+
+/// The app answered that it does not know the call, as GTK 4 and Qt before 6.11 do.
+fn has_no_search(error: &fdo::Error) -> bool {
+    matches!(
+        error,
+        fdo::Error::UnknownMethod(_) | fdo::Error::UnknownInterface(_)
+    )
 }
