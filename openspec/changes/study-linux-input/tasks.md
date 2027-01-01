@@ -1,0 +1,39 @@
+# Tasks
+
+Group 1 is done with the documents. The rest starts after the owner has accepted this specification and `v1.1.0` is tagged. The code is written again, test first; commits of the spike are neither merged nor cherry-picked.
+
+## 1. Study
+
+- [x] 1.1 Find out what an Ubuntu runner allows (KVM, uinput, evdev). Verify: the study names what the probe found and links its run
+- [x] 1.2 Write `linux/docs/input-routes.md`: the routes, Layouts, tray, Password Fields and packaging, each claim with its source and version. Verify: every row says "read" or "spike"
+
+## 2. Package and pure logic
+
+- [ ] 2.1 `linux/` package with the rules of D9 and `.github/workflows/linux.yml` (format, lint, test, `cargo deny check`). Verify: a wrong format, an undocumented public item, a suppression without a reason and a forbidden licence each fail the job once
+- [ ] 2.2 Keystrokes, requests and answers as types. Verify: a test that a request holds only a number and a kind
+- [ ] 2.3 A Word and a Trigger Key: ask, then Backspaces, Keystrokes and Trigger Key after a confirmed switch; only the Trigger Key after a refused or late one. Verify: `cargo test`, each rule red first
+- [ ] 2.4 Keys pressed while waiting, keys still held, Shift, shortcuts, Backspace, key repeat. Verify: `cargo test`, each rule red first
+- [ ] 2.5 Password Fields (D6): unconfirmed Keystrokes, the 300 ms limit, another control at the end, the 2 second gap. Verify: `cargo test` with a stand-in clock; the count of kept Keystrokes is 0 after "no" and after the limit
+
+## 3. Adapters
+
+- [ ] 3.1 Helper: grab, virtual keyboard, counters of delay and kept Keystrokes. Verify: a test through uinput on the runner that keys pass in order and the helper's own keyboard is not opened
+- [ ] 3.2 Helper: socket, watchdog, systemd unit. Verify: another user is disconnected, and a log of a Correction holds none of the typed or corrected text
+- [ ] 3.3 Session part for KDE: Layouts over D-Bus, focus over AT-SPI. Verify: the Plasma session of 4.1 answers with a number for an ordinary field and "no" for a Password Field
+- [ ] 3.4 GNOME extension: Layouts and focus. Verify: the same in the GNOME session
+
+## 4. Evidence from real sessions
+
+- [ ] 4.1 CI job that starts a GNOME and a Plasma session in a virtual machine. Verify: each prints its desktop version, and without Navpaky the wrong text stays
+- [ ] 4.2 The rows of "Pass and fail" on Words, held keys, switches, recovery and access. Verify: the limits are met, or the failure is recorded
+- [ ] 4.3 The delay of ordinary keys. Verify: median and 99% in the job's log against the limits
+- [ ] 4.4 Password Fields and browsers. Verify: the limits are met in GTK 4, Qt, Firefox and Chromium, or the failure is recorded
+- [ ] 4.5 GNOME under load with four Layouts, with and without the wait for `keymap-changed`. Verify: a check fails without the wait, or the study says that the wait stays unproven
+- [ ] 4.6 One planted fault per row. Verify: each failing run is linked in the study
+
+## 5. Decision
+
+- [ ] 5.1 Section `study-linux-input` in `docs/manual-tests/deferred-by-hand.md`: a laptop keyboard with its special keys, Bluetooth, unplugging, sleep, the Caps Lock light, and the delay a typist feels. Verify: every "by hand" of the design has a step
+- [ ] 5.2 Study and ADR brought to the new evidence; the ADR recommends, limits or drops the route by the rules of the design. Verify: every claim in the ADR is in the study, and every assumption is proven, refuted or named as open
+- [ ] 5.3 `/ponytail-review branch` and the security review in guidance mode. Verify: recorded in the PR body
+- [ ] 5.4 `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build`. Verify: both pass at the head commit

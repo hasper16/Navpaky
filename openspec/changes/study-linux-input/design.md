@@ -1,0 +1,146 @@
+# Design
+
+## Context
+
+See `proposal.md` for the motivation and `linux/docs/input-routes.md` for the comparison of the routes. The Windows specs set the bar: `text-replacement` ("Key order is preserved"), `layout-management` ("Verified Layout Switch", 500 ms) and `keyboard-capture` ("Password Fields are never recorded"). "The spike" is the early prototype of `change/study-linux-input`, commit 7915f3d.
+
+## Goals / Non-Goals
+
+**Goals:**
+- Show, in real GNOME and Plasma sessions, that one route can do all three things, or show what stops it.
+- Find out which part needs privileges and keep that part small.
+
+**Non-Goals:**
+- Deciding whether a Word is wrong. The prototype knows two invented Words, a short and a long one.
+- Hotplugged keyboards, several seats, Undo, Hotkey, mouse clicks, Excluded Apps.
+- The lock screen and other users of the machine. The prototype's helper sees their keys too; the product must not keep them. This is a requirement for the change that builds the product helper, and the prototype runs only in CI.
+
+## Decisions
+
+### D1. Keys come from evdev and go out through uinput
+
+Every other route fails on one of the two desktops or in ordinary apps (see the study). evdev and uinput are kernel interfaces, so they do not depend on the compositor, the toolkit or the app. The fallback is an input method engine (IBus, Fcitx5).
+
+### D2. The helper holds the keyboards (EVIOCGRAB) instead of listening
+
+A listener cannot hold a key back: the Space or Enter has reached the app before the Correction starts. So the helper grabs the keyboards, passes every key on through its own virtual keyboard, and holds keys back only while a Correction runs. It never opens its own virtual keyboard.
+
+The cost: if the helper hangs, the keyboard is dead. The kernel drops the grab when the process ends, so systemd's watchdog (2 s) ends a helper that stops answering. The helper grabs a keyboard only while no key on it is down; otherwise the desktop would miss the release.
+
+### D3. A Correction replays keys, it does not type characters
+
+The Word is a list of Keystrokes. The helper asks for the Layout Switch, waits for the confirmation, then sends Backspace for each Keystroke, the same Keystrokes again and the Trigger Key. The desktop turns them into the Rendering of the new Layout. The clipboard is not used.
+
+The Layout is switched first, so a refused or late switch leaves the text untouched. Keys still held from fast typing are released on the virtual keyboard before the replay, because the kernel drops a press of a key that is already down.
+
+### D4. The Word stays in the helper
+
+Membership of the `input` group, or a socket that hands out keys, would let every program of the user read the keyboard. Checking the peer's user ID does not help, since those programs run as the same user. So keys never leave the helper: it sends the session part only the number and kind of a request. In the product the engine therefore runs inside the helper.
+
+The helper is its own system user without a login, started by systemd with a restricted unit: no network, no capabilities, no core dumps. It keeps one connection, the newest, and only from one user ID.
+
+### D5. The session part switches the Layout
+
+It holds no privileges.
+
+- **KDE**: `org.kde.keyboard` on the session bus (`getLayout`, `setLayout`).
+- **GNOME**: GNOME has no interface for other programs, so a small Shell extension provides one. It answers after the `keymap-changed` signal and not after `activate()`, because GNOME's source applies the keymap asynchronously. In the spike, answering too early failed no check, so this wait is **unproven**; task 4.5 tries to prove it under load.
+
+### D6. Password Fields: ask at the start of a Word and at its end
+
+The helper asks the session part twice per Word: after the first key and at the Trigger Key. The answer is either "ordinary control" with a number that stands for that control, or "no". Every key goes to the application at once; only the remembered copy depends on the answer.
+
+- "No", or no answer within 300 ms, drops the copy. The helper then remembers nothing until the session part reports another focus or a key that can move it (Tab, Enter, Escape, a shortcut) is pressed.
+- A different number at the end means that the focus moved inside the Word, so the Word is dropped.
+- A Word is dropped 2 seconds after its last key, as on Windows.
+
+Asking for every key, as Windows does, was rejected: the session part would then see the rhythm of all typing, passwords included, and any program of the user could take its place. Two requests per Word show only where Words begin and end. The price is the known limit in the spec.
+
+Where the answer comes from:
+
+- **GNOME**: the input purpose in the Shell's input method object, with a count of its focus changes. This is not a public interface. The count is unproven.
+- **KDE**: the accessibility bus (AT-SPI, role "password text"). KWin does not export the input purpose. Focus events came too late in the spike, and Qt marks several elements as focused, so the session part asks the active window and refuses when any of them is a Password Field. Apps describe themselves only after `org.a11y.Status IsEnabled` is set for the whole session, which lets any program of the user read what apps show.
+
+### D7. Evidence comes from virtual machines, not from a headless compositor
+
+GNOME's headless mode does not open input devices (`META_SEAT_NATIVE_FLAG_NO_LIBINPUT`), so it cannot test this route. The CI job starts an Ubuntu 26.04 cloud image with KVM, signs a user in to GNOME or Plasma, and presses keys through QEMU's QMP interface. To the guest they come from a hardware keyboard, independent of the prototype's own uinput code. The checks compare what the windows received.
+
+### D8. Threads
+
+One thread per keyboard reads events and one thread per connection reads the session part's answers. All of them only send to one channel. The main thread is the only owner of the Word and the virtual keyboard, and the only one that writes to either.
+
+### D9. Rules for Rust
+
+The same strictness as for C#:
+
+| | Rust (`linux/`) |
+|---|---|
+| Style guide | the official [Rust Style Guide](https://doc.rust-lang.org/style-guide/), and the [Rust API Guidelines](https://rust-lang.github.io/api-guidelines/) for names |
+| Format | `cargo fmt --check` |
+| Lint | `cargo clippy --locked --all-targets -- -D warnings` with the groups `all` and `pedantic` |
+| Public interface | `missing_docs` is an error |
+| Unsafe code | `undocumented_unsafe_blocks` and `unsafe_op_in_unsafe_fn` are errors |
+| Exceptions | `#[expect(..., reason = "...")]` only; `allow_attributes` and `allow_attributes_without_reason` are errors |
+| Tests | `cargo test --locked` |
+| Dependencies | `cargo deny check` in CI: known vulnerabilities, licences compatible with GPL-3.0-only, sources (crates.io only) |
+| Static analysis | CodeQL for Rust, once `codeql.yml` may be changed |
+| Commit scope | `linux` |
+| Security-sensitive paths | keyboard capture: `linux/src/**`, `linux/extension/**`, `linux/**/*.service`; dependencies: `linux/Cargo.toml`, `linux/Cargo.lock`, `linux/deny.toml` |
+
+`AGENTS.md` and the security table belong to another change, which takes this table over.
+
+## Pass and fail
+
+Each row runs on GNOME and on Plasma unless it names one. "Spike" is the result of [run 53164507625](https://github.com/hasper16/Navpaky/actions/runs/53164507625), on a smaller number of repeats; it is not the evidence this change asks for.
+
+| Check | Passes when | What a failure means | Spike |
+|---|---|---|---|
+| Word and Space, 5 to 20 ms between key events | 50 of 50 | the switch and the replay race | 20 of 20 |
+| Keys typed during the Correction | 30 of 30, no key lost or moved | keys cannot be held back | 10 of 10 |
+| Overlapping keys; Enter; terminal | 10 of 10 each | letters missing; the app gets Enter first; the route depends on the toolkit | pass |
+| Four Layouts on GNOME | 50 of 50 | the route breaks between keymaps | 20 of 20 |
+| Switch confirmed | every time within 500 ms | below the Windows bar | at most 32 ms GNOME, 131 ms Plasma |
+| Delay of ordinary keys, 1,000 keys | median below 1 ms, 99% below 5 ms | typing feels slow, the route is not acceptable | not measured |
+| Password Field in GTK 4, in Qt on Plasma, in Firefox and in Chromium | text and Layout unchanged, and the helper's counter of kept Keystrokes is 0 within 300 ms, 10 of 10 each | passwords are kept | text and Layout unchanged in GTK 4 and Qt; the counter would not have been 0 |
+| Text field in Firefox and in Chromium, in a page with 5,000 elements | 10 of 10 corrected, each answer within 300 ms | no Corrections where people type most | not tried |
+| Helper killed, helper frozen | keys arrive after 0.5 s and after 5 s | the keyboard stays dead | pass |
+| The user's own access | keyboards and uinput refused | every program of the user can read keys | pass |
+
+**A check counts only if it can fail.** For each row a fault is planted once, and the failing run is linked in the study.
+
+**What a failure leads to:**
+
+- Key order, delay, keyboard recovery or the user's own access fails on both desktops: the route is disproved. The ADR turns to the input method.
+- Passwords or browsers fail on one desktop: that desktop is not supported by this route. The ADR says so, and the other one goes on.
+- A limit is not loosened to make a check pass. Changing one goes back to this design and the owner.
+
+## Risks / Trade-offs
+
+- [A privileged service is a hard sell and rules out Flatpak] → the unit is restricted, and the ADR says what remains exposed.
+- [A GNOME extension needs an update for most GNOME releases] → it is small, and the ADR names the private parts it uses.
+- [A program of the same user takes the session part's place] → it learns when Words begin and end and can refuse or fake a switch; it gets no keys. Accepted for the prototype.
+- [A virtual machine is not a laptop] → real keyboards, sleep and hotplug go to the checks by hand.
+- [The engine library sends `replaceText` before `switchLayout`, with text and not keys] → on Linux the host has to swap them and press the same keys again. To be settled with `add-engine-library` before the product helper.
+
+## Assumptions
+
+Nothing here is proven yet; each has the task that proves it.
+
+| Assumption | Proven by |
+|---|---|
+| The session part can number the focused control on both desktops | 3.3, 3.4 |
+| The first answer arrives within 300 ms in a large web page | 4.4 |
+| Firefox and Chromium describe their fields on the accessibility bus once it is switched on | 4.4 |
+| The helper's delay stays within the limits at hardware speed | 4.3 in the virtual machine, by hand on a laptop |
+| The wait for `keymap-changed` is needed | 4.5 |
+| Real keyboards behave like the virtual machine's | by hand |
+
+## Open Questions
+
+For the owner, with a recommended answer each:
+
+1. May Navpaky for Linux install a privileged helper? It needs administrator rights once, and rules out Flatpak and a plain AppImage. Recommended: yes, because no other route works in every app on both desktops.
+2. Are the two known limits for passwords acceptable (focus moved by a page in the middle of a Word; fields the desktop does not describe)? Recommended: yes for the prototype, which never runs on a user's machine; decide for the product with its evidence.
+3. May Navpaky on KDE switch on the accessibility bus for the whole session? Any program of the user can then read what apps show. Recommended: yes, but the product asks the user first and says this.
+4. Is Ubuntu 26.04 with GNOME the first target and KDE the second? Recommended: yes, and if KDE fails its browser or password checks, GNOME goes on alone.
+5. May Navpaky ship its own GNOME Shell extension, which needs a check with every GNOME release, twice a year? Recommended: yes, GNOME has no other way to switch the Layout for a program.
