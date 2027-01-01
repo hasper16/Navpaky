@@ -820,124 +820,158 @@ Written against the `change/improve-quick-panel-and-word-lists` branch. Unit tes
 
 ## fix-earlier-words-by-hotkey
 
-Written against the `change/fix-earlier-words-by-hotkey` branch. Unit tests cover the engine against a simulated text, the check before a replacement, the setting and its texts in every language. These checks need a real desktop. Turn Auto Correction off, choose Settings → Hotkey → "Fix the previous word", and use only invented Words. None of these was run by hand yet.
+Written against the `change/fix-earlier-words-by-hotkey` branch. Unit tests cover the engine against a simulated text, the check before a replacement, the setting and its texts in every language. These checks need a real desktop. Turn Auto Correction off, choose Settings → Hotkey → "Fix the previous word", and use only invented Words. None of these was run by hand yet. "Checked by" says what a [desktop set](add-typing-desktop-checks.md) takes over.
 
 - [ ] **Several Words.** With English (US) current, type "ghbdtn yt vbh" and press the Hotkey three times, then once more. Do it in Notepad, WordPad or Word, a multi-line field in Edge or Chrome and Windows Terminal, once with a Space at the end and once with two spaces between two Words.
   Expected: one Word further back with each press, the rest of the text and its spaces unchanged, the caret at the end, the Layout Russian after the first press and after every other; the fourth press does nothing. In Word the font and size stay.
+  Checked by: Set `earlier-words`, not run yet: test window, Notepad and a browser. By hand: WordPad or Word (font and size) and Windows Terminal, which the tool can't read or doesn't drive.
   Observed:
 - [ ] **App that doesn't show its text.** Repeat in an app where Navpaky can't read the text, such as VS Code without its screen-reader mode.
   Expected: the first press corrects the last Word, the next ones change nothing, not even the Layout.
+  Checked by: Set `earlier-words`, not run yet: VS Code. Nothing left by hand.
   Observed:
 - [ ] **Text changed by the app.** In Word, type an invented wrong-layout Word, then a word Word corrects by itself (such as "teh"), then another wrong-layout Word, and press the Hotkey twice.
   Expected: the last Word is corrected; the second press changes nothing.
+  Checked by: By hand: it needs Word and its own corrections.
   Observed:
 - [ ] **Ctrl+Z.** After two presses in Notepad press Ctrl+Z, then the Hotkey. Then type "ghbdtn", Space with Auto Correction on, and press the Hotkey.
   Expected: Ctrl+Z puts back only the second Word and keeps the Layout; the next press goes on with the Word before it; the Auto Correction is undone.
+  Checked by: Set `earlier-words`, not run yet. Nothing left by hand.
   Observed:
 - [ ] **Typing and clicking during a long step.** Type ten short Words, press the Hotkey until the first is reached, and type "f" during the last steps. Repeat and click elsewhere in the text instead.
   Expected: "f" comes after the whole text. After the click nothing is typed at the new caret; note whether Words after the corrected one are missing (known limit, design "Risks") and whether the app's undo brings them back.
+  Checked by: Set `earlier-words`, not run yet: the letter. By hand: the click, because a person has to judge what the known limit leaves and what the app's undo brings back.
   Observed:
 - [ ] **Leaving during the Undo of a long step.** Correct the first of ten Words by going back, press Ctrl+Z and switch to another window at once with the mouse.
   Expected: the other window gets neither text nor the Ctrl+Z.
+  Checked by: Set `earlier-words`, not run yet. Nothing left by hand.
   Observed:
 - [ ] **What ends it.** Between two presses click, press an arrow, wait 11 s, or switch the Layout with Windows' shortcut.
   Expected: the next press does not touch the earlier Words.
+  Checked by: Set `earlier-words`, not run yet. Nothing left by hand.
   Observed:
 - [ ] **Every Hotkey.** Repeat the first check with Win+Space, Ctrl+Space and a custom combination, holding the modifier between the presses.
   Expected: the same result; Start doesn't open, and no modifier stays pressed.
+  Checked by: Set `earlier-words`, not run yet. Nothing left by hand.
   Observed:
 - [ ] **Screen reader and keyboard.** With Narrator, reach the two options in Settings → Hotkey with Tab and the arrow keys and choose each.
   Expected: Narrator reads the option, its state and "When I press the Hotkey again".
+  Checked by: By hand: someone has to listen to Narrator.
   Observed:
 - [ ] **Older version.** With "Fix the previous word" chosen, quit Navpaky 1.1.0 and start a portable v1.0.0 on the same account.
   Expected: v1.0.0 keeps every setting it has, and a second press undoes.
+  Checked by: By hand: it needs v1.0.0 on an account of its own.
   Observed:
 
 ## add-typing-languages
 
-Written against the `change/add-typing-languages` branch. Unit tests cover the Key Maps, the Language Profiles, the detection rules and the word lists' format; `tools/Navpaky.Accuracy` measures detection on held-out text. Nothing below was run on a real desktop yet, because these Layouts are not installed on the development PC. Use a test account or a virtual machine, add each Layout in Windows' language settings, and take the wrong-layout text by typing a word of that Language with English (US) current.
+Written against the `change/add-typing-languages` branch. Unit tests cover the Key Maps, the Language Profiles, the detection rules and the word lists' format; `tools/Navpaky.Accuracy` measures detection on held-out text. Nothing below was run on a real desktop yet. "Checked by" says what a [desktop set](add-typing-desktop-checks.md) takes over; it loads the Layouts for the session only. By hand, use a test account or a virtual machine, add each Layout in Windows' language settings, and take the wrong-layout text by typing a word of that Language with English (US) current.
 
 - [ ] **Each new Language.** With English (US) and the Layout (Belarusian, Bulgarian, Kazakh, Georgian, Armenian, Hebrew) installed, type a common word of the Language in English (US) and press Space, then an English word in the other Layout and press Space. Do it in Notepad, a field in Edge or Chrome, and Word.
   Expected: both words are corrected and the Layout switches; Ctrl+Z puts the word back. The tray icon shows the Language's code.
+  Checked by: Set `typing-languages`, not run yet: every Language in the test window, Hebrew also in Notepad and a browser. By hand: Word and the code on the tray icon.
   Observed:
 - [ ] **Right-to-left text.** With Hebrew, correct a word at the start, in the middle and at the end of a line that also holds an English word, in Notepad with right-to-left reading order on and off, in Word and in a browser field. Repeat with the Hotkey, with a selection, and with "Fix the previous word" over three words.
   Expected: exactly the wrong word changes, the text around it and the caret's place in typing order stay, and Undo restores it.
+  Checked by: Set `typing-languages`, not run yet: the three places in a line and "Fix the previous word", with left-to-right reading order in the test window. By hand: right-to-left reading order, the Hotkey on a selection, Word and the caret's place, which a person has to look at.
   Observed:
 - [ ] **Letters on the number row.** With an Armenian Layout, type a word whose first letter is on a digit key while English (US) is current. Then type "2026", "3.5" and "12:30" in English (US), each followed by an English word.
   Expected: the word is corrected, at the latest with the next word; the numbers stay.
+  Checked by: Set `typing-languages`, not run yet. Nothing left by hand.
   Observed:
 - [ ] **Layouts sharing letters.** With Russian, Ukrainian and Belarusian installed, write several correct sentences in each.
   Expected: no Correction of a right word that you would call wrong behaviour; note any that happens by its kind, not its text.
+  Checked by: By hand: someone has to write sentences and judge them.
   Observed:
 - [ ] **Names in Settings.** Open Settings → Apps and words in each interface language, open the field that adds a Learned Word and choose each Language; look at the quick panel with Georgian, Armenian and Hebrew installed.
   Expected: every name fits and reads right; the Georgian Layout is "ქართული".
+  Checked by: By hand: someone has to see whether the names fit and read right.
   Observed:
 - [ ] **Native-speaker review.** A speaker of each new Language reads its one- and two-letter words (`data/sources/<code>/short-words.txt`), and speakers of the interface languages read the six new Language names.
   Expected: no word that isn't one, none of the common ones missing.
+  Checked by: By hand: it needs native speakers.
   Observed:
 - [ ] **Older version.** With Learned Words in a new Language, quit Navpaky 1.1.0 and start a portable v1.0.0 on the same account; also import a list exported by 1.1.0 there.
   Expected: v1.0.0 keeps the English, Russian and Ukrainian words, the Protected Words and every setting. It does not know the other words and drops them when it next saves the list.
+  Checked by: By hand: it needs v1.0.0 on an account of its own.
   Observed:
 
 ## support-altgr-and-dead-keys
 
-Written against the `change/support-altgr-and-dead-keys` branch. Unit tests cover the Key Maps, the Word as keys, the detection rules and the hook's rules; CI compares the dead-key tables with Windows' real answers. What applications do with injected keys while a dead key waits can only be seen on a real desktop. Use a test account or a virtual machine with English (US), Russian, Polish (Programmers), Spanish and Russian - Mnemonic installed, and invented words.
+Written against the `change/support-altgr-and-dead-keys` branch. Unit tests cover the Key Maps, the Word as keys, the detection rules and the hook's rules; CI compares the dead-key tables with Windows' real answers. What applications do with injected keys while a dead key waits can only be seen on a real desktop. "Checked by" says what a [desktop set](add-typing-desktop-checks.md) takes over. By hand, use a test account or a virtual machine with English (US), Russian, Polish (Programmers), Spanish and Russian - Mnemonic installed, and invented words.
 
 - [ ] **AltGr letters.** With Polish (Programmers), in Notepad, a browser field and Word, type a few words with "ą", "ę" and "ł", some of them ending with one, at normal speed and fast. Then type a Russian word with English (US) current, Space, and at once a word that begins with AltGr+a.
   Expected: every letter arrives, no menu opens, no letter is lost or doubled, and the first word is corrected.
+  Checked by: Set `altgr-and-dead-keys`, not run yet: test window, Notepad and a browser. By hand: Word.
   Observed:
 - [ ] **AltGr held during a Correction.** With a Russian Layout current type a word meant for Polish (Programmers), press the Hotkey, and at once hold AltGr with the next letter, before the Correction ends. (Navpaky does not correct Polish while typing yet.)
   Expected: the text is right, and after AltGr is released no Ctrl or Alt stays pressed (type a letter, then click a link).
+  Checked by: Set `altgr-and-dead-keys`, not run yet. Nothing left by hand.
   Observed:
 - [ ] **Hotkey after combined letters.** With Spanish current, type "tal", ´, "a" and press the Hotkey, then the Hotkey again. Repeat with the text selected.
   Expected: the word turns into the other Layout's text with nothing left over or missing, and comes back whole.
+  Checked by: Set `altgr-and-dead-keys`, not run yet: test window. By hand: other applications.
   Observed:
 - [ ] **Waiting dead key.** With Spanish current, type "tal", ´ and press the Hotkey; then in a new line "tal", ´, Backspace, "a" and Space; then ´, x, Backspace.
   Expected: the first only switches the Layout; Backspace takes the accent alone; Navpaky corrects nothing in the third.
+  Checked by: Set `altgr-and-dead-keys`, not run yet: test window. By hand: what Backspace removes in other applications.
   Observed: write down, per application, what Backspace removed.
 - [ ] **Space after a dead key.** With US-International current, type "dogs", ', Space, Space.
   Expected: "dogs' " appears, once each; the first Space is not held or doubled.
+  Checked by: Set `altgr-and-dead-keys`, not run yet: test window. By hand: other applications.
   Observed:
 - [ ] **Russian - Mnemonic.** With it and English (US) installed, type a common Russian word in English (US) and an English word that ends with "s" in Russian - Mnemonic, each followed by another word.
   Expected: both are corrected, the second at the latest with the next word; Ctrl+Z puts them back.
+  Checked by: Set `altgr-and-dead-keys`, not run yet. Nothing left by hand.
   Observed:
 - [ ] **Own Ctrl+Alt Hotkey.** With Polish (Programmers) installed, set the Hotkey to Ctrl+Alt+A. Press AltGr+A, then left Ctrl+left Alt+A.
   Expected: the first types "ą", the second is the Hotkey.
+  Checked by: Set `altgr-and-dead-keys`, not run yet. Nothing left by hand.
   Observed:
 - [ ] **Remote Desktop.** Repeat the first and the last item inside a Remote Desktop session.
   Expected: the same.
+  Checked by: By hand: it needs a second PC.
   Observed:
 - [ ] **Windows on Arm.** On an Arm PC, install Spanish and type "tal", ´, "a" with the Hotkey.
   Expected: Navpaky works; it does not convert words with dead keys, and the diagnostics show one `LayoutFileUnreadable` Incident with the reason `UnsupportedMachine`.
+  Checked by: By hand: it needs an Arm PC.
   Observed:
 
 ## add-more-typing-languages
 
-Written against the `change/add-more-typing-languages` branch. Unit tests cover the Key Maps, the Language Profiles and the detection rules; `tools/Navpaky.Accuracy` measures detection on held-out text. Nothing below was run on a real desktop yet, because these Layouts are not installed on the development PC. Use a test account or a virtual machine and add each Layout in Windows' language settings.
+Written against the `change/add-more-typing-languages` branch. Unit tests cover the Key Maps, the Language Profiles and the detection rules; `tools/Navpaky.Accuracy` measures detection on held-out text. Nothing below was run on a real desktop yet. "Checked by" says what a [desktop set](add-typing-desktop-checks.md) takes over; it loads the Layouts for the session only. By hand, use a test account or a virtual machine and add each Layout in Windows' language settings.
 
 - [ ] **Each new Language.** With Russian or Ukrainian and the Layout (Greek, Polish, Czech, Slovak, German, Spanish, French, Italian, Portuguese, Turkish, Hungarian, Romanian, Lithuanian) installed, type a common word of the Language without AltGr letters in the Cyrillic Layout and press Space, then a Cyrillic word in the other Layout and press Space. Do it in Notepad and in a field of Edge or Chrome.
   Expected: both words are corrected and the Layout switches; Ctrl+Z puts the word back. The tray icon shows the Language's code.
+  Checked by: Set `typing-languages`, not run yet: every Language beside Russian in the test window, Greek also in Notepad and a browser. By hand: the code on the tray icon.
   Observed:
 - [ ] **English in another Latin Layout.** With only German and Ukrainian installed, write a few English sentences in the German Layout.
   Expected: Navpaky changes nothing.
+  Checked by: By hand: the set can't take away the PC's own English Layout.
   Observed:
 - [ ] **Everyday writing.** For two weeks, someone who types one of these Languages every day, with English and a Cyrillic Layout installed, notes each wrong Correction by its kind, not its text.
   Expected: fewer than one wrong Correction in 200 words.
+  Checked by: By hand: it needs someone who writes the Language for two weeks.
   Observed:
 - [ ] **Letter behind AltGr.** With Russian current, type a Polish word that has a letter on AltGr, then press the Hotkey.
   Expected: as the user guide says, the word is not corrected into the Polish one; no menu opens and no modifier stays pressed.
+  Checked by: Set `altgr-and-dead-keys`, not run yet. Nothing left by hand.
   Observed:
 - [ ] **Rare word learned.** With Russian, Ukrainian and Belarusian installed, type a rare Ukrainian word in the Russian Layout, so that Navpaky leaves it, and press the Hotkey. Type it again and press Space.
   Expected: the second time it is corrected at once. After Ctrl+Z it is no longer in Settings → Apps and words.
+  Checked by: Set `typing-languages`, not run yet: it reads the worker's list of Learned Words. By hand: a look at Settings → Apps and words.
   Observed:
 - [ ] **Names in Settings.** Open Settings → Apps and words in each interface language, open the field that adds a Learned Word and choose each new Language.
   Expected: every name fits and reads right.
+  Checked by: By hand: someone has to see whether the names fit and read right.
   Observed:
 - [ ] **Native-speaker review.** A speaker of each new Language reads its one- and two-letter words (`data/sources/<code>/short-words.txt`), and speakers of the interface languages read the 13 new Language names.
   Expected: no word that isn't one, none of the common ones missing.
+  Checked by: By hand: it needs native speakers.
   Observed:
 - [ ] **Older version.** With Learned Words in a new Language, quit Navpaky 1.1.0 and start a portable v1.0.0 on the same account.
   Expected: v1.0.0 keeps the English, Russian and Ukrainian words, the Protected Words and every setting.
+  Checked by: By hand: it needs v1.0.0 on an account of its own.
   Observed:
 
 ## hide-telemetry-until-backend

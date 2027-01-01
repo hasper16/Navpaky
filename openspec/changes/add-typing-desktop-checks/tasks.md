@@ -19,8 +19,8 @@
 
 ## 4. Documents
 
-- [ ] 4.1 A page for the three sets; each item of the four sections of `deferred-by-hand.md` says which set covers it or why it stays by hand. Verify: no item is left without one of the two
-- [ ] 4.2 The typing-speed sentence in `add-auto-correction.md` and row N10 in `docs/roadmap.md`. Verify: N10 follows N9
+- [x] 4.1 A page for the three sets; each item of the four sections of `deferred-by-hand.md` says which set covers it or why it stays by hand. Verify: no item is left without one of the two
+- [x] 4.2 The typing-speed sentence in `add-auto-correction.md` and row N10 in `docs/roadmap.md`. Verify: N10 follows N9
 
 ## 5. Verification
 

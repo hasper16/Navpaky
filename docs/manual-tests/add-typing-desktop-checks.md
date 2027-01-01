@@ -1,0 +1,70 @@
+# Desktop checks: add-typing-desktop-checks
+
+Three functions of 1.1.0 on a real desktop: "Fix the previous word", AltGr letters and dead keys, and the 19 new typing Languages. Which Decision is right is covered by unit tests and [accuracy](../accuracy.md). These sets check the way from the keys to the screen.
+
+## Automated: `tools/Navpaky.DesktopChecks`
+
+Needs the English (US) and Russian Layouts installed. Close every running Navpaky, then run from the repository root (Debug build, the default), one after the other:
+
+```bash
+dotnet run --project tools/Navpaky.DesktopChecks -- earlier-words
+dotnet run --project tools/Navpaky.DesktopChecks -- altgr-and-dead-keys
+dotnet run --project tools/Navpaky.DesktopChecks -- typing-languages
+```
+
+Each prints first how long it takes: about 4, 3 and 4 minutes, estimated until the first run. Do not touch the mouse or keyboard meanwhile. The sets run Navpaky's worker in their own process and change the settings in memory only. They type into their own test window, Notepad on an empty file in the temp folder, a page in the default browser, and a separate VS Code with a throwaway profile. They print one ✅ or ❌ line per check, a summary, and exit code 1 when any check fails; output never carries text.
+
+The Words come from the shipped Language Profiles at run time. The engine plays every step in the tool's own process, and the desktop must show the same text and Layout after each. A Word is typed again, at most twice, only when Navpaky counted a key it could not confirm.
+
+### Layouts
+
+`altgr-and-dead-keys` and `typing-languages` load the Layouts they need for the Windows session only. Nothing is added to the language list or the registry, and Windows downloads nothing. One Language at a time is loaded beside the PC's own Layouts. The last line compares the loaded Layouts and the language list with those before the run.
+
+When a run is stopped halfway, a guard process unloads the Layouts. If that was stopped too, the next run of either set does it, or:
+
+```bash
+dotnet run --project tools/Navpaky.DesktopChecks -- restore-layouts
+```
+
+Signing out of Windows removes them in any case.
+
+### earlier-words
+
+| Check | What the tool expects |
+|---|---|
+| Several Words | With "Fix the previous word" on and Auto Correction off, "ghbdtn yt vbh": three presses give the three texts of the user guide, the fourth changes nothing; also with a Space at the end and with two spaces between two Words. Test window, Notepad, multi-line box in the browser |
+| Every Hotkey | The same with Win+Space, Ctrl+Space and Ctrl+Alt+K while the modifier stays held; Start stays closed and no modifier stays pressed |
+| What ends it | After a click, an arrow key, 11 seconds or a Layout Switch by the user, the next press leaves the earlier Words and switches the Layout |
+| Typing during a long step | A letter typed while nine Words are typed again comes after the whole text |
+| Ctrl+Z | Takes back one of two steps, and the next press goes on from there (Notepad); after an Auto Correction the Hotkey undoes it |
+| App that doesn't show its text | VS Code: only the last Word changes; the next two presses change nothing, the Layout included. Skipped when VS Code is not installed |
+| Leaving during the Undo of a long step | The other window gets neither text nor the Ctrl+Z |
+| Clipboard | Untouched |
+
+### altgr-and-dead-keys
+
+| Check | What the tool expects |
+|---|---|
+| AltGr letters | Polish (Programmers): a wrong-layout Word is corrected, and Words that begin or end with an AltGr letter arrive whole, slowly and all keys at once; no modifier stays pressed. Test window, Notepad, browser |
+| AltGr held during a Correction | The corrected Word is right and no modifier stays pressed |
+| Letter behind AltGr | With Russian current the Hotkey does not make the Polish Word, no menu opens |
+| Own Ctrl+Alt Hotkey | Ctrl+Alt+A: AltGr+A types its letter, left Ctrl+left Alt+A is the Hotkey |
+| Hotkey after combined letters | Spanish: the whole Word turns and comes back whole; with the text selected it turns too |
+| Waiting dead key | Spanish: the Hotkey only switches the Layout; Backspace takes the accent alone; nothing is corrected after a letter the accent does not combine with |
+| Space after a dead key | US-International: the first Space completes the apostrophe, the second ends the Word |
+| Russian - Mnemonic | A Russian Word typed in English (US), and an English one that ends with a dead key, are corrected; Ctrl+Z puts each back |
+
+### typing-languages
+
+| Check | What the tool expects |
+|---|---|
+| Each new Language | For each of the 19: a Word typed in the wrong Layout is corrected in both directions, the Layout switches, Ctrl+Z puts the Word back. Belarusian, Bulgarian, Kazakh, Georgian, Armenian and Hebrew are checked against English (US), the 13 Latin and Greek ones against Russian. Test window; Hebrew and Greek also in Notepad and the browser |
+| Right-to-left text | A Hebrew Word at the start, in the middle and at the end of a line with an English Word; "Fix the previous word" over three Words |
+| Letters on the number row | An Armenian Word that begins with one is corrected; "2026", "3.5" and "12:30" in English (US) stay |
+| Rare word learned | Russian, Ukrainian and Belarusian: left as typed, corrected by the Hotkey, then at once; Ctrl+Z forgets it. Skipped without a Ukrainian Layout |
+
+Last run: none yet.
+
+## By hand
+
+See the sections `fix-earlier-words-by-hotkey`, `support-altgr-and-dead-keys`, `add-typing-languages` and `add-more-typing-languages` of [deferred-by-hand.md](deferred-by-hand.md). Each item there says which set covers it or why it stays by hand.
