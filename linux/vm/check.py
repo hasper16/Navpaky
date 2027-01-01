@@ -364,53 +364,6 @@ def check_qt_password(machine, _):
     return f"{result}, {unclear_answers()} without a clear answer"
 
 
-# Temporary: what Chromium puts on the accessibility bus. Roles and states, no names, no text.
-PROBE = """
-import sys, time
-from gi.repository import Gio, GLib
-session = Gio.bus_get_sync(Gio.BusType.SESSION)
-def call(bus, name, path, interface, method, arguments=None):
-    return bus.call_sync(name, path, interface, method, arguments, None, 0, 2000, None).unpack()[0]
-address = call(session, 'org.a11y.Bus', '/org/a11y/bus', 'org.a11y.Bus', 'GetAddress')
-bus = Gio.DBusConnection.new_for_address_sync(address, 9, None, None)
-def ask(element, method):
-    return call(bus, *element, 'org.a11y.atspi.Accessible', method)
-registry = ('org.a11y.atspi.Registry', '/org/a11y/atspi/accessible/root')
-for app in ask(registry, 'GetChildren'):
-    pid = call(bus, 'org.freedesktop.DBus', '/org/freedesktop/DBus', 'org.freedesktop.DBus',
-               'GetConnectionUnixProcessID', GLib.Variant('(s)', (app[0],)))
-    program = open(f'/proc/{pid}/comm').read().strip()
-    print('probe app', program, pid, len(ask(app, 'GetChildren')))
-    if 'chrom' not in program:
-        continue
-    for attempt in range(2):
-        level, depth, total = [app], 0, 0
-        while level and depth < 25:
-            line, following = [], []
-            for element in level[:300]:
-                total += 1
-                try:
-                    bits = ask(element, 'GetState')[0]
-                    children = ask(element, 'GetChildren')
-                    role = ask(element, 'GetRole')
-                except GLib.Error:
-                    line.append('error')
-                    continue
-                following += children
-                mark = ('A' if bits & 2 else '') + ('F' if bits & 4096 else '')
-                line.append(f'{role}{mark}/{len(children)}')
-            print('probe', attempt, depth, *line[:12])
-            level, depth = following, depth + 1
-        print('probe', attempt, 'elements', total)
-        time.sleep(2)
-"""
-
-
-def probe():
-    guest(f"cat > probe.py <<'EOF'{PROBE}EOF")
-    print(guest("python3 probe.py 2>&1", check=False), flush=True)
-
-
 def check_large_page(machine, window):
     def attempt(index):
         clear(machine)
@@ -419,7 +372,6 @@ def check_large_page(machine, window):
             raise Failed("no Keystroke is kept")
         correct_word(machine, window, index)
     new_log_lines()
-    probe()
     try:
         result = repeat(10, attempt)
     finally:

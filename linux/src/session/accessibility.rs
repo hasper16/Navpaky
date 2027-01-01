@@ -88,14 +88,24 @@ impl Accessibility {
         })
     }
 
+    /// Chromium describes only its window until someone asks for its attributes, as a screen reader
+    /// does. Then it describes the rest too, for as long as it runs.
+    pub async fn wake(&self, process: u32) -> Result<()> {
+        for app in self.children(&registry()?).await? {
+            if self.process_of(&app).await != Some(process) {
+                continue;
+            }
+            for window in self.children(&app).await? {
+                let _: HashMap<String, String> = self.ask(&window, "GetAttributes").await?;
+            }
+        }
+        Ok(())
+    }
+
     async fn active_windows(&self, process: Option<u32>) -> Result<Vec<Element>> {
-        let registry = (
-            "org.a11y.atspi.Registry".to_owned(),
-            OwnedObjectPath::try_from("/org/a11y/atspi/accessible/root")?,
-        );
         let mut active = Vec::new();
         let mut of_process = Vec::new();
-        for app in self.children(&registry).await? {
+        for app in self.children(&registry()?).await? {
             // An app that does not answer cannot say that one of its windows is active.
             let windows = self.children(&app).await.unwrap_or_default();
             for window in &windows {
@@ -200,6 +210,12 @@ impl Accessibility {
             .await?;
         Ok(reply.body().deserialize()?)
     }
+}
+
+/// The element whose children are the apps.
+fn registry() -> Result<Element> {
+    let path = OwnedObjectPath::try_from("/org/a11y/atspi/accessible/root")?;
+    Ok(("org.a11y.atspi.Registry".to_owned(), path))
 }
 
 /// The app answered that it does not know the call. Before 6.11, Qt says so of the whole object; if

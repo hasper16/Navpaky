@@ -104,8 +104,10 @@ fn run() -> Result<()> {
             },
             Event::Moved(control) => Answer::Moved { control },
             Event::Activated(process) => {
-                if let Desktop::Kde(kde) = &mut desktop {
-                    kde.activated(process);
+                if let Desktop::Kde(kde) = &mut desktop
+                    && let Err(error) = block_on(kde.activated(process))
+                {
+                    eprintln!("window: {error}");
                 }
                 continue;
             }

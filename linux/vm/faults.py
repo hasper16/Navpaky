@@ -19,6 +19,41 @@ FAULTS = {
     "no-wait-for-the-switch": ("typing", "busy computer", [
         (GNOME, 'Ok(self.extension.call("Switch", &(from, to)).await?)',
          'let _ = self.extension.call_noreply("Switch", &(from, to)).await;\n        Ok(from != to)')]),
+    "keys-not-held-back": ("typing", "keys typed during", [
+        (CORRECTION, "            held.later.push((code, down));\n            return Vec::new();",
+         "            return vec![Action::Key { code, down }];")]),
+    "held-keys-not-released": ("typing", "overlapping", [
+        (CORRECTION, "mem::take(&mut self.down)\n            .into_iter()",
+         "Vec::<Code>::new()\n            .into_iter()")]),
+    "enter-before-the-word": ("typing", "Enter", [
+        (CORRECTION, "            .chain([Action::Ask(request)])",
+         "            .chain([Action::Key { code: trigger, down: true }, Action::Ask(request)])")]),
+    "one-backspace-missing": ("typing", "terminal", [
+        (CORRECTION, "    for _ in strokes {", "    for _ in &strokes[1..] {")]),
+    "wrong-target": ("typing", "Space, four Layouts", [
+        (GNOME, '"Switch", &(from, to)', '"Switch", &(from, to - 1)')]),
+    "slow-switch": ("typing", "word and Space (view)", [
+        (CORRECTION, "SWITCH_LIMIT: Duration = Duration::from_millis(500)",
+         "SWITCH_LIMIT: Duration = Duration::from_millis(2000)"),
+        (GNOME, "    pub async fn switch(&self, from: u32, to: u32) -> Result<bool> {\n",
+         "    pub async fn switch(&self, from: u32, to: u32) -> Result<bool> {\n"
+         "        thread::sleep(std::time::Duration::from_millis(600));\n")]),
+    "slow-keys": ("typing", "delay", [
+        (HELPER, "        self.perform(actions)?;\n        if passed",
+         "        thread::sleep(Duration::from_millis(2));\n        self.perform(actions)?;\n        if passed")]),
+    "password-not-recognised": ("typing", "Password Field", [
+        (GNOME, "Ok(Control::new(number))", "let _: u32 = number;\n        Ok(Control::new(1))")]),
+    "text-in-the-log": ("typing", "log without", [
+        (HELPER, '    systemd::notify("READY=1");',
+         '    systemd::notify("READY=1");\n    println!("key 34");')]),
+    "slow-focus": ("browsers", "text field", [
+        (CORRECTION, "FOCUS_LIMIT: Duration = Duration::from_millis(300)",
+         "FOCUS_LIMIT: Duration = Duration::from_millis(1000)"),
+        (GNOME, '        let number = self.extension.call("Focus"',
+         '        thread::sleep(std::time::Duration::from_millis(350));\n'
+         '        let number = self.extension.call("Focus"')]),
+    "password-not-recognised-in-browsers": ("browsers", "chromium-password", [
+        (GNOME, "Ok(Control::new(number))", "let _: u32 = number;\n        Ok(Control::new(1))")]),
 }
 # Takes the keyboard for a while when the helper was killed, before systemd starts it again.
 GRABBER = """
@@ -36,12 +71,13 @@ SETUP = {
         "printf '[Service]\\nExecStopPost=/usr/bin/python3 /usr/local/lib/grabber.py\\n' "
         "| sudo install -D -m 644 /dev/stdin /etc/systemd/system/navpaky-keys.service.d/fault.conf; "
         "sudo systemctl daemon-reload"),
-    "devices-open": ("the user's own", "sudo rm -f /etc/systemd/system/navpaky-keys.service.d/fault.conf; "
-                     "sudo systemctl daemon-reload; sudo chmod 666 /dev/input/event* /dev/uinput"),
+    "devices-open": (
+        "the user's own", "sudo rm -f /etc/systemd/system/navpaky-keys.service.d/fault.conf; "
+        "sudo systemctl daemon-reload; sudo chmod 666 /dev/input/event* /dev/uinput"),
     "no-watchdog": ("helper frozen", "sudo sed -i 's/^WatchdogSec=.*/WatchdogSec=0/' "
                     "/etc/systemd/system/navpaky-keys.service; sudo systemctl daemon-reload"),
     "no-wait-for-the-keymap": (
-        "four Layouts", "sudo sed -i 's/const applied = keymapChanged();/const applied = true;/' "
+        "busy computer", "sudo sed -i 's/const applied = keymapChanged();/const applied = true;/' "
         "/usr/share/gnome-shell/extensions/navpaky@hasper16.github.io/extension.js; "
         "sudo systemctl reboot"),
 }
@@ -94,10 +130,14 @@ def check(directory, binaries, part):
         if "reboot" in setup:
             wait_for_the_desktop(config)
         print(f"== {name}", flush=True)
-        result = subprocess.run([sys.executable, LINUX / "vm/check.py", "gnome", directory, part,
-                                 "--only", row], capture_output=True, text=True)
-        print(result.stdout, result.stderr[-600:], flush=True)
-        if "FAIL" not in result.stdout:
+        # A missing wait makes few Words wrong, so one pass proves nothing.
+        for _ in range(5):
+            result = subprocess.run([sys.executable, LINUX / "vm/check.py", "gnome", directory,
+                                     part, "--only", row], capture_output=True, text=True)
+            print(result.stdout, result.stderr[-600:], flush=True)
+            if "FAIL" in result.stdout:
+                break
+        else:
             missed.append(name)
     sys.exit(f"not caught: {missed}" if missed else 0)
 

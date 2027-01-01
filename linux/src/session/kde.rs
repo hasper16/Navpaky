@@ -41,8 +41,9 @@ impl Kde {
         })
     }
 
-    pub const fn activated(&mut self, process: u32) {
+    pub async fn activated(&mut self, process: u32) -> Result<()> {
         self.process = Some(process);
+        self.accessibility.wake(process).await
     }
 
     pub async fn switch(&self, from: u32, to: u32) -> Result<bool> {
@@ -57,7 +58,11 @@ impl Kde {
         let focused = match self.accessibility.focus(self.process).await? {
             Focus::Password => return Ok(None),
             Focus::Nowhere => {
-                return Err(format!("no focus, process {:?}", self.process).into());
+                // The app may have come to the bus after its window got the keyboard.
+                if let Some(process) = self.process {
+                    self.accessibility.wake(process).await?;
+                }
+                return Err("no focused control on the accessibility bus".into());
             }
             Focus::Ordinary(focused) => focused,
         };
