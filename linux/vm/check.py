@@ -308,6 +308,8 @@ def main():
             start_navpaky(layouts)
         for name, kind, check in checks:
             try:
+                if layouts:
+                    set_layout(0)  # not possible once a Password Field has the focus
                 with Window(kind) as window:
                     wrong = check(machine, window)
             except (RuntimeError, subprocess.TimeoutExpired) as error:

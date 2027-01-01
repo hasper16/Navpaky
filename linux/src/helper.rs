@@ -18,6 +18,7 @@ fn main() {}
 #[cfg(target_os = "linux")]
 mod linux {
     use std::io::{self, Read, Write};
+    use std::net::Shutdown;
     use std::os::fd::AsRawFd;
     use std::os::unix::fs::PermissionsExt;
     use std::os::unix::net::{UnixDatagram, UnixListener, UnixStream};
@@ -132,9 +133,10 @@ mod linux {
         std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o666))?;
         thread::spawn(move || {
             for stream in listener.incoming().flatten() {
+                // Others are dropped at once: waiting in the queue, they would block the session.
                 if peer_uid(&stream).ok() == Some(uid) {
-                    // One connection at a time: the next one waits until this one ends.
-                    let _ = receive_answers(stream, &sender);
+                    let sender = sender.clone();
+                    thread::spawn(move || receive_answers(stream, &sender));
                 }
             }
         });
@@ -215,7 +217,10 @@ mod linux {
                     }
                     Ok(Event::Session(stream)) => {
                         stream.set_write_timeout(Some(SWITCH_LIMIT))?;
-                        self.session = Some(stream);
+                        // One connection at a time. Shutting the old one down ends its thread.
+                        if let Some(old) = self.session.replace(stream) {
+                            let _ = old.shutdown(Shutdown::Both);
+                        }
                     }
                     Ok(Event::Answer { request, switched }) => {
                         // A late answer belongs to a request that was given up.
