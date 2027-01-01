@@ -74,6 +74,22 @@ namespace Navpaky.EngineLibrary.Tests {
         {"type":"wordListsImported","time":1,"lists":{"protected":[null],"learned":[]}}
         """,
         """{"type":"wordListEdited","time":1,"text":"\ud800","remove":false}""",
+        """{"type":"layoutsInstalledChanged","time":1,"layouts":[{"id":"a","deadKeys":[null]}]}""",
+        """
+        {"type":"layoutsInstalledChanged","time":1,
+         "layouts":[{"id":"a","keys":[],"deadKeys":[null]}]}
+        """,
+        """
+        {"type":"layoutsInstalledChanged","time":1,
+         "layouts":[{"id":"a","keys":[],"deadKeys":[{"accent":"~","combinations":{"a":null}}]}]}
+        """,
+        """
+        {"type":"settingsChanged","time":1,"settings":{"autoCorrectionEnabled":true,
+         "triggerKeys":["space"],"excludedApps":[null],"skipAfterManualLayoutSwitch":true,
+         "sensitivity":"balanced","statisticsEnabled":false,"analysisLogEnabled":false,
+         "repeatedHotkeyFixesPreviousWord":false,"correctSwappedLetters":false,
+         "correctNeighbouringKey":false,"correctUkrainianEAndY":false}}
+        """,
         $$"""{"type":"keyDown",{{_key.Replace("character", "letter")}}}""",
         $$"""{"type":"keyDown",{{_key.Replace("\"character\"", "0")}}}""",
         $$"""{"type":"keyDown",{{_key.Replace("34", "70000")}}}""",

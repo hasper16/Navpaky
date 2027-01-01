@@ -27,6 +27,12 @@ namespace Navpaky.EngineLibrary {
         throw new JsonException("Each Layout needs an id of its own.");
       }
 
+      // The JSON reader checks no list or dictionary for null entries.
+      if (layouts.SelectMany(layout => layout.DeadKeys ?? []).Any(deadKey =>
+          deadKey is null || deadKey.Combinations.Values.Any(text => text is null))) {
+        throw new JsonException("A dead key or its text is null.");
+      }
+
       var known = new Dictionary<string, Known>(_known);
       int next = _firstVariant + _names.Count;
       foreach (LayoutMessage layout in layouts) {

@@ -14,7 +14,7 @@ A throwaway spike published the engine with four exports and called it from C: t
 |---|---|---|---|---|
 | Library | 39.2 MB | 39.1 MB | 39.2 MB | — |
 | Load | 6 ms | 0.2 ms | 2.4 ms | 901 ms, once |
-| Create an engine | 3 ms | 2.5 ms | 1.3 ms | 9 ms |
+| Create an engine | 3 ms | 2.5 ms | 1.3 ms; 8.2 ms in the first run | 9 ms |
 | Three Language Profiles | 91–95 ms | 63–70 ms | 76–115 ms | 142 ms |
 | First corrected Word | 0.24–0.39 ms | 0.12–0.16 ms | 0.09–0.13 ms | 3.3 ms |
 | 100,000 keys | 180 ms | 135–141 ms | 117–144 ms | 202 ms |
