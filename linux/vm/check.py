@@ -160,12 +160,15 @@ class Window:
             reader = f"sh -c 'touch {self.out}.active; exec cat > {self.out}'"
             program = {"gnome": "gnome-terminal --wait --", "plasma": "konsole --nofork -e"}
             command = f"{program[DESKTOP]} {reader}"
+        elif self.kind == "qt-password":
+            dialog = "exec kdialog --password invented"
+            command = f"sh -c 'touch {self.out}.active; {dialog} > {self.out}'"
         else:
             command = f"navpaky-target {self.kind} {self.out}"
         guest(f"systemd-run --user --quiet --collect --unit=target {command}")
         if not until(lambda: guest(f"ls {self.out}.active 2>/dev/null", check=False), 20):
             raise RuntimeError(f"the {self.kind} window did not get the keyboard")
-        time.sleep(1)
+        time.sleep(3 if self.kind == "qt-password" else 1)
         return self
 
     def __exit__(self, *_):
@@ -225,7 +228,11 @@ def check_password(machine, window):
     clear(machine)
     machine.type([*SHORT, "spc"])
     time.sleep(1)
-    wrong = expect(window.out, SHORT_WRONG + " ")
+    expected = SHORT_WRONG + " "
+    if window.kind == "qt-password":  # writes the text when it closes
+        machine.type(["ret"])
+        expected += "\n"
+    wrong = expect(window.out, expected)
     if wrong or active_layout() != 0:
         return wrong or "the Layout changed"
     # A refusal by the session part, not a Correction that never started.
@@ -301,6 +308,8 @@ def main():
         ("helper killed", "entry", lambda m, w: check_helper_gone(m, w, "KILL", 0.5)),
         ("helper stopped", "entry", lambda m, w: check_helper_gone(m, w, "STOP", 5)),
     ]
+    if DESKTOP == "plasma":
+        plan.insert(6, ("password dialog of KDE", "qt-password", check_password))
     rounds = [(["us", "ua"], plan)]
     if DESKTOP == "gnome":
         # The fourth Layout is in another keymap of GNOME Shell than the first three.

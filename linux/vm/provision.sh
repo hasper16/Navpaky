@@ -7,7 +7,7 @@ export DEBIAN_FRONTEND=noninteractive
 common=(linux-generic python3-gi gir1.2-gtk-4.0 at-spi2-core dbus-user-session)
 case $1 in
   gnome) packages=(gnome-session gnome-shell gdm3 gnome-terminal ibus dconf-cli) ;;
-  plasma) packages=(plasma-desktop plasma-session-wayland kwin-wayland sddm konsole libgl1-mesa-dri) ;;
+  plasma) packages=(plasma-desktop plasma-session-wayland kwin-wayland sddm konsole kdialog libgl1-mesa-dri) ;;
   *) echo "unknown desktop: $1" >&2; exit 2 ;;
 esac
 # A mirror that stalls would otherwise use up the job's time.

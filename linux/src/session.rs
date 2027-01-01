@@ -97,10 +97,9 @@ mod linux {
                     return Ok(false);
                 };
                 println!("focus: {windows} active windows, roles {roles:?}");
-                // Anything but one clear answer may hide a Password Field.
-                if windows != 1
-                    || roles.len() != 1
-                    || roles[0] == AT_SPI_ROLE_PASSWORD_TEXT
+                // Qt marks several elements as focused, so each of them counts.
+                if roles.is_empty()
+                    || roles.contains(&AT_SPI_ROLE_PASSWORD_TEXT)
                     || kde_layout(bus).await? != from
                     || Instant::now() > limit
                 {
