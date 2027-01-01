@@ -211,7 +211,7 @@ class Window:
             command = f"sh -c 'touch {self.out}.active; exec kdialog --password : > {self.out}'"
         else:
             command = f"navpaky-target {self.kind} {self.out}"
-        guest(f"systemd-run --user --quiet --collect --unit=target {command}")
+        guest(f"systemd-run --user --quiet --collect --unit=target-{self.kind} {command}")
         if not until(lambda: guest(f"ls {self.out}.active 2>/dev/null", check=False), 60):
             self.__exit__()
             raise RuntimeError(f"the {self.kind} window did not get the keyboard")
@@ -220,7 +220,7 @@ class Window:
 
     def __exit__(self, *_):
         # A snap moves itself out of the unit that started it.
-        guest("systemctl --user stop target 'snap.firefox*' 'snap.chromium*'", check=False)
+        guest("systemctl --user stop 'target-*' 'snap.firefox*' 'snap.chromium*'", check=False)
         guest("systemctl --user reset-failed 2>/dev/null", check=False)
         time.sleep(0.5)
 
@@ -339,6 +339,13 @@ def check_password(machine, window):
     unclear_answers()
     result = repeat(10, lambda _: expect_nothing_kept(machine, window))
     return f"{result}, {unclear_answers()} without a clear answer"
+
+
+def check_second_window(machine, window):
+    """The text field of the first window must not hide the Password Field of the second."""
+    correct_word(machine, window, 0)
+    with Window("chromium-password") as second:
+        return check_password(machine, second)
 
 
 def check_qt_password(machine, _):
@@ -468,6 +475,7 @@ def plan(part, baseline):
         ("Password Field", "chromium-password", check_password),
         ("text field in a large page", "firefox-text", check_large_page),
         ("text field in a large page", "chromium-text", check_large_page),
+        ("Password Field in a second window", "chromium-text", check_second_window),
     ]
     if part == "browsers":
         return [(["us", "ua"], browsers)]

@@ -1,18 +1,27 @@
 //! The accessibility bus, where apps describe their controls.
 
 use std::collections::HashMap;
+use std::sync::mpsc::Sender;
+use std::thread;
 use std::time::{Duration, Instant};
 
+use futures_util::StreamExt;
 use futures_util::future::join_all;
-use zbus::{Connection, OwnedObjectPath, Proxy, connection, fdo};
+use zbus::proxy::{self, CacheProperties};
+use zbus::{
+    Connection, MatchRule, MessageStream, OwnedObjectPath, OwnedVariant, Proxy, block_on,
+    connection, fdo, message,
+};
 
-use crate::Result;
+use crate::{Event, Result};
 
 /// The role "password text" of AT-SPI.
 const PASSWORD: u32 = 40;
 /// States of AT-SPI, as bits of the first number.
 const ACTIVE: u32 = 1 << 1;
 const FOCUSED: u32 = 1 << 12;
+/// The path of the registry's list of apps, and of each app itself.
+const ROOT: &str = "/org/a11y/atspi/accessible/root";
 /// One app that hangs must not use up the time.
 const CALL_LIMIT: Duration = Duration::from_millis(200);
 /// Less than the helper waits.
@@ -34,6 +43,10 @@ type Rule<'a> = (
     bool,
 );
 
+/// An app's "state changed": the state, whether it is set, and details that do not matter here.
+type StateChanged = (String, i32, i32, OwnedVariant, Details);
+type Details = HashMap<String, OwnedVariant>;
+
 /// What the active windows say about the focus.
 pub enum Focus {
     Password,
@@ -45,6 +58,8 @@ pub enum Focus {
 pub struct Accessibility {
     connection: Connection,
     bus: Proxy<'static>,
+    /// The element of each app that got the focus last.
+    announced: HashMap<String, Element>,
 }
 
 impl Accessibility {
@@ -63,7 +78,53 @@ impl Accessibility {
             .await?;
         let name = "org.freedesktop.DBus";
         let bus = Proxy::new(&connection, name, "/org/freedesktop/DBus", name).await?;
-        Ok(Self { connection, bus })
+        Ok(Self {
+            connection,
+            bus,
+            announced: HashMap::new(),
+        })
+    }
+
+    /// Passes on every element that gets or loses the focus.
+    pub async fn report_focus(&self, sender: Sender<Event>) -> Result<()> {
+        let rule = MatchRule::builder()
+            .msg_type(message::Type::Signal)
+            .interface("org.a11y.atspi.Event.Object")
+            .member("StateChanged")
+            .arg(0, "focused")
+            .build()?;
+        let mut changes = MessageStream::for_match_rule(rule, &self.connection, None).await?;
+        // Apps send events only when someone has registered for them.
+        let (service, path) = ("org.a11y.atspi.Registry", "/org/a11y/atspi/registry");
+        let events = Proxy::new(&self.connection, service, path, service).await?;
+        let properties: &[&str] = &[];
+        let arguments = ("object:state-changed:focused", properties, "");
+        events.call_method("RegisterEvent", &arguments).await?;
+        thread::spawn(move || {
+            while let Some(Ok(signal)) = block_on(changes.next()) {
+                let header = signal.header();
+                let (Some(app), Some(path)) = (header.sender(), header.path()) else {
+                    continue;
+                };
+                let Ok((_, set, ..)) = signal.body().deserialize::<StateChanged>() else {
+                    continue;
+                };
+                let element = (app.to_string(), path.to_owned().into());
+                if sender.send(Event::Focused(element, set != 0)).is_err() {
+                    return;
+                }
+            }
+            let _ = sender.send(Event::Gone);
+        });
+        Ok(())
+    }
+
+    pub fn focused(&mut self, element: Element, has_focus: bool) {
+        if has_focus {
+            self.announced.insert(element.0.clone(), element);
+        } else if self.announced.get(&element.0) == Some(&element) {
+            self.announced.remove(&element.0);
+        }
     }
 
     /// Qt marks several elements as focused, so one Password Field among them is enough.
@@ -74,7 +135,12 @@ impl Accessibility {
         let limit = Instant::now() + SEARCH_LIMIT;
         let mut focused = Vec::new();
         for window in self.active_windows(process).await? {
-            focused.extend(self.focused_in(window, limit).await?);
+            // An app that does not tell its toolkit is searched like any other.
+            if self.is_chromium(&window).await.unwrap_or_default() {
+                focused.extend(self.still_focused(&window.0).await?);
+            } else {
+                focused.extend(self.focused_in(window, limit).await?);
+            }
         }
         for element in &focused {
             if self.ask::<u32>(element, "GetRole").await? == PASSWORD {
@@ -122,6 +188,28 @@ impl Accessibility {
         } else {
             active
         })
+    }
+
+    /// Chromium searches a page with 5,000 elements for about a second and shows nothing new
+    /// meanwhile. But it announces each change of the focus, also when a window gets it back.
+    async fn is_chromium(&self, (app, _): &Element) -> Result<bool> {
+        let application: Proxy = proxy::Builder::new(&self.connection)
+            .destination(app.as_str())?
+            .path(ROOT)?
+            .interface("org.a11y.atspi.Application")?
+            .cache_properties(CacheProperties::No)
+            .build()
+            .await?;
+        let toolkit: String = application.get_property("ToolkitName").await?;
+        Ok(toolkit == "Chromium")
+    }
+
+    async fn still_focused(&self, app: &str) -> Result<Option<Element>> {
+        let Some(element) = self.announced.get(app) else {
+            return Ok(None);
+        };
+        let has_focus = self.has_state(element, FOCUSED).await?;
+        Ok(has_focus.then(|| element.clone()))
     }
 
     async fn process_of(&self, (app, _): &Element) -> Option<u32> {
@@ -214,7 +302,7 @@ impl Accessibility {
 
 /// The element whose children are the apps.
 fn registry() -> Result<Element> {
-    let path = OwnedObjectPath::try_from("/org/a11y/atspi/accessible/root")?;
+    let path = OwnedObjectPath::try_from(ROOT)?;
     Ok(("org.a11y.atspi.Registry".to_owned(), path))
 }
 

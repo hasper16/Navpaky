@@ -25,16 +25,18 @@ pub struct Kde {
 }
 
 impl Kde {
-    pub async fn connect(bus: &Connection) -> Result<Self> {
+    pub async fn connect(bus: &Connection, sender: Sender<Event>) -> Result<Self> {
         let layouts = Proxy::new(
             bus,
             "org.kde.keyboard",
             "/Layouts",
             "org.kde.KeyboardLayouts",
         );
+        let accessibility = Accessibility::connect(bus).await?;
+        accessibility.report_focus(sender).await?;
         Ok(Self {
             layouts: layouts.await?,
-            accessibility: Accessibility::connect(bus).await?,
+            accessibility,
             focused: Vec::new(),
             number: 0,
             process: None,
@@ -44,6 +46,10 @@ impl Kde {
     pub async fn activated(&mut self, process: u32) -> Result<()> {
         self.process = Some(process);
         self.accessibility.wake(process).await
+    }
+
+    pub fn focused(&mut self, element: Element, has_focus: bool) {
+        self.accessibility.focused(element, has_focus);
     }
 
     pub async fn switch(&self, from: u32, to: u32) -> Result<bool> {

@@ -125,4 +125,4 @@ jobs:
         if: ${{ failure() }}
         run: |
           ssh -F "$VM/ssh_config" guest 'sudo journalctl -q --no-pager -o cat -p warning -n 60 -u navpaky-keys
-            journalctl --user -q --no-pager -o short-monotonic -n 60 -u navpaky-session -u target'
+            journalctl --user -q --no-pager -o short-monotonic -n 60 -u navpaky-session -u "target-*"'

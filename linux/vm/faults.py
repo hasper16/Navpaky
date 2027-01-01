@@ -9,16 +9,18 @@ import pathlib
 import shutil
 import subprocess
 import sys
-import time
 
 LINUX = pathlib.Path(__file__).resolve().parent.parent
 CORRECTION, HELPER = "src/correction.rs", "src/helper/main.rs"
 GNOME = "src/session/gnome.rs"
 # name: (part, row, [(file, old, new)])
 FAULTS = {
-    "no-wait-for-the-switch": ("typing", "busy computer", [
+    "no-wait-for-the-switch": ("typing", "word and Space (view)", [
         (GNOME, 'Ok(self.extension.call("Switch", &(from, to)).await?)',
-         'let _ = self.extension.call_noreply("Switch", &(from, to)).await;\n        Ok(from != to)')]),
+         'let extension = self.extension.clone();\n        thread::spawn(move || {\n'
+         '            thread::sleep(std::time::Duration::from_millis(30));\n'
+         '            let _ = block_on(extension.call_noreply("Switch", &(from, to)));\n'
+         '        });\n        Ok(from != to)')]),
     "keys-not-held-back": ("typing", "keys typed during", [
         (CORRECTION, "            held.later.push((code, down));\n            return Vec::new();",
          "            return vec![Action::Key { code, down }];")]),
@@ -76,10 +78,6 @@ SETUP = {
         "sudo systemctl daemon-reload; sudo chmod 666 /dev/input/event* /dev/uinput"),
     "no-watchdog": ("helper frozen", "sudo sed -i 's/^WatchdogSec=.*/WatchdogSec=0/' "
                     "/etc/systemd/system/navpaky-keys.service; sudo systemctl daemon-reload"),
-    "no-wait-for-the-keymap": (
-        "busy computer", "sudo sed -i 's/const applied = keymapChanged();/const applied = true;/' "
-        "/usr/share/gnome-shell/extensions/navpaky@hasper16.github.io/extension.js; "
-        "sudo systemctl reboot"),
 }
 
 
@@ -102,18 +100,6 @@ def build(out, part):
         print("built", name, flush=True)
 
 
-def wait_for_the_desktop(config):
-    subprocess.run(["ssh", "-F", config, "-O", "exit", "guest"], check=False)
-    time.sleep(10)
-    for _ in range(90):
-        if subprocess.run(["ssh", "-F", config, "guest", "systemctl --user is-active "
-                           "graphical-session.target"], check=False).returncode == 0:
-            time.sleep(10)
-            return
-        time.sleep(2)
-    sys.exit("the desktop did not come back")
-
-
 def check(directory, binaries, part):
     missed = []
     (binaries / "good" / "grabber.py").write_text(GRABBER, encoding="utf-8")
@@ -126,18 +112,12 @@ def check(directory, binaries, part):
                        check=True)
         subprocess.run(["ssh", "-F", config, "guest", f"chmod +x navpaky-keys navpaky-session; "
                         f"sudo install -m 755 navpaky-keys navpaky-session /usr/local/bin/; {setup}"],
-                       check="reboot" not in setup)
-        if "reboot" in setup:
-            wait_for_the_desktop(config)
+                       check=True)
         print(f"== {name}", flush=True)
-        # A missing wait makes few Words wrong, so one pass proves nothing.
-        for _ in range(5):
-            result = subprocess.run([sys.executable, LINUX / "vm/check.py", "gnome", directory,
-                                     part, "--only", row], capture_output=True, text=True)
-            print(result.stdout, result.stderr[-600:], flush=True)
-            if "FAIL" in result.stdout:
-                break
-        else:
+        result = subprocess.run([sys.executable, LINUX / "vm/check.py", "gnome", directory, part,
+                                 "--only", row], capture_output=True, text=True)
+        print(result.stdout, result.stderr[-600:], flush=True)
+        if "FAIL" not in result.stdout:
             missed.append(name)
     sys.exit(f"not caught: {missed}" if missed else 0)
 

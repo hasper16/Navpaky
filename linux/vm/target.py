@@ -41,7 +41,7 @@ window.addEventListener('load', () => first.focus());
 BROWSERS = {
     "firefox": ["firefox", "--kiosk"],
     "chromium": ["chromium", "--no-first-run", "--no-default-browser-check",
-                 "--password-store=basic", "--start-maximized"],
+                 "--password-store=basic", "--start-maximized", "--new-window"],
 }
 
 

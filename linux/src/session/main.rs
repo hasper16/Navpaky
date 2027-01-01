@@ -14,6 +14,7 @@ use std::os::unix::net::UnixStream;
 use std::sync::mpsc::{self, Sender};
 use std::thread;
 
+use accessibility::Element;
 use gnome::Gnome;
 use kde::Kde;
 use measure::SecondSource;
@@ -28,6 +29,8 @@ enum Event {
     Moved(Option<Control>),
     /// A window of this process got the keyboard.
     Activated(u32),
+    /// An element on the accessibility bus got the focus, or lost it.
+    Focused(Element, bool),
     /// The helper or the desktop is gone.
     Gone,
 }
@@ -81,7 +84,7 @@ fn run() -> Result<()> {
         }
         "plasma" => {
             kde::report_windows(&bus, sender.clone())?;
-            Desktop::Kde(block_on(Kde::connect(&bus))?)
+            Desktop::Kde(block_on(Kde::connect(&bus, sender.clone()))?)
         }
         _ => return Err("--desktop is gnome or plasma".into()),
     };
@@ -108,6 +111,12 @@ fn run() -> Result<()> {
                     && let Err(error) = block_on(kde.activated(process))
                 {
                     eprintln!("window: {error}");
+                }
+                continue;
+            }
+            Event::Focused(element, has_focus) => {
+                if let Desktop::Kde(kde) = &mut desktop {
+                    kde.focused(element, has_focus);
                 }
                 continue;
             }
