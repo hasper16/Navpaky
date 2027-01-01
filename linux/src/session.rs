@@ -175,7 +175,13 @@ mod linux {
     }
 
     fn gained_focus(change: &zbus::Message) -> bool {
-        type Body = (String, i32, i32, OwnedVariant, HashMap<String, OwnedVariant>);
+        type Body = (
+            String,
+            i32,
+            i32,
+            OwnedVariant,
+            HashMap<String, OwnedVariant>,
+        );
         change
             .body()
             .deserialize::<Body>()

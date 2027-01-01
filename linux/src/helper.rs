@@ -208,10 +208,7 @@ mod linux {
                     None => WATCHDOG_PING,
                 };
                 match events.recv_timeout(wait) {
-                    Ok(Event::Key { code, value: 2 }) => {
-                        let _ = code;
-                        corrector.repeated();
-                    }
+                    Ok(Event::Key { value: 2, .. }) => corrector.repeated(),
                     Ok(Event::Key { code, value }) => {
                         let actions = corrector.key(code, value == 1);
                         self.perform(&mut corrector, actions)?;
