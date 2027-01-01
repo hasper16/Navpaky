@@ -210,7 +210,10 @@ impl Corrector {
             return self.hold(code, now);
         }
         let question = self.remember(code, now);
-        self.pass_on(code, true).into_iter().chain(question).collect()
+        self.pass_on(code, true)
+            .into_iter()
+            .chain(question)
+            .collect()
     }
 
     fn ends_wrong_word(&self, code: Code) -> bool {

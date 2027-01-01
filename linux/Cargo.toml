@@ -9,6 +9,20 @@ description = "Study: can Navpaky correct a Word on a Wayland desktop? Not a pro
 [lib]
 name = "navpaky_linux"
 
+[[bin]]
+name = "navpaky-keys"
+path = "src/helper/main.rs"
+
+[[bin]]
+name = "navpaky-session"
+path = "src/session/main.rs"
+
+[dependencies]
+evdev = "0.13.2"
+futures-util = { version = "0.3", default-features = false }
+nix = { version = "0.29", features = ["socket"] }
+zbus = "6.12"
+
 [lints.rust]
 missing_docs = "deny"
 unsafe_op_in_unsafe_fn = "deny"

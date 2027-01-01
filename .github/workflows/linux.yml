@@ -37,6 +37,15 @@ jobs:
         if: ${{ !cancelled() }}
         run: cargo test --locked --no-fail-fast
 
+      # Real input devices of the kernel: one helper at a time, as root.
+      - name: Test the helper
+        if: ${{ !cancelled() }}
+        env:
+          CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_RUNNER: sudo
+        run: |
+          sudo modprobe uinput
+          cargo test --locked --test helper -- --ignored --test-threads=1
+
       # Known vulnerabilities, licences that fit GPL-3.0-only, crates.io as the only source.
       - name: Dependencies
         if: ${{ !cancelled() }}

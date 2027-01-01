@@ -1,7 +1,5 @@
 //! What travels between the helper and the session part.
 
-use std::num::NonZeroU32;
-
 use navpaky_linux::messages::{Answer, Control, Request, RequestKind};
 
 #[test]
@@ -29,7 +27,7 @@ fn request_of_an_unknown_kind_is_refused() {
 
 #[test]
 fn answers_are_read_as_they_were_sent() {
-    let control = NonZeroU32::new(70_000).map(Control);
+    let control = Control::new(70_000);
     for answer in [
         Answer::Focus { number: 3, control },
         Answer::Focus {

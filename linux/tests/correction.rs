@@ -1,6 +1,5 @@
 //! Failures name the check only, never the Keystrokes.
 
-use std::num::NonZeroU32;
 use std::time::Duration;
 
 use navpaky_linux::correction::{
@@ -117,7 +116,7 @@ impl Typist {
 }
 
 fn control(number: u32) -> Option<Control> {
-    NonZeroU32::new(number).map(Control)
+    Control::new(number)
 }
 
 fn stroke(code: Code) -> Keystroke {

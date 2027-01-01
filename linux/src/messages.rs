@@ -57,6 +57,14 @@ impl Request {
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub struct Control(pub NonZeroU32);
 
+impl Control {
+    /// The control with this number; 0 stands for none.
+    #[must_use]
+    pub fn new(number: u32) -> Option<Self> {
+        NonZeroU32::new(number).map(Self)
+    }
+}
+
 /// What the session part tells the helper. No control means a Password Field or no clear answer.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Answer {
@@ -102,7 +110,7 @@ impl Answer {
     #[must_use]
     pub fn from_bytes([kind, number, a, b, c, d]: [u8; Self::LENGTH]) -> Option<Self> {
         let value = u32::from_le_bytes([a, b, c, d]);
-        let control = NonZeroU32::new(value).map(Control);
+        let control = Control::new(value);
         match (kind, value) {
             (FOCUS, _) => Some(Self::Focus { number, control }),
             (SWITCH, 0 | 1) => Some(Self::Switch {
