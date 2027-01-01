@@ -5,7 +5,7 @@ The owner accepted this specification on 2027-01-01. Work starts after `add-engi
 ## 1. Package
 
 - [ ] 1.1 `macos/` package with the engine library as a C module, and `.github/workflows/macos.yml`. Verify: a Swift test creates an engine and reads its version on the runner; format check, warnings as errors and CodeQL run, and a wrong format fails the job.
-- [ ] 1.2 `AGENTS.md`, `GLOSSARY.md` and the security table (D8), after the owner approved the text. Verify: they name `macos/` and `linux/` as in D8, the glossary has Helper and Session Part and a Layout of any system, and the C# rules are unchanged.
+- [ ] 1.2 The rules for Swift come with `add-engine-library` (D8); nothing is written here. Verify before 1.1: `AGENTS.md` and the security table on `main` name `macos/`.
 - [ ] 1.3 `Codable` types for the messages used here. Verify: each JSON example of `docs/engine-library.md` for them is written and read the same.
 
 ## 2. Layouts

@@ -95,7 +95,7 @@ Where Accessibility gives the text before the caret, it is compared with `expect
 - By-hand checks in two parts, each short enough for the owner alone and with invented words only. Part A needs no permission: open the app, read the permission states, list and switch the Layouts, and type in another app to see that nothing changes. Part B needs the permission and covers the last column of the proposal's table.
 
 ### D8. Rules for Swift, and for Rust
-The C# rules stay as they are. Each language gets the same strictness, in `AGENTS.md`:
+The C# rules stay as they are. Each language gets the same strictness. The owner approved the text on 2027-01-01. It comes into `AGENTS.md`, `GLOSSARY.md` and the security table with `add-engine-library`, which is merged before any Swift or Rust code. This table gives the reasons; if it differs from that text, the text counts.
 
 | | Swift (`macos/`) | Rust (`linux/`) |
 |---|---|---|
@@ -114,9 +114,9 @@ The C# rules stay as they are. Each language gets the same strictness, in `AGENT
 
 SwiftLint is left out: it is a third-party tool, and the other three cover the rules we have for C#.
 
-The Rust column is a copy of D9 of `study-linux-input` ([hasper16/Navpaky#142](https://github.com/hasper16/Navpaky/pull/142)); if the two differ, that one counts.
+The Rust column is a copy of D9 of `study-linux-input` ([hasper16/Navpaky#142](https://github.com/hasper16/Navpaky/pull/142)).
 
-`GLOSSARY.md` is changed in the same task: a Layout is a keyboard layout installed for the user, on any system, and two terms come from the Linux design, **Helper** (the privileged part that holds the keyboards) and **Session Part** (the part that switches the Layout).
+In `GLOSSARY.md`, a Layout is a keyboard layout installed for the user, on any system, and two terms come from the Linux design, **Helper** (the privileged part that holds the keyboards) and **Session Part** (the part that switches the Layout).
 
 ## Risks / Trade-offs
 
@@ -157,4 +157,4 @@ On 2027-01-01 the owner accepted this specification with the recommended answers
 3. Is the company's administrator asked before the first start? **Yes**, by the owner. Without a clear yes nothing is started on that Mac.
 4. Which Mac is it? An M3 Pro with macOS 27.3.
 
-Still to approve: the text of task 1.2 (`AGENTS.md`, `GLOSSARY.md`, the security table).
+Later that day the owner also approved the text of the rules (D8), which comes with `add-engine-library`.
