@@ -58,7 +58,8 @@ wait_for() { # seconds, command in the guest
 }
 
 wait_for 120 true
-scp -q -F ssh_config "$here/provision.sh" "$here/target.py" guest:
+scp -q -F ssh_config "$here/provision.sh" "$here/target.py" \
+  "$here/../extension/extension.js" "$here/../extension/metadata.json" guest:
 ssh -F ssh_config guest "sudo bash provision.sh $desktop"
 ssh -F ssh_config guest 'sudo systemctl reboot' || true
 ssh -F ssh_config -O exit guest 2> /dev/null || true

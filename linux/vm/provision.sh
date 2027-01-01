@@ -31,6 +31,10 @@ enabled-extensions=['navpaky@hasper16.github.io']
 welcome-dialog-last-shown-version='999'
 EOF
     dconf update
+    # GNOME Shell looks for new extensions only when it starts.
+    extension=/usr/share/gnome-shell/extensions/navpaky@hasper16.github.io
+    mkdir -p "$extension"
+    install -m 644 extension.js metadata.json "$extension"
     ;;
   plasma)
     mkdir -p /etc/sddm.conf.d ~tester/.config

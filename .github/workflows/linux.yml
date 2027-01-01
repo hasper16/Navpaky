@@ -80,8 +80,7 @@ jobs:
       - name: Install the prototype
         run: |
           chmod +x "$RUNNER_TEMP"/prototype/navpaky-*
-          linux/vm/install.sh "${{ matrix.desktop }}" "$RUNNER_TEMP/vm" \
-            "$RUNNER_TEMP/prototype"
+          linux/vm/install.sh "$RUNNER_TEMP/vm" "$RUNNER_TEMP/prototype"
 
       - name: With Navpaky
         run: python3 linux/vm/check.py "${{ matrix.desktop }}" "$RUNNER_TEMP/vm"
