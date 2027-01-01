@@ -56,7 +56,9 @@ impl Kde {
     pub async fn focus(&mut self) -> Result<Option<Control>> {
         let focused = match self.accessibility.focus(self.process).await? {
             Focus::Password => return Ok(None),
-            Focus::Nowhere => return Err("no focused control on the accessibility bus".into()),
+            Focus::Nowhere => {
+                return Err(format!("no focus, process {:?}", self.process).into());
+            }
             Focus::Ordinary(focused) => focused,
         };
         if focused != self.focused {

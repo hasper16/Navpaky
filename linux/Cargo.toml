@@ -19,7 +19,7 @@ path = "src/session/main.rs"
 
 [dependencies]
 evdev = "0.13.2"
-futures-util = { version = "0.3", default-features = false }
+futures-util = { version = "0.3", default-features = false, features = ["alloc"] }
 nix = { version = "0.29", features = ["socket"] }
 zbus = "6.12"
 

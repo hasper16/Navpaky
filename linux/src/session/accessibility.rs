@@ -3,6 +3,7 @@
 use std::collections::HashMap;
 use std::time::{Duration, Instant};
 
+use futures_util::future::join_all;
 use zbus::{Connection, OwnedObjectPath, Proxy, connection, fdo};
 
 use crate::Result;
@@ -126,19 +127,33 @@ impl Accessibility {
             result => return Ok(result?),
         }
         let mut focused = Vec::new();
-        let mut open = vec![window];
+        let mut level = vec![window];
         let mut asked = 0;
-        while let Some(element) = open.pop() {
+        while !level.is_empty() {
             if Instant::now() > limit {
                 return Err(format!("stopped after {asked} elements").into());
             }
-            asked += 1;
-            open.extend(self.children(&element).await?);
-            if self.has_state(&element, FOCUSED).await? {
-                focused.push(element);
+            asked += level.len();
+            // All at once: waiting for each answer in turn takes most of the time.
+            let questions = level.iter().map(|element| self.describe(element));
+            let answers = join_all(questions).await;
+            let mut next = Vec::new();
+            for (element, answer) in level.into_iter().zip(answers) {
+                let (has_focus, children) = answer?;
+                next.extend(children);
+                if has_focus {
+                    focused.push(element);
+                }
             }
+            level = next;
         }
         Ok(focused)
+    }
+
+    /// Whether the element has the focus, and its children.
+    async fn describe(&self, element: &Element) -> Result<(bool, Vec<Element>)> {
+        let children = self.children(element).await?;
+        Ok((self.has_state(element, FOCUSED).await?, children))
     }
 
     async fn search(&self, (app, path): &Element) -> zbus::Result<Vec<Element>> {

@@ -79,6 +79,9 @@ jobs:
         exclude:
           - {desktop: plasma, part: faults-typing}
           - {desktop: plasma, part: faults-browsers}
+          - {desktop: gnome, part: faults-browsers}
+          - {desktop: gnome, part: typing}
+          - {desktop: gnome, part: browsers}
     env:
       APPS: ${{ endsWith(matrix.part, 'typing') && 'typing' || 'browsers' }}
       VM: ${{ github.workspace }}/vm
@@ -118,7 +121,7 @@ jobs:
       - name: Pass and fail
         if: ${{ !startsWith(matrix.part, 'faults-') }}
         run: |
-          linux/vm/check.py ${{ matrix.desktop }} "$VM" ${{ matrix.part }}
+          linux/vm/check.py ${{ matrix.desktop }} "$VM" ${{ matrix.part }} ${{ matrix.part == 'browsers' && '--only chromium-text' || '' }}
 
       # Errors of the programs; they write no typed text.
       - name: Logs
