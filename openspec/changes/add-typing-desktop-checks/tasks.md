@@ -7,8 +7,8 @@
 
 ## 2. Choosing Words (design D2)
 
-- [ ] 2.1 Failing tests first in `RehearsalTests.cs`: the three texts of the user guide, Undo, an Auto Correction and its Hotkey, a Word with a dead key and back. Then `Rehearsal`. Verify: the tests pass
-- [ ] 2.2 Failing tests first in `WordFinderTests.cs`: for each of the 19 Languages a Word in both directions, Armenian with a first letter on the number row, Polish with AltGr, the rare Ukrainian word, none twice. Then `KeyFinder` and `WordFinder`. Verify: the tests pass on the fixtures
+- [x] 2.1 Failing tests first in `RehearsalTests.cs`: the three texts of the user guide, Undo, an Auto Correction and its Hotkey, a Word with a dead key and back. Then `Rehearsal`. Verify: the tests pass
+- [x] 2.2 Failing tests first in `WordFinderTests.cs`: for each of the 19 Languages a Word in both directions, Armenian with a first letter on the number row, Polish with AltGr, the rare Ukrainian word, none twice. Then `KeyFinder` and `WordFinder`. Verify: the tests pass on the fixtures
 
 ## 3. Sets (design D3 to D6)
 
