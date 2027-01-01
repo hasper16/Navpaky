@@ -30,3 +30,4 @@ Every task with logic starts with its failing test. Commit per group.
 - [x] 5.1 `docs/engine-library.md`: messages, rules, key table, how to build. Verify: each message in it is read by a test, and the macOS key numbers match Apple's header on the macOS runner.
 - [x] 5.2 `AGENTS.md`, `openspec/config.yaml`, `docs/development.md`, `docs/architecture.md` and the security table of `docs/agents/orchestration.md`. Verify: each names the new project, and nothing says that Navpaky is for Windows only where that is no longer true.
 - [x] 5.3 Security review in guidance mode. Verify: recorded in the PR body.
+- [x] 5.4 Rules for Swift and Rust in `AGENTS.md`, the terms in `GLOSSARY.md`, and one change at a time per system in `AGENTS.md` and `docs/agents/orchestration.md`, as the owner approved them on 2027-01-01. Verify: the diff of the three files against `main` is the approved text, and no C# rule changed.

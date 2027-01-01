@@ -28,7 +28,10 @@ None.
 ## Impact
 
 - New: `src/Navpaky.EngineLibrary`, `tests/Navpaky.EngineLibrary.Tests`, `tests/engine-library-smoke`, `.github/workflows/engine-library.yml`, `docs/engine-library.md`, `docs/adr/0007-*.md`.
-- Changed: `Navpaky.slnx`, `docs/roadmap.md`, `AGENTS.md`, `openspec/config.yaml`, `docs/agents/orchestration.md` (the new project joins the security table).
+- Changed: `Navpaky.slnx`, `docs/roadmap.md`, `openspec/config.yaml`, and with the text the owner approved on 2027-01-01:
+  - `AGENTS.md`: the new project, the rules for Swift and Rust, one change at a time per system;
+  - `GLOSSARY.md`: a Layout on any system, and the Linux terms Helper and Session Part;
+  - `docs/agents/orchestration.md`: one change at a time per system, and the paths of the new project, `macos/` and `linux/` in the security table.
 - `src/Navpaky.Core` is not changed. Some of its tests may need a guard to run outside Windows.
 - No new package: the AOT compiler is part of the .NET SDK's own packages and is restored only when the library is published.
 
