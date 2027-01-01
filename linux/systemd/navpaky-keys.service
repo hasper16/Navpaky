@@ -1,0 +1,38 @@
+# The prototype's helper, for the CI virtual machine only.
+[Unit]
+Description=Navpaky prototype: corrects a word typed in the wrong keyboard layout
+
+[Service]
+Type=notify
+ExecStart=/usr/local/bin/navpaky-keys --uid 1000 --socket /run/navpaky/session.sock --kept /run/navpaky/kept
+Restart=always
+RestartSec=1
+# A helper that hangs holds the keyboard. The kernel gives it back when the process ends.
+WatchdogSec=2
+WatchdogSignal=SIGKILL
+
+User=navpaky
+SupplementaryGroups=input
+RuntimeDirectory=navpaky
+LimitCORE=0
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+DevicePolicy=closed
+DeviceAllow=char-input rw
+DeviceAllow=/dev/uinput rw
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+ProtectProc=invisible
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+MemoryDenyWriteExecute=yes
+RestrictNamespaces=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+
+[Install]
+WantedBy=multi-user.target

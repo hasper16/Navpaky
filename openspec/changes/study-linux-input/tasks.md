@@ -17,7 +17,7 @@ Group 1 is done with the documents. The owner accepted this specification on 202
 
 ## 3. Adapters
 
-- [ ] 3.1 Helper: grab, virtual keyboard, counters of delay and kept Keystrokes. Verify: a test through uinput on the runner that keys pass in order and the helper's own keyboard is not opened
+- [x] 3.1 Helper: grab, virtual keyboard, counters of delay and kept Keystrokes. Verify: a test through uinput on the runner that keys pass in order and the helper's own keyboard is not opened
 - [ ] 3.2 Helper: socket, watchdog, systemd unit. Verify: another user is disconnected, and a log of a Correction holds none of the typed or corrected text
 - [ ] 3.3 Session part for KDE: Layouts over D-Bus, focus over AT-SPI. Verify: the Plasma session of 4.1 answers with a number for an ordinary field and "no" for a Password Field
 - [ ] 3.4 GNOME extension: Layouts and focus. Verify: the same in the GNOME session

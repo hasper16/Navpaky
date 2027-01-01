@@ -53,7 +53,9 @@ fn main() {
 }
 
 fn run() -> io::Result<()> {
-    let uid = argument("--uid")?.parse::<u32>().map_err(io::Error::other)?;
+    let uid = argument("--uid")?
+        .parse::<u32>()
+        .map_err(io::Error::other)?;
     let kept = File::options()
         .write(true)
         .create(true)
@@ -230,7 +232,8 @@ impl Helper {
         let kept = self.corrector.kept();
         if kept != self.kept {
             self.kept = kept;
-            self.kept_file.write_all_at(format!("{kept:<5}\n").as_bytes(), 0)?;
+            self.kept_file
+                .write_all_at(format!("{kept:<5}\n").as_bytes(), 0)?;
         }
         Ok(())
     }
