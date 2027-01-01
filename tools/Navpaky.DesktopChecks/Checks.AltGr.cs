@@ -129,8 +129,13 @@ namespace Navpaky.DesktopChecks {
         EventLog.Position mark = _log.Mark();
         ScanInput.Type(word.Keys);
         bool menuAfterKeys = IsMenuOpen();
-        EventLog.WaitFor(
-            () => _log.KeyDownsSince(mark).Count >= word.Keys.Count, _eventWait);
+
+        // AltGr reports keys of its own, so the number of keys alone does not show the last letter.
+        ushort last = word.Keys[^1].ScanCode;
+        bool arrived = EventLog.WaitFor(
+            () => _log.KeyDownsSince(mark).Count(key => key.Keystroke.ScanCode == last)
+                >= word.Keys.Count(key => key.ScanCode == last),
+            _eventWait);
         KeyChecks checks = KeysChecked().Since(before);
         EventLog.Position pressed = _log.Mark();
         ScanInput.Hotkey();
@@ -143,14 +148,14 @@ namespace Navpaky.DesktopChecks {
         bool stayed = !string.IsNullOrEmpty(text)
             && !text.Contains(word.Corrected, StringComparison.Ordinal);
         bool menu = menuAfterKeys || IsMenuOpen();
-        string detail = $"keys seen {keys} for {word.Keys.Count}, Hotkey seen {requested}, "
-            + $"replacements {replaced}, Layout switched {switched}, "
+        string detail = $"keys seen {keys} for {word.Keys.Count}, last letter {arrived}, "
+            + $"Hotkey seen {requested}, replacements {replaced}, Layout switched {switched}, "
             + $"characters {text?.Length}, menu open {menu}, {checks}";
         return new Outcome(
             [
                 new PlayedMove(
                     MoveKind.Hotkey,
-                    Seen: requested && keys >= word.Keys.Count && !menu,
+                    Seen: requested && arrived && keys >= word.Keys.Count && !menu,
                     TextAsExpected: stayed,
                     LayoutAsExpected: true,
                     HasResult: replaced > 0,
