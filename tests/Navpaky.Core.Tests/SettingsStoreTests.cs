@@ -49,7 +49,10 @@ namespace Navpaky.Core.Tests {
       Assert.Equal(corruptJson, File.ReadAllText(store.FilePath + ".bak"));
     }
 
-    [Fact]
+    [Fact(
+        Skip = Only.WindowsFiles,
+        SkipUnless = nameof(Only.OnWindows),
+        SkipType = typeof(Only))]
     public void CorruptFileIsKeptWhenTheUsualBackupIsLocked() {
       var store = new SettingsStore(_folder);
       Directory.CreateDirectory(_folder);

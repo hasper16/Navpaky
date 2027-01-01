@@ -1,6 +1,6 @@
-# Navpaky for Windows
+# Navpaky
 
-Tray app that fixes a word typed in the wrong keyboard layout ("ghbdtn" → "привет") and switches the layout. Windows analog of the macOS app Rekey. C# / .NET 11, WPF.
+Tray app that fixes a word typed in the wrong keyboard layout ("ghbdtn" → "привет") and switches the layout. Windows analog of the macOS app Rekey. C# / .NET 11, WPF. Apps for macOS (Swift) and Linux (Rust, GTK 4) are planned around the same engine (ADR 0007).
 
 ## Context to read
 
@@ -20,6 +20,7 @@ Tray app that fixes a word typed in the wrong keyboard layout ("ghbdtn" → "п�
 
 - Load the `ub-mode` skill before writing code and follow it on every edit: failing test first, smallest change, then refactor.
 - `Navpaky.Core` is pure .NET; Windows types live in `Navpaky.Win32` and `Navpaky.App`. The engine takes events and returns actions; adapters execute them (ADR 0002).
+- `Navpaky.EngineLibrary` gives that engine a C interface for the macOS and Linux apps. Change `navpaky_engine.h`, `docs/engine-library.md` and the message types together, and raise the version in the header when an older host would break.
 - The keyboard hook callback copies the event into the queue and returns. Allocation, locks, logging and I/O run on the worker thread.
 - Every variable shared between threads has exactly one writer.
 - Win32 calls go through CsWin32 (`NativeMethods.txt`).

@@ -58,7 +58,7 @@ A diff is sensitive when it touches a path below or adds a network or process ca
 | Area | Paths |
 |---|---|
 | Keyboard capture, key injection, text replacement, layouts | `src/Navpaky.Win32/**`, `NativeMethods.txt` |
-| Typed-text handling in the engine | `src/Navpaky.Core/Engine*.cs`, `src/Navpaky.Core/Detection/**`, word-learning and replacement code in `src/Navpaky.Core/` |
+| Typed-text handling in the engine | `src/Navpaky.Core/Engine*.cs`, `src/Navpaky.Core/Detection/**`, word-learning and replacement code in `src/Navpaky.Core/`, `src/Navpaky.EngineLibrary/**` |
 | Logs, diagnostics, Incidents, word-analysis log | `src/Navpaky.Core/Diagnostics/**`, `src/Navpaky.App/Feedback/**` |
 | Telemetry | telemetry code added by `add-telemetry` |
 | Auto-update and installer | `src/Navpaky.App/Updates/**`, installer and Velopack config |

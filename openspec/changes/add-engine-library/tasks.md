@@ -21,12 +21,12 @@ Every task with logic starts with its failing test. Commit per group.
 
 ## 4. Other systems
 
-- [ ] 4.1 `tests/engine-library-smoke/main.c`: a Correction, each status that one thread can cause, 1,000 Words with the limits of the spec. Verify: it passes on Windows, and fails when a limit or an expected text is changed.
+- [x] 4.1 `tests/engine-library-smoke/main.c`: a Correction, each status that one thread can cause, 1,000 Words with the limits of the spec. Verify: it passes on Windows, and fails when a limit or an expected text is changed.
 - [ ] 4.2 `.github/workflows/engine-library.yml` (D11). Verify: every job passes, and its log shows the smoke figures.
 - [ ] 4.3 `Navpaky.Core.Tests` on Linux and macOS, also with invariant globalization. Verify: the jobs pass; each test left out there says why.
 
 ## 5. Documents
 
 - [ ] 5.1 `docs/engine-library.md`: messages, rules, key table, how to build. Verify: each message in it is read by a test, and the macOS key numbers match Apple's header on the macOS runner.
-- [ ] 5.2 `AGENTS.md`, `openspec/config.yaml`, `docs/development.md`, `docs/architecture.md` and the security table of `docs/agents/orchestration.md`. Verify: each names the new project, and nothing says that Navpaky is for Windows only where that is no longer true.
+- [x] 5.2 `AGENTS.md`, `openspec/config.yaml`, `docs/development.md`, `docs/architecture.md` and the security table of `docs/agents/orchestration.md`. Verify: each names the new project, and nothing says that Navpaky is for Windows only where that is no longer true.
 - [ ] 5.3 Security review in guidance mode. Verify: recorded in the PR body.

@@ -1,0 +1,90 @@
+# The engine as a native library for the macOS and Linux apps (ADR 0007). Nothing here is shipped
+# yet; the Windows app does not use the library.
+name: Engine library
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  engine-library:
+    name: engine library (${{ matrix.system }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: Windows, os: windows-latest, rids: win-x64 }
+          - { system: Linux, os: ubuntu-latest, rids: linux-x64 }
+          - { system: macOS, os: macos-latest, rids: osx-arm64 osx-x64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      DOTNET_NOLOGO: true
+      MAPS: tests/fixtures/keymaps/00000409.json tests/fixtures/keymaps/00000419.json
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      # A warning of the trimmer or the AOT compiler is an error, as in every build.
+      - name: Publish
+        run: |
+          for rid in ${{ matrix.rids }}; do
+            dotnet publish src/Navpaky.EngineLibrary -c Release -r $rid -o out/$rid
+          done
+          ls -l out/*
+
+      - name: Smoke test
+        run: |
+          flags="-std=c11 -O2 -Wall -Wextra -Werror -I src/Navpaky.EngineLibrary"
+          source=tests/engine-library-smoke/main.c
+          for rid in ${{ matrix.rids }}; do
+            echo "== $rid"
+            case $rid in
+              win-x64)
+                clang $flags -D_CRT_SECURE_NO_WARNINGS $source -o out/$rid/smoke.exe \
+                  src/Navpaky.EngineLibrary/bin/Release/net11.0/$rid/native/navpaky_engine.lib ;;
+              linux-x64)
+                cc $flags -D_POSIX_C_SOURCE=199309L $source -o out/$rid/smoke \
+                  out/$rid/libnavpaky_engine.so -Wl,-rpath,'$ORIGIN' ;;
+              osx-*)
+                case $rid in osx-x64) arch=x86_64 ;; *) arch=arm64 ;; esac
+                cc $flags -arch $arch $source -o out/$rid/smoke \
+                  out/$rid/libnavpaky_engine.dylib -Wl,-rpath,@executable_path ;;
+            esac
+            out/$rid/smoke $MAPS
+          done
+
+      - name: Key table
+        if: runner.os != 'Windows'
+        run: |
+          header=/usr/include/linux/input-event-codes.h
+          if [ "$RUNNER_OS" = macOS ]; then
+            frameworks=$(xcrun --show-sdk-path)/System/Library/Frameworks
+            header=$frameworks/Carbon.framework/Frameworks/HIToolbox.framework/Headers/Events.h
+          fi
+          python3 tests/engine-library-smoke/check_keys.py docs/engine-library.md "$header"
+
+      - name: Engine tests
+        if: ${{ !cancelled() }}
+        run: dotnet test --project tests/Navpaky.Core.Tests -c Release
+
+      # The library has no culture data, so the engine must decide the same without it.
+      - name: Engine and library tests without culture data
+        if: ${{ !cancelled() }}
+        env:
+          DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: 1
+        run: |
+          dotnet test --project tests/Navpaky.Core.Tests -c Release
+          dotnet test --project tests/Navpaky.EngineLibrary.Tests -c Release
