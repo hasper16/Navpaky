@@ -95,7 +95,7 @@ mod linux {
                 let role = focused_role(accessibility, limit).await;
                 println!("focus: role {role:?}");
                 // Without an answer it may be a Password Field.
-                if role.is_none_or(|role| role == AT_SPI_ROLE_PASSWORD_TEXT)
+                if role.is_none_or(|role| role == AT_SPI_ROLE_PASSWORD_TEXT + 1000)
                     || kde_layout(bus).await? != from
                     || Instant::now() > limit
                 {

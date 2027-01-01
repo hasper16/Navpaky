@@ -8,7 +8,6 @@ ExecStart=/usr/local/bin/navpaky-keys --uid 1000 --socket /run/navpaky/session.s
 Restart=always
 RestartSec=1
 # A helper that hangs holds the keyboard. The kernel gives it back when the process ends.
-WatchdogSec=2
 WatchdogSignal=SIGKILL
 
 User=navpaky
