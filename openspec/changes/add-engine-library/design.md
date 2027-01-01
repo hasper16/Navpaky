@@ -24,6 +24,8 @@ Windows was measured on the owner's PC, the rest on GitHub's runners. The Correc
 
 Of the 1,108 tests of `Navpaky.Core`, 1,103 passed on Linux and macOS. The other five test file locks, read-only files and paths of Windows. Without culture data nine more failed on every system: they ask for culture names or the Turkish culture itself.
 
+Limits for going on with NativeAOT, written down after the spike and not before it: at most 60 MB per system, 250 ms for three Language Profiles, 150 MB of memory, no trim or AOT warning, and the medians of the spec. Every system is inside them. A later .NET version or a new Language that breaks one stops the work, and the owner decides; the smoke test checks the medians on every run.
+
 ## Goals / Non-Goals
 
 **Goals:** one engine for three apps; an interface that is easy to call from Swift and Rust; wrong use by a host gives a status, not a crash or a wrong Correction; no change to `Navpaky.Core`.
@@ -117,3 +119,18 @@ The engine never reads the Hotkey: it gets `manualCorrectionRequested`. Each hos
 - [An engine in the library and one in .NET drift apart] → both are the same source; a test compares their answers.
 - [About 39 MB per system, most of it Language Profiles] → the Windows app already ships the same data. Compressing it would cost start-up time, so it is left for later, if a package is too large.
 - [Keys reach the library as JSON text in memory] → as before, typed text exists only in memory; answers are freed by the host right after use.
+
+## Assumptions
+
+Not proven by this change:
+
+| Assumption | Proven by |
+|---|---|
+| The .NET runtime lives beside the Swift and the Rust runtime in one process, signal handlers included | the first task of each prototype |
+| The library works in a process that forbids writable and executable memory, as the Linux helper would be | the Linux prototype |
+| glibc 2.34 is old enough for the Linux users Navpaky wants | the Linux release |
+| The answer to a Correction gives each host what it needs to retype | see the open question |
+
+## Open Questions
+
+- `replaceText` carries the text and not the target Layout, which comes with `switchLayout` after the replacement. The Linux study would press keys and so must switch first; macOS may need the same for applications that ignore posted text. Recommended: leave version 1 as it is, and add the target Layout with the prototype that proves the need. Each app ships with its own library, so the version number is enough to change the interface.
