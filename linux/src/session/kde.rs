@@ -147,17 +147,7 @@ impl Kde {
         const IN_ORDER: u32 = 1;
         const NO_LIMIT: i32 = 0;
         let states = [FOCUSED.cast_signed(), 0];
-        let rule: Rule = (
-            &states,
-            ALL,
-            HashMap::new(),
-            ALL,
-            &[],
-            ALL,
-            &[],
-            ALL,
-            false,
-        );
+        let rule: Rule = (&states, ALL, HashMap::new(), ALL, &[], ALL, &[], ALL, false);
         let reply = self
             .accessibility
             .call_method(

@@ -37,10 +37,10 @@ impl Gnome {
 pub fn report_moves(bus: &Connection, sender: Sender<Event>) -> Result<()> {
     let rule = MatchRule::builder()
         .msg_type(message::Type::Signal)
-        .sender(SERVICE)?
-        .path(PATH)?
-        .interface(INTERFACE)?
-        .member("Moved")?
+        .sender(SERVICE)
+        .path(PATH)
+        .interface(INTERFACE)
+        .member("Moved")
         .build()?;
     let mut moves = block_on(MessageStream::for_match_rule(rule, bus, None))?;
     thread::spawn(move || {
