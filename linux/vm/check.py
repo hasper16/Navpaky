@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Presses keys on the virtual machine's keyboard and checks the limits of "Pass and fail".
 
-Usage: check.py gnome|plasma DIR [--baseline] [--only TEXT]
+Usage: check.py gnome|plasma DIR typing|browsers [--baseline] [--only TEXT]
 Prints the name and result of each check, never the text: it says how many characters differ.
 """
 
@@ -209,15 +209,17 @@ def clear(machine):
 
 
 def repeat(times, attempt):
-    """Runs every attempt, so the result says how often it went wrong."""
+    """Stops at the third wrong attempt: the limits allow none."""
     wrong = []
     for index in range(times):
         try:
             attempt(index)
         except Failed as failure:
             wrong.append(str(failure))
+        if len(wrong) == 3:
+            break
     if wrong:
-        raise Failed(f"{len(wrong)} of {times} wrong; first: {wrong[0]}")
+        raise Failed(f"{len(wrong)} of {index + 1} wrong; first: {wrong[0]}")
     return f"{times} of {times}"
 
 
@@ -414,10 +416,18 @@ def start_navpaky(layouts):
     guest("systemctl --user is-active navpaky-session; systemctl is-active navpaky-keys")
 
 
-def plan(baseline):
+def plan(part, baseline):
     """What to check: with which Layouts, in which window, and how."""
     if baseline:
         return [(None, [("without Navpaky", kind, check_baseline) for kind in ("view", "entry")])]
+    browsers = [
+        ("Password Field", "firefox-password", check_password),
+        ("Password Field", "chromium-password", check_password),
+        ("text field in a large page", "firefox-text", check_large_page),
+        ("text field in a large page", "chromium-text", check_large_page),
+    ]
+    if part == "browsers":
+        return [(["us", "ua"], browsers)]
     checks = [
         ("word and Space", "view", check_word),
         ("keys typed during the Correction", "view", check_typing_on),
@@ -427,10 +437,6 @@ def plan(baseline):
         ("delay of ordinary keys", "view", check_delay),
         ("Password Field", "password", check_password),
         *([("Password Field", None, check_qt_password)] if DESKTOP == "plasma" else []),
-        ("Password Field", "firefox-password", check_password),
-        ("Password Field", "chromium-password", check_password),
-        ("text field in a large page", "firefox-text", check_large_page),
-        ("text field in a large page", "chromium-text", check_large_page),
         ("the user's own access", None, check_access),
         ("helper killed", "entry", check_helper_gone("KILL", 0.5)),
         ("helper frozen", "entry", check_helper_gone("STOP", 5)),
@@ -462,7 +468,7 @@ def main(options):
     machine.chord("esc")  # GNOME starts in the overview
     time.sleep(1)
     failures = 0
-    for layouts, checks in plan(options.baseline):
+    for layouts, checks in plan(options.part, options.baseline):
         chosen = [c for c in checks if options.only in f"{c[0]} ({c[1]})"]
         if layouts and chosen:
             start_navpaky(layouts)
@@ -477,6 +483,7 @@ def main(options):
 parser = argparse.ArgumentParser()
 parser.add_argument("desktop", choices=["gnome", "plasma"])
 parser.add_argument("directory", type=pathlib.Path)
+parser.add_argument("part", choices=["typing", "browsers"])
 parser.add_argument("--baseline", action="store_true")
 parser.add_argument("--only", default="")
 OPTIONS = parser.parse_args()

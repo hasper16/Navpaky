@@ -976,3 +976,29 @@ Tests cover which Words are corrected, the Trigger Keys, Undo, the Hotkey, the c
 - [ ] **Texts.** A speaker of each interface language reads the new texts in Settings and in the statistics window.
   Expected: natural wording, and the limits are understood.
   Observed:
+
+## study-linux-input
+
+The CI virtual machine covers Corrections, Password Fields, browsers, recovery and the delay with an emulated keyboard ([input-routes.md](../../linux/docs/input-routes.md)). These steps need a laptop with Ubuntu 26.04 and wait for the change that builds the product's Helper: the prototype may not run on a PC that somebody uses.
+
+- [ ] **Laptop keyboard.** Type for a while in a browser and a text editor. Then press every special key: volume, brightness, keyboard light, sleep, airplane mode.
+  Expected: every key does what it did without Navpaky.
+  Observed:
+- [ ] **Touchpad and pointing stick.** Move, click and scroll while typing, on a laptop where one of them shares a device with the keyboard, if there is one.
+  Expected: both go on working.
+  Observed:
+- [ ] **Bluetooth keyboard.** Connect one while Navpaky runs and type a Word in the wrong Layout on it.
+  Expected: the keys arrive and the Word is corrected.
+  Observed:
+- [ ] **Unplugging.** Unplug a USB keyboard while a key on it is held, go on with the laptop's own keyboard, then plug it in again.
+  Expected: no key repeats for ever, and both keyboards work.
+  Observed:
+- [ ] **Sleep.** Close the lid, wait a minute, open it, unlock and type.
+  Expected: the keyboard works on the lock screen and after it.
+  Observed:
+- [ ] **Caps Lock light.** Press Caps Lock twice.
+  Expected: the light goes on and off with it.
+  Observed:
+- [ ] **Delay.** Type fast for five minutes, once with Navpaky and once without, and read the delay in the Helper's log.
+  Expected: no difference can be felt; the median is below 1 ms and 99% below 5 ms.
+  Observed:

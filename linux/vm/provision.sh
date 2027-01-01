@@ -3,6 +3,7 @@
 set -euo pipefail
 export DEBIAN_FRONTEND=noninteractive
 desktop=$1
+part=$2
 
 # The generic kernel has the graphics, input and uinput modules the cloud kernel lacks.
 packages=(linux-generic python3-gi gir1.2-gtk-4.0 at-spi2-core dbus-user-session)
@@ -28,10 +29,12 @@ retry apt-get -q update > /dev/null
 retry apt-get -q -y install --no-install-recommends "${packages[@]}" > apt.log 2>&1 \
   || { tail -40 apt.log; exit 1; }
 
-# The browsers as Ubuntu ships them.
-snap wait system seed.loaded
-retry snap install firefox > /dev/null
-retry snap install chromium > /dev/null
+if [[ $part == browsers ]]; then
+  # As Ubuntu ships them.
+  snap wait system seed.loaded
+  retry snap install firefox > /dev/null
+  retry snap install chromium > /dev/null
+fi
 mkdir -p /etc/firefox/policies
 cat > /etc/firefox/policies/policies.json <<'EOF'
 {"policies": {"OverrideFirstRunPage": "", "SkipTermsOfUse": true, "DontCheckDefaultBrowser": true,

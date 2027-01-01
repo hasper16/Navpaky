@@ -73,6 +73,8 @@ jobs:
       fail-fast: false
       matrix:
         desktop: [gnome, plasma]
+        # Two machines per desktop, so the result comes sooner.
+        part: [typing, browsers]
     env:
       VM: ${{ github.workspace }}/vm
     steps:
@@ -90,16 +92,16 @@ jobs:
           sudo apt-get -q update > /dev/null
           sudo apt-get -q -y install --no-install-recommends qemu-system-x86 qemu-utils cloud-image-utils > /dev/null
           sudo chmod 666 /dev/kvm
-          linux/vm/start.sh ${{ matrix.desktop }} "$VM"
+          linux/vm/start.sh ${{ matrix.desktop }} ${{ matrix.part }} "$VM"
 
       - name: Without Navpaky
-        run: linux/vm/check.py ${{ matrix.desktop }} "$VM" --baseline
+        run: linux/vm/check.py ${{ matrix.desktop }} "$VM" ${{ matrix.part }} --baseline
 
       - name: Pass and fail
         run: |
           chmod +x bin/*
           linux/vm/install.sh "$VM" bin
-          linux/vm/check.py ${{ matrix.desktop }} "$VM" --only "word and Space (view)"
+          linux/vm/check.py ${{ matrix.desktop }} "$VM" ${{ matrix.part }}
 
       # Errors of the programs; they write no typed text.
       - name: Logs

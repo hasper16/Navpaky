@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Starts a virtual machine that signs a user in to a GNOME or Plasma Wayland session.
-# Usage: start.sh gnome|plasma DIR    (needs /dev/kvm; meant for a CI runner)
+# Usage: start.sh gnome|plasma typing|browsers DIR    (needs /dev/kvm; meant for a CI runner)
 set -euo pipefail
 
 desktop=$1
-dir=$2
+part=$2
+dir=$3
 here=$(cd "$(dirname "$0")" && pwd)
 image=https://cloud-images.ubuntu.com/resolute/current/resolute-server-cloudimg-amd64.img
 
@@ -60,7 +61,7 @@ wait_for() {
 wait_for 120 true
 scp -q -F ssh_config "$here/provision.sh" "$here/target.py" \
   "$here/../extension/extension.js" "$here/../extension/metadata.json" guest:
-ssh -F ssh_config guest "sudo bash provision.sh $desktop"
+ssh -F ssh_config guest "sudo bash provision.sh $desktop $part"
 ssh -F ssh_config guest 'sudo systemctl reboot' || true
 ssh -F ssh_config -O exit guest 2> /dev/null || true
 sleep 5
@@ -70,4 +71,4 @@ case $desktop in
   plasma) ssh -F ssh_config guest 'kwin_wayland --version' ;;
   *) ;; # provision.sh refused it already
 esac
-ssh -F ssh_config guest 'uname -r; snap list firefox chromium'
+ssh -F ssh_config guest 'uname -r; snap list'
