@@ -43,8 +43,7 @@ namespace Navpaky.DesktopChecks {
       Send([.. HotkeyKeys(), .. behind.SelectMany(Stroke)]);
     }
 
-    // AltGr goes down right behind the Hotkey and stays down after the letter, so it is held
-    // from before the Correction to ReleaseAltGr.
+    // AltGr goes down right behind the Hotkey and stays down until ReleaseAltGr.
     public static void HotkeyThenHoldAltGr(Keystroke letter) {
       Send([
           .. HotkeyKeys(),

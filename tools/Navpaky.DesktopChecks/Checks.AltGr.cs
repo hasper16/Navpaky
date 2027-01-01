@@ -70,7 +70,7 @@ namespace Navpaky.DesktopChecks {
               + "Correction",
           box,
           Scenarios.PolishAltGr);
-      Step("AltGr held during a Correction", () => CheckAltGrDuringCorrection(box));
+      Step("AltGr pressed during a Correction", () => CheckAltGrDuringCorrection(box));
       Step("Letter behind AltGr", () => CheckLetterBehindAltGr(box));
       Step("Own Ctrl+Alt Hotkey", () => CheckOwnCtrlAltHotkey(box));
       Step("AltGr letters, Notepad", () => ExpectWithLoaded(
@@ -112,7 +112,7 @@ namespace Navpaky.DesktopChecks {
           + $"[{string.Join('/', results)}], letter typed {text == withLetter}, "
           + $"{Compare(text, withLetter)}, modifiers down {down}";
       Expect(
-          "AltGr held during a Correction: the Word is right and no modifier stays pressed",
+          "AltGr pressed during a Correction: the Word is right and no modifier stays pressed",
           passed,
           detail);
     }

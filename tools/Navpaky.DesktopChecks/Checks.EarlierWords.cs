@@ -21,6 +21,7 @@ namespace Navpaky.DesktopChecks {
     private static readonly TimeSpan _forgotten = TimeSpan.FromSeconds(11);
 
     public int RunEarlierWords() {
+      UnloadLayoutsOfStoppedRun();
       Begin(minutes: 4);
       if (!CanPlay()) {
         return End();

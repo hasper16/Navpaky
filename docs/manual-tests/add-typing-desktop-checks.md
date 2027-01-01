@@ -48,7 +48,7 @@ Signing out of Windows removes them in any case.
 | Check | What the tool expects |
 |---|---|
 | AltGr letters | Polish (Programmers): a wrong-layout Word is corrected, and Words that begin or end with an AltGr letter arrive whole, slowly and all keys at once; no modifier stays pressed. Test window, Notepad, browser |
-| AltGr held during a Correction | The corrected Word is right and no modifier stays pressed |
+| AltGr pressed during a Correction | AltGr goes down with a letter right behind the Hotkey and stays down until the Correction is done: the letter waited for it, the corrected Word is right and no modifier stays pressed |
 | Letter behind AltGr | With Russian current the Hotkey does not make the Polish Word, no menu opens |
 | Own Ctrl+Alt Hotkey | Ctrl+Alt+A: AltGr+A types its letter, left Ctrl+left Alt+A is the Hotkey |
 | Hotkey after combined letters | Spanish: the whole Word turns and comes back whole; with the text selected it turns too |

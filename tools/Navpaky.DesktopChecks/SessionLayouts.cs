@@ -47,14 +47,16 @@ namespace Navpaky.DesktopChecks {
       }
 
       var layouts = new SessionLayouts(args[2]);
-      if (!layouts.IsWaiting) {
-        return 0;
-      }
+      while (layouts.IsWaiting) {
+        // While a next run is going, the note may be that run's own.
+        using (Mutex only = Program.SingleRun(out bool first)) {
+          if (first) {
+            layouts.Restore();
+            return 0;
+          }
+        }
 
-      // A next run that has started already unloads these itself, and the note may be its own.
-      using Mutex only = Program.SingleRun(out bool first);
-      if (first) {
-        layouts.Restore();
+        Thread.Sleep(TimeSpan.FromSeconds(1));
       }
 
       return 0;
