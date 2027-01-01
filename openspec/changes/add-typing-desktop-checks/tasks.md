@@ -17,6 +17,8 @@
 - [x] 3.3 `altgr-and-dead-keys`. Verify: as in 3.2
 - [x] 3.4 `typing-languages` and `restore-layouts`. Verify: as in 3.2
 
+- [x] 3.5 After the first run, failing tests first: a Word typed at once may be dropped, the Ukrainian Layout of the PC is found, a text that differs says where and how, and a Word Navpaky did not evaluate does not pass. Verify: the tests pass, and those of the two rules fail when the rule is broken
+
 ## 4. Documents
 
 - [x] 4.1 A page for the three sets; each item of the four sections of `deferred-by-hand.md` says which set covers it or why it stays by hand. Verify: no item is left without one of the two

@@ -12,9 +12,11 @@ dotnet run --project tools/Navpaky.DesktopChecks -- altgr-and-dead-keys
 dotnet run --project tools/Navpaky.DesktopChecks -- typing-languages
 ```
 
-Each prints first how long it takes: about 4, 3 and 4 minutes, estimated until the first run. Do not touch the mouse or keyboard meanwhile. The sets run Navpaky's worker in their own process and change the settings in memory only. They type into their own test window, Notepad on an empty file in the temp folder, a page in the default browser, and a separate VS Code with a throwaway profile. They print one ✅ or ❌ line per check, a summary, and exit code 1 when any check fails; output never carries text.
+Each prints first how long it takes: about 4, 3 and 4 minutes, estimated until the first run. Do not touch the mouse or keyboard meanwhile. The sets run Navpaky's worker in their own process and change the settings in memory only. They type into their own test window, Notepad on an empty file in the temp folder, a page in the default browser, and a separate VS Code with a throwaway profile. They print one ✅ or ❌ line per check, a summary, and exit code 1 when any check fails; the summary also names a check that was skipped. Output never carries text: when a text differs, the line says at which character and what kind stands there, such as a space or the next expected one.
 
-The Words come from the shipped Language Profiles at run time. The engine plays every step in the tool's own process, and the desktop must show the same text and Layout after each. A Word is typed again, at most twice, only when Navpaky counted a key it could not confirm.
+That VS Code keeps its shared storage in the test folder too (`--shared-data-dir`, one of the options `code --transient` starts it with). An older VS Code that does not know the option writes to `%USERPROFILE%\.vscode-shared`. So does the VS Code of the `text-replacement` set, which is started as before.
+
+The Words come from the shipped Language Profiles at run time. The engine plays every step in the tool's own process, and the desktop must show the same text and Layout after each. Navpaky must also have evaluated as many Words as the engine alone, so a Word that stays as typed counts only when Navpaky looked at it. A Word is typed again, at most twice, only when Navpaky counted a key it could not confirm.
 
 ### Layouts
 
@@ -47,7 +49,7 @@ Signing out of Windows removes them in any case.
 
 | Check | What the tool expects |
 |---|---|
-| AltGr letters | Polish (Programmers): a wrong-layout Word is corrected, and Words that begin or end with an AltGr letter arrive whole, slowly and all keys at once; no modifier stays pressed. Test window, Notepad, browser |
+| AltGr letters | Polish (Programmers): a wrong-layout Word is corrected, and Words that begin or end with an AltGr letter arrive whole, slowly and all keys at once (Navpaky evaluates no Word typed at once, as it cannot confirm the keys); no modifier stays pressed. Test window, Notepad, browser |
 | AltGr pressed during a Correction | AltGr goes down with a letter right behind the Hotkey and stays down until the Correction is done: the letter waited for it, the corrected Word is right and no modifier stays pressed |
 | Letter behind AltGr | With Russian current the Hotkey does not make the Polish Word, no menu opens |
 | Own Ctrl+Alt Hotkey | Ctrl+Alt+A: AltGr+A types its letter, left Ctrl+left Alt+A is the Hotkey |
@@ -63,9 +65,9 @@ Signing out of Windows removes them in any case.
 | Each new Language | For each of the 19: a Word typed in the wrong Layout is corrected in both directions, the Layout switches, Ctrl+Z puts the Word back. Belarusian, Bulgarian, Kazakh, Georgian, Armenian and Hebrew are checked against English (US), the 13 Latin and Greek ones against Russian. Test window; Hebrew and Greek also in Notepad and the browser |
 | Right-to-left text | A Hebrew Word at the start, in the middle and at the end of a line with an English Word; "Fix the previous word" over three Words |
 | Letters on the number row | An Armenian Word that begins with one is corrected; "2026", "3.5" and "12:30" in English (US) stay |
-| Rare word learned | Russian, Ukrainian and Belarusian: left as typed, corrected by the Hotkey, then at once; Ctrl+Z forgets it. Skipped without a Ukrainian Layout |
+| Rare word learned | Russian, Ukrainian and Belarusian: left as typed, corrected by the Hotkey, then at once; Ctrl+Z forgets it. Without a Ukrainian Layout on the PC one is loaded, as Belarusian is |
 
-Last run: none yet.
+First run, at 847e68d: `earlier-words` 22 of 22, `altgr-and-dead-keys` 11 of 14, `typing-languages` 27 of 28 with "Rare word learned" skipped. The three AltGr lines and the skip were faults of the tool. Greek in Notepad showed a wrong last letter after Ctrl+Z; its cause is still open.
 
 ## By hand
 

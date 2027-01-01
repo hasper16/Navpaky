@@ -23,6 +23,30 @@ namespace Navpaky.DesktopChecks.Tests {
       Assert.False(new Outcome([_dropped with { TextAsExpected = true }], 1).Passed);
     }
 
+    // The privacy guard drops every Word typed in one burst; its keys must arrive all the same.
+    [Fact]
+    public void AWordTypedAtOnceMayBeDropped() {
+      PlayedMove burst = _dropped with { Kind = MoveKind.TypeAtOnce, TextAsExpected = true };
+      int tries = 0;
+
+      var outcome = Outcome.UntilConfirmed(() => {
+        tries++;
+        return new Outcome([_good, burst with { WordsEvaluated = false }, burst], 3);
+      });
+
+      Assert.Equal(1, tries);
+      Assert.True(outcome.Passed);
+      Assert.False(new Outcome([burst with { Seen = false }], 1).Passed);
+      Assert.False(new Outcome([burst with { TextAsExpected = false }], 1).Passed);
+      Assert.False(new Outcome([burst with { LayoutAsExpected = false }], 1).Passed);
+    }
+
+    // A Word that should stay as typed stays so as well when Navpaky never looked at it.
+    [Fact]
+    public void AWordNavpakyDidNotEvaluateDoesNotPass() {
+      Assert.False(new Outcome([_good with { WordsEvaluated = false }], 1).Passed);
+    }
+
     [Fact]
     public void AWordDroppedForAnUnconfirmedKeyIsTypedAgain() {
       int tries = 0;

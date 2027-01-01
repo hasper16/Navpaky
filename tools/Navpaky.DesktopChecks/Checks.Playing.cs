@@ -175,6 +175,8 @@ namespace Navpaky.DesktopChecks {
       EventLog.Position mark = _log.Mark();
       KeyChecks keys = KeysChecked();
       int changesBefore = rehearsal.Replacements;
+      long rehearsedBefore = rehearsal.Evaluated;
+      long evaluatedBefore = EvaluatedWords();
       Do(move, hotkey);
       rehearsal.Play(move);
       bool changes = rehearsal.Replacements > changesBefore;
@@ -198,8 +200,11 @@ namespace Navpaky.DesktopChecks {
       bool replaced = results.Count == rehearsal.Replacements - changesBefore
           && results.TrueForAll(result => Attempt.IsReplaced(result));
       KeyChecks checks = KeysChecked().Since(keys);
+      long evaluated = EvaluatedWords() - evaluatedBefore;
+      long rehearsed = rehearsal.Evaluated - rehearsedBefore;
       string detail = $"reached Navpaky {arrived}, replacements [{string.Join('/', results)}], "
-          + $"one expected {changes}, Layout as expected {layout}, "
+          + $"one expected {changes}, Words evaluated {evaluated} (engine alone {rehearsed}), "
+          + $"Layout as expected {layout}, "
           + $"{Compare(text, rehearsal.Text)}, {checks}";
       return new PlayedMove(
           move.Kind,
@@ -208,7 +213,12 @@ namespace Navpaky.DesktopChecks {
           LayoutAsExpected: layout,
           HasResult: results.Count > 0,
           Unconfirmed: move.Keys.Count > 0 && checks.AnyUnconfirmed,
-          detail);
+          WordsEvaluated: evaluated == rehearsed,
+          Detail: detail);
+    }
+
+    private long EvaluatedWords() {
+      return Volatile.Read(ref _counts)?.Words.Evaluated ?? 0;
     }
 
     private void Do(Move move, Action hotkey) {

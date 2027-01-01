@@ -9,6 +9,8 @@ namespace Navpaky.DesktopChecks {
   internal sealed class Rehearsal {
     public const ushort SpaceScanCode = 0x39;
 
+    private const ushort _backspaceScanCode = 0x0E;
+
     private static readonly TimeSpan _keyGap = TimeSpan.FromMilliseconds(40);
 
     private readonly Engine _engine;
@@ -37,6 +39,9 @@ namespace Navpaky.DesktopChecks {
 
     // Corrections, Manual Corrections and Undos that changed the text.
     public int Replacements { get; private set; }
+
+    // Words a Space ended that the engine looked at, whatever it decided.
+    public long Evaluated => _engine.WordCounts.Evaluated;
 
     // A key that types nothing Navpaky can follow shows as the replacement character.
     public string Text => _settled + (_maps[Layout].Render(_typed) ?? "\uFFFD");
@@ -70,6 +75,18 @@ namespace Navpaky.DesktopChecks {
 
     public Rehearsal Space() {
       return Type([new Keystroke(SpaceScanCode, false, false)]);
+    }
+
+    // What a window does with a waiting dead key is not the engine's to say, so the text it leaves
+    // is given.
+    public Rehearsal Backspace(string left) {
+      Act(new KeyDown(
+          Tick(),
+          new Keystroke(_backspaceScanCode, false, false),
+          KeyKind.Backspace,
+          KeyModifiers.None));
+      Settle(left);
+      return this;
     }
 
     public Rehearsal Hotkey() {

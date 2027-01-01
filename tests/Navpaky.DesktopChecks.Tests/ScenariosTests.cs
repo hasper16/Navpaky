@@ -67,18 +67,28 @@ namespace Navpaky.DesktopChecks.Tests {
 
     // The lines about a waiting dead key need texts the engine leaves alone.
     [Theory]
-    [InlineData("tala ")]
-    [InlineData("\u00B4 ")]
-    public void TheEngineLeavesWhatBackspaceLeaves(string text) {
-      Rehearsal run = Run(
-          finder => new Scenario(
-              TypingLanguages.Spanish,
-              Scenarios.Correcting,
-              0,
-              Move.Type(finder.KeysOf(TypingLanguages.Spanish, text))),
-          TypingLanguages.Spanish);
+    [InlineData("tal\u00B4", "tal", "a ", "tala ", 1)]
+    [InlineData("\u00B4x", "\u00B4", " ", "\u00B4 ", 0)]
+    public void TheEngineLeavesWhatBackspaceLeaves(
+        string typed, string left, string after, string text, int evaluated) {
+      var finder = new WordFinder(
+          FixtureLayouts.Languages, FixtureLayouts.With(TypingLanguages.Spanish), []);
+      IReadOnlyList<Keystroke> accented = finder.KeysOf(TypingLanguages.Spanish, "\u00E1");
+      Rehearsal run = finder.Rehearse(TypingLanguages.Spanish, Scenarios.Correcting);
+      foreach (char letter in typed) {
+        run.Type(letter == '\u00B4'
+            ? [accented[0]]
+            : finder.KeysOf(TypingLanguages.Spanish, letter.ToString()));
+      }
+
+      run.Backspace(left);
+      foreach (char letter in after) {
+        run.Type(finder.KeysOf(TypingLanguages.Spanish, letter.ToString()));
+      }
 
       Assert.Equal(text, run.Text);
+      Assert.Equal(0, run.Replacements);
+      Assert.Equal(evaluated, run.Evaluated);
     }
 
     [Fact]
@@ -105,9 +115,49 @@ namespace Navpaky.DesktopChecks.Tests {
 
     [Fact]
     public void ARareWordIsLearned() {
-      Run(
-          finder => Scenarios.RareWord(finder, FixtureLayouts.UkrainianEnhanced),
-          TypingLanguages.Belarusian);
+      LayoutId ukrainian = TypingLanguages.UkrainianAmong(
+          [SpecWords.EnglishUs, FixtureLayouts.UkrainianEnhanced, SpecWords.Russian]);
+
+      Run(finder => Scenarios.RareWord(finder, ukrainian), TypingLanguages.Belarusian);
+    }
+
+    // On a PC without one, both are loaded.
+    [Fact]
+    public void ARareWordIsLearnedWithTheLoadedUkrainianLayout() {
+      var finder = new WordFinder(
+          FixtureLayouts.Languages,
+          FixtureLayouts.Of(
+              SpecWords.EnglishUs,
+              SpecWords.Russian,
+              TypingLanguages.Belarusian,
+              TypingLanguages.Ukrainian),
+          []);
+
+      Run(finder, Scenarios.RareWord(finder, TypingLanguages.Ukrainian));
+    }
+
+    // The line compared the code of the Layout's language in the wrong case once, and was skipped
+    // on every PC.
+    [Theory]
+    [InlineData(0x00020422)]
+    [InlineData(0x00000422)]
+    public void TheUkrainianLayoutOfThePcIsFound(uint klid) {
+      Assert.Equal(
+          new LayoutId(klid),
+          TypingLanguages.UkrainianAmong([SpecWords.EnglishUs, new(klid), SpecWords.Russian]));
+    }
+
+    [Fact]
+    public void WithoutAUkrainianLayoutOneIsNamedToLoad() {
+      Assert.Equal(new LayoutId(0x00000422), TypingLanguages.UkrainianAmong([SpecWords.Russian]));
+    }
+
+    // The sets compare this with what the worker evaluated.
+    [Fact]
+    public void WordsThatStayAreEvaluatedToo() {
+      Rehearsal run = Run(Scenarios.NumbersInEnglish, TypingLanguages.Armenian);
+
+      Assert.True(run.Evaluated >= 3);
     }
 
     // The worker keeps its Protected Words and Learned Words for a whole run, while every line is
@@ -169,10 +219,17 @@ namespace Navpaky.DesktopChecks.Tests {
     private static Rehearsal Run(
         Func<WordFinder, Scenario> create, params LayoutId[] more) {
       var finder = new WordFinder(FixtureLayouts.Languages, FixtureLayouts.With(more), []);
-      Scenario scenario = create(finder);
+      return Run(finder, create(finder));
+    }
+
+    private static Rehearsal Run(WordFinder finder, Scenario scenario) {
       Rehearsal run = finder.Rehearse(scenario.Start, scenario.Settings);
       foreach (Move move in scenario.Moves) {
+        int before = run.Replacements;
         run.Play(move);
+
+        // The privacy guard, which the engine alone does not have, drops these Words.
+        Assert.True(move.Kind != MoveKind.TypeAtOnce || run.Replacements == before);
         Assert.DoesNotContain("\uFFFD", run.Text, StringComparison.Ordinal);
       }
 

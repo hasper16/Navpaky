@@ -87,13 +87,8 @@ namespace Navpaky.DesktopChecks {
     }
 
     private void CheckRareWord(Point box) {
-      LayoutId ukrainian = _own.FirstOrDefault(layout => layout.LanguageCode == "uk");
-      if (ukrainian == default) {
-        Console.WriteLine("   skipped: Rare word learned: no Ukrainian Layout is installed");
-        return;
-      }
-
-      UseLayouts(TypingLanguages.Belarusian);
+      LayoutId ukrainian = TypingLanguages.UkrainianAmong(_own);
+      UseLayouts(TypingLanguages.Belarusian, ukrainian);
       int before = Volatile.Read(ref _learnedWords);
       Scenario scenario = Scenarios.RareWord(Finder(), ukrainian);
       Scenario untilLearned = scenario with {

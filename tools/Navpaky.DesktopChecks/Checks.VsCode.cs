@@ -48,13 +48,14 @@ namespace Navpaky.DesktopChecks {
           """);
     }
 
-    private static Process StartVsCode(string code, string folder, string file) {
+    private static Process StartVsCode(
+        string code, string folder, string file, params string[] more) {
       var start = new ProcessStartInfo(code) { UseShellExecute = false };
-      foreach (string argument in new[] {
+      foreach (string argument in (string[])[
           "--new-window", "--user-data-dir", Path.Join(folder, "profile"), "--extensions-dir",
           Path.Join(folder, "extensions"), "--disable-extensions", "--disable-workspace-trust",
-          "--skip-welcome", "--skip-release-notes", file,
-      }) {
+          "--skip-welcome", "--skip-release-notes", .. more, file,
+      ]) {
         start.ArgumentList.Add(argument);
       }
 

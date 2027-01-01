@@ -18,7 +18,10 @@ namespace Navpaky.DesktopChecks.Tests {
 
     // The Layouts of the PC the checks run on, and these.
     public static LayoutsInstalledChanged With(params LayoutId[] more) {
-      LayoutId[] layouts = [English, UkrainianEnhanced, Russian, .. more];
+      return Of([English, UkrainianEnhanced, Russian, .. more]);
+    }
+
+    public static LayoutsInstalledChanged Of(params LayoutId[] layouts) {
       return new LayoutsInstalledChanged(TimeSpan.Zero, layouts, [.. layouts.Select(Load)]);
     }
 

@@ -12,7 +12,7 @@ The sets of `tools/Navpaky.DesktopChecks` run Navpaky's worker inside the tool a
 
 Proven on CI (Windows Server, run 53136636018, all 23 Layouts): Navpaky's worker reports each Layout and then its end; a window of another process takes it; it can be unloaded while that window still types in it; the handles, `HKCU\Keyboard Layout` and the `User Profile` key are the same afterwards. The owner's PC has another edition of Windows, so a Language whose Layout Navpaky does not see in two waits of 8 seconds fails with that reason. On CI Windows dropped an unloaded Layout at once, in all 36 tries, but the worker read the list up to 10 seconds late while the machine was busy. So a Layout that is still listed after the first wait is unloaded once more, and if it stays, the run names it and goes on: the rehearsal knows the list the worker reported. The last line of the run stops the worker, so that no read of it can load a Layout again, and then compares the handles Windows has loaded: it fails only for a Layout that is really left.
 
-- **One at a time.** Every further Layout can change a Decision, so a Language has only the PC's own Layouts beside it. "Rare word learned" has Belarusian beside them, as its item asks.
+- **One at a time.** Every further Layout can change a Decision, so a Language has only the PC's own Layouts beside it. "Rare word learned" has Belarusian beside them, as its item asks, and Ukrainian when the PC has none.
 - **Killed runs.** Before a Layout is loaded, its id goes into a file in the temp folder, below the handles loaded before the run. A guard process without a window waits for the run to end, however it ends, and unloads what the file names. `dotnet run` ends the guard too when it is killed itself; then the next run, `restore-layouts` or signing out does it. Unloading is safe to repeat.
 - **The Layouts that were there stay.** A handle that was loaded before the run is never unloaded.
 - At the end a line compares the loaded handles and the language list with those before the run.
@@ -35,6 +35,10 @@ The texts of the user guide ("ghbdtn yt vbh") are written out, because they are 
 
 As in `close-1-1-findings`: a line passes only when its subject happened, and a Word is typed again, at most twice, only when the worker counted a key it could not confirm and replaced nothing. The line prints the tries. For a text of several Words typed before the first Hotkey press the count is read before that press.
 
+- Navpaky must have evaluated as many Words as the engine alone did in the rehearsal. Without that a Word that should stay as typed would pass although Navpaky never looked at it.
+- Keys sent at once are the exception to both rules: the privacy guard cannot confirm them and drops the Word, which is what it should do. Those moves are judged by the keys that arrived, the text, the Layout and the modifiers. The rehearsal has no privacy guard, so a unit test asks that the engine leaves these Words alone.
+- A skipped line appears in the summary.
+- When a text differs, the line names the place of the first wrong character and its kind (a space, the next expected one, the one before, the expected letter in another form, something else), never the character.
 - After a click, an arrow key, 11 seconds or a Layout Switch by the user, the next press is a new request and switches the Layout. The line asks that the press reached Navpaky and the earlier Words stayed.
 - "Nothing left" and a text Navpaky can't read must keep the Layout too.
 - A key, a click or another window "during a long step" counts only when the step was still running: the worker had reported no result yet, or reported that it was cut.
@@ -46,7 +50,7 @@ All items together take about 10 minutes. `typing-languages` alone needs 4, so A
 
 ### D6. Existing sets stay as they are
 
-New code lives in new files, with its own test page. `Program.cs` gets branches for the new commands and `NativeMethods.txt` new names; no code the seven sets run changes.
+New code lives in new files, with its own test page. `Program.cs` gets branches for the new commands and `NativeMethods.txt` new names; no check of the seven sets changes. Two shared helpers do: `Compare` says more when a text differs, and the start of VS Code takes further options, which the older set does not pass.
 
 ## Risks / Trade-offs
 

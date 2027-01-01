@@ -222,7 +222,7 @@ namespace Navpaky.DesktopChecks {
     // back always needs the check.
     private void CheckVsCodeEarlierWords() {
       if (VsCodePath() is not { } code) {
-        Console.WriteLine("   skipped: App that doesn't show its text: VS Code is not installed");
+        _report.Skip("App that doesn't show its text", "VS Code is not installed");
         return;
       }
 
@@ -318,7 +318,10 @@ namespace Navpaky.DesktopChecks {
             ["workbench.startupEditor"] = "none",
             ["update.mode"] = "none",
           }));
-      Process vsCode = StartVsCode(code, folder, file);
+
+      // Without it VS Code also writes to a folder that all its profiles share.
+      Process vsCode = StartVsCode(
+          code, folder, file, "--shared-data-dir", Path.Join(folder, "shared"));
       _restorer.Defer("VS Code", () => {
         if (!vsCode.HasExited) {
           vsCode.Kill(entireProcessTree: true);

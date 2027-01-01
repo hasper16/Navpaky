@@ -120,29 +120,51 @@ namespace Navpaky.DesktopChecks {
     // In the Russian Layout that key types nothing, as the user guide says.
     private void CheckLetterBehindAltGr(Point box) {
       WrongWord word = Finder().Kept(TypingLanguages.Polish, keys => keys[^1].AltGr);
-      Apply(Scenarios.ByHotkey);
-      OpenLine(box, SpecWords.Russian);
-      EventLog.Position mark = _log.Mark();
-      ScanInput.Type(word.Keys);
-      bool menuAfterKeys = IsMenuOpen();
-      EventLog.Position pressed = _log.Mark();
-      ScanInput.Hotkey();
-      bool requested = EventLog.WaitFor(() => HasArrived(Move.Hotkey, pressed), _eventWait);
-      Thread.Sleep(_quiet);
-      int keys = _log.KeyDownsSince(mark).Count;
-      string? text = FocusedText();
+
+      // The Hotkey would also leave a Word with an unconfirmed key alone, which proves nothing.
+      var outcome = Outcome.UntilConfirmed(() => {
+        Apply(Scenarios.ByHotkey);
+        OpenLine(box, SpecWords.Russian);
+        KeyChecks before = KeysChecked();
+        EventLog.Position mark = _log.Mark();
+        ScanInput.Type(word.Keys);
+        bool menuAfterKeys = IsMenuOpen();
+        EventLog.WaitFor(
+            () => _log.KeyDownsSince(mark).Count >= word.Keys.Count, _eventWait);
+        KeyChecks checks = KeysChecked().Since(before);
+        EventLog.Position pressed = _log.Mark();
+        ScanInput.Hotkey();
+        bool requested = EventLog.WaitFor(() => HasArrived(Move.Hotkey, pressed), _eventWait);
+        Thread.Sleep(_quiet);
+        int keys = _log.KeyDownsSince(mark).Count;
+        int replaced = _log.ReplacementsSince(pressed).Count;
+        bool switched = CurrentLayout() != SpecWords.Russian;
+        string? text = FocusedText();
+        bool stayed = !string.IsNullOrEmpty(text)
+            && !text.Contains(word.Corrected, StringComparison.Ordinal);
+        bool menu = menuAfterKeys || IsMenuOpen();
+        string detail = $"keys seen {keys} for {word.Keys.Count}, Hotkey seen {requested}, "
+            + $"replacements {replaced}, Layout switched {switched}, "
+            + $"characters {text?.Length}, menu open {menu}, {checks}";
+        return new Outcome(
+            [
+                new PlayedMove(
+                    MoveKind.Hotkey,
+                    Seen: requested && keys >= word.Keys.Count && !menu,
+                    TextAsExpected: stayed,
+                    LayoutAsExpected: true,
+                    HasResult: replaced > 0,
+                    Unconfirmed: checks.AnyUnconfirmed,
+                    Detail: detail),
+            ],
+            1);
+      });
       string down = ScanInput.ModifiersDown();
-      bool menu = menuAfterKeys || IsMenuOpen();
-      bool passed = requested && keys >= word.Keys.Count && !string.IsNullOrEmpty(text)
-          && !text.Contains(word.Corrected, StringComparison.Ordinal) && !menu
-          && down == "none";
-      string detail = $"keys seen {keys} for {word.Keys.Count}, Hotkey seen {requested}, "
-          + $"characters {text?.Length}, menu open {menu}, modifiers down {down}";
       Expect(
           "Letter behind AltGr, Russian current: the Hotkey does not make the Polish Word, no "
               + "menu opens and no modifier stays pressed",
-          passed,
-          detail);
+          outcome.Passed && down == "none",
+          $"{outcome}, modifiers down {down}");
     }
 
     private void CheckOwnCtrlAltHotkey(Point box) {
@@ -196,15 +218,18 @@ namespace Navpaky.DesktopChecks {
       Keystroke accent = word[^2];
       Keystroke space = new(_spaceScan, false, false);
       ExpectAfterBackspace(
-          "Waiting dead key, Spanish: Backspace takes the accent alone", box, waiting,
-          [letter, space], "tala ");
+          "Waiting dead key, Spanish: Backspace takes the accent alone",
+          box,
+          waiting,
+          "tal",
+          [letter, space]);
       ExpectAfterBackspace(
           "Waiting dead key, Spanish: after a letter it does not combine with, nothing is "
               + "corrected",
           box,
           [accent, Finder().KeysOf(TypingLanguages.Spanish, "x")[0]],
-          [space],
-          "\u00B4 ");
+          "\u00B4",
+          [space]);
     }
 
     private void CheckHotkeyWhileDeadKeyWaits(Point box, Keystroke[] keys) {
@@ -236,7 +261,7 @@ namespace Navpaky.DesktopChecks {
                     LayoutAsExpected: switched,
                     HasResult: replaced > 0,
                     Unconfirmed: checks.AnyUnconfirmed,
-                    detail),
+                    Detail: detail),
             ],
             1);
       });
@@ -247,11 +272,15 @@ namespace Navpaky.DesktopChecks {
     }
 
     private void ExpectAfterBackspace(
-        string item, Point box, Keystroke[] before, Keystroke[] after, string expected) {
+        string item, Point box, Keystroke[] before, string left, Keystroke[] after) {
+      Rehearsal rehearsal = Finder().Rehearse(TypingLanguages.Spanish, Scenarios.Correcting)
+          .Type(before).Backspace(left).Type(after);
+      string expected = rehearsal.Text;
       var outcome = Outcome.UntilConfirmed(() => {
         Apply(Scenarios.Correcting);
         OpenLine(box, TypingLanguages.Spanish);
         KeyChecks checksBefore = KeysChecked();
+        long evaluatedBefore = EvaluatedWords();
         EventLog.Position mark = _log.Mark();
         ScanInput.Type(before);
         Input.Backspaces(1);
@@ -261,8 +290,10 @@ namespace Navpaky.DesktopChecks {
         Thread.Sleep(_quiet);
         KeyChecks checks = KeysChecked().Since(checksBefore);
         int replaced = _log.ReplacementsSince(mark).Count;
+        long evaluated = EvaluatedWords() - evaluatedBefore;
         string? text = FocusedText();
         string detail = $"keys seen {seen} of {sent}, replacements {replaced}, "
+            + $"Words evaluated {evaluated} (engine alone {rehearsal.Evaluated}), "
             + $"{Compare(text, expected)}, {checks}";
         return new Outcome(
             [
@@ -273,7 +304,8 @@ namespace Navpaky.DesktopChecks {
                     LayoutAsExpected: CurrentLayout() == TypingLanguages.Spanish,
                     HasResult: replaced > 0,
                     Unconfirmed: checks.AnyUnconfirmed,
-                    detail),
+                    WordsEvaluated: evaluated == rehearsal.Evaluated,
+                    Detail: detail),
             ],
             1);
       });
