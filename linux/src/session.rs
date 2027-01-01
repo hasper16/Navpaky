@@ -13,41 +13,44 @@ fn main() {}
 
 #[cfg(target_os = "linux")]
 mod linux {
-    use std::collections::HashMap;
     use std::error::Error;
     use std::io::{Read, Write};
     use std::os::unix::net::UnixStream;
-    use std::sync::Arc;
-    use std::sync::atomic::{AtomicBool, Ordering};
     use std::thread;
-    use std::time::Duration;
+    use std::time::{Duration, Instant};
 
-    use futures_lite::StreamExt;
-    use zbus::{Connection, MatchRule, MessageStream, OwnedVariant, Variant, block_on, message};
+    use zbus::{Connection, DynamicType, OwnedObjectPath, Variant, block_on};
 
     type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
     const SOCKET: &str = "/run/navpaky/session.sock";
     const AT_SPI_ROLE_PASSWORD_TEXT: u32 = 40;
+    const AT_SPI_STATE_ACTIVE: u32 = 1;
+    const AT_SPI_STATE_FOCUSED: u32 = 12;
+    /// Less than the helper waits, so no switch comes after it gave up.
+    const FOCUS_LIMIT: Duration = Duration::from_millis(300);
+
+    /// An element on the accessibility bus: its app and its path.
+    type Element = (String, OwnedObjectPath);
 
     enum Desktop {
         /// The Shell extension knows the Layout and the Password Field.
         Gnome,
         /// KWin knows the Layout only; the accessibility bus tells about the Password Field.
-        Kde { password_field: Arc<AtomicBool> },
+        Kde { accessibility: Connection },
     }
 
     pub fn run() -> Result<()> {
+        let bus = block_on(Connection::session())?;
         let desktop = match argument("--desktop")?.as_str() {
             "gnome" => Desktop::Gnome,
             "kde" | "plasma" => Desktop::Kde {
-                password_field: watch_password_fields(),
+                accessibility: block_on(accessibility_bus(&bus))?,
             },
             _ => return Err("--desktop is gnome or plasma".into()),
         };
         let from: u32 = argument("--from")?.parse()?;
         let to: u32 = argument("--to")?.parse()?;
-        let bus = block_on(Connection::session())?;
         loop {
             // The helper may start later, or start again.
             if let Ok(helper) = UnixStream::connect(SOCKET) {
@@ -87,8 +90,15 @@ mod linux {
                     .await?;
                 Ok(reply.body().deserialize()?)
             }
-            Desktop::Kde { password_field } => {
-                if password_field.load(Ordering::Acquire) || kde_layout(bus).await? != from {
+            Desktop::Kde { accessibility } => {
+                let limit = Instant::now() + FOCUS_LIMIT;
+                let role = focused_role(accessibility, limit).await;
+                println!("focus: role {role:?}");
+                // Without an answer it may be a Password Field.
+                if role.is_none_or(|role| role == AT_SPI_ROLE_PASSWORD_TEXT)
+                    || kde_layout(bus).await? != from
+                    || Instant::now() > limit
+                {
                     return Ok(false);
                 }
                 let reply = kde(bus, "setLayout", &(to,)).await?;
@@ -103,7 +113,7 @@ mod linux {
 
     async fn kde<B>(bus: &Connection, method: &str, body: &B) -> zbus::Result<zbus::Message>
     where
-        B: serde::ser::Serialize + zbus::zvariant::DynamicType,
+        B: serde::ser::Serialize + DynamicType,
     {
         bus.call_method(
             Some("org.kde.keyboard"),
@@ -115,21 +125,7 @@ mod linux {
         .await
     }
 
-    /// True while the focus is in a Password Field, and until the first focus change is seen.
-    fn watch_password_fields() -> Arc<AtomicBool> {
-        let password_field = Arc::new(AtomicBool::new(true));
-        let writer = Arc::clone(&password_field);
-        thread::spawn(move || {
-            if let Err(error) = block_on(follow_focus(&writer)) {
-                eprintln!("navpaky-session: no Password Field detection: {error}");
-            }
-            writer.store(true, Ordering::Release);
-        });
-        password_field
-    }
-
-    async fn follow_focus(password_field: &AtomicBool) -> Result<()> {
-        let session = Connection::session().await?;
+    async fn accessibility_bus(session: &Connection) -> Result<Connection> {
         let (service, path) = ("org.a11y.Bus", "/org/a11y/bus");
         // Qt describes its widgets only when an assistive program says it is there.
         session
@@ -146,61 +142,70 @@ mod linux {
             .await?
             .body()
             .deserialize()?;
-        let bus = zbus::connection::Builder::address(address.as_str())
+        Ok(zbus::connection::Builder::address(address.as_str())
+            .method_timeout(Duration::from_millis(100))
             .build()
-            .await?;
-        bus.call_method(
-            Some("org.a11y.atspi.Registry"),
-            "/org/a11y/atspi/registry",
-            Some("org.a11y.atspi.Registry"),
-            "RegisterEvent",
-            &("object:state-changed:focused", Vec::<String>::new(), ""),
-        )
-        .await?;
-        let rule = MatchRule::builder()
-            .msg_type(message::Type::Signal)
-            .interface("org.a11y.atspi.Event.Object")
-            .member("StateChanged")
-            .build()?;
-        let mut changes = MessageStream::for_match_rule(rule, &bus, None).await?;
-        while let Some(change) = changes.next().await {
-            let change = change?;
-            if gained_focus(&change) {
-                let role = role_of_sender(&bus, &change).await;
-                println!("focus: role {role:?}");
-                let password = role.is_none_or(|role| role == AT_SPI_ROLE_PASSWORD_TEXT);
-                password_field.store(password, Ordering::Release);
+            .await?)
+    }
+
+    /// The role of the element with the focus, or `None` when no app tells.
+    ///
+    /// Following focus events is not enough: GTK sends none for the first field of a new window.
+    async fn focused_role(accessibility: &Connection, limit: Instant) -> Option<u32> {
+        let registry = (
+            "org.a11y.atspi.Registry".to_owned(),
+            OwnedObjectPath::try_from("/org/a11y/atspi/accessible/root").ok()?,
+        );
+        let mut elements = Vec::new();
+        for app in children(accessibility, &registry).await {
+            for window in children(accessibility, &app).await {
+                if has_state(accessibility, &window, AT_SPI_STATE_ACTIVE).await {
+                    elements.push(window);
+                }
             }
         }
-        Ok(())
+        while let Some(element) = elements.pop() {
+            if Instant::now() > limit {
+                return None;
+            }
+            if has_state(accessibility, &element, AT_SPI_STATE_FOCUSED).await {
+                let role = accessible(accessibility, &element, "GetRole").await?;
+                return role.body().deserialize().ok();
+            }
+            elements.extend(children(accessibility, &element).await);
+        }
+        None
     }
 
-    fn gained_focus(change: &zbus::Message) -> bool {
-        type Body = (
-            String,
-            i32,
-            i32,
-            OwnedVariant,
-            HashMap<String, OwnedVariant>,
-        );
-        change
-            .body()
-            .deserialize::<Body>()
-            .is_ok_and(|(state, on, ..)| state == "focused" && on == 1)
+    async fn children(accessibility: &Connection, element: &Element) -> Vec<Element> {
+        match accessible(accessibility, element, "GetChildren").await {
+            Some(reply) => reply.body().deserialize().unwrap_or_default(),
+            None => Vec::new(),
+        }
     }
 
-    async fn role_of_sender(bus: &Connection, change: &zbus::Message) -> Option<u32> {
-        let header = change.header();
-        let reply = bus
+    async fn has_state(accessibility: &Connection, element: &Element, state: u32) -> bool {
+        let Some(reply) = accessible(accessibility, element, "GetState").await else {
+            return false;
+        };
+        let states: Vec<u32> = reply.body().deserialize().unwrap_or_default();
+        states.first().is_some_and(|bits| bits & (1 << state) != 0)
+    }
+
+    async fn accessible(
+        accessibility: &Connection,
+        (app, path): &Element,
+        method: &str,
+    ) -> Option<zbus::Message> {
+        accessibility
             .call_method(
-                Some(header.sender()?.to_owned()),
-                header.path()?.to_owned(),
+                Some(app.as_str()),
+                path,
                 Some("org.a11y.atspi.Accessible"),
-                "GetRole",
+                method,
                 &(),
             )
             .await
-            .ok()?;
-        reply.body().deserialize().ok()
+            .ok()
     }
 }
