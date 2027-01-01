@@ -28,4 +28,4 @@ None.
 
 - New: `linux/`, `.github/workflows/linux.yml`, one ADR. The Windows build and its workflows do not change.
 - The prototype reads every key of the machine it runs on, so it runs only in the CI virtual machine. It writes no typed text anywhere.
-- New Rust dependencies, used by the prototype only: `evdev`, `zbus`, `libc`.
+- New Rust dependencies, used by the prototype only: `evdev`, `zbus`, `serde`, `libc`. The versions are in `linux/Cargo.lock`.

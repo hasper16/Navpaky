@@ -77,7 +77,9 @@ An extension must name the GNOME versions it supports, so it needs at least a ch
 | | Source | State |
 |---|---|---|
 | GNOME | the input purpose that GNOME Shell passes on to IBus. The extension reads it from a private field, `Main.inputMethod._purpose` | run, with a GTK 4 password entry |
-| KDE | KWin knows the input purpose but gives it only to the chosen input method (`inputmethod.cpp`). The accessibility bus (AT-SPI) gives the role "password text" of the focused field | run, with a GTK 4 password entry |
+| KDE | KWin knows the input purpose but gives it only to the chosen input method (`inputmethod.cpp`). The accessibility bus (AT-SPI) gives the role of the focused field, "password text" among them | run, with a GTK 4 password entry |
+
+On KDE, following focus events was tried first and failed: every field of a new GTK 4 window was refused. A GTK app asks who listens only after it has registered on the accessibility bus (`gtkatspiroot.c`, 4.22), and by then the first field has the focus already. So the prototype asks the active window for its focused element when a Word is about to be corrected, and refuses when no app answers within 300 ms.
 
 Both are weaker than on Windows:
 
@@ -108,9 +110,47 @@ What remains:
 - The helper sees every key of the machine, including those typed at the lock screen and by other users who sign in on the same seat. The product must stop listening when the signed-in user's session is not the active one.
 - Any program of the user can ask the GNOME extension for the active Layout, or switch it.
 
+## What the engine library means for this route
+
+ADR 0007 gives the apps the C# engine as a native library. Read in the draft of its messages on 2027-01-01, not run:
+
+- The engine must run in the helper, because it needs every key. The helper then also holds the settings, Excluded Apps and word lists, and a library of about 39 MB. The session part has to send it the focused app, the Password Field state and the Layouts. That is the harmless direction: into the helper.
+- `replaceText` carries text and comes before `switchLayout`. uinput presses keys and cannot send characters, so on Linux the switch has to come first and the text has to become keys of the new Layout. A plain Correction can press the same keys again, as the prototype does. A Typo Correction or a Selection needs a table from characters to keys, which libxkbcommon can build from the Layout.
+- The engine wants the text before the caret compared with the expected one, where possible. The helper cannot read it, so `mustMatch` corrections need the accessibility bus or must be left out.
+
 ## Evidence
 
-RESULTS
+The CI job starts an Ubuntu 26.04 virtual machine, signs a user in to a Wayland session and presses keys on the machine's own keyboard through QEMU. Run [53155147869](https://github.com/hasper16/Navpaky/actions/runs/53155147869), commit 6e27006:
+
+| Check | GNOME Shell 50.1 | KWin 6.6.7 |
+|---|---|---|
+| Without Navpaky the wrong text stays | pass | pass |
+| Word and Space, 20 times, 5 to 20 ms between key events | pass | pass |
+| Keys typed during the Correction, 10 times | pass | pass |
+| Keys that overlap, as in fast typing | pass | pass |
+| Enter as the Trigger Key: the app gets it after the corrected Word | pass | pass |
+| Terminal (GNOME Terminal, Konsole) | pass | pass |
+| GTK 4 password entry: the text and the Layout stay, and the session part refused | pass | pass |
+| The user can open no keyboard and no uinput; another user is disconnected | pass | pass |
+| Helper killed: the keyboard works after 0.5 s | pass | pass |
+| Helper frozen: the keyboard works after 5 s (watchdog limit 2 s) | pass | pass |
+| The first two again with four Layouts, the target in another keymap | pass | not run |
+| Switch confirmed, from request to answer | 50 of 50, 26 ms on average, 38 ms at most | 33 of 33, 8 ms on average, 13 ms at most |
+
+The time on KDE includes the question for the focused element, in a window with one field. A browser window has thousands of elements and was not tried.
+
+**The checks can fail.** Faults were planted on purpose and reverted:
+
+| Fault | Result |
+|---|---|
+| Password Fields ignored | the password entry check fails on [KDE](https://github.com/hasper16/Navpaky/actions/runs/53156402772) and [GNOME](https://github.com/hasper16/Navpaky/actions/runs/53158108957) |
+| Keys typed during a Correction dropped | that check fails 10 times of 10 ([KDE](https://github.com/hasper16/Navpaky/actions/runs/53156402772)) |
+| No watchdog | the keyboard stays dead after the helper freezes ([KDE](https://github.com/hasper16/Navpaky/actions/runs/53156402772)) |
+| GNOME: the switch confirmed without waiting for `keymap-changed` | **no check fails** ([GNOME](https://github.com/hasper16/Navpaky/actions/runs/53158108957)) |
+
+So these checks do not show that the wait for `keymap-changed` is needed. It stays because GNOME's source sets the keymap asynchronously, and a slower or busier machine may show it.
+
+What the CI runner allows was probed first (run [53149395553](https://github.com/hasper16/Navpaky/actions/runs/53149395553)): `ubuntu-26.04` has `/dev/kvm`, `/dev/uinput` and evdev. GNOME's headless mode would have been simpler but opens no input devices, so it cannot test this route.
 
 ## Not proven
 
@@ -119,4 +159,5 @@ RESULTS
 - Clicks and focus changes that move the caret. A tap on a touchpad is not a button event in evdev, so the product needs focus changes from the desktop and has to treat touches as clicks.
 - Apps other than a GTK 4 window and the desktop's terminal: browsers, Electron, LibreOffice, games and Xwayland windows.
 - Password Fields outside GTK 4.
+- Keys above 248, such as a laptop's touchpad switch. The virtual keyboard announces every key of the real ones, but the virtual machine cannot press these.
 - Running next to another program that holds the keyboard, such as keyd.

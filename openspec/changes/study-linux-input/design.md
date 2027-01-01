@@ -11,7 +11,7 @@ See `proposal.md` for the motivation and `linux/docs/input-routes.md` for the co
 - Find out which part needs privileges and keep that part small.
 
 **Non-Goals:**
-- Deciding whether a Word is wrong. The prototype knows one invented Word.
+- Deciding whether a Word is wrong. The prototype knows two invented Words, a short and a long one.
 - Hotplugged keyboards, several seats, Undo, Hotkey, mouse clicks, Excluded Apps.
 
 ## Decisions
@@ -34,15 +34,15 @@ The Layout is switched first, so a refused or late switch (500 ms) leaves the te
 
 ### D4. The Word stays in the helper
 
-Both `input` group membership and a socket that hands out keys would let every program of the user read the keyboard. A check of the peer's user ID does not help, since those programs run as the same user. So the keys never leave the helper. It sends the session part one byte, "switch now", and gets one byte back. In the product the engine therefore runs inside the helper.
+Both `input` group membership and a socket that hands out keys would let every program of the user read the keyboard. A check of the peer's user ID does not help, since those programs run as the same user. So the keys never leave the helper. It sends the session part one byte, the number of the request, and gets that number and yes or no back. In the product the engine therefore runs inside the helper.
 
-The helper runs as its own system user without a login, started by systemd with a restricted unit. It accepts one connection at a time, from one user ID.
+The helper runs as its own system user without a login, started by systemd with a restricted unit. It keeps one connection, the newest, and only from one user ID; others are dropped at once.
 
 ### D5. The session part switches the Layout and refuses in a Password Field
 
 It holds no privileges. It switches only if the expected Layout is active and the focus is not in a Password Field, so both are checked at the moment of the Correction.
 
-- **KDE**: `org.kde.keyboard` on the session bus (`getLayout`, `setLayout`). KWin does not export the input purpose, so the Password Field comes from the accessibility bus (AT-SPI, role "password text").
+- **KDE**: `org.kde.keyboard` on the session bus (`getLayout`, `setLayout`). KWin does not export the input purpose, so the Password Field comes from the accessibility bus (AT-SPI, role "password text"). The session part asks for the focused element at that moment; focus events are not reliable (see the study).
 - **GNOME**: GNOME has no interface for other programs, so a small Shell extension provides one. It answers after the `keymap-changed` signal and not after `activate()`, because GNOME Shell applies the keymap asynchronously. It reads the input purpose from the Shell's input method object, which is not a public interface.
 
 ### D6. Evidence comes from virtual machines, not from a headless compositor
@@ -63,10 +63,11 @@ GNOME's headless mode does not open input devices (`META_SEAT_NATIVE_FLAG_NO_LIB
 
 ### D7. Threads
 
-One thread per keyboard reads events and one thread reads the session part's answers. All of them only send to one channel. The main thread is the only owner of the Word and the virtual keyboard, and the only one that writes to either.
+One thread per keyboard reads events and one thread per connection reads the session part's answers. All of them only send to one channel. The main thread is the only owner of the Word and the virtual keyboard, and the only one that writes to either.
 
 ## Risks / Trade-offs
 
 - [A privileged service is a hard sell and rules out Flatpak] → the unit is restricted, and the ADR says what remains exposed.
 - [A GNOME extension needs an update for most GNOME releases] → it is small, and the ADR names the private parts it uses.
+- [Confirming the GNOME switch too early failed no check] → the wait for `keymap-changed` rests on GNOME's source alone; the study says so.
 - [A virtual machine is not a laptop] → real keyboards, sleep, hotplug and other desktops' versions are listed as not proven.
