@@ -163,11 +163,25 @@ def new_log_lines():
                  "--cursor-file=/root/navpaky-cursor").splitlines()
 
 
-def unclear_answers():
-    """How often the session part had to say "no" since the last call because it got no answer."""
+def unclear_lines():
+    """Why the session part had to say "no" since the last call: errors of D-Bus, no text."""
     lines = guest("journalctl --user -u navpaky-session -o cat -q "
                   "--cursor-file=unclear-cursor").splitlines()
-    return sum(line.startswith("focus: ") for line in lines)
+    return [line for line in lines if line.startswith("focus: ")]
+
+
+def unclear_answers():
+    return len(unclear_lines())
+
+
+def focus_times():
+    """The focus answers since the last look at the log, and the slowest of them."""
+    focus = answers(new_log_lines(), "focus")
+    slowest = max((ms for _, ms in focus), default=0)
+    refused = sum(yes == "no" for yes, _ in focus)
+    times = f"{len(focus)} focus answers, {refused} no, slowest {slowest} ms"
+    print(f"      {times}", flush=True)
+    return slowest, times
 
 
 def answers(lines, kind):
@@ -254,6 +268,16 @@ def check_word(machine, window):
     return f"{result}, {expect_switches(new_log_lines(), 50)}"
 
 
+def check_loaded(machine, window):
+    """Twice as many busy programs as processors, so that the desktop answers late."""
+    guest("systemd-run --user --quiet --collect --unit=load sh -c "
+          "'for i in $(seq $((2 * $(nproc)))); do yes > /dev/null & done; wait'")
+    try:
+        return check_word(machine, window)
+    finally:
+        guest("systemctl --user stop load")
+
+
 def check_typing_on(machine, window):
     """No pause after the Word: the next keys arrive while the Correction runs."""
     def attempt(_):
@@ -286,7 +310,14 @@ def check_terminal(machine, window):
         set_layout(0)
         machine.type([*SHORT, "spc", *AFTER, "ret"])
         expect(window.out, f"{SHORT_TEXT} {AFTER_TEXT}\n")
-    return repeat(10, attempt)
+    new_log_lines()
+    unclear_lines()
+    try:
+        return repeat(10, attempt)
+    finally:
+        focus_times()
+        for line in sorted(set(unclear_lines())):
+            print(f"      {line}", flush=True)
 
 
 def expect_nothing_kept(machine, window):
@@ -344,11 +375,7 @@ def check_large_page(machine, window):
     try:
         result = repeat(10, attempt)
     finally:
-        focus = answers(new_log_lines(), "focus")
-        slowest = max((ms for _, ms in focus), default=0)
-        refused = sum(yes == "no" for yes, _ in focus)
-        times = f"{len(focus)} focus answers, {refused} no, slowest {slowest} ms"
-        print(f"      {times}", flush=True)
+        slowest, times = focus_times()
     if slowest > FOCUS_LIMIT_MS:
         raise Failed(times)
     return result
@@ -461,7 +488,10 @@ def plan(part, baseline):
     if DESKTOP == "plasma":
         return [(["us", "ua"], checks)]
     # The fourth Layout is in another keymap of GNOME Shell than the first three.
-    four = [("word and Space, four Layouts", "view", check_word)]
+    four = [
+        ("word and Space, four Layouts", "view", check_word),
+        ("busy computer, four Layouts", "view", check_loaded),
+    ]
     return [(["us", "ua"], checks), (["us", "de", "fr", "ua"], four)]
 
 

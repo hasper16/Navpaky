@@ -43,6 +43,7 @@ pub enum Focus {
 
 pub struct Accessibility {
     connection: Connection,
+    bus: Proxy<'static>,
 }
 
 impl Accessibility {
@@ -59,14 +60,19 @@ impl Accessibility {
             .method_timeout(CALL_LIMIT)
             .build()
             .await?;
-        Ok(Self { connection })
+        let name = "org.freedesktop.DBus";
+        let bus = Proxy::new(&connection, name, "/org/freedesktop/DBus", name).await?;
+        Ok(Self { connection, bus })
     }
 
     /// Qt marks several elements as focused, so one Password Field among them is enough.
-    pub async fn focus(&self) -> Result<Focus> {
+    ///
+    /// Chromium may not mark its window as active. Then the windows of the process that has the
+    /// keyboard count, if the caller knows it.
+    pub async fn focus(&self, process: Option<u32>) -> Result<Focus> {
         let limit = Instant::now() + SEARCH_LIMIT;
         let mut focused = Vec::new();
-        for window in self.active_windows().await? {
+        for window in self.active_windows(process).await? {
             focused.extend(self.focused_in(window, limit).await?);
         }
         for element in &focused {
@@ -81,21 +87,35 @@ impl Accessibility {
         })
     }
 
-    async fn active_windows(&self) -> Result<Vec<Element>> {
+    async fn active_windows(&self, process: Option<u32>) -> Result<Vec<Element>> {
         let registry = (
             "org.a11y.atspi.Registry".to_owned(),
             OwnedObjectPath::try_from("/org/a11y/atspi/accessible/root")?,
         );
         let mut active = Vec::new();
+        let mut of_process = Vec::new();
         for app in self.children(&registry).await? {
             // An app that does not answer cannot say that one of its windows is active.
-            for window in self.children(&app).await.unwrap_or_default() {
-                if self.has_state(&window, ACTIVE).await.unwrap_or_default() {
-                    active.push(window);
+            let windows = self.children(&app).await.unwrap_or_default();
+            for window in &windows {
+                if self.has_state(window, ACTIVE).await.unwrap_or_default() {
+                    active.push(window.clone());
                 }
             }
+            if process.is_some() && self.process_of(&app).await == process {
+                of_process = windows;
+            }
         }
-        Ok(active)
+        Ok(if active.is_empty() {
+            of_process
+        } else {
+            active
+        })
+    }
+
+    async fn process_of(&self, (app, _): &Element) -> Option<u32> {
+        let name = "GetConnectionUnixProcessID";
+        self.bus.call(name, &(app.as_str(),)).await.ok()
     }
 
     /// The app searches itself if it can, as GTK 3 and the browsers do. Otherwise each element is
@@ -107,10 +127,12 @@ impl Accessibility {
         }
         let mut focused = Vec::new();
         let mut open = vec![window];
+        let mut asked = 0;
         while let Some(element) = open.pop() {
             if Instant::now() > limit {
-                return Err("the window has too many elements".into());
+                return Err(format!("stopped after {asked} elements").into());
             }
+            asked += 1;
             open.extend(self.children(&element).await?);
             if self.has_state(&element, FOCUSED).await? {
                 focused.push(element);

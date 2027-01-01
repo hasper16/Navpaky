@@ -26,6 +26,8 @@ type Result<T> = std::result::Result<T, Box<dyn Error>>;
 enum Event {
     Asked(Request),
     Moved(Option<Control>),
+    /// A window of this process got the keyboard.
+    Activated(u32),
     /// The helper or the desktop is gone.
     Gone,
 }
@@ -77,7 +79,10 @@ fn run() -> Result<()> {
                 Err(_) => Desktop::Gnome(gnome),
             }
         }
-        "plasma" => Desktop::Kde(block_on(Kde::connect(&bus))?),
+        "plasma" => {
+            kde::report_windows(&bus, sender.clone())?;
+            Desktop::Kde(block_on(Kde::connect(&bus))?)
+        }
         _ => return Err("--desktop is gnome or plasma".into()),
     };
 
@@ -98,6 +103,12 @@ fn run() -> Result<()> {
                 },
             },
             Event::Moved(control) => Answer::Moved { control },
+            Event::Activated(process) => {
+                if let Desktop::Kde(kde) = &mut desktop {
+                    kde.activated(process);
+                }
+                continue;
+            }
             Event::Gone => break,
         };
         helper.write_all(&answer.to_bytes())?;

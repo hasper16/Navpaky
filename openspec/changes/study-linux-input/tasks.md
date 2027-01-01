@@ -18,15 +18,15 @@ Group 1 is done with the documents. The owner accepted this specification on 202
 ## 3. Adapters
 
 - [x] 3.1 Helper: grab, virtual keyboard, counters of delay and kept Keystrokes. Verify: a test through uinput on the runner that keys pass in order and the helper's own keyboard is not opened
-- [ ] 3.2 Helper: socket, watchdog, systemd unit. Verify: another user is disconnected, and a log of a Correction holds none of the typed or corrected text
-- [ ] 3.3 Session part for KDE: Layouts over D-Bus, focus over AT-SPI. Verify: the Plasma session of 4.1 answers with a number for an ordinary field and "no" for a Password Field
-- [ ] 3.4 GNOME extension: Layouts and focus. Verify: the same in the GNOME session
+- [x] 3.2 Helper: socket, watchdog, systemd unit. Verify: another user is disconnected, and a log of a Correction holds none of the typed or corrected text
+- [x] 3.3 Session part for KDE: Layouts over D-Bus, focus over AT-SPI. Verify: the Plasma session of 4.1 answers with a number for an ordinary field and "no" for a Password Field
+- [x] 3.4 GNOME extension: Layouts and focus. Verify: the same in the GNOME session
 
 ## 4. Evidence from real sessions
 
-- [ ] 4.1 CI job that starts a GNOME and a Plasma session in a virtual machine. Verify: each prints its desktop version, and without Navpaky the wrong text stays
+- [x] 4.1 CI job that starts a GNOME and a Plasma session in a virtual machine. Verify: each prints its desktop version, and without Navpaky the wrong text stays
 - [ ] 4.2 The rows of "Pass and fail" on Words, held keys, switches, recovery and access. Verify: the limits are met, or the failure is recorded
-- [ ] 4.3 The delay of ordinary keys. Verify: median and 99% in the job's log against the limits
+- [x] 4.3 The delay of ordinary keys. Verify: median and 99% in the job's log against the limits
 - [ ] 4.4 Password Fields and browsers. Verify: the limits are met in GTK 4, Qt, Firefox and Chromium, or the failure is recorded
 - [ ] 4.5 GNOME under load with four Layouts, with and without the wait for `keymap-changed`. Verify: a check fails without the wait, or the study says that the wait stays unproven
 - [ ] 4.6 After `add-engine-library` is merged: a Rust test program loads `libnavpaky_engine.so` under the helper's systemd unit in the virtual machine, and the engine corrects one invented Word. Verify: the Correction, the normal stop and the watchdog meet the limits, or the failure is recorded; no typed text in the log

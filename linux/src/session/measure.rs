@@ -40,7 +40,7 @@ impl SecondSource {
     pub async fn confirm(&self, control: Option<Control>) -> Option<Control> {
         let start = Instant::now();
         let (found, allowed) = match self {
-            Self::Bus(bus) => match bus.focus().await {
+            Self::Bus(bus) => match bus.focus(None).await {
                 Ok(Focus::Password) => ("password", false),
                 Ok(Focus::Ordinary(_)) => ("ordinary", true),
                 Ok(Focus::Nowhere) => ("nowhere", false),

@@ -74,13 +74,13 @@ jobs:
       matrix:
         desktop: [gnome, plasma]
         # Two machines per desktop, so the result comes sooner.
-        part: [typing, browsers, measure-bus, measure-leave-out]
-        # Firefox on GNOME only, for the owner's decision; not part of the limits.
+        part: [typing, browsers, faults-typing, faults-browsers]
+        # One planted fault per row, on GNOME; their machines pass when each fault is found.
         exclude:
-          - {desktop: plasma, part: measure-bus}
-          - {desktop: plasma, part: measure-leave-out}
+          - {desktop: plasma, part: faults-typing}
+          - {desktop: plasma, part: faults-browsers}
     env:
-      APPS: ${{ matrix.part == 'typing' && 'typing' || 'browsers' }}
+      APPS: ${{ endsWith(matrix.part, 'typing') && 'typing' || 'browsers' }}
       VM: ${{ github.workspace }}/vm
     steps:
       - uses: actions/checkout@v7
@@ -107,14 +107,16 @@ jobs:
           chmod +x bin/*
           linux/vm/install.sh "$VM" bin
 
-      - name: Measure
-        if: ${{ startsWith(matrix.part, 'measure-') }}
-        env:
-          PART: ${{ matrix.part }}
-        run: python3 linux/vm/measure.py "$VM" "${PART#measure-}"
+      - name: Planted faults
+        if: ${{ startsWith(matrix.part, 'faults-') }}
+        run: |
+          mkdir faulty
+          cp -r bin faulty/good
+          python3 linux/vm/faults.py build faulty "$APPS"
+          python3 linux/vm/faults.py check "$VM" faulty "$APPS"
 
       - name: Pass and fail
-        if: ${{ !startsWith(matrix.part, 'measure-') }}
+        if: ${{ !startsWith(matrix.part, 'faults-') }}
         run: |
           linux/vm/check.py ${{ matrix.desktop }} "$VM" ${{ matrix.part }}
 
