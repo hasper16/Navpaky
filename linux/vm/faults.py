@@ -81,10 +81,12 @@ SETUP = {
     "no-watchdog": ("helper frozen", "sudo sed -i 's/^WatchdogSec=.*/WatchdogSec=0/' "
                     "/etc/systemd/system/navpaky-keys.service; sudo systemctl daemon-reload"),
     # The Shell reads the extension only when it starts.
-    "old-purpose-kept": (
-        "Qt", f"sudo sed -i 's/if (!focus)/if (false)/' {EXTENSION}; sudo systemctl reboot"),
+    "purpose-from-the-shells-copy": (
+        "after ibus stopped", "sudo sed -i 's/method.content_purpose === .*PASSWORD/"
+        f"method._purpose === 8/; s/SECRET_HINTS) !== 0/0) !== 0/' {EXTENSION}; "
+        "sudo systemctl reboot"),
     "hints-ignored": (
-        "Qt Password Field", f"sudo sed -i 's/(method.content_hints & SECRET_HINTS) !== 0/false/' "
+        "Qt Password Field", f"sudo sed -i 's/(method.content_hints & .*) !== 0/false/' "
         f"{EXTENSION}; sudo systemctl reboot"),
 }
 

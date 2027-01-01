@@ -61,6 +61,7 @@ export default class NavpakyExtension {
     }
 
     Focus() {
+        // Not the Shell's own copies of these two: it clears them when ibus stops.
         const method = Main.inputMethod;
         const secret = method.content_purpose === Clutter.InputContentPurpose.PASSWORD ||
             (method.content_hints & SECRET_HINTS) !== 0;
@@ -78,15 +79,6 @@ export default class NavpakyExtension {
 function watchFocus(onChange) {
     const method = Main.inputMethod;
     let focus = method._currentFocus;
-    const forgetContent = () => {
-        // Clutter would pass the purpose and the hints on to the next field, and Qt sends none for
-        // an ordinary one.
-        if (!focus) {
-            method.content_purpose = Clutter.InputContentPurpose.NORMAL;
-            method.content_hints = 0;
-        }
-    };
-    forgetContent();
     const handlers = ['notify::content-purpose', 'notify::content-hints'].map(
         signal => method.connect(signal, onChange));
     Object.defineProperty(method, '_currentFocus', {
@@ -96,7 +88,6 @@ function watchFocus(onChange) {
         set: next => {
             // The same focus object serves every field of an app, so each assignment counts.
             focus = next;
-            forgetContent();
             onChange();
         },
     });

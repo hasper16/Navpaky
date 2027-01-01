@@ -346,6 +346,13 @@ def check_password(machine, window):
     return f"{result}, {unclear_answers()} without a clear answer"
 
 
+def check_without_ibus(machine, window):
+    """GNOME Shell forgets the purpose of the focused field when ibus stops."""
+    guest("pkill -x ibus-daemon")
+    time.sleep(2)
+    return check_password(machine, window)
+
+
 def check_second_window(machine, window):
     """The text field of the first window must not hide the Password Field of the second."""
     correct_word(machine, window, 0)
@@ -524,6 +531,7 @@ def plan(part, baseline):
     four = [
         ("word and Space, four Layouts", "view", check_word),
         ("busy computer, four Layouts", "view", check_loaded),
+        ("Password Field after ibus stopped", "password", check_without_ibus),
     ]
     return [(["us", "ua"], checks), (["us", "de", "fr", "ua"], four)]
 
