@@ -14,6 +14,9 @@ namespace Navpaky.DesktopChecks {
     private readonly HashSet<Point> _boxesWithLoaded = [];
     private LayoutId[] _own = [];
 
+    // Written on the worker thread.
+    private Thread? _workerThread;
+
     // Before the worker starts, so that it never lists what a stopped run left loaded.
     private void UnloadLayoutsOfStoppedRun() {
       if (_session.IsWaiting) {
@@ -38,10 +41,18 @@ namespace Navpaky.DesktopChecks {
         throw new RecoveryException("the Layouts of a stopped run are still loaded");
       }
 
+      _worker.Observed += _ => Volatile.Write(ref _workerThread, Thread.CurrentThread);
       _own = [.. InstalledLayouts()];
       LanguageList languages = SystemState.ReadLanguages();
       _session.Begin(Environment.ProcessPath!, Environment.ProcessId);
       _restorer.Defer("loaded Layouts and language list, the same as before the run", () => {
+        // A read still going on could load a Layout again after the note is gone.
+        _worker.Dispose();
+        if (Volatile.Read(ref _workerThread)?.Join(_sessionListWait) != true) {
+          throw new RecoveryException(
+              "Navpaky's worker did not stop; the Layouts are unloaded once this run has ended");
+        }
+
         _session.Restore();
         if (!SystemState.ReadLanguages().SameAs(languages)) {
           throw new RecoveryException(

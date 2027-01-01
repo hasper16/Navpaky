@@ -20,7 +20,7 @@ The Words come from the shipped Language Profiles at run time. The engine plays 
 
 `altgr-and-dead-keys` and `typing-languages` load the Layouts they need for the Windows session only. Nothing is added to the language list or the registry, and Windows downloads nothing. One Language at a time is loaded beside the PC's own Layouts. The last line compares the loaded Layouts and the language list with those before the run.
 
-Navpaky can notice late that a Layout is gone. The set then unloads it once more, prints its code and goes on; a Layout that is missing fails the lines that need it, and one still loaded at the end fails the last line.
+Navpaky can notice late that a Layout is gone. The set then unloads it once more; if Navpaky still lists it, the set prints its code and goes on. A Layout that is missing fails the lines that need it, and one that Windows still has loaded at the end fails the last line.
 
 When a run is stopped halfway, a guard process unloads the Layouts. If that was stopped too, the next run of either set does it, or:
 
