@@ -60,8 +60,8 @@ Asking for every key, as Windows does, was rejected: the session part would then
 
 Where the answer comes from:
 
-- **GNOME**: the input purpose in the Shell's input method object, with a count of its focus changes. This is not a public interface. The count is unproven. When no text input has the focus there, the answer is "no", so an app that does not talk to the input method, such as some X11 apps, gets no Corrections.
-- **KDE**: the accessibility bus (AT-SPI, role "password text"). KWin does not export the input purpose. Focus events came too late in the spike, and Qt marks several elements as focused, so the session part asks the active window and refuses when any of them is a Password Field. Apps describe themselves only after `org.a11y.Status IsEnabled` is set for the whole session, which lets any program of the user read what apps show.
+- **GNOME**: the input purpose and the hints in the Shell's input method object, with a count of its focus changes. A password or PIN purpose means "no", and so does either of the hints "hidden text" and "private": Qt sends only the hints and leaves the purpose "normal" (`convertV3` in `qwaylandinputmethodeventbuilder.cpp`, 6.9.2 and 6.10.2). This is not a public interface. The count is unproven. When no text input has the focus there, the answer is "no", so an app that does not talk to the input method, such as some X11 apps, gets no Corrections.
+- **KDE**: the accessibility bus (AT-SPI, role "password text"). KWin does not export the input purpose. Focus events came too late in the spike, and Qt marks several elements as focused, so the session part asks the active window and refuses when any of them is a Password Field. Chromium is the exception: it does not mark its window as active, describes its fields only after it was asked for its attributes, and cannot search a large page in time. So KWin names the process of the active window, and Chromium's own focus events name the field, which is then asked again. Apps describe themselves only after `org.a11y.Status IsEnabled` is set for the whole session, which lets any program of the user read what apps show.
 
 ### D7. Evidence comes from virtual machines, not from a headless compositor
 
@@ -103,8 +103,8 @@ Each row runs on GNOME and on Plasma unless it names one. "Spike" is the result 
 | Four Layouts on GNOME | 50 of 50 | the route breaks between keymaps | 20 of 20 |
 | Switch confirmed | every time within 500 ms | below the Windows bar | at most 32 ms GNOME, 131 ms Plasma |
 | Delay of ordinary keys, 1,000 keys | median below 1 ms, 99% below 5 ms | typing feels slow, the route is not acceptable | not measured |
-| Password Field in GTK 4, in Qt on Plasma, in Firefox and in Chromium | text and Layout unchanged, and the helper's counter of kept Keystrokes is 0 within 300 ms, 10 of 10 each | passwords are kept | text and Layout unchanged in GTK 4 and Qt; the counter would not have been 0 |
-| Text field in Firefox and in Chromium, in a page with 5,000 elements | 10 of 10 corrected, each answer within 300 ms | no Corrections where people type most | not tried |
+| Password Field in GTK 4, in Qt, in Firefox and in Chromium | text and Layout unchanged, and the helper's counter of kept Keystrokes is 0 within 300 ms, 10 of 10 each | passwords are kept | text and Layout unchanged in GTK 4 and Qt; the counter would not have been 0 |
+| Text field in Qt, and in Firefox and Chromium in a page with 5,000 elements | 10 of 10 corrected, each answer within 300 ms | no Corrections where people type most | not tried |
 | Helper killed, helper frozen | keys arrive after 0.5 s and after 5 s | the keyboard stays dead | pass |
 | The user's own access | keyboards and uinput refused | every program of the user can read keys | pass |
 | Engine library under the helper's unit, unchanged (`MemoryDenyWriteExecute` included); once, as it does not depend on the desktop | the engine corrects one invented Word; `systemctl stop` ends the program normally within 2 seconds; frozen after the Correction, it is ended by the watchdog within 5 seconds | the engine cannot run inside the helper as designed | not tried |
@@ -136,6 +136,7 @@ Nothing here is proven yet; each has the task that proves it.
 | The first answer arrives within 300 ms in a large web page | 4.4 |
 | Firefox and Chromium describe their fields on the accessibility bus once it is switched on (KDE) | 4.4 |
 | Firefox and Chromium tell GNOME Shell the purpose of their fields without extra switches | 4.4 |
+| Qt tells GNOME Shell by hints that a field hides its text | 4.4 |
 | The helper's delay stays within the limits at hardware speed | 4.3 in the virtual machine, by hand on a laptop |
 | The wait for `keymap-changed` is needed | 4.5 |
 | The engine library works in a process that forbids writable and executable memory | 4.6 |

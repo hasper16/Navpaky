@@ -194,6 +194,9 @@ def kept():
     return int(guest("sudo cat /run/navpaky/kept"))
 
 
+QT_DIALOGS = {"qt-password": "--password", "qt-text": "--inputbox"}
+
+
 class Window:
     """An app in the guest that writes what it receives to self.out."""
 
@@ -207,15 +210,16 @@ class Window:
             reader = f"sh -c 'touch {self.out}.active; exec cat >> {self.out}'"
             program = {"gnome": "gnome-terminal --wait --", "plasma": "konsole --nofork -e"}
             command = f"{program[DESKTOP]} {reader}"
-        elif self.kind == "qt-password":
-            command = f"sh -c 'touch {self.out}.active; exec kdialog --password : > {self.out}'"
+        elif self.kind in QT_DIALOGS:
+            dialog = f"kdialog {QT_DIALOGS[self.kind]} :"
+            command = f"sh -c 'touch {self.out}.active; exec {dialog} > {self.out}'"
         else:
             command = f"navpaky-target {self.kind} {self.out}"
         guest(f"systemd-run --user --quiet --collect --unit=target-{self.kind} {command}")
         if not until(lambda: guest(f"ls {self.out}.active 2>/dev/null", check=False), 60):
             self.__exit__()
             raise RuntimeError(f"the {self.kind} window did not get the keyboard")
-        time.sleep(3 if self.kind in ("qt-password", "terminal") else 1)
+        time.sleep(3 if self.kind in (*QT_DIALOGS, "terminal") else 1)
         return self
 
     def __exit__(self, *_):
@@ -371,6 +375,25 @@ def check_qt_password(machine, _):
     return f"{result}, {unclear_answers()} without a clear answer"
 
 
+def check_qt_text(machine, _):
+    """Without it, the Password Field could pass because the desktop sees no focus in Qt at all."""
+    def attempt(index):
+        word, text = (SHORT, SHORT_TEXT) if index % 2 else (LONG, LONG_TEXT)
+        with Window("qt-text") as window:
+            set_layout(0)
+            machine.chord("ctrl")  # the helper may still be silent from the last dialog
+            machine.type([*word, "spc"])
+            switched = until(lambda: active_layout() == TARGET, 3)
+            time.sleep(0.5)
+            machine.type(["ret"])
+            expect(window.out, text + " \n")
+            if not switched:
+                raise Failed("the wrong Layout is active")
+    unclear_answers()
+    result = repeat(10, attempt)
+    return f"{result}, {unclear_answers()} without a clear answer"
+
+
 def check_large_page(machine, window):
     def attempt(index):
         clear(machine)
@@ -487,7 +510,8 @@ def plan(part, baseline):
         ("terminal", "terminal", check_terminal),
         ("delay of ordinary keys", "view", check_delay),
         ("Password Field", "password", check_password),
-        *([("Password Field", None, check_qt_password)] if DESKTOP == "plasma" else []),
+        ("Qt Password Field", None, check_qt_password),
+        ("Qt text field", None, check_qt_text),
         ("the user's own access", None, check_access),
         ("helper killed", "entry", check_helper_gone("KILL", 0.5)),
         ("helper frozen", "entry", check_helper_gone("STOP", 5)),
@@ -521,6 +545,7 @@ def main(options):
     machine = Machine(DIR)
     machine.chord("esc")  # GNOME starts in the overview
     time.sleep(1)
+    print(guest("systemctl --user show-environment | grep IM_MODULE", check=False), flush=True)
     failures = 0
     for layouts, checks in plan(options.part, options.baseline):
         chosen = [c for c in checks if options.only in f"{c[0]} ({c[1]})"]

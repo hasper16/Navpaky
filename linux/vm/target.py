@@ -4,7 +4,7 @@
 Usage: target.py KIND OUT
 KIND is entry, view or password (GTK 4), or firefox-text, firefox-password, chromium-text or
 chromium-password: a page with 5,000 elements around the field. firefox-signin has a field for the
-name before the password and starts there.
+name before the password and starts there. otherfox-password is Firefox under another name.
 OUT gets the text, OUT.enter the text at the moment Enter arrived, OUT.active exists while the
 field has the keyboard. Only the invented words of check.py are ever typed here.
 """
@@ -40,6 +40,7 @@ window.addEventListener('load', () => first.focus());
 </script>"""
 BROWSERS = {
     "firefox": ["firefox", "--kiosk"],
+    "otherfox": ["env", "MOZ_APP_REMOTINGNAME=otherfox", "/opt/otherfox/otherfox", "--kiosk"],
     "chromium": ["chromium", "--no-first-run", "--no-default-browser-check",
                  "--password-store=basic", "--start-maximized", "--new-window"],
 }

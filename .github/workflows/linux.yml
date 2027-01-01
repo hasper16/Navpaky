@@ -74,11 +74,15 @@ jobs:
       matrix:
         desktop: [gnome, plasma]
         # Two machines per desktop, so the result comes sooner.
-        part: [typing, browsers, faults-typing, faults-browsers]
+        part: [typing, browsers, faults-typing, faults-browsers, measure-every-program,
+               measure-firefox-based]
         # One planted fault per row, on GNOME; their machines pass when each fault is found.
+        # The measurement is for the owner's decision about GNOME, not part of the limits.
         exclude:
           - {desktop: plasma, part: faults-typing}
           - {desktop: plasma, part: faults-browsers}
+          - {desktop: plasma, part: measure-every-program}
+          - {desktop: plasma, part: measure-firefox-based}
     env:
       APPS: ${{ endsWith(matrix.part, 'typing') && 'typing' || 'browsers' }}
       VM: ${{ github.workspace }}/vm
@@ -115,8 +119,14 @@ jobs:
           python3 linux/vm/faults.py build faulty "$APPS"
           python3 linux/vm/faults.py check "$VM" faulty "$APPS"
 
+      - name: Measure
+        if: ${{ startsWith(matrix.part, 'measure-') }}
+        env:
+          PART: ${{ matrix.part }}
+        run: python3 linux/vm/measure.py "$VM" "${PART#measure-}"
+
       - name: Pass and fail
-        if: ${{ !startsWith(matrix.part, 'faults-') }}
+        if: ${{ !startsWith(matrix.part, 'faults-') && !startsWith(matrix.part, 'measure-') }}
         run: |
           linux/vm/check.py ${{ matrix.desktop }} "$VM" ${{ matrix.part }}
 

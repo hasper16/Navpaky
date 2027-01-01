@@ -9,6 +9,7 @@ import pathlib
 import shutil
 import subprocess
 import sys
+import time
 
 LINUX = pathlib.Path(__file__).resolve().parent.parent
 CORRECTION, HELPER = "src/correction.rs", "src/helper/main.rs"
@@ -78,6 +79,10 @@ SETUP = {
         "sudo systemctl daemon-reload; sudo chmod 666 /dev/input/event* /dev/uinput"),
     "no-watchdog": ("helper frozen", "sudo sed -i 's/^WatchdogSec=.*/WatchdogSec=0/' "
                     "/etc/systemd/system/navpaky-keys.service; sudo systemctl daemon-reload"),
+    "hints-ignored": (
+        "Qt Password Field", "sudo sed -i 's/^const SECRET_HINTS = .*/const SECRET_HINTS = 0;/' "
+        "/usr/share/gnome-shell/extensions/navpaky@hasper16.github.io/extension.js; "
+        "sudo systemctl reboot"),
 }
 
 
@@ -100,6 +105,18 @@ def build(out, part):
         print("built", name, flush=True)
 
 
+def wait_for_the_desktop(config):
+    subprocess.run(["ssh", "-F", config, "-O", "exit", "guest"], check=False)
+    time.sleep(10)
+    for _ in range(90):
+        if subprocess.run(["ssh", "-F", config, "guest", "systemctl --user is-active "
+                           "graphical-session.target"], check=False).returncode == 0:
+            time.sleep(10)
+            return
+        time.sleep(2)
+    sys.exit("the desktop did not come back")
+
+
 def check(directory, binaries, part):
     missed = []
     (binaries / "good" / "grabber.py").write_text(GRABBER, encoding="utf-8")
@@ -112,7 +129,9 @@ def check(directory, binaries, part):
                        check=True)
         subprocess.run(["ssh", "-F", config, "guest", f"chmod +x navpaky-keys navpaky-session; "
                         f"sudo install -m 755 navpaky-keys navpaky-session /usr/local/bin/; {setup}"],
-                       check=True)
+                       check="reboot" not in setup)
+        if "reboot" in setup:
+            wait_for_the_desktop(config)
         print(f"== {name}", flush=True)
         result = subprocess.run([sys.executable, LINUX / "vm/check.py", "gnome", directory, part,
                                  "--only", row], capture_output=True, text=True)

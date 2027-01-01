@@ -29,6 +29,9 @@ const INTERFACE = `
   </interface>
 </node>`;
 
+// Qt sends only these for a Password Field and leaves the purpose "normal".
+const SECRET_HINTS = IBus.InputHints.HIDDEN_TEXT | IBus.InputHints.PRIVATE;
+
 // Less than the helper waits for a Layout Switch.
 const KEYMAP_LIMIT_MS = 400;
 
@@ -57,8 +60,9 @@ export default class NavpakyExtension {
     }
 
     Focus() {
-        const {_currentFocus: focus, _purpose: purpose} = Main.inputMethod;
-        const secret = purpose === IBus.InputPurpose.PASSWORD || purpose === IBus.InputPurpose.PIN;
+        const {_currentFocus: focus, _purpose: purpose, _hints: hints} = Main.inputMethod;
+        const secret = purpose === IBus.InputPurpose.PASSWORD ||
+            purpose === IBus.InputPurpose.PIN || (hints & SECRET_HINTS) !== 0;
         return focus && !secret ? this._focusChanges : 0;
     }
 
@@ -68,11 +72,11 @@ export default class NavpakyExtension {
     }
 }
 
-// GNOME Shell announces neither the focused text field nor its purpose. It keeps both in private
-// fields of its input method object, so the assignments are watched.
+// GNOME Shell announces neither the focused text field nor its purpose and hints. It keeps them in
+// private fields of its input method object, so the assignments are watched.
 function watchFocus(onChange) {
     const method = Main.inputMethod;
-    const names = ['_currentFocus', '_purpose'];
+    const names = ['_currentFocus', '_purpose', '_hints'];
     for (const name of names) {
         let value = method[name];
         Object.defineProperty(method, name, {

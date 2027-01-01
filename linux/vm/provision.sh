@@ -8,7 +8,7 @@ part=$2
 # The generic kernel has the graphics, input and uinput modules the cloud kernel lacks.
 packages=(linux-generic python3-gi gir1.2-gtk-4.0 at-spi2-core dbus-user-session)
 case $desktop in
-  gnome) packages+=(gnome-session gnome-shell gdm3 gnome-terminal ibus dconf-cli) ;;
+  gnome) packages+=(gnome-session gnome-shell gdm3 gnome-terminal ibus dconf-cli kdialog libqt6waylandclient6) ;;
   plasma) packages+=(plasma-desktop plasma-session-wayland kwin-wayland sddm konsole kdialog libgl1-mesa-dri) ;;
   *) echo "unknown desktop: $desktop" >&2; exit 2 ;;
 esac
@@ -34,6 +34,12 @@ if [[ $part == browsers ]]; then
   snap wait system seed.loaded
   retry snap install firefox > /dev/null
   retry snap install chromium > /dev/null
+  # The same Firefox under another name, as LibreWolf and Tor Browser are; outside of the snap it
+  # needs the system's libraries.
+  retry apt-get -q -y install --no-install-recommends libgtk-3-0t64 libasound2t64 >> apt.log 2>&1 \
+    || { tail -40 apt.log; exit 1; }
+  cp -r /snap/firefox/current/usr/lib/firefox /opt/otherfox
+  cp /opt/otherfox/firefox /opt/otherfox/otherfox
 fi
 mkdir -p /etc/firefox/policies
 cat > /etc/firefox/policies/policies.json <<'EOF'

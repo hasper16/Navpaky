@@ -78,7 +78,10 @@ fn run() -> Result<()> {
             gnome::report_moves(&bus, sender.clone())?;
             let gnome = block_on(Gnome::connect(&bus))?;
             match argument("--measure") {
-                Ok(name) => Desktop::Measured(gnome, block_on(SecondSource::connect(&name, &bus))?),
+                Ok(name) => {
+                    let source = SecondSource::connect(&name, &bus, sender.clone());
+                    Desktop::Measured(gnome, block_on(source)?)
+                }
                 Err(_) => Desktop::Gnome(gnome),
             }
         }
@@ -105,7 +108,13 @@ fn run() -> Result<()> {
                     switched: block_on(desktop.switch(from, to)).unwrap_or_default(),
                 },
             },
-            Event::Moved(control) => Answer::Moved { control },
+            Event::Moved(control) => {
+                helper.write_all(&Answer::Moved { control }.to_bytes())?;
+                if let Desktop::Measured(_, source) = &desktop {
+                    block_on(source.moved());
+                }
+                continue;
+            }
             Event::Activated(process) => {
                 if let Desktop::Kde(kde) = &mut desktop
                     && let Err(error) = block_on(kde.activated(process))
@@ -115,8 +124,10 @@ fn run() -> Result<()> {
                 continue;
             }
             Event::Focused(element, has_focus) => {
-                if let Desktop::Kde(kde) = &mut desktop {
-                    kde.focused(element, has_focus);
+                match &mut desktop {
+                    Desktop::Kde(kde) => kde.focused(element, has_focus),
+                    Desktop::Measured(_, source) => source.focused(element, has_focus),
+                    Desktop::Gnome(_) => {}
                 }
                 continue;
             }

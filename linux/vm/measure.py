@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Measures ways to keep nothing in Firefox's Password Fields on GNOME, for the owner's decision.
+"""Measures the accessibility bus as a second source on GNOME, for the owner's decision.
 
-Usage: measure.py DIR bus|leave-out
-Not part of the limits: it prints each row and ends well when a row fails. Never prints text.
+Usage: measure.py DIR every-program|firefox-based
+All rows of GNOME and more of Firefox. Ends well when a row fails. Never prints text.
 """
 
 import collections
@@ -24,17 +24,19 @@ def second_source():
         if match := re.fullmatch(r"measure: (shell \w+, second \w+) after (\d+) ms", line):
             found[match[1]] += 1
             slowest = max(slowest, int(match[2]))
-        elif line.startswith("measure: signs disagree"):
-            found["signs disagree"] += 1
+        elif line.startswith(("focus: ", "window: ")):
+            found[line] += 1
     return f"{dict(found)}, slowest {slowest} ms" if found else "not asked"
 
 
-def focused_on_load(machine, _):
-    """A new Firefox each time: it names the type of a field only after another had the focus."""
-    def attempt(_):
-        with check.Window("firefox-password") as window:
-            check.expect_nothing_kept(machine, window)
-    return check.repeat(10, attempt)
+def focused_on_load(kind):
+    """A new browser each time: it names the type of a field only after another had the focus."""
+    def attempts(machine, _):
+        def attempt(_):
+            with check.Window(kind) as window:
+                check.expect_nothing_kept(machine, window)
+        return check.repeat(10, attempt)
+    return attempts
 
 
 def sign_in(machine, window):
@@ -51,25 +53,13 @@ def sign_in(machine, window):
     return check.repeat(10, attempt)
 
 
-PASSWORDS = [
-    ("Password Field, focused on load (firefox-password)", None, focused_on_load),
+MORE = [
+    ("Password Field, focused on load (firefox-password)", None,
+     focused_on_load("firefox-password")),
+    ("Password Field, focused on load (otherfox-password)", None,
+     focused_on_load("otherfox-password")),
     ("Password Field, sign-in form", "firefox-signin", sign_in),
-    ("Password Field", "password", check.check_password),
-    ("Password Field", "chromium-password", check.check_password),
 ]
-WORK = [
-    ("word and Space", "view", check.check_word),
-    ("Enter", "entry", check.check_enter),
-    ("text field in a large page", "chromium-text", check.check_large_page),
-]
-ROWS = {
-    "": PASSWORDS[:2],
-    "bus": [*PASSWORDS, *WORK, ("text field in a large page", "firefox-text",
-                                check.check_large_page)],
-    # Here the text field of Firefox is refused too.
-    "leave-out": [*PASSWORDS, *WORK, ("text field, nothing kept", "firefox-text",
-                                      check.check_password)],
-}
 
 
 def main(directory, option):
@@ -80,15 +70,18 @@ def main(directory, option):
     machine = check.Machine(directory)
     machine.chord("esc")
     time.sleep(1)
-    for source in ("", option):
-        print(f"== second source: {source or 'none'}", flush=True)
-        check.start_navpaky(["us", "ua"], f"--measure {source}" if source else "")
-        for name, kind, row in ROWS[source]:
+    wrong = 0
+    rows = [*check.plan("typing", False), *check.plan("browsers", False), (["us", "ua"], MORE)]
+    for layouts, checks in rows:
+        check.start_navpaky(layouts, f"--measure {option}")
+        for name, kind, row in checks:
             second_source()
-            passed, result = check.run(machine, ["us", "ua"], kind, row)
+            passed, result = check.run(machine, layouts, kind, row)
+            wrong += not passed
             where = f" ({kind})" if kind else ""
             print(f"{'pass' if passed else 'FAIL'}  {name}{where}: {result}\n"
                   f"      {second_source()}", flush=True)
+    print(f"== {option}: {wrong} rows failed", flush=True)
 
 
 main(pathlib.Path(sys.argv[1]), sys.argv[2])
