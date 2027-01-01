@@ -27,6 +27,7 @@ LONG_TEXT = "бурмолітаханекоплюва"
 AFTER, AFTER_TEXT = ["r", "f", "r"], "как"
 
 FOCUS_LIMIT_MS, SWITCH_LIMIT_MS = 300, 500
+WRONG_LIMIT = 3
 LOG_LINE = re.compile(
     r"keyboards: \d+|(focus|switch): (yes|no) after \d+ ms"
     r"|delay of 1000 keys: median \d+ us, 99% within \d+ us")
@@ -210,14 +211,14 @@ def clear(machine):
 
 
 def repeat(times, attempt):
-    """Stops at the third wrong attempt: the limits allow none."""
+    """Stops early after some wrong attempts: the limits allow none."""
     wrong = []
     for index in range(times):
         try:
             attempt(index)
         except Failed as failure:
             wrong.append(str(failure))
-        if len(wrong) == 3:
+        if len(wrong) == WRONG_LIMIT:
             break
     if wrong:
         raise Failed(f"{len(wrong)} of {index + 1} wrong; first: {wrong[0]}")

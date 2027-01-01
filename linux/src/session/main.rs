@@ -42,14 +42,7 @@ impl Desktop {
         match self {
             Self::Gnome(gnome) => gnome.focus().await,
             Self::Kde(kde) => kde.focus().await,
-            Self::Measured(gnome, source) => {
-                let control = gnome.focus().await?;
-                Ok(if control.is_some() && source.allows().await {
-                    control
-                } else {
-                    None
-                })
-            }
+            Self::Measured(gnome, source) => Ok(source.confirm(gnome.focus().await?).await),
         }
     }
 

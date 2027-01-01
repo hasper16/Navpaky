@@ -6,13 +6,14 @@
 use std::fs;
 use std::time::Instant;
 
+use navpaky_linux::messages::Control;
 use zbus::{Connection, Proxy};
 
 use crate::Result;
 use crate::accessibility::{Accessibility, Focus};
 
 pub enum SecondSource {
-    /// The accessibility bus must not say "password text".
+    /// The accessibility bus must name the focused control, and it is not a Password Field.
     Bus(Accessibility),
     /// The focused window must not belong to Firefox.
     LeaveOut(Proxy<'static>),
@@ -35,15 +36,15 @@ impl SecondSource {
         }
     }
 
-    /// Whether a Word may be kept in the control that GNOME Shell calls ordinary.
-    pub async fn allows(&self) -> bool {
+    /// The control if both sources call it ordinary. No clear answer counts as "no".
+    pub async fn confirm(&self, control: Option<Control>) -> Option<Control> {
         let start = Instant::now();
         let (found, allowed) = match self {
             Self::Bus(bus) => match bus.focus().await {
                 Ok(Focus::Password) => ("password", false),
                 Ok(Focus::Ordinary(_)) => ("ordinary", true),
-                Ok(Focus::Nowhere) => ("nowhere", true),
-                Err(_) => ("error", true),
+                Ok(Focus::Nowhere) => ("nowhere", false),
+                Err(_) => ("error", false),
             },
             Self::LeaveOut(window) => match is_firefox(window).await {
                 Ok(true) => ("firefox", false),
@@ -51,8 +52,10 @@ impl SecondSource {
                 Err(_) => ("error", false),
             },
         };
-        println!("measure: {found} after {} ms", start.elapsed().as_millis());
-        allowed
+        let shell = if control.is_some() { "ordinary" } else { "no" };
+        let time = start.elapsed().as_millis();
+        println!("measure: shell {shell}, second {found} after {time} ms");
+        control.filter(|_| allowed)
     }
 }
 

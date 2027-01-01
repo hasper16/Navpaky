@@ -21,7 +21,7 @@ def second_source():
     found = collections.Counter()
     slowest = 0
     for line in lines:
-        if match := re.fullmatch(r"measure: (\w+) after (\d+) ms", line):
+        if match := re.fullmatch(r"measure: (shell \w+, second \w+) after (\d+) ms", line):
             found[match[1]] += 1
             slowest = max(slowest, int(match[2]))
         elif line.startswith("measure: signs disagree"):
@@ -74,6 +74,9 @@ ROWS = {
 
 def main(directory, option):
     check.configure("gnome", directory)
+    check.WRONG_LIMIT = None  # every attempt counts as a case
+    print(check.guest("grep -E '^(Version|BuildID|SourceRepository|SourceStamp)=' "
+                      "/snap/firefox/current/usr/lib/firefox/application.ini"), flush=True)
     machine = check.Machine(directory)
     machine.chord("esc")
     time.sleep(1)
