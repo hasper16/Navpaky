@@ -148,12 +148,13 @@ Nothing here is proven yet; each has the task that proves it.
 | An app built with the SDK of macOS 26 on the runner starts on macOS 27.3 and reads the state of the new permission there | by-hand part A |
 | CodeQL accepts the Swift version of the runner | 1.1 |
 
-## Open Questions
+## Answers of the owner
 
-For the owner, with a recommended answer each:
+On 2027-01-01 the owner accepted this specification with the recommended answers, in the orchestrator's session:
 
-1. Is a macOS app worth it when every user of 27.3 must accept "System & App Protection Override" and its indicator? Recommended: yes, build the prototype and decide with its evidence, because every app of this kind has the same problem.
-2. Which other Mac gives the evidence if the company Mac cannot? Recommended: decide after part A; until then finish the CI part. A borrowed Mac first, a rented one second.
-3. May the owner ask the company's administrator before the first start? Recommended: yes, and without a clear yes the app is not started there.
+1. Is a macOS app worth it when every user of 27.3 must accept "System & App Protection Override" and its indicator? **Yes**, build the prototype and decide about the app with its evidence. Every app of this kind has the same problem.
+2. Which other Mac gives the evidence if the company Mac cannot? **Not chosen yet**; decided after part A. A full check will probably need another Mac. A borrowed one first, a rented one second.
+3. Is the company's administrator asked before the first start? **Yes**, by the owner. Without a clear yes nothing is started on that Mac.
+4. Which Mac is it? An M3 Pro with macOS 27.3.
 
-Answered by the owner on 2027-01-01: the company Mac has an M3 Pro and runs macOS 27.3.
+Still to approve: the text of task 1.2 (`AGENTS.md`, `GLOSSARY.md`, the security table).

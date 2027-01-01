@@ -1,6 +1,6 @@
 # Tasks
 
-Starts after `add-engine-library` is merged and the owner has accepted this specification. Every task with logic starts with its failing test.
+The owner accepted this specification on 2027-01-01. Work starts after `add-engine-library` is merged. Every task with logic starts with its failing test.
 
 ## 1. Package
 
