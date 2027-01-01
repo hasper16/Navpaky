@@ -1,6 +1,6 @@
 # Tasks
 
-Group 1 is done with the documents. The rest starts after the owner has accepted this specification and `v1.1.0` is tagged. The code is written again, test first; commits of the spike are neither merged nor cherry-picked.
+Group 1 is done with the documents. The owner accepted this specification on 2027-01-01; the rest starts after `v1.1.0` is tagged. The code is written again, test first; commits of the spike are neither merged nor cherry-picked.
 
 ## 1. Study
 

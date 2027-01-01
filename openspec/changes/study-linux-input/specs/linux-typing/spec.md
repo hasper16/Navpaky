@@ -82,11 +82,11 @@ The program SHALL keep a Keystroke only after the desktop has confirmed that the
 
 #### Scenario: Known limit — focus moves in the middle of a Word
 - **WHEN** the user clicks into a Password Field less than 2 seconds after typing elsewhere and goes on typing, or a page moves the focus there, and the desktop does not report it
-- **THEN** the Keystrokes typed there may stay in memory until the Word ends, or for 2 seconds after the last key, and are then dropped (waits for the owner's decision)
+- **THEN** the Keystrokes typed there may stay in memory until the Word ends, or for 2 seconds after the last key, and are then dropped (accepted by the owner on 2027-01-01 for the prototype only, which runs in the CI virtual machine)
 
 #### Scenario: Known limit — field the desktop does not describe
 - **WHEN** an application does not tell the desktop that a control hides its text, such as a password prompt in a terminal
-- **THEN** the program treats it as ordinary text (waits for the owner's decision)
+- **THEN** the program treats it as ordinary text (accepted by the owner on 2027-01-01 for the prototype only, which runs in the CI virtual machine)
 
 ### Requirement: The keyboard survives the program
 When the privileged part ends or stops answering, the user's keys SHALL reach applications again without any action: within 0.5 seconds after it ended and within 5 seconds after it stopped answering (design decisions).

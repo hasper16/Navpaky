@@ -144,10 +144,10 @@ Nothing here is proven yet; each has the task that proves it.
 
 ## Open Questions
 
-For the owner, with a recommended answer each:
+None. The owner accepted this specification on 2027-01-01 and answered:
 
-1. May Navpaky for Linux install a privileged helper? It needs administrator rights once, and rules out Flatpak and a plain AppImage. Recommended: yes, because no other route works in every app on both desktops.
-2. Is this weaker password protection than on Windows acceptable for the prototype? The helper holds the first keys in memory for up to 300 ms until the desktop answers; after a click into a password box within 2 seconds of typing elsewhere it may hold them until the Word ends; and it cannot recognise fields the desktop does not describe, such as `sudo` in a terminal. Recommended: yes for the prototype, which never runs on a user's machine. The product has to end the Word on a click and a focus change, and is decided with the evidence.
-3. May Navpaky on KDE switch on the accessibility bus for the whole session? Any program of the user can then read what apps show. Recommended: yes, but the product asks the user first and says this.
-4. Is Ubuntu 26.04 with GNOME the first target and KDE the second? Recommended: yes, and if KDE fails its browser or password checks, GNOME goes on alone.
-5. May Navpaky ship its own GNOME Shell extension, which needs a check with every GNOME release, twice a year? Recommended: yes, GNOME has no other way to switch the Layout for a program.
+1. **Privileged helper: yes.** It needs administrator rights once. Flatpak and a plain AppImage drop out. No other route works in every app on both desktops.
+2. **Weaker password protection than on Windows: yes, for the prototype only**, because it runs only in the CI virtual machine. The helper holds the first keys in memory for up to 300 ms until the desktop answers; after a click into a password box within 2 seconds of typing elsewhere it may hold them until the Word ends; and it cannot recognise fields the desktop does not describe, such as `sudo` in a terminal. The product needs its own decision, made with the evidence of this change, and has to end the Word on a click and a focus change.
+3. **Accessibility bus on KDE for the whole session: yes**, and the product must ask the user first and say that any program of the user can then read what apps show.
+4. **Ubuntu 26.04 with GNOME first, then KDE: yes.** If KDE fails a limit, GNOME goes on alone.
+5. **Our own GNOME Shell extension, checked with every GNOME release: yes.** GNOME has no other interface for programs to switch the Layout.

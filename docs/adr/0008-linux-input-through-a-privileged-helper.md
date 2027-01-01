@@ -1,6 +1,6 @@
 # On Linux a privileged helper holds the keyboards
 
-Status: draft. It stays one until the prototype of the OpenSpec change `study-linux-input` has met the limits in its design and the owner has decided.
+Status: draft. It stays one until the prototype of the OpenSpec change `study-linux-input` has met the limits in its design. The owner agreed to the route on 2027-01-01, to be tried first on Ubuntu 26.04 with GNOME and then with KDE.
 
 On Wayland an ordinary program cannot see keys typed into other windows, and GNOME 50 and Plasma 6.8 have no X11 session left. So on Linux Navpaky is split in two. A small helper runs as its own system user. It takes the keyboards from the kernel (evdev, `EVIOCGRAB`), passes the keys on through a virtual keyboard (uinput), and corrects a Word by pressing Backspace and then the same keys again after the Layout Switch. A part in the user's session, without privileges, switches the Layout: through `org.kde.keyboard` on KDE and through a small Shell extension of ours on GNOME.
 
@@ -15,8 +15,8 @@ Consequences:
 - The helper also holds the settings and the word lists, which the engine needs. The app in the session sends it the focused app, the Layouts and the Password Field state.
 - uinput presses keys and cannot send characters. The Layout has to be switched before the text is replaced, the other way round than on Windows, and a Typo Correction needs a table from characters to keys.
 - On GNOME Navpaky depends on internal modules of GNOME Shell, which have to be checked for every GNOME release.
-- On KDE the Password Field is known only from the accessibility bus, which Navpaky has to switch on for the whole session. Any program of the user can then read there what the apps show.
-- The helper receives passwords like any other keys. It asks the desktop at the start and the end of each Word and keeps nothing from a Password Field, but the desktop does not report every one. This is weaker than on Windows, and it is the main open point for the owner.
+- On KDE the Password Field is known only from the accessibility bus, which Navpaky has to switch on for the whole session. Any program of the user can then read there what the apps show. The owner agreed on 2027-01-01, on the condition that the product asks the user first.
+- The helper receives passwords like any other keys. It asks the desktop at the start and the end of each Word and keeps nothing from a Password Field, but the desktop does not report every one. This is weaker than on Windows. The owner accepted it on 2027-01-01 for the prototype only, which runs in the CI virtual machine; the product needs its own decision.
 
 Considered:
 
