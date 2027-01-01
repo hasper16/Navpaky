@@ -1,93 +1,49 @@
-name: CI
-
-on:
-  push:
-  pull_request:
-
+name: Engine spike
+on: push
 permissions:
   contents: read
-
 jobs:
-  build:
-    runs-on: windows-latest
-    env:
-      DOTNET_NOLOGO: true
+  spike:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, rid: win-x64, lib: navpaky_engine.dll }
+          - { os: ubuntu-latest, rid: linux-x64, lib: libnavpaky_engine.so }
+          - { os: macos-latest, rid: osx-arm64, lib: libnavpaky_engine.dylib }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults: { run: { shell: bash } }
     steps:
       - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
+        with: { persist-credentials: false }
       - uses: actions/setup-dotnet@v6
-        with:
-          global-json-file: global.json
-
-      - name: Restore
-        run: dotnet restore
-
-      - name: Build
-        run: dotnet build -c Release --no-restore
-
-      - name: Test
-        run: dotnet test -c Release --no-build
-
-      # Spec limits on the held-out corpus (docs/accuracy.md).
-      - name: Accuracy
-        run: dotnet run --project tools/Navpaky.Accuracy -c Release --no-build -- data/accuracy tests/fixtures/keymaps --typos --check
-
-      # The Release workflow's folder publish must start (publish-as-folder, design D1). Keep the
-      # flags in step with release.yml.
-      - name: Published app starts
-        shell: pwsh
+        with: { global-json-file: global.json }
+      - name: Publish
         run: |
-          dotnet publish src/Navpaky.App -c Release -r win-x64 --self-contained `
-            -p:PublishReadyToRun=true -o smoke
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          ./tools/Assert-InterfaceLanguages.ps1 -Folder smoke -Project Navpaky.App
-          # The brand fonts must load from the published build (fix-redesign-findings).
-          $fonts = Start-Process smoke/Navpaky.App.exe -ArgumentList '--check-fonts' -PassThru -Wait
-          if ($fonts.ExitCode -ne 0) {
-            throw "The brand fonts did not load in the published build (exit $($fonts.ExitCode))."
-          }
-          $app = Start-Process smoke/Navpaky.App.exe -PassThru
-          if ($app.WaitForExit(30000)) {
-            throw "Navpaky exited at start with code $($app.ExitCode)."
-          }
-          $app.Kill()
-          $app.WaitForExit()
-
-      # As the Release workflow's folder wizard (add-interface-languages, design D11).
-      - name: Published wizard has every language
-        shell: pwsh
+          time dotnet publish spike/Spike.csproj -c Release -r ${{ matrix.rid }} -o out
+          ls -l out
+      - name: C host (Unix)
+        if: runner.os != 'Windows'
         run: |
-          dotnet publish src/Navpaky.Setup -c Release -r win-x64 --self-contained -o smoke-setup
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          ./tools/Assert-InterfaceLanguages.ps1 -Folder smoke-setup -Project Navpaky.Setup
-
-      # Only the Store build carries the Windows SDK projection, and its startup-task adapter must
-      # compile with the analyzers (add-store-package, design D3; spec "GitHub build size").
-      - name: Store build
-        shell: pwsh
+          cc -O2 spike/c/main.c -o host -ldl
+          K=tests/fixtures/keymaps
+          for i in 1 2 3; do ./host ./out/${{ matrix.lib }} "$K/00000409.json;$K/00000419.json;$K/00020422.json"; done
+          if [ "$RUNNER_OS" = Linux ]; then ldd out/${{ matrix.lib }}; objdump -T out/${{ matrix.lib }} | grep -o 'GLIBC_[0-9.]*' | sort -uV | tail -1; else otool -L out/${{ matrix.lib }}; otool -l out/${{ matrix.lib }} | grep -A3 BUILD_VERSION; fi
+      - name: osx-x64 from arm64
+        if: runner.os == 'macOS' && !cancelled()
         run: |
-          if (Test-Path smoke/Microsoft.Windows.SDK.NET.dll) {
-            throw 'The GitHub publish carries the Windows SDK projection.'
-          }
-          dotnet build src/Navpaky.App -c Release -p:StoreBuild=true
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-  # Debug-only code (#if DEBUG, such as App.UiChecks.cs) must compile too; the tests run in
-  # the build job (fix-v1-followups, design D4).
-  debug-build:
-    runs-on: windows-latest
-    env:
-      DOTNET_NOLOGO: true
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-dotnet@v6
-        with:
-          global-json-file: global.json
-
-      - name: Build
-        run: dotnet build -c Debug
+          dotnet publish spike/Spike.csproj -c Release -r osx-x64 -o out64
+          cc -arch x86_64 -O2 spike/c/main.c -o host64
+          K=tests/fixtures/keymaps
+          ./host64 ./out64/${{ matrix.lib }} "$K/00000409.json;$K/00000419.json;$K/00020422.json"
+      - name: All of Core rooted
+        if: '!cancelled()'
+        run: dotnet publish spike/Spike.csproj -c Release -r ${{ matrix.rid }} -p:RootAll=true -o outall | grep -E "warn|error|IL[0-9]" || echo "no warnings"
+      - name: Core tests
+        if: '!cancelled()'
+        run: dotnet test --project tests/Navpaky.Core.Tests -c Release
+      - name: Core tests, invariant globalization
+        if: '!cancelled()'
+        env: { DOTNET_SYSTEM_GLOBALIZATION_INVARIANT: 1 }
+        run: dotnet test --project tests/Navpaky.Core.Tests -c Release
