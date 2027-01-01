@@ -193,7 +193,11 @@ class Window:
         if not until(lambda: guest(f"ls {self.out}.active 2>/dev/null", check=False), 60):
             self.__exit__()
             raise RuntimeError(f"the {self.kind} window did not get the keyboard")
-        time.sleep(3 if self.kind in ("qt-password", "terminal") else 1)
+        time.sleep(5 if self.kind not in ("entry", "view") else 1)
+        if self.kind == "chromium-text":  # Temporary: another window takes the keyboard for a while
+            guest("systemd-run --user --quiet --wait --collect timeout 3 kdialog --msgbox x",
+                  check=False)
+            time.sleep(2)
         return self
 
     def __exit__(self, *_):

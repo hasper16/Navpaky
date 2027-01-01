@@ -36,6 +36,10 @@ async function post() {
 field.addEventListener('input', post);
 setInterval(post, 50);
 window.addEventListener('load', () => field.focus());
+// Temporary: the way through a sign-in form, first the name and then the password.
+const name = document.body.insertBefore(document.createElement('input'), document.body.firstChild);
+setTimeout(() => name.focus(), 2000);
+setTimeout(() => field.focus(), 3000);
 </script>"""
 BROWSERS = {
     "firefox": ["firefox", "--kiosk"],

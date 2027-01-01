@@ -77,6 +77,7 @@ jobs:
         part: [typing, browsers]
         include:
           - {desktop: gnome, part: typing, only: (password)}
+          - {desktop: plasma, part: typing, only: terminal}
           - {desktop: gnome, part: browsers, only: firefox-password}
           - {desktop: plasma, part: browsers, only: chromium-text}
     env:
@@ -111,7 +112,7 @@ jobs:
       - name: Logs
         if: ${{ always() }}
         run: |
-          ssh -F "$VM/ssh_config" guest 'sudo journalctl -q --no-pager -o cat -p warning -n 60 -u navpaky-keys
+          ssh -F "$VM/ssh_config" guest 'snap list; sudo journalctl -q --no-pager -o cat -p warning -n 60 -u navpaky-keys
             journalctl --user -q --no-pager -o short-monotonic -n 150 -u navpaky-session -u target
             journalctl --user -q --no-pager -o short-monotonic -g navpaky-debug | tail -60
             sudo journalctl -k -q --no-pager -o short-monotonic -g DENIED | grep -E "a11y|atspi" | tail -20'
