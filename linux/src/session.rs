@@ -167,6 +167,7 @@ mod linux {
             let change = change?;
             if gained_focus(&change) {
                 let role = role_of_sender(&bus, &change).await;
+                println!("focus: role {role:?}");
                 let password = role.is_none_or(|role| role == AT_SPI_ROLE_PASSWORD_TEXT);
                 password_field.store(password, Ordering::Release);
             }
