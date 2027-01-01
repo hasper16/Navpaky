@@ -49,7 +49,9 @@ namespace Navpaky.DesktopChecks.Tests {
     }
 
     public static TheoryData<string> NotRepeated { get; } =
-        ["no unconfirmed key", "a result", "a fault before", "an Undo before"];
+        ["no unconfirmed key", "a result", "a fault before", "an Undo before",
+            "a Hotkey press before"
+        ];
 
     [Theory]
     [MemberData(nameof(NotRepeated))]
@@ -58,7 +60,8 @@ namespace Navpaky.DesktopChecks.Tests {
         "no unconfirmed key" => [_good, _dropped with { Unconfirmed = false }],
         "a result" => [_good, _dropped with { HasResult = true }],
         "a fault before" => [_good with { LayoutAsExpected = false }, _dropped],
-        _ => [_good with { Kind = MoveKind.Undo }, _dropped],
+        "an Undo before" => [_good with { Kind = MoveKind.Undo }, _dropped],
+        _ => [_good with { Kind = MoveKind.Hotkey }, _dropped],
       };
       int tries = 0;
 

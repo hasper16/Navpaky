@@ -1,6 +1,7 @@
 using Navpaky.Core;
 using Navpaky.Core.Detection;
 using Navpaky.Core.Languages;
+using Navpaky.Core.Words;
 
 namespace Navpaky.DesktopChecks {
   // Plays keys, Hotkey presses and Undos through Navpaky's engine without a window and keeps the
@@ -22,8 +23,9 @@ namespace Navpaky.DesktopChecks {
         LanguageSet languages,
         LayoutsInstalledChanged installed,
         LayoutId layout,
-        Settings settings) {
-      _engine = new Engine(languages, settings, TimeProvider.System);
+        Settings settings,
+        WordLists? words = null) {
+      _engine = new Engine(languages, settings, TimeProvider.System, words: words);
       _maps = installed.KeyMaps.ToDictionary(map => map.Layout);
       Layout = layout;
       Act(new FocusChanged(Tick(), new AppId("rehearsal"), false, false));

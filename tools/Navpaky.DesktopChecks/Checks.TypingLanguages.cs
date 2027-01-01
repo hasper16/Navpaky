@@ -15,6 +15,7 @@ namespace Navpaky.DesktopChecks {
     public int RunTypingLanguages() {
       _worker.WordListsChanged +=
           lists => Volatile.Write(ref _learnedWords, lists.Learned.Count);
+      UnloadLayoutsOfStoppedRun();
       Begin(minutes: 4);
       if (!CanPlay() || !CanLoadLayouts()) {
         return End();

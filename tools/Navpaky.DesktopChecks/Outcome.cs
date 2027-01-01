@@ -8,10 +8,11 @@ namespace Navpaky.DesktopChecks {
     // The tries before this one, each ended by a dropped Word.
     public int DroppedBefore { get; private init; }
 
-    // Nothing but the dropped Word went wrong. After an Undo its Word is a Protected Word, so the
-    // same moves would lead elsewhere.
+    // Nothing but the dropped Word went wrong. An Undo makes its Word a Protected Word, and the
+    // Hotkey can make one a Learned Word, so after either the same moves would lead elsewhere.
     public bool CanBeRepeated => Moves[^1].Dropped
-        && Moves.SkipLast(1).All(move => move.Passed && move.Kind != MoveKind.Undo);
+        && Moves.SkipLast(1).All(move =>
+            move.Passed && move.Kind is not (MoveKind.Undo or MoveKind.Hotkey));
 
     public static Outcome UntilConfirmed(Func<Outcome> play) {
       Outcome outcome = play();

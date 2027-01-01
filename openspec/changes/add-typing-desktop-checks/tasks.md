@@ -24,5 +24,5 @@
 
 ## 5. Verification
 
-- [ ] 5.1 Release build, and every test project but `Navpaky.Win32.Tests` locally, because that one loads Layouts; CI runs all. Verify: both pass at the head commit
+- [ ] 5.1 Release build, and the test projects that open no window and load no Layout locally (Core, DesktopChecks, Accuracy, ProfileBuilder, ReleaseSigning); CI runs all of them. Verify: both pass at the head commit
 - [ ] 5.2 The orchestrator runs the three sets on the pinned head. Verify: the results are in `docs/manual-tests/`

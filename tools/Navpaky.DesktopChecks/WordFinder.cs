@@ -31,8 +31,8 @@ namespace Navpaky.DesktopChecks {
       _keys = _maps.ToDictionary(map => map.Key, map => new KeyFinder(map.Value));
     }
 
-    public Rehearsal Rehearse(LayoutId layout, Settings settings) {
-      return new Rehearsal(_languages, _installed, layout, settings);
+    public Rehearsal Rehearse(LayoutId layout, Settings settings, WordLists? words = null) {
+      return new Rehearsal(_languages, _installed, layout, settings, words);
     }
 
     public IReadOnlyList<Keystroke> KeysOf(LayoutId layout, string text) {

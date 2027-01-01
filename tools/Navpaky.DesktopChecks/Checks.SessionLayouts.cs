@@ -11,6 +11,13 @@ namespace Navpaky.DesktopChecks {
     private readonly HashSet<Point> _boxesWithLoaded = [];
     private LayoutId[] _own = [];
 
+    // Before the worker starts, so that it never lists what a stopped run left loaded.
+    private void UnloadLayoutsOfStoppedRun() {
+      if (_session.IsWaiting) {
+        Step("Layouts of a stopped run", _session.Restore);
+      }
+    }
+
     // Returns whether Layouts may be loaded: without the note of what was there, none may.
     private bool CanLoadLayouts() {
       bool ready = false;
@@ -25,10 +32,7 @@ namespace Navpaky.DesktopChecks {
     // were: what is deferred first is undone last.
     private void BeginSessionLayouts() {
       if (_session.IsWaiting) {
-        _session.Restore();
-
-        // Until Navpaky's list has lost them too; otherwise they would pass for the PC's own.
-        Thread.Sleep(TimeSpan.FromSeconds(4));
+        throw new RecoveryException("the Layouts of a stopped run are still loaded");
       }
 
       _own = [.. InstalledLayouts()];

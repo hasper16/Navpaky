@@ -1,6 +1,7 @@
 using Navpaky.Core;
 using Navpaky.Core.Detection;
 using Navpaky.Core.Languages;
+using Navpaky.Core.Words;
 using Xunit;
 
 namespace Navpaky.DesktopChecks.Tests {
@@ -107,6 +108,61 @@ namespace Navpaky.DesktopChecks.Tests {
       Run(
           finder => Scenarios.RareWord(finder, FixtureLayouts.UkrainianEnhanced),
           TypingLanguages.Belarusian);
+    }
+
+    // The worker keeps its Protected Words and Learned Words for a whole run, while every line is
+    // compared with an engine that has none. So a line may not teach what a later one notices.
+    [Fact]
+    public void AnEarlierLineOfTheSetDoesNotChangeALaterOne() {
+      AssertLinesAreIndependent(
+          [],
+          [
+              .. Scenarios.GuideTexts.Select(AsGoingBack),
+              Scenarios.UndoOfOneStep,
+              .. Scenarios.GuideTexts.Select(AsGoingBack),
+              WholeLongStepUndone,
+              Scenarios.HotkeyAfterCorrection
+          ]);
+      AssertLinesAreIndependent(
+          [TypingLanguages.Spanish],
+          [Scenarios.SpanishDeadKey, Scenarios.SpanishDeadKeySelected]);
+      AssertLinesAreIndependent(
+          [TypingLanguages.RussianMnemonic], [Scenarios.ToMnemonic, Scenarios.FromMnemonic]);
+      AssertLinesAreIndependent(
+          [TypingLanguages.Hebrew],
+          [
+              finder => Scenarios.BothWays(finder, TypingLanguages.Hebrew, SpecWords.EnglishUs),
+              Scenarios.HebrewAroundEnglish,
+              Scenarios.HebrewBetweenEnglish,
+              Scenarios.HebrewGoingBack
+          ]);
+    }
+
+    private static Func<WordFinder, Scenario> AsGoingBack(string typed) {
+      return finder => Scenarios.GoingBack(finder, typed);
+    }
+
+    private static Scenario WholeLongStepUndone(WordFinder finder) {
+      Scenario scenario = Scenarios.TenWordsButTheFirst(finder);
+      return scenario with { Moves = [.. scenario.Moves, Move.Hotkey, Move.Undo] };
+    }
+
+    private static void AssertLinesAreIndependent(
+        LayoutId[] more, IReadOnlyList<Func<WordFinder, Scenario>> lines) {
+      var finder = new WordFinder(
+          FixtureLayouts.Languages, FixtureLayouts.With(more), []);
+      var words = new WordLists();
+      for (int line = 0; line < lines.Count; line++) {
+        Scenario scenario = lines[line](finder);
+        Rehearsal alone = finder.Rehearse(scenario.Start, scenario.Settings);
+        Rehearsal inTheRun = finder.Rehearse(scenario.Start, scenario.Settings, words);
+        foreach (Move move in scenario.Moves) {
+          Assert.True(
+              alone.Play(move).Text == inTheRun.Play(move).Text
+                  && alone.Layout == inTheRun.Layout,
+              $"line {line}, {move.Kind}");
+        }
+      }
     }
 
     // Plays the scenario in the engine alone and checks that its subject happens there.

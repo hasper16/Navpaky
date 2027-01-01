@@ -15,6 +15,7 @@ namespace Navpaky.DesktopChecks {
     private const ushort _aScan = 0x1E;
 
     public int RunAltGrAndDeadKeys() {
+      UnloadLayoutsOfStoppedRun();
       Begin(minutes: 3);
       if (!CanPlay() || !CanLoadLayouts()) {
         return End();
