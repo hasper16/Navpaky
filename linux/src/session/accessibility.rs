@@ -165,10 +165,13 @@ impl Accessibility {
     }
 }
 
-/// The app answered that it does not know the call, as GTK 4 and Qt before 6.11 do.
+/// The app answered that it does not know the call. Before 6.11, Qt says so of the whole object; if
+/// the window is really gone, the next question to it fails too.
 fn has_no_search(error: &fdo::Error) -> bool {
     matches!(
         error,
-        fdo::Error::UnknownMethod(_) | fdo::Error::UnknownInterface(_)
+        fdo::Error::UnknownMethod(_)
+            | fdo::Error::UnknownInterface(_)
+            | fdo::Error::UnknownObject(_)
     )
 }

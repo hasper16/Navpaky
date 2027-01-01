@@ -163,6 +163,13 @@ def new_log_lines():
                  "--cursor-file=/root/navpaky-cursor").splitlines()
 
 
+def unclear_answers():
+    """How often the session part had to say "no" since the last call because it got no answer."""
+    lines = guest("journalctl --user -u navpaky-session -o cat -q "
+                  "--cursor-file=unclear-cursor").splitlines()
+    return sum(line.startswith("focus: ") for line in lines)
+
+
 def answers(lines, kind):
     """The answers in the log as (yes or no, milliseconds)."""
     found = [re.fullmatch(kind + r": (yes|no) after (\d+) ms", line) for line in lines]
@@ -298,7 +305,9 @@ def expect_nothing_kept(machine, window):
 
 
 def check_password(machine, window):
-    return repeat(10, lambda _: expect_nothing_kept(machine, window))
+    unclear_answers()
+    result = repeat(10, lambda _: expect_nothing_kept(machine, window))
+    return f"{result}, {unclear_answers()} without a clear answer"
 
 
 def check_qt_password(machine, _):
@@ -319,7 +328,9 @@ def check_qt_password(machine, _):
                 raise Failed("nobody said that it is a Password Field")
             machine.type(["ret"])
             expect(window.out, SHORT_WRONG + " \n")
-    return repeat(10, attempt)
+    unclear_answers()
+    result = repeat(10, attempt)
+    return f"{result}, {unclear_answers()} without a clear answer"
 
 
 def check_large_page(machine, window):
