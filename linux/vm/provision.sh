@@ -10,6 +10,8 @@ case $1 in
   plasma) packages=(plasma-desktop plasma-session-wayland kwin-wayland sddm konsole libgl1-mesa-dri) ;;
   *) echo "unknown desktop: $1" >&2; exit 2 ;;
 esac
+# A mirror that stalls would otherwise use up the job's time.
+printf 'Acquire::http::Timeout "20";\nAcquire::Retries "5";\n' > /etc/apt/apt.conf.d/90-navpaky
 apt-get -q update > /dev/null
 apt-get -q -y install --no-install-recommends "${common[@]}" "${packages[@]}" > apt.log 2>&1 \
   || { tail -40 apt.log; exit 1; }
