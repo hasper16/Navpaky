@@ -23,11 +23,13 @@ Do not touch the mouse or keyboard for about 4 minutes. The tool runs Navpaky's 
 
 Each line that types a Word says why it was not corrected: whether the worker saw the Layout Switch land, whether English (US) was active before typing, and the unconfirmed keys of that Word by cause. A key that cannot be confirmed outside a Password Field drops its Word; that is a privacy guard, not a fault. When these counters show such a key and the Word got no result, the tool types it again, three times in all, and prints how many tries were dropped and why. It never repeats a Word only because it was not corrected. A line that expects a Word left as typed fails when the Word was dropped each time, because it then proves nothing.
 
-Before 2.1 the tool types one Word and prints its result without judging it: the first Word of a Debug process can take too long ([design D5](../../openspec/changes/close-1-1-findings/design.md)).
+Before 2.1 the tool types one Word and prints its result without judging it: the first Word of a Debug process can take too long ([design D5](../../openspec/changes/archive/2027-01-01-close-1-1-findings/design.md)).
 
-Last run: **not passed.** 25 of 27 at 499ee1d on the owner's desktop, 2026-12-26 (Debug build; English (US), Ukrainian (Enhanced) and Russian Layouts), 129 s; the input-language list and the clipboard unchanged. Two lines failed: 3.3, "with the setting off the same Word is evaluated", and 3.2, "excluding the Store app turns Auto Correction off there and not elsewhere". In both the Space was held, no replacement came and the Word stayed as typed. Both had passed in the three runs before. The cause is open, because the lines did not print it; they do now. The set has not been run since.
+Last runs: 27 of 27 twice at cf5870b on the owner's desktop, 2027-01-01 (Debug build; English (US), Ukrainian (Enhanced) and Russian Layouts), 137 and 135 s; the input-language list, the clipboard and Navpaky's data files unchanged, nothing left running. No Word had to be typed a second time. The first Word of each process was `Verified`. Unconfirmed keys appeared only in 4.1: at 10 ms between keys they dropped 20 and 15 of 20 Words, in one burst 20 of 20; at 30, 60 and 120 ms there were none.
 
-Runs before, at 3530f7a the same day: 26, 27 and 26 of 27, 125 s. The same line failed both times: 2.1, "ghbdtn" + Space, the first Word of a fresh Debug process. It was left as typed with `TooLate`: the held Space was older than the 50 ms limit before the replacement began. It passed at 499ee1d, so it failed in 2 of 4 runs.
+Run before: **not passed**, 25 of 27 at 499ee1d, 2026-12-26; lines 3.3 "with the setting off" and 3.2 "excluding the Store app" got no replacement, for an unknown cause that did not come back at cf5870b.
+
+Runs at 3530f7a, 2026-12-26: 26, 27 and 26 of 27, 125 s. The same line failed both times: 2.1, "ghbdtn" + Space, the first Word of a fresh Debug process. It was left as typed with `TooLate`: the held Space was older than the 50 ms limit before the replacement began. It passed at 499ee1d, so it failed in 2 of 4 runs that day.
 
 ### Comparison of 1.0.0 with 1.1.0
 

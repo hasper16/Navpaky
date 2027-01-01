@@ -27,4 +27,4 @@
 ## 5. Verification
 
 - [x] 5.1 Run `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build`. Verify: both pass at the head commit
-- [ ] 5.2 The orchestrator runs the changed sets on the pinned head. Verify: the results are in `docs/manual-tests/`
+- [x] 5.2 The orchestrator runs the changed sets on the pinned head. Verify: the results are in `docs/manual-tests/` (all seven sets passed at cf5870b, 2027-01-01)
