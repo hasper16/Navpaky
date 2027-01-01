@@ -25,6 +25,7 @@
 
   <ItemGroup>
     <None Include="check-page.html" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="typing-page.html" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

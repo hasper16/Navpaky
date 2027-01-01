@@ -37,7 +37,13 @@ namespace Navpaky.DesktopChecks {
 
     public IReadOnlyList<Keystroke> KeysOf(LayoutId layout, string text) {
       return _keys[layout].KeysOf(text)
-          ?? throw new InvalidOperationException("The Layout does not type this text.");
+          ?? throw new RecoveryException("The Layout does not type this text.");
+    }
+
+    // What the keys show in the Layout.
+    public string TextOf(LayoutId layout, IReadOnlyList<Keystroke> keys) {
+      return _maps[layout].Render(keys)
+          ?? throw new RecoveryException("The Layout types no text with these keys.");
     }
 
     // A word of the target Layout's Language that Navpaky corrects at once when it is typed in
@@ -114,7 +120,7 @@ namespace Navpaky.DesktopChecks {
 
     private WrongWord Take(IEnumerable<WrongWord> found) {
       WrongWord word = found.FirstOrDefault(word => !_used.Contains(WordLists.Key(word.Typed)))
-          ?? throw new InvalidOperationException("The engine corrects no such Word.");
+          ?? throw new RecoveryException("The engine corrects no such Word.");
       _used.Add(WordLists.Key(word.Typed));
       return word;
     }
@@ -122,7 +128,7 @@ namespace Navpaky.DesktopChecks {
     private IEnumerable<(string Text, IReadOnlyList<Keystroke> Keys)> Words(
         LayoutId layout, bool withAltGr = false, bool rarestFirst = false) {
       LanguageProfile profile = _languages.ProfileFor(layout)
-          ?? throw new InvalidOperationException("No Language Profile covers this Layout.");
+          ?? throw new RecoveryException("No Language Profile covers this Layout.");
       IEnumerable<string> words = profile.CommonWordRanks
           .OrderBy(word => rarestFirst ? -word.Value : word.Value)
           .Select(word => word.Key)

@@ -39,6 +39,16 @@ namespace Navpaky.DesktopChecks {
     // A key that types nothing Navpaky can follow shows as the replacement character.
     public string Text => _settled + (_maps[Layout].Render(_typed) ?? "\uFFFD");
 
+    public Rehearsal Play(Move move) {
+      return move.Kind switch {
+        MoveKind.Hotkey => Hotkey(),
+        MoveKind.HotkeyOnAllText => HotkeyOnAllText(),
+        MoveKind.Undo => Undo(),
+        MoveKind.SwitchLayout => SwitchTo(move.Layout),
+        _ => Type(move.Keys),
+      };
+    }
+
     public Rehearsal Type(IEnumerable<Keystroke> keys) {
       foreach (Keystroke key in keys) {
         bool space = key.ScanCode == SpaceScanCode;

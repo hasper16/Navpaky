@@ -12,10 +12,10 @@
 
 ## 3. Sets (design D3 to D6)
 
-- [ ] 3.1 Failing tests first in `OutcomeTests.cs` for the rule when a line is tried again. Then `Outcome`, the key input by scan code and the shared helpers. Verify: the tests pass, and each fails when its rule is broken
-- [ ] 3.2 `earlier-words`. Verify: Debug and Release builds pass; the run is the orchestrator's
-- [ ] 3.3 `altgr-and-dead-keys`. Verify: as in 3.2
-- [ ] 3.4 `typing-languages` and `restore-layouts`. Verify: as in 3.2
+- [x] 3.1 Failing tests first in `OutcomeTests.cs` for the rule when a line is tried again. Then `Outcome`, the key input by scan code and the shared helpers. Verify: the tests pass, and each fails when its rule is broken
+- [x] 3.2 `earlier-words`. Verify: Debug and Release builds pass; the run is the orchestrator's
+- [x] 3.3 `altgr-and-dead-keys`. Verify: as in 3.2
+- [x] 3.4 `typing-languages` and `restore-layouts`. Verify: as in 3.2
 
 ## 4. Documents
 

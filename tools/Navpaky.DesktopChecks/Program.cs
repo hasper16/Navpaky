@@ -10,13 +10,16 @@ namespace Navpaky.DesktopChecks {
   /// <c>auto-correction</c> those of change add-auto-correction, or with
   /// <c>tray-and-settings</c> those of change add-tray-and-settings-ui, or with
   /// <c>onboarding</c> those of change add-onboarding, or with
-  /// <c>typo-correction</c> those of change correct-typos.
+  /// <c>typo-correction</c> those of change correct-typos. <c>earlier-words</c>,
+  /// <c>altgr-and-dead-keys</c> and <c>typing-languages</c> check how the desktop takes what
+  /// 1.1.0 added (change add-typing-desktop-checks).
   /// </summary>
   /// <remarks>
   /// Output carries counts, kinds and codes only, never typed text. With <c>host</c> it instead
   /// shows one of the test windows the checks drive. <c>restore-data</c> and
   /// <c>restore-languages</c> put back what a run that was stopped half-way had changed;
-  /// <c>discard-data</c> deletes the saved data files instead.
+  /// <c>discard-data</c> deletes the saved data files instead, and <c>restore-layouts</c> unloads
+  /// the Layouts such a run had loaded.
   /// </remarks>
   internal static class Program {
     [STAThread]
@@ -52,6 +55,25 @@ namespace Navpaky.DesktopChecks {
 
       if (args is ["discard-data"]) {
         return DiscardData();
+      }
+
+      if (args is ["restore-layouts"]) {
+        return RestoreLayouts();
+      }
+
+      if (args is ["earlier-words"]) {
+        using var earlierWords = new Checks(Scenarios.FixingEarlierWords);
+        return earlierWords.RunEarlierWords();
+      }
+
+      if (args is ["altgr-and-dead-keys"]) {
+        using var altGr = new Checks(Scenarios.Correcting);
+        return altGr.RunAltGrAndDeadKeys();
+      }
+
+      if (args is ["typing-languages"]) {
+        using var languages = new Checks(Scenarios.Correcting);
+        return languages.RunTypingLanguages();
       }
 
       if (args is ["text-replacement"]) {
@@ -182,6 +204,25 @@ namespace Navpaky.DesktopChecks {
       }
 
       Console.WriteLine("No saved data files are left; Navpaky's own files were not touched.");
+      return 0;
+    }
+
+    // Unloads the Layouts of a run that was killed together with its guard.
+    private static int RestoreLayouts() {
+      var layouts = new SessionLayouts(SessionLayouts.DefaultRecordFile);
+      if (!layouts.IsWaiting) {
+        Console.WriteLine("No Layouts of a stopped run are noted; nothing to unload.");
+        return 0;
+      }
+
+      try {
+        layouts.Restore();
+      } catch (RecoveryException e) {
+        Console.WriteLine(e.Message);
+        return 1;
+      }
+
+      Console.WriteLine("The loaded Layouts are as they were before the stopped run.");
       return 0;
     }
 

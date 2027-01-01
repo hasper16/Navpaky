@@ -9,6 +9,12 @@ namespace Navpaky.DesktopChecks {
     public static readonly LayoutId Armenian = new(0x0002042B);
     public static readonly LayoutId Greek = new(0x00000408);
     public static readonly LayoutId Belarusian = new(0x00000423);
+    public static readonly LayoutId Polish = new(0x00000415); // Programmers
+    public static readonly LayoutId Spanish = new(0x0000040A);
+
+    // Further Layouts of Languages that are not new, for their dead keys.
+    public static readonly LayoutId UsInternational = new(0x00020409);
+    public static readonly LayoutId RussianMnemonic = new(0x00020419);
 
     private const ushort _firstDigit = 0x02;
     private const ushort _lastDigit = 0x0B;
@@ -21,11 +27,11 @@ namespace Navpaky.DesktopChecks {
         (Armenian, SpecWords.EnglishUs),
         (Hebrew, SpecWords.EnglishUs),
         (Greek, SpecWords.Russian),
-        (new(0x00000415), SpecWords.Russian), // Polish (Programmers)
+        (Polish, SpecWords.Russian),
         (new(0x00000405), SpecWords.Russian), // Czech
         (new(0x0000041B), SpecWords.Russian), // Slovak
         (new(0x00000407), SpecWords.Russian), // German
-        (new(0x0000040A), SpecWords.Russian), // Spanish
+        (Spanish, SpecWords.Russian),
         (new(0x0000040C), SpecWords.Russian), // French (Legacy, AZERTY)
         (new(0x00000410), SpecWords.Russian), // Italian
         (new(0x00000816), SpecWords.Russian), // Portuguese

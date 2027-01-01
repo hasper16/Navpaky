@@ -28,3 +28,5 @@ UnregisterHotKey
 AllowSetForegroundWindow
 LoadKeyboardLayout
 UnloadKeyboardLayout
+GetAsyncKeyState
+SetWindowPos
