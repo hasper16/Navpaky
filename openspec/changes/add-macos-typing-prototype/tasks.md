@@ -16,7 +16,7 @@ Starts after `add-engine-library` is merged and the owner has accepted this spec
 
 ## 3. Keys
 
-- [ ] 3.1 Permission states and their names per macOS version (D2). Verify: tests for each missing permission and for 26, 27.2 and 27.3 with a stand-in for macOS; prompts by hand.
+- [ ] 3.1 Permission states and their names per macOS version (D2). Verify: tests for each missing permission and for 26, 27.2 and 27.3 with a stand-in for macOS; the name and the missing state on 27.3 in by-hand part A, prompts in part B.
 - [ ] 3.2 Event tap with the queue, held keys and re-enabling (D3). Verify: posted keys arrive in order; a disabled tap comes back and sends `inputLost`; the callback's median is below 1 ms; a withdrawn permission removes the tap (stand-in).
 - [ ] 3.3 Focus, Password Fields and secure input (D6). Verify: no key of the secure field reaches the engine in the test window.
 - [ ] 3.4 The keyboard survives the program (D3a). Verify: while the program holds a key, a second process kills it, stops it (`SIGSTOP`), or its worker is blocked; a key posted after 0.5 and after 5 seconds reaches the text field, and the test fails without the watchdog.
@@ -30,10 +30,10 @@ Starts after `add-engine-library` is merged and the owner has accepted this spec
 ## 5. App for the checks
 
 - [ ] 5.1 Window with permission states, Layout list and switch, a text field and the results without text. Verify: a test that the steps without permissions run when all are missing.
-- [ ] 5.2 Signed ad hoc, one archive per processor as a workflow artifact (D2a). Verify: the job unpacks it into a user folder, checks the signature, and starts it.
+- [ ] 5.2 Signed ad hoc, one archive per processor as a workflow artifact (D2a). Verify: the job unpacks it into a user folder, checks the signature, and starts it, the x64 one under Rosetta.
 
 ## 6. Report
 
-- [ ] 6.1 `docs/manual-tests/add-macos-typing-prototype.md` with parts A and B, and a section in `deferred-by-hand.md`. Verify: each row of the proposal's table that CI cannot prove has a step, the build is named, and "not done" is a possible result.
+- [ ] 6.1 `docs/manual-tests/add-macos-typing-prototype.md` with parts A and B, and a section in `deferred-by-hand.md`. Verify: each row of the proposal's table that CI cannot prove has a step, the build is named (arm64 for part A), and "not done" is a possible result.
 - [ ] 6.2 `docs/research/macos-typing.md`: figures, permissions as observed per version, applications that ignore the posted text, and what the app must do differently. Verify: each assumption of the design is proven, refuted or named as open.
 - [ ] 6.3 `/ponytail-review branch` and the security review in guidance mode. Verify: recorded in the PR body.

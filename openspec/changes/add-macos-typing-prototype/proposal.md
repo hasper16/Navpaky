@@ -38,15 +38,15 @@ None.
 
 A probe on GitHub's `macos-latest` runner (macOS 26.7, 2027-01-01) found that programs there already hold the permissions for Accessibility, listening and posting. Both kinds of event tap saw posted keys, US and Russian could be enabled and selected, and `UCKeyTranslate` read both. GitHub offers macOS 15 and 26, and no macOS 27 yet.
 
-The owner has one Mac, for checks only: a company machine with restricted rights. Its macOS version, processor and restrictions are not known yet. Nothing is built there.
+The owner has one Mac, for checks only: a company machine with restricted rights, with an M3 Pro and macOS 27.3. What the company restricts is not known yet. Nothing is built there; it gets the arm64 app from CI. It is the only machine at hand with the permission of 27.3, and it can show its name and its missing state.
 
-| | CI runner | Company Mac, no permission granted | A Mac where the permissions can be granted |
+| | CI runner | Company Mac (M3 Pro, macOS 27.3), no permission granted | A Mac where the permissions can be granted |
 |---|---|---|---|
 | The engine library in a Swift app | yes | yes | yes |
 | An app that is not notarized can be opened | no: nothing is quarantined there | yes, also when the answer is no | yes |
 | Key table, Key Maps, Layout list and switch | Apple's Layouts | the user's own Layouts | also an ISO keyboard and third-party Layouts |
 | The keyboard survives a killed or hung program | yes, with posted keys | no | yes, with physical keys |
-| Names and states of the permissions | macOS 15 and 26, all granted | its version, all missing | prompts, granting, refusing, revoking |
+| Names and states of the permissions | macOS 15 and 26, all granted | macOS 27.3, all missing | prompts, granting, refusing, revoking |
 | Typing is untouched without permissions | no | yes | yes |
 | A posted Word is corrected in our own field | yes | no | yes |
 | Our own events are told apart from the user's | yes | no | yes |
@@ -54,7 +54,7 @@ The owner has one Mac, for checks only: a company machine with restricted rights
 | Safari, Chrome, Electron apps, Terminal, Office | no | no | yes |
 | Password Fields of other apps | our own field only | no | yes |
 | Delay a typist feels, sleep and wake, fast user switching | no | no | yes |
-| macOS 27.3 and its new permission | not until GitHub offers it | only if it runs that version, and without granting | if it runs that version |
+| macOS 27.3 and its new permission | not until GitHub offers it | the name and the missing state; not granting, nor what works after it | if it runs that version |
 
 Apple's documents suggest that the company Mac will not get past the middle column (design, Permissions). The rest is then recorded as **not done**, never as passed, and never worked around.
 

@@ -45,7 +45,7 @@ So the Space cannot be held without that permission, and no choice of tap avoids
 The app keeps the names of both generations and shows the one of the running version.
 
 ### D2a. Starting the app, and a managed Mac
-The app is signed ad hoc, because Apple silicon runs no unsigned code and there is no Apple Developer account. It is not notarized. CI makes one archive per processor as a workflow artifact.
+The app is signed ad hoc, because Apple silicon runs no unsigned code and there is no Apple Developer account. It is not notarized. CI makes one archive per processor as a workflow artifact. Part A of the by-hand checks uses the **arm64** one, for the company Mac with its M3 Pro and macOS 27.3; the x64 one is only run on the runner, under Rosetta.
 
 What Apple states:
 - A downloaded app that is not notarized is blocked at first. The user may allow it with [Open Anyway](https://support.apple.com/guide/mac-help/mh40616/mac) and their login password, for about an hour after the first try.
@@ -53,7 +53,7 @@ What Apple states:
 - Input Monitoring needs an administrator; a profile can let a standard user decide, but cannot grant it (schema, `ListenEvent`, `AllowStandardUserToSetSystemService`). That option does not exist for Accessibility or posting, which a profile can grant or refuse.
 - When a profile grants Accessibility, the switch is locked in macOS 27.3.
 
-What Apple does not state on the pages found: whether a standard user may grant Accessibility, or the new override, on a Mac without profiles. Administrators [report](https://community.jamf.com/general-discussions-2/enabling-privacy-accessibility-for-non-admins-25272) that macOS asks for an administrator's password. The plan therefore expects no permission on the company Mac.
+What Apple does not state on the pages found: whether a standard user may grant Accessibility, or the new override, on a Mac without profiles. Administrators [report](https://community.jamf.com/general-discussions-2/enabling-privacy-accessibility-for-non-admins-25272) that macOS asks for an administrator's password. The plan therefore expects no permission on the company Mac. There the app shows what 27.3 calls the permission and that it is missing, and the owner compares the name with System Settings. Nobody asks for it or grants it there unless the administrator agreed.
 
 macOS recognises an ad hoc app by its exact build, so a new build loses what was granted to the last one. The by-hand checks name one build.
 
@@ -145,6 +145,7 @@ Nothing here is proven yet; each has the task that proves it.
 | `focusLost` is enough when another process turns on secure input | 3.3, by-hand part B |
 | The .NET runtime's signal handlers do not disturb a Swift app | 1.1 |
 | The app starts from the user's own folder on a managed Mac | by-hand part A |
+| An app built with the SDK of macOS 26 on the runner starts on macOS 27.3 and reads the state of the new permission there | by-hand part A |
 | CodeQL accepts the Swift version of the runner | 1.1 |
 
 ## Open Questions
@@ -154,4 +155,5 @@ For the owner, with a recommended answer each:
 1. Is a macOS app worth it when every user of 27.3 must accept "System & App Protection Override" and its indicator? Recommended: yes, build the prototype and decide with its evidence, because every app of this kind has the same problem.
 2. Which other Mac gives the evidence if the company Mac cannot? Recommended: decide after part A; until then finish the CI part. A borrowed Mac first, a rented one second.
 3. May the owner ask the company's administrator before the first start? Recommended: yes, and without a clear yes the app is not started there.
-4. Which version and processor has the company Mac? Needed to name the right build for part A (Apple menu → About This Mac).
+
+Answered by the owner on 2027-01-01: the company Mac has an M3 Pro and runs macOS 27.3.
