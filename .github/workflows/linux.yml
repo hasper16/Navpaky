@@ -46,6 +46,7 @@ jobs:
 
   # Real Wayland sessions: a headless compositor opens no input devices (design D6).
   session:
+    needs: prototype
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     strategy:
@@ -69,6 +70,27 @@ jobs:
 
       - name: Without Navpaky
         run: python3 linux/vm/check.py "${{ matrix.desktop }}" "$RUNNER_TEMP/vm" --baseline
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: prototype
+          path: ${{ runner.temp }}/prototype
+
+      - name: Install the prototype
+        run: |
+          chmod +x "$RUNNER_TEMP"/prototype/target/release/navpaky-*
+          linux/vm/install.sh "${{ matrix.desktop }}" "$RUNNER_TEMP/vm" \
+            "$RUNNER_TEMP/prototype/target/release"
+
+      - name: With Navpaky
+        run: python3 linux/vm/check.py "${{ matrix.desktop }}" "$RUNNER_TEMP/vm"
+
+      - name: Logs of the prototype
+        if: ${{ !cancelled() }}
+        run: |
+          ssh -F "$RUNNER_TEMP/vm/ssh_config" guest \
+            'sudo journalctl -b -u navpaky-keys -o cat --no-pager | tail -80;
+             journalctl --user -b -u navpaky-session -o cat --no-pager | tail -20'
 
       - uses: actions/upload-artifact@v7
         if: failure()

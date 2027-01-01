@@ -13,6 +13,7 @@ name = "navpaky_linux"
 evdev = "0.13.2"
 futures-lite = "2"
 libc = "0.2"
+serde = "1"
 zbus = "6.12"
 
 [lints.rust]

@@ -117,7 +117,13 @@ fn keys_still_held_are_released_before_the_replay() {
 
 #[test]
 fn shift_is_replayed_with_its_key() {
-    let mut c = Corrector::new(vec![vec![Keystroke { code: Q, shift: true }, stroke(W)]]);
+    let mut c = Corrector::new(vec![vec![
+        Keystroke {
+            code: Q,
+            shift: true,
+        },
+        stroke(W),
+    ]]);
     c.key(LEFT_SHIFT, true);
     tap(&mut c, Q);
     c.key(LEFT_SHIFT, false);
@@ -151,7 +157,9 @@ fn no_correction_when_the_word_is_not_certain() {
     repeated.key(W, false);
     check(repeated.key(SPACE, true), vec![down(SPACE)]);
 
-    for modifier in [LEFT_CTRL, RIGHT_CTRL, LEFT_ALT, RIGHT_ALT, LEFT_META, RIGHT_META] {
+    for modifier in [
+        LEFT_CTRL, RIGHT_CTRL, LEFT_ALT, RIGHT_ALT, LEFT_META, RIGHT_META,
+    ] {
         let mut c = corrector();
         tap(&mut c, Q);
         tap(&mut c, W);
