@@ -18,7 +18,10 @@ namespace Navpaky.Core.Tests.Diagnostics {
     private static readonly DateTimeOffset _monday = new(2026, 11, 16, 9, 0, 0, TimeSpan.Zero);
     private static readonly PersonalNames _anna = new(@"C:\Users\anna", "anna", "ANNA-PC");
 
-    [Fact]
+    [Fact(
+        Skip = Only.CultureData,
+        SkipUnless = nameof(Only.WithCultures),
+        SkipType = typeof(Only))]
     public void ExportHoldsVersionsLayoutsSettingsCountersAndIncidents() {
       string report = DiagnosticsReport.Build(Facts(), _anna, includeAnalysisLog: false);
 

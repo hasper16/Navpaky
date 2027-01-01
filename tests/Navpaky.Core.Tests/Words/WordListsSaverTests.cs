@@ -62,7 +62,10 @@ namespace Navpaky.Core.Tests.Words {
       Assert.False(File.Exists(_store.FilePath));
     }
 
-    [Fact]
+    [Fact(
+        Skip = Only.WindowsFiles,
+        SkipUnless = nameof(Only.OnWindows),
+        SkipType = typeof(Only))]
     public void FailedSaveIsReportedAndRetriedOnTheNextChange() {
       List<Exception> failures = [];
       using var saver = new WordListsSaver(_store, _clock, failures.Add);
@@ -79,7 +82,10 @@ namespace Navpaky.Core.Tests.Words {
       Assert.Equal(["zorbit"], SavedWords());
     }
 
-    [Fact]
+    [Fact(
+        Skip = Only.WindowsFiles,
+        SkipUnless = nameof(Only.OnWindows),
+        SkipType = typeof(Only))]
     public void FlushSaysWhetherTheListsWereSaved() {
       using var saver = new WordListsSaver(_store, _clock, _ => { });
       saver.Changed(Protecting("ntcn"));
