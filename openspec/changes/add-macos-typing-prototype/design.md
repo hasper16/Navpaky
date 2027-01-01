@@ -26,7 +26,19 @@ Apple's pages and its published [device management schema](https://github.com/ap
 | Only watch keys (not used) | `CGEvent.tapCreate` with `.listenOnly` | `CGPreflightListenEventAccess`, `CGRequestListenEventAccess` | Input Monitoring |
 | List and switch Layouts | `TISCreateInputSourceList`, `TISSelectInputSource` | none | — |
 
-Up to macOS 27.2 the first three are under one switch: Accessibility, or Device Control and Data Access in 27.0 to 27.2. **macOS 27.3 splits it** ([release notes](https://developer.apple.com/documentation/macos-release-notes/macos-27_3-release-notes), [notes for administrators](https://support.apple.com/en-us/148830)): "Accessibility" is now for assistive technology with an entitlement from Apple, and every other app is listed under **System & App Protection Override**. The user sees stronger warnings, and an indicator stays visible while such an app is at work. Navpaky is not assistive technology, so this is what its users would see. An engineer of Apple confirms in the [forums](https://developer.apple.com/forums/thread/857997) that a tap that changes events is gated as posting and not as Input Monitoring.
+Up to macOS 27.2 the first three are under one switch: Accessibility, or Device Control and Data Access in 27.0 to 27.2. **macOS 27.3 splits it** ([release notes](https://developer.apple.com/documentation/macos-release-notes/macos-27_3-release-notes), [notes for administrators](https://support.apple.com/en-us/148830)): "Accessibility" is now for assistive technology with an entitlement from Apple, and every other app is listed under **System & App Protection Override**. Navpaky is not assistive technology, so this is what its users would see. Where each claim comes from:
+
+| Claim for macOS 27.3 | Source |
+|---|---|
+| The new name for apps without the entitlement | notes for administrators |
+| The split into two settings | release notes, 192585326 |
+| The user is guided to grant access only to the apps that need it. What the user sees is not described | release notes, 192585326 |
+| The user must confirm each of several listed risks before the button to allow works | not Apple: [TidBITS](https://tidbits.com/2026/12/08/macos-27-3-makes-powerful-app-permissions-scarier-and-more-confusing/); see Assumptions |
+| An indicator is shown while an app is actively using the access | notes for administrators; release notes, 192585326 |
+| The indicator is also meant for apps that post events with CoreGraphics, and not for apps that only listen with a tap | release notes, 192728601, a fixed fault |
+| A tap that changes events is gated as posting and not as Input Monitoring, and is listed under the override | an engineer of Apple in the [forums](https://developer.apple.com/forums/thread/857997), before the release; see Assumptions |
+
+The release notes page needs JavaScript; its text is also in the [data behind it](https://developer.apple.com/tutorials/data/documentation/macos-release-notes/macos-27_3-release-notes.json).
 
 So the Space cannot be held without that permission, and no choice of tap avoids it. The alternative without it is an input method (InputMethodKit) that the user selects in place of their Layouts: it would have to copy every Layout and take over the system's own switching. It is not chosen; it is the way back if Apple closes the other one.
 
@@ -52,6 +64,14 @@ Company policy is never worked around: no removing of the quarantine mark, no ot
 - The **worker thread** owns the engine, as on Windows, and posts events.
 - The **main thread** makes every call to Text Input Sources and `IsSecureEventInputEnabled`. The headers say that these are not thread safe and that an app with an interface must use the main thread.
 - macOS disables a tap whose callback is slow and reports `tapDisabledByTimeout`. The callback enables it again and sends `inputLost`.
+
+### D3a. The keyboard survives the program
+Holding a key is the one thing that can take the keyboard from the user. Two limits, both design decisions:
+
+- **The program hangs.** A watchdog on a thread of its own ends the process when a key has been held for more than one second. It takes no lock and does not wait for another thread. If the whole process stands still, the watchdog does too; then macOS has to turn the tap off after its timeout (see Assumptions).
+- **The program ends**, killed or by the watchdog. macOS removes the tap with its process.
+
+The keys held at that moment are lost; the text in the application stays as it was typed. Ending is chosen over letting the keys go, because a program in an unknown state would post them in an unknown order.
 
 ### D4. Keys and Key Maps
 `kTISPropertyUnicodeKeyLayoutData` and `UCKeyTranslate` tell what each key types without and with Shift, Option and Caps Lock, and what a dead key gives with the next character. Option goes to the engine as `altGr`. Numbers come from the table in `docs/engine-library.md`; on an ISO keyboard (`KBGetLayoutType`) the two keys macOS swaps are swapped back. An input source without layout data is an input method and is installed without keys.
@@ -79,26 +99,34 @@ The C# rules stay as they are. Each language gets the same strictness, in `AGENT
 
 | | Swift (`macos/`) | Rust (`linux/`) |
 |---|---|---|
-| Style guide | [Google Swift Style Guide](https://google.github.io/swift/), as for C#; it builds on Apple's API Design Guidelines | from the Linux session |
-| Format and lint | `swift format lint --strict`, part of the Swift toolchain | from the Linux session |
-| Warnings as errors | `-warnings-as-errors`; Swift 6 language mode | from the Linux session |
-| Static analysis | CodeQL for Swift, on a macOS runner | from the Linux session |
-| Tests | `swift test` (Swift Testing) | from the Linux session |
-| Public interface | documentation comments; the lint rule for them is on | from the Linux session |
-| Exceptions | `// swift-format-ignore: <rule>` with the reason beside it | from the Linux session |
+| Style guide | [Google Swift Style Guide](https://google.github.io/swift/), as for C#; it builds on Apple's API Design Guidelines | [Rust Style Guide](https://doc.rust-lang.org/style-guide/), and the [Rust API Guidelines](https://rust-lang.github.io/api-guidelines/) for names |
+| Format and lint | `swift format lint --strict`, part of the Swift toolchain | `cargo fmt --check`; `cargo clippy` with the groups `all` and `pedantic` |
+| Warnings as errors | `-warnings-as-errors`; Swift 6 language mode | `cargo clippy --locked --all-targets -- -D warnings` |
+| Static analysis | CodeQL for Swift, on a macOS runner | CodeQL for Rust, once `codeql.yml` may be changed |
+| Tests | `swift test` (Swift Testing) | `cargo test --locked` |
+| Public interface | documentation comments; the lint rule for them is on | `missing_docs` is an error |
+| Unsafe code | only in the target `EngineLibrary` and around the C functions of macOS, each use with its reason | `undocumented_unsafe_blocks` and `unsafe_op_in_unsafe_fn` are errors |
+| Dependencies | no third-party package | `cargo deny check`: known vulnerabilities, licences compatible with GPL-3.0-only, crates.io only |
+| Exceptions | `// swift-format-ignore: <rule>` with the reason beside it | `#[expect(..., reason = "...")]` only |
 | Commit scope | `macos` | `linux` |
+| Security table: keyboard capture | `macos/**` | `linux/src/**`, `linux/extension/**`, `linux/**/*.service` |
+| Security table: dependencies | `macos/Package.swift` | `linux/Cargo.toml`, `linux/Cargo.lock`, `linux/deny.toml` |
 
-SwiftLint is left out: it is a third-party tool, and the other three cover the rules we have for C#. The security table gains `macos/**` under keyboard capture, and `macos/Package.swift` under dependencies.
+SwiftLint is left out: it is a third-party tool, and the other three cover the rules we have for C#.
+
+The Rust column is a copy of D9 of `study-linux-input` ([hasper16/Navpaky#142](https://github.com/hasper16/Navpaky/pull/142)); if the two differ, that one counts.
+
+`GLOSSARY.md` is changed in the same task: a Layout is a keyboard layout installed for the user, on any system, and two terms come from the Linux design, **Helper** (the privileged part that holds the keyboards) and **Session Part** (the part that switches the Layout).
 
 ## Risks / Trade-offs
 
 - [The permissions of CI differ from a user's Mac] → nothing about prompts is called proven by CI.
-- [Users refuse the warnings of macOS 27.3] → the prototype records exactly what they see; the owner decides with it whether the macOS app goes on.
+- [Users refuse the permission of macOS 27.3] → the prototype records exactly what they see; the owner decides with it whether the macOS app goes on.
 - [Apple restricts the override further] → the input method of D2 is the way back.
 - [Withdrawing the permission while the tap runs could block the keyboard; developers report it] → the app watches the permission, removes its tap at once when it is gone, and this is checked first on a Mac with a mouse at hand.
 - [The Mac App Store requires the sandbox] → the prototype runs without one; the report answers whether the same steps work inside it.
 - [No page on Apple's site for Text Input Sources] → the functions are not marked deprecated in the SDK of macOS 26; the report repeats the check with the SDK of macOS 27.
-- [A fault holds the keyboard] → the program ends itself when a key was held longer than one second, and macOS then drops the tap.
+- [A fault holds the keyboard] → D3a; the keys held at that moment are lost.
 
 ## Assumptions
 
@@ -108,6 +136,10 @@ Nothing here is proven yet; each has the task that proves it.
 |---|---|
 | One grant covers the tap, posting and `AXUIElement`, before and after the split of 27.3 | by-hand part B |
 | An ad hoc app can hold the override of 27.3 | by-hand part B on 27.3 |
+| The user must confirm several listed risks before the override can be allowed (read at TidBITS, not at Apple) | by-hand part B on 27.3 |
+| The released 27.3 lists an app with a tap that changes events under the override (said by an engineer of Apple before the release) | by-hand part B on 27.3 |
+| macOS turns off the tap of a process that stands still, and keys arrive again within 5 seconds | 3.4 on macOS 15 and 26; by-hand part B on a later one |
+| macOS removes the tap of a killed process, and keys arrive again within 0.5 seconds | 3.4; by-hand part B |
 | The override's indicator shows while Navpaky only waits for keys | by-hand part B on 27.3 |
 | An application may ignore the posted string; which ones is unknown | by-hand part B |
 | `focusLost` is enough when another process turns on secure input | 3.3, by-hand part B |

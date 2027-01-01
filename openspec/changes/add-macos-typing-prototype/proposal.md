@@ -2,7 +2,7 @@
 
 ## Why
 
-The macOS app stands on three things that only the system can give: reading keys, retyping a Word in another app, and switching the Layout. Apple documents them thinly, and the first two need a permission that macOS 27.3 has just made much harder to grant. A small Swift program shows whether they work together, and how fast, before an app is designed around them.
+The macOS app stands on three things that only the system can give: reading keys, retyping a Word in another app, and switching the Layout. Apple documents them thinly, and the first two need a permission that macOS 27.3 has just renamed and given more guidance (design, D2). A small Swift program shows whether they work together, and how fast, before an app is designed around them.
 
 ## What Changes
 
@@ -10,6 +10,7 @@ The macOS app stands on three things that only the system can give: reading keys
 - It reads keys with an event tap, sends them to the engine library of `add-engine-library`, erases and retypes the Word the engine corrects, and switches the Layout with Text Input Sources.
 - It builds each Layout's Key Map from macOS and translates macOS key numbers with the table of `docs/engine-library.md`.
 - It names a missing permission as the running macOS version calls it, says what that stops, and asks only when the user starts the step that needs it. Without permissions it still runs the checks that need none.
+- It gives the keyboard back when it hangs or ends while it holds a key.
 - It keeps nothing while macOS protects the keyboard for a password, or while the focused control is or may be a Password Field.
 - CI builds it, tests it against a text field of its own, and offers it as a ready app that starts from any folder without administrator rights.
 - A report, `docs/research/macos-typing.md`, with what works, what it costs and what stays open. The next change, the macOS app, is proposed from it.
@@ -44,6 +45,7 @@ The owner has one Mac, for checks only: a company machine with restricted rights
 | The engine library in a Swift app | yes | yes | yes |
 | An app that is not notarized can be opened | no: nothing is quarantined there | yes, also when the answer is no | yes |
 | Key table, Key Maps, Layout list and switch | Apple's Layouts | the user's own Layouts | also an ISO keyboard and third-party Layouts |
+| The keyboard survives a killed or hung program | yes, with posted keys | no | yes, with physical keys |
 | Names and states of the permissions | macOS 15 and 26, all granted | its version, all missing | prompts, granting, refusing, revoking |
 | Typing is untouched without permissions | no | yes | yes |
 | A posted Word is corrected in our own field | yes | no | yes |

@@ -5,7 +5,7 @@ Starts after `add-engine-library` is merged and the owner has accepted this spec
 ## 1. Package
 
 - [ ] 1.1 `macos/` package with the engine library as a C module, and `.github/workflows/macos.yml`. Verify: a Swift test creates an engine and reads its version on the runner; format check, warnings as errors and CodeQL run, and a wrong format fails the job.
-- [ ] 1.2 `AGENTS.md`, `GLOSSARY.md` and the security table (D8), after the owner approved the text. Verify: they name `macos/`, and the C# rules are unchanged.
+- [ ] 1.2 `AGENTS.md`, `GLOSSARY.md` and the security table (D8), after the owner approved the text. Verify: they name `macos/` and `linux/` as in D8, the glossary has Helper and Session Part and a Layout of any system, and the C# rules are unchanged.
 - [ ] 1.3 `Codable` types for the messages used here. Verify: each JSON example of `docs/engine-library.md` for them is written and read the same.
 
 ## 2. Layouts
@@ -19,6 +19,7 @@ Starts after `add-engine-library` is merged and the owner has accepted this spec
 - [ ] 3.1 Permission states and their names per macOS version (D2). Verify: tests for each missing permission and for 26, 27.2 and 27.3 with a stand-in for macOS; prompts by hand.
 - [ ] 3.2 Event tap with the queue, held keys and re-enabling (D3). Verify: posted keys arrive in order; a disabled tap comes back and sends `inputLost`; the callback's median is below 1 ms; a withdrawn permission removes the tap (stand-in).
 - [ ] 3.3 Focus, Password Fields and secure input (D6). Verify: no key of the secure field reaches the engine in the test window.
+- [ ] 3.4 The keyboard survives the program (D3a). Verify: while the program holds a key, a second process kills it, stops it (`SIGSTOP`), or its worker is blocked; a key posted after 0.5 and after 5 seconds reaches the text field, and the test fails without the watchdog.
 
 ## 4. Correction
 

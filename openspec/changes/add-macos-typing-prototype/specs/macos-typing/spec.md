@@ -67,6 +67,21 @@ The handler that macOS calls for each key SHALL only copy the event and decide f
 - **WHEN** macOS reports that it disabled the event tap after a timeout
 - **THEN** the program enables it again, and the current Word is not corrected
 
+### Requirement: The keyboard survives the program
+When the program ends or hangs, also while it holds a key, the user's keys SHALL reach applications again without any action: within 0.5 seconds after it ended and within 5 seconds after it hung (design decisions). Keys held at that moment MAY be lost; text already in the application SHALL stay.
+
+#### Scenario: Killed while holding a key
+- **WHEN** the program is killed while it holds a Space
+- **THEN** a key pressed 0.5 seconds later reaches the application
+
+#### Scenario: Hung while holding a key
+- **WHEN** the part that replaces Words stops answering while a Space is held
+- **THEN** the program ends itself, and a key pressed 5 seconds after the hang reaches the application
+
+#### Scenario: Whole program stands still
+- **WHEN** the process is stopped while it holds a Space and does not run on
+- **THEN** a key pressed 5 seconds later reaches the application
+
 ### Requirement: No typed text outside memory
 The program SHALL write no typed text, Words or window titles to its output, logs, files or the pasteboard.
 
