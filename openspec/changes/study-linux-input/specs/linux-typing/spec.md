@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: Correction on Linux
-When the user types a Word in the wrong Layout and presses a Trigger Key, the program SHALL replace the Word in the focused control with its Rendering in the other Layout, deliver the Trigger Key after it, and switch to that Layout. This SHALL work in Wayland sessions of GNOME and of KDE Plasma.
+When the user types a Word in the wrong Layout and presses a Trigger Key, the program SHALL replace the Word in the focused control with its Rendering in the other Layout, deliver the Trigger Key after it, and switch to that Layout. This SHALL work in the Wayland sessions of every supported desktop. GNOME and KDE Plasma are the candidates: a desktop is supported only when it meets every limit of this change there, and one that fails a limit SHALL be named as unsupported.
 
 #### Scenario: Word and Space
 - **WHEN** English (US) and Ukrainian are set up, English (US) is active, and the keys of an invented Ukrainian word and Space are pressed in a text field
@@ -12,6 +12,10 @@ When the user types a Word in the wrong Layout and presses a Trigger Key, the pr
 #### Scenario: Enter
 - **WHEN** the same keys end with Enter in a field where Enter sends the text
 - **THEN** the sent text is the corrected Word
+
+#### Scenario: Desktop that fails a limit
+- **WHEN** a limit is not met on one of the two desktops
+- **THEN** the study and the ADR name that desktop as unsupported, with the limit that failed
 
 #### Scenario: Terminal
 - **WHEN** the same keys are typed in the terminal of the desktop

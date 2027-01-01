@@ -11,7 +11,7 @@ See `proposal.md` for the motivation and `linux/docs/input-routes.md` for the co
 - Find out which part needs privileges and keep that part small.
 
 **Non-Goals:**
-- Deciding whether a Word is wrong. The prototype knows two invented Words, a short and a long one.
+- Deciding whether a Word is wrong. The prototype knows two invented Words, a short and a long one. The engine library is only loaded and asked once, in a test program of its own (D4).
 - Hotplugged keyboards, several seats, Undo, Hotkey, mouse clicks, Excluded Apps.
 - The lock screen and other users of the machine. The prototype's helper sees their keys too; the product must not keep them. This is a requirement for the change that builds the product helper, and the prototype runs only in CI.
 
@@ -36,6 +36,8 @@ The Layout is switched first, so a refused or late switch leaves the text untouc
 ### D4. The Word stays in the helper
 
 Membership of the `input` group, or a socket that hands out keys, would let every program of the user read the keyboard. Checking the peer's user ID does not help, since those programs run as the same user. So keys never leave the helper: it sends the session part only the number and kind of a request. In the product the engine therefore runs inside the helper.
+
+That rests on two things nobody has tried: the C# library in a process that forbids memory both writable and executable, and the .NET runtime with its signal handlers beside the Rust runtime. Task 4.6 tries both with a Rust test program, which loads `libnavpaky_engine.so` under the helper's own systemd unit.
 
 The helper is its own system user without a login, started by systemd with a restricted unit: no network, no capabilities, no core dumps. It keeps one connection, the newest, and only from one user ID.
 
@@ -105,13 +107,15 @@ Each row runs on GNOME and on Plasma unless it names one. "Spike" is the result 
 | Text field in Firefox and in Chromium, in a page with 5,000 elements | 10 of 10 corrected, each answer within 300 ms | no Corrections where people type most | not tried |
 | Helper killed, helper frozen | keys arrive after 0.5 s and after 5 s | the keyboard stays dead | pass |
 | The user's own access | keyboards and uinput refused | every program of the user can read keys | pass |
+| Engine library under the helper's unit, unchanged (`MemoryDenyWriteExecute` included); once, as it does not depend on the desktop | the engine corrects one invented Word; `systemctl stop` ends the program normally within 2 seconds; frozen after the Correction, it is ended by the watchdog within 5 seconds | the engine cannot run inside the helper as designed | not tried |
 
 **A check counts only if it can fail.** For each row a fault is planted once, and the failing run is linked in the study.
 
 **What a failure leads to:**
 
-- Any row fails on one desktop: that desktop is not supported by this route. The ADR says so, and the other one goes on.
+- Any row but the engine library fails on one desktop: that desktop is not supported by this route. The ADR says so, and the other one goes on.
 - Rows fail on both desktops, the same or different ones: the route is disproved. The ADR turns to the input method.
+- The engine library fails: D4 does not hold, whatever the desktops show. The ADR stays a draft, and this design and the owner decide again. Loosening the unit or moving the engine to another process is such a decision, not a fix.
 - A limit is not loosened to make a check pass. Changing one goes back to this design and the owner.
 
 ## Risks / Trade-offs
@@ -134,6 +138,8 @@ Nothing here is proven yet; each has the task that proves it.
 | Firefox and Chromium tell GNOME Shell the purpose of their fields without extra switches | 4.4 |
 | The helper's delay stays within the limits at hardware speed | 4.3 in the virtual machine, by hand on a laptop |
 | The wait for `keymap-changed` is needed | 4.5 |
+| The engine library works in a process that forbids writable and executable memory | 4.6 |
+| The .NET runtime lives beside the Rust runtime, signal handlers included | 4.6 |
 | Real keyboards behave like the virtual machine's | by hand |
 
 ## Open Questions
