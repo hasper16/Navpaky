@@ -92,7 +92,7 @@ impl Corrector {
             }
         }
         actions.extend(self.pass_on(trigger, true));
-        for (code, down) in later.into_iter().skip(usize::MAX) {
+        for (code, down) in later {
             actions.extend(self.key(code, down));
         }
         actions
