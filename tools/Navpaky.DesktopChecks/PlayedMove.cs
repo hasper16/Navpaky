@@ -1,3 +1,5 @@
+using Navpaky.Win32.Replacement;
+
 namespace Navpaky.DesktopChecks {
   // What one move led to on the desktop. Seen: the worker got its keys or its request, and the
   // replacement the engine makes of it was applied. WordsEvaluated: the worker evaluated as many
@@ -10,6 +12,7 @@ namespace Navpaky.DesktopChecks {
       bool HasResult,
       bool Unconfirmed = false,
       bool WordsEvaluated = true,
+      bool Late = false,
       string Detail = "") {
     // The privacy guard left the Word alone because a key of it could not be confirmed. Keys sent
     // at once are never confirmed, so there it is what should happen.
@@ -19,5 +22,10 @@ namespace Navpaky.DesktopChecks {
         && (AtOnce || WordsEvaluated);
 
     public bool AtOnce => Kind == MoveKind.TypeAtOnce;
+
+    // Only where the engine alone replaces something: an attempt nobody expected is a fault.
+    public static bool IsLate(bool expected, IReadOnlyList<ReplacementResult> results) {
+      return expected && results is [ReplacementResult.TooLate];
+    }
   }
 }

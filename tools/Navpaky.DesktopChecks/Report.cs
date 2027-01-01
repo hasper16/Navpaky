@@ -3,6 +3,7 @@ namespace Navpaky.DesktopChecks {
   internal sealed class Report {
     private readonly List<(string Item, bool Passed)> _results = [];
     private readonly List<string> _skipped = [];
+    private readonly List<(string Item, int Tries)> _late = [];
 
     public bool Failed => _results.Exists(result => !result.Passed);
 
@@ -12,8 +13,12 @@ namespace Navpaky.DesktopChecks {
       return e is RecoveryException ? e.Message : e.GetType().Name;
     }
 
-    public void Add(string item, bool passed, string detail) {
+    public void Add(string item, bool passed, string detail, int lateTries = 0) {
       _results.Add((item, passed));
+      if (lateTries > 0) {
+        _late.Add((item, lateTries));
+      }
+
       Console.WriteLine($"{(passed ? "✅" : "❌")} {item}: {detail}");
     }
 
@@ -23,16 +28,20 @@ namespace Navpaky.DesktopChecks {
       Console.WriteLine($"   skipped: {item}: {reason}");
     }
 
-    public void PrintSummary() {
+    public IReadOnlyList<string> Summary() {
       int passed = _results.Count(result => result.Passed);
-      Console.WriteLine();
-      Console.WriteLine($"{passed} of {_results.Count} checks passed.");
-      foreach ((string item, _) in _results.Where(result => !result.Passed)) {
-        Console.WriteLine($"  failed: {item}");
-      }
+      return [
+          $"{passed} of {_results.Count} checks passed.",
+          .. _results.Where(result => !result.Passed).Select(result => $"  failed: {result.Item}"),
+          .. _late.Select(line => $"  late tries {line.Tries}: {line.Item}"),
+          .. _skipped.Select(item => $"  skipped: {item}"),
+      ];
+    }
 
-      foreach (string item in _skipped) {
-        Console.WriteLine($"  skipped: {item}");
+    public void PrintSummary() {
+      Console.WriteLine();
+      foreach (string line in Summary()) {
+        Console.WriteLine(line);
       }
     }
   }

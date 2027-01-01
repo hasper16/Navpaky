@@ -12,11 +12,13 @@ dotnet run --project tools/Navpaky.DesktopChecks -- altgr-and-dead-keys
 dotnet run --project tools/Navpaky.DesktopChecks -- typing-languages
 ```
 
-Each prints first how long it takes: at most about 4, 3 and 4 minutes; the first run took 105, 84 and 123 s. Do not touch the mouse or keyboard meanwhile. The sets run Navpaky's worker in their own process and change the settings in memory only. They type into their own test window, Notepad on an empty file in the temp folder, a page in the default browser, and a separate VS Code with a throwaway profile. They print one ✅ or ❌ line per check, a summary, and exit code 1 when any check fails; the summary also names a check that was skipped. Output never carries text: when a text differs, the line says at which character and what kind stands there, such as a space or the next expected one.
+Each prints first how long it takes: at most about 4, 3 and 4 minutes; the first two runs took up to 105, 84 and 133 s. Do not touch the mouse or keyboard meanwhile. The sets run Navpaky's worker in their own process and change the settings in memory only. They type into their own test window, Notepad on an empty file in the temp folder, a page in the default browser, and a separate VS Code with a throwaway profile. They print one ✅ or ❌ line per check, a summary, and exit code 1 when any check fails; the summary also names a check that was skipped. Output never carries text: when a text differs, the line says at which character and what kind stands there, such as a space or the next expected one.
 
 All VS Code profiles of a user share one storage, which also holds the sign-ins, and a VS Code with another profile removes sign-ins it cannot decrypt. So every folder of the separate VS Code lies in the test folder, here and in `text-replacement`: the six that `code --transient` moves. A line in both sets fails when the shared storage was written during the run; close your own VS Code first, as it writes there too. If you ran `earlier-words` or `text-replacement` before this was added, VS Code may ask you to sign in to GitHub again.
 
 The Words come from the shipped Language Profiles at run time. The engine plays every step in the tool's own process, and the desktop must show the same text and Layout after each. Navpaky must also have evaluated as many Words as the engine alone, so a Word that stays as typed counts only when Navpaky looked at it. A Word is typed again, at most twice, only when Navpaky counted a key it could not confirm.
+
+Navpaky starts a replacement only within 50 ms of the key that asked for it; later it leaves the text alone and the key goes to the app. On a busy PC that can happen, and it is no fault. So when a step ends with `TooLate`, and only then, the whole line is played again from an empty box, with new Words where its text is not fixed. Three late tries fail the line. Each line of steps prints how many tries were late, and the summary names the lines that had any, passed or not.
 
 ### Layouts
 
@@ -68,6 +70,8 @@ Signing out of Windows removes them in any case.
 | Rare word learned | Russian, Ukrainian and Belarusian: left as typed, corrected by the Hotkey, then at once; Ctrl+Z forgets it. Without a Ukrainian Layout on the PC one is loaded, as Belarusian is |
 
 First run, at 847e68d: `earlier-words` 22 of 22, `altgr-and-dead-keys` 11 of 14, `typing-languages` 27 of 28 with "Rare word learned" skipped. The three AltGr lines and the skip were faults of the tool. Greek in Notepad showed a wrong last letter after Ctrl+Z; its cause is still open.
+
+Second run, at c094879: `text-replacement` 20 of 20, `earlier-words` 22 of 23, `altgr-and-dead-keys` 14 of 14, `typing-languages` 27 of 29, in 61, 104, 65 and 133 s. One line failed because Navpaky reached a Ctrl+Z too late; such a line is now played again. Two lines in Notepad are open: the third press of "Several Words" left text out, and Greek showed a wrong last letter after Ctrl+Z again.
 
 ## By hand
 

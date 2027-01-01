@@ -19,6 +19,7 @@
 
 - [x] 3.5 After the first run, failing tests first: a Word typed at once may be dropped, the Ukrainian Layout of the PC is found, a text that differs says where and how, and a Word Navpaky did not evaluate does not pass. Verify: the tests pass, and those of the two rules fail when the rule is broken
 - [x] 3.6 Keep every folder of the separate VS Code in the test folder, in `text-replacement` too, with a line that fails when the shared storage was written. Verify: a unit test on the arguments; the line itself on the desktop (5.2)
+- [x] 3.7 After the second run, failing tests first in `LineTryTests.cs`: a line whose move came too late is played again, three tries at most, and no other result is; the summary counts late tries; every line has Words for three tries. Verify: the tests pass, and those of the rule fail when it is broken
 
 ## 4. Documents
 

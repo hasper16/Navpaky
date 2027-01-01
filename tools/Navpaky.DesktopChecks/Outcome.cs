@@ -5,6 +5,9 @@ namespace Navpaky.DesktopChecks {
 
     public bool Passed => Moves.Count == Planned && Moves.All(move => move.Passed);
 
+    // Every move was right until one that Navpaky reached too late.
+    public bool Late => Moves[^1].Late && Moves.SkipLast(1).All(move => move.Passed);
+
     // The tries before this one, each ended by a dropped Word.
     public int DroppedBefore { get; private init; }
 

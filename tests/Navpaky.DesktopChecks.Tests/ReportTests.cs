@@ -18,5 +18,23 @@ namespace Navpaky.DesktopChecks.Tests {
 
       Assert.Equal("InvalidOperationException", Report.Describe(failure));
     }
+
+    // Also for a line that passed in the end, so that a rise does not go unnoticed.
+    [Fact]
+    public void TheSummaryNamesLinesWithLateTries() {
+      var report = new Report();
+      report.Add("first", passed: true, "detail");
+      report.Add("second", passed: true, "detail", lateTries: 2);
+      report.Add("third", passed: false, "detail", lateTries: 3);
+
+      Assert.Equal(
+          [
+              "2 of 3 checks passed.",
+              "  failed: third",
+              "  late tries 2: second",
+              "  late tries 3: third"
+          ],
+          report.Summary());
+    }
   }
 }

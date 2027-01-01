@@ -87,36 +87,48 @@ namespace Navpaky.DesktopChecks {
                   [(VIRTUAL_KEY.VK_LCONTROL, _ctrlScan), (VIRTUAL_KEY.VK_LMENU, _altScan)],
                   VIRTUAL_KEY.VK_K, _kScan)];
       foreach ((string name, Hotkey hotkey, var held, VIRTUAL_KEY key, ushort scan) in ways) {
-        Scenario scenario = Scenarios.GoingBack(Finder(), Scenarios.GuideTexts[0]);
-        bool down = false;
-        Outcome outcome;
-        try {
-          (outcome, _) = Play(
-              box,
-              scenario with { Settings = scenario.Settings with { Hotkey = hotkey } },
-              () => {
-                if (!down) {
-                  Array.ForEach(held, modifier => Hold(modifier.Key, modifier.Scan, up: false));
-                  down = true;
-                }
-
-                Input.Press(key, scan);
-              });
-        } finally {
-          // Also after a fault: a modifier left down would change what the user types.
-          if (down) {
-            Array.ForEach(held, modifier => Hold(modifier.Key, modifier.Scan, up: true));
-          }
-        }
-
-        Thread.Sleep(_quiet);
-        string left = ScanInput.ModifiersDown();
-        bool inFront = IsTestWindow(PInvoke.GetForegroundWindow());
-        Expect(
+        ExpectInTime(
             $"Every Hotkey, {name} with the modifier held: the same, and Start stays closed",
-            outcome.Passed && left == "none" && inFront,
-            $"{outcome}, modifiers down {left}, test window in front {inFront}");
+            () => PressHeld(box, hotkey, held, key, scan));
       }
+    }
+
+    private LineTry PressHeld(
+        Point box,
+        Hotkey hotkey,
+        (VIRTUAL_KEY Key, ushort Scan)[] held,
+        VIRTUAL_KEY key,
+        ushort scan) {
+      Scenario scenario = Scenarios.GoingBack(Finder(), Scenarios.GuideTexts[0]);
+      bool down = false;
+      Outcome outcome;
+      try {
+        (outcome, _) = Play(
+            box,
+            scenario with { Settings = scenario.Settings with { Hotkey = hotkey } },
+            () => {
+              if (!down) {
+                Array.ForEach(held, modifier => Hold(modifier.Key, modifier.Scan, up: false));
+                down = true;
+              }
+
+              Input.Press(key, scan);
+            });
+      } finally {
+        // Also after a fault: a modifier left down would change what the user types.
+        if (down) {
+          Array.ForEach(held, modifier => Hold(modifier.Key, modifier.Scan, up: true));
+        }
+      }
+
+      Thread.Sleep(_quiet);
+      string left = ScanInput.ModifiersDown();
+      bool inFront = IsTestWindow(PInvoke.GetForegroundWindow());
+      bool clean = left == "none" && inFront;
+      return new LineTry(
+          outcome.Passed && clean,
+          outcome.Late && clean,
+          $"{outcome}, modifiers down {left}, test window in front {inFront}");
     }
 
     private void CheckWhatEndsIt(Point box) {
@@ -141,9 +153,19 @@ namespace Navpaky.DesktopChecks {
     // After one press the act comes, and the next press must be a new request: it leaves the
     // text alone and goes to the next Layout.
     private void ExpectEnded(string what, Point box, Func<bool> act) {
+      ExpectInTime(
+          $"What ends it, {what}: the next press leaves the earlier Words and switches Layout",
+          () => EndAfterOneStep(box, act));
+    }
+
+    private LineTry EndAfterOneStep(Point box, Func<bool> act) {
       Scenario scenario = Scenarios.GoingBack(Finder(), Scenarios.GuideTexts[0]);
       Scenario oneStep = scenario with { Changes = 1, Moves = [.. scenario.Moves.Take(2)] };
       (Outcome outcome, Rehearsal rehearsal) = Play(box, oneStep, () => ScanInput.Hotkey());
+      if (outcome.Late) {
+        return LineTry.LateIn(outcome);
+      }
+
       bool happened = act();
       LayoutId? before = CurrentLayout();
       EventLog.Position mark = _log.Mark();
@@ -157,15 +179,22 @@ namespace Navpaky.DesktopChecks {
           && text == rehearsal.Text;
       string detail = $"{outcome}; seen {happened}, next press seen {requested}, "
           + $"replacements {replaced}, Layout switched {switched}, {Compare(text, rehearsal.Text)}";
-      Expect(
-          $"What ends it, {what}: the next press leaves the earlier Words and switches Layout",
-          passed,
-          detail);
+      return new LineTry(passed, Late: false, detail);
     }
 
     private void CheckKeyDuringLongStep(Point box) {
+      ExpectInTime(
+          "Typing during a long step: with ten Words the letter comes after the whole text",
+          () => TypeDuringLongStep(box));
+    }
+
+    private LineTry TypeDuringLongStep(Point box) {
       (Outcome outcome, Rehearsal rehearsal) = Play(
           box, Scenarios.TenWordsButTheFirst(Finder()), () => ScanInput.Hotkey());
+      if (outcome.Late) {
+        return LineTry.LateIn(outcome);
+      }
+
       Keystroke letter = Finder().KeysOf(SpecWords.EnglishUs, "f")[0];
       EventLog.Position mark = _log.Mark();
       ScanInput.Hotkey(letter);
@@ -181,13 +210,17 @@ namespace Navpaky.DesktopChecks {
           && results.Count == 1 && Attempt.IsReplaced(results[0]);
       string detail = $"{outcome}; the letter waited for the step {during}, replacements "
           + $"[{string.Join('/', results)}], {Compare(text, expected)}";
-      Expect(
-          "Typing during a long step: with ten Words the letter comes after the whole text",
-          passed,
-          detail);
+      bool late = outcome.Passed && during && PlayedMove.IsLate(true, results);
+      return new LineTry(passed, late, detail);
     }
 
     private void CheckLeavingDuringUndo(Point box) {
+      ExpectInTime(
+          "Leaving during the Undo of a long step: the other window gets no text and no Ctrl+Z",
+          () => LeaveDuringUndo(box));
+    }
+
+    private LineTry LeaveDuringUndo(Point box) {
       Focus(Second().Ordinary);
       EmptyBox();
       int undoKeys = Second().UndoKeysSeen();
@@ -197,6 +230,10 @@ namespace Navpaky.DesktopChecks {
         Moves = [.. scenario.Moves, Move.Hotkey],
       };
       (Outcome outcome, _) = Play(box, whole, () => ScanInput.Hotkey());
+      if (outcome.Late) {
+        return LineTry.LateIn(outcome);
+      }
+
       EventLog.Position mark = _log.Mark();
       Input.Control('z');
       Input.Click(Second().Ordinary);
@@ -207,15 +244,12 @@ namespace Navpaky.DesktopChecks {
       int length = FocusedText()?.Length ?? -1;
       int undoKeysAfter = Second().UndoKeysSeen();
       string down = ScanInput.ModifiersDown();
-      bool passed = outcome.Passed && cut && inFront && length == 0 && undoKeysAfter == undoKeys
+      bool clean = outcome.Passed && inFront && length == 0 && undoKeysAfter == undoKeys
           && down == "none";
       string detail = $"{outcome}; replacements [{string.Join('/', results)}], "
           + $"the other window in front {inFront}, characters there {length}, Ctrl+Z seen there "
           + $"{undoKeysAfter - undoKeys}, modifiers down {down}";
-      Expect(
-          "Leaving during the Undo of a long step: the other window gets no text and no Ctrl+Z",
-          passed,
-          detail);
+      return new LineTry(clean && cut, clean && PlayedMove.IsLate(true, results), detail);
     }
 
     // Navpaky reads this app's text twice in vain before it retypes without a check, and a step
@@ -234,6 +268,13 @@ namespace Navpaky.DesktopChecks {
         warmUps.Add(CorrectLastInVsCode("ghbdtn").Result);
       } while (warmUps[^1] != ReplacementResult.Retyped && warmUps.Count < _mostWarmUps);
 
+      ExpectInTime(
+          "App that doesn't show its text, VS Code: only the last Word changes, and the next two "
+              + "presses change nothing, the Layout included",
+          () => GoBackInVsCode(file, warmUps));
+    }
+
+    private LineTry GoBackInVsCode(string file, IReadOnlyList<ReplacementResult?> warmUps) {
       string typed = Scenarios.GuideTexts[0];
       (ReplacementResult? first, KeyChecks keys) = CorrectLastInVsCode(typed, endLine: false);
       LayoutId? layout = CurrentLayout();
@@ -259,11 +300,13 @@ namespace Navpaky.DesktopChecks {
       string detail = $"first Words [{string.Join('/', warmed)}], first press {first}, {keys}, "
           + $"next presses seen {requests} of 2, their replacements "
           + $"[{string.Join('/', later)}], same Layout {sameLayout}, {Compare(last, expected)}";
-      Expect(
-          "App that doesn't show its text, VS Code: only the last Word changes, and the next two "
-              + "presses change nothing, the Layout included",
-          passed,
-          detail);
+      bool late = PlayedMove.IsLate(true, first is { } result ? [result] : []);
+      if (late) {
+        // The next try begins on a line of its own.
+        Input.Enter();
+      }
+
+      return new LineTry(passed, late, detail);
     }
 
     // Types the text on a line of its own and presses the Hotkey once. Repeats only when a key

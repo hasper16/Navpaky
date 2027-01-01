@@ -188,13 +188,53 @@ namespace Navpaky.DesktopChecks.Tests {
           ]);
     }
 
+    // A late line is played again, with what the tries before it taught the worker.
+    [Theory]
+    [MemberData(nameof(Pairs))]
+    public void EachLanguageHasWordsForThreeTries(uint klid, uint beside) {
+      AssertThreeTries(
+          [new(klid)], finder => Scenarios.BothWays(finder, new(klid), new(beside)));
+    }
+
+    [Fact]
+    public void TheOtherLinesCanBePlayedThreeTimes() {
+      AssertThreeTries([], Scenarios.UndoOfOneStep);
+
+      // Its Undo is the last move: a late one is not applied, so it protects no Word.
+      AssertThreeTries([], WholeLongStep);
+      AssertThreeTries([], Scenarios.HotkeyAfterCorrection);
+      AssertThreeTries([TypingLanguages.Hebrew], Scenarios.HebrewAroundEnglish);
+      AssertThreeTries([TypingLanguages.Hebrew], Scenarios.HebrewBetweenEnglish);
+      AssertThreeTries([TypingLanguages.Hebrew], Scenarios.HebrewGoingBack);
+      AssertThreeTries([TypingLanguages.Armenian], Scenarios.ArmenianOnNumberRow);
+      AssertThreeTries([TypingLanguages.Polish], Scenarios.PolishAltGr);
+      AssertThreeTries([TypingLanguages.Polish], Scenarios.PolishByHotkey);
+      AssertThreeTries([TypingLanguages.Spanish], Scenarios.SpanishDeadKey);
+      AssertThreeTries([TypingLanguages.Spanish], Scenarios.SpanishDeadKeySelected);
+      AssertThreeTries([TypingLanguages.RussianMnemonic], Scenarios.ToMnemonic);
+      AssertThreeTries([TypingLanguages.RussianMnemonic], Scenarios.FromMnemonic);
+      AssertThreeTries(
+          [TypingLanguages.Belarusian],
+          finder => Scenarios.RareWord(finder, FixtureLayouts.UkrainianEnhanced));
+    }
+
+    private static void AssertThreeTries(
+        LayoutId[] more, Func<WordFinder, Scenario> create) {
+      AssertLinesAreIndependent(more, [create, create, create]);
+    }
+
     private static Func<WordFinder, Scenario> AsGoingBack(string typed) {
       return finder => Scenarios.GoingBack(finder, typed);
     }
 
-    private static Scenario WholeLongStepUndone(WordFinder finder) {
+    private static Scenario WholeLongStep(WordFinder finder) {
       Scenario scenario = Scenarios.TenWordsButTheFirst(finder);
-      return scenario with { Moves = [.. scenario.Moves, Move.Hotkey, Move.Undo] };
+      return scenario with { Moves = [.. scenario.Moves, Move.Hotkey] };
+    }
+
+    private static Scenario WholeLongStepUndone(WordFinder finder) {
+      Scenario scenario = WholeLongStep(finder);
+      return scenario with { Moves = [.. scenario.Moves, Move.Undo] };
     }
 
     private static void AssertLinesAreIndependent(

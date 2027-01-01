@@ -86,6 +86,12 @@ namespace Navpaky.DesktopChecks {
     // The letter may arrive just before the window has the new Layout, where AltGr types nothing,
     // so the Word before it and the modifiers are what counts.
     private void CheckAltGrDuringCorrection(Point box) {
+      ExpectInTime(
+          "AltGr pressed during a Correction: the Word is right and no modifier stays pressed",
+          () => PressAltGrDuringCorrection(box));
+    }
+
+    private LineTry PressAltGrDuringCorrection(Point box) {
       Scenario scenario = Scenarios.PolishByHotkey(Finder());
       Scenario typing = scenario with { Changes = 0, Moves = [scenario.Moves[0]] };
       (Outcome outcome, Rehearsal rehearsal) = Play(box, typing, () => ScanInput.Hotkey());
@@ -111,10 +117,8 @@ namespace Navpaky.DesktopChecks {
       string detail = $"{outcome}; the key waited for the Correction {during}, replacements "
           + $"[{string.Join('/', results)}], letter typed {text == withLetter}, "
           + $"{Compare(text, withLetter)}, modifiers down {down}";
-      Expect(
-          "AltGr pressed during a Correction: the Word is right and no modifier stays pressed",
-          passed,
-          detail);
+      bool late = outcome.Passed && during && down == "none" && PlayedMove.IsLate(true, results);
+      return new LineTry(passed, late, detail);
     }
 
     // In the Russian Layout that key types nothing, as the user guide says.

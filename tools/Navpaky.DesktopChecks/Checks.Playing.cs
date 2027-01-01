@@ -87,9 +87,19 @@ namespace Navpaky.DesktopChecks {
     }
 
     private void ExpectScenario(string item, Point box, Func<WordFinder, Scenario> create) {
-      (Outcome outcome, _) = Play(box, create(Finder()), () => ScanInput.Hotkey());
-      string down = ScanInput.ModifiersDown();
-      Expect(item, outcome.Passed && down == "none", $"{outcome}, modifiers down {down}");
+      ExpectInTime(item, () => {
+        (Outcome outcome, _) = Play(box, create(Finder()), () => ScanInput.Hotkey());
+        string down = ScanInput.ModifiersDown();
+        bool clean = down == "none";
+        return new LineTry(
+            outcome.Passed && clean, outcome.Late && clean, $"{outcome}, modifiers down {down}");
+      });
+    }
+
+    // Each try must begin with an empty box and take new Words where the line allows any.
+    private void ExpectInTime(string item, Func<LineTry> play) {
+      var line = LineTry.UntilInTime(play);
+      _report.Add(item, line.Passed, line.ToString(), line.LateTries);
     }
 
     // The Rehearsal is that of the last try, for what a check does after the scenario.
@@ -177,6 +187,7 @@ namespace Navpaky.DesktopChecks {
       int changesBefore = rehearsal.Replacements;
       long rehearsedBefore = rehearsal.Evaluated;
       long evaluatedBefore = EvaluatedWords();
+      TimeSpan pausedBefore = GC.GetTotalPauseDuration();
       Do(move, hotkey);
       rehearsal.Play(move);
       bool changes = rehearsal.Replacements > changesBefore;
@@ -201,11 +212,14 @@ namespace Navpaky.DesktopChecks {
           && results.TrueForAll(result => Attempt.IsReplaced(result));
       KeyChecks checks = KeysChecked().Since(keys);
       long evaluated = EvaluatedWords() - evaluatedBefore;
+
+      // The worker shares this process, so a collection can make it late.
+      double paused = (GC.GetTotalPauseDuration() - pausedBefore).TotalMilliseconds;
       long rehearsed = rehearsal.Evaluated - rehearsedBefore;
       string detail = $"reached Navpaky {arrived}, replacements [{string.Join('/', results)}], "
           + $"one expected {changes}, Words evaluated {evaluated} (engine alone {rehearsed}), "
           + $"Layout as expected {layout}, "
-          + $"{Compare(text, rehearsal.Text)}, {checks}";
+          + $"{Compare(text, rehearsal.Text)}, {checks}, garbage collection {paused:F0} ms";
       return new PlayedMove(
           move.Kind,
           Seen: arrived && replaced,
@@ -214,6 +228,7 @@ namespace Navpaky.DesktopChecks {
           HasResult: results.Count > 0,
           Unconfirmed: move.Keys.Count > 0 && checks.AnyUnconfirmed,
           WordsEvaluated: evaluated == rehearsed,
+          Late: PlayedMove.IsLate(changes, results),
           Detail: detail);
     }
 

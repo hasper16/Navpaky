@@ -89,6 +89,13 @@ namespace Navpaky.DesktopChecks {
     private void CheckRareWord(Point box) {
       LayoutId ukrainian = TypingLanguages.UkrainianAmong(_own);
       UseLayouts(TypingLanguages.Belarusian, ukrainian);
+      ExpectInTime(
+          "Rare word learned: left as typed, corrected by the Hotkey, then at once; Ctrl+Z "
+              + "forgets it",
+          () => LearnRareWord(box, ukrainian));
+    }
+
+    private LineTry LearnRareWord(Point box, LayoutId ukrainian) {
       int before = Volatile.Read(ref _learnedWords);
       Scenario scenario = Scenarios.RareWord(Finder(), ukrainian);
       Scenario untilLearned = scenario with {
@@ -98,17 +105,19 @@ namespace Navpaky.DesktopChecks {
       _boxesWithLoaded.Add(box);
       (Outcome outcome, Rehearsal rehearsal) =
           Play(box, untilLearned, () => ScanInput.Hotkey());
+      if (outcome.Late) {
+        return LineTry.LateIn(outcome);
+      }
+
       int learned = Volatile.Read(ref _learnedWords);
       PlayedMove undo = PlayMove(
           Move.Undo, rehearsal, () => ScanInput.Hotkey(), correctsWhileTyping: true);
       int after = Volatile.Read(ref _learnedWords);
       string detail = $"{outcome}; Undo: {undo.Detail}; Learned Words before {before}, "
           + $"then {learned}, after the Undo {after}";
-      Expect(
-          "Rare word learned: left as typed, corrected by the Hotkey, then at once; Ctrl+Z "
-              + "forgets it",
-          outcome.Passed && undo.Passed && learned == before + 1 && after == before,
-          detail);
+      bool taught = outcome.Passed && learned == before + 1;
+      return new LineTry(
+          taught && undo.Passed && after == before, taught && undo.Late, detail);
     }
   }
 }
