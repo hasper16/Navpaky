@@ -39,7 +39,7 @@ The Greek test at 0e1c9f4 also gave the replacer another text reader. That does 
 ## Goals / Non-Goals
 
 - Goal: the text arrives whole in Notepad for every caller of `SendInParts`.
-- Goal: nothing changes in other apps.
+- Goal: other apps get their text as fast as before. Only the Ctrl+Z of a stopped Undo (D1) and the start of the Undo Window (D3) change there, too.
 - Non-goal: other apps with the same fault. None is known; one more would be a further window class.
 - Non-goal: another way to replace text, such as setting it through UI Automation or the clipboard.
 
