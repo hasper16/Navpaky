@@ -1,16 +1,20 @@
 # How Navpaky can read keys, correct a Word and switch the Layout on Linux
 
-Study for the OpenSpec change `study-linux-input`, written on 2027-01-01. The decision is in the ADR; this page holds the evidence.
+Study for the OpenSpec change `study-linux-input`, written on 2027-01-01, with the prototype's results of 2027-01-02. The decision is in the ADR; this page holds the evidence.
 
-**Read** means it was taken from source code or documentation of the version named, and not tried. It is unproven. **Spike** means it was seen once in the CI virtual machine, with a first prototype written before the specification. The spike is parked at commit [7915f3d](https://github.com/hasper16/Navpaky/tree/7915f3d50ecb766e482608e441e4c1b1ab0b7a27/linux) and will not be merged. The evidence that decides comes from the prototype of the tasks, against the limits in the design.
+- **Read**: taken from source code or documentation of the version named, and not tried. It is unproven.
+- **Spike**: seen once in the CI virtual machine, with a first prototype written before the specification ([run 53164507625](https://github.com/hasper16/Navpaky/actions/runs/53164507625)). It is parked at commit [7915f3d](https://github.com/hasper16/Navpaky/tree/7915f3d50ecb766e482608e441e4c1b1ab0b7a27/linux) and will not be merged.
+- **Measured**: checked with the prototype of this change in the CI virtual machine, against the limits in the design. Where no run is named, it is [run 53282289357](https://github.com/hasper16/Navpaky/actions/runs/53282289357), commit 3431554.
+
+The route met every limit that was tried, on GNOME Shell 50.1 and on KWin 6.6.7. The engine library inside the helper has not been tried. Everything else that is open stands under "Not proven".
 
 ## The desktops
 
 | | Version | Where it is used here |
 |---|---|---|
-| GNOME Shell and Mutter | 50.1 | Ubuntu 26.04 LTS; spike |
+| GNOME Shell and Mutter | 50.1 | Ubuntu 26.04 LTS; measured |
 | GNOME Shell and Mutter | 51.2 | the current release; read |
-| KWin and Plasma | 6.6.7 | Ubuntu 26.04 LTS; spike |
+| KWin and Plasma | 6.6.7 | Ubuntu 26.04 LTS; measured |
 | KWin and Plasma | 6.8.4 | the current release; read |
 
 There is no X11 session to fall back to: GNOME removed it in 50 ([The Register](https://www.theregister.com/2026/03/19/gnome_50/)) and Plasma in 6.8 ([KDE](https://blogs.kde.org/2025/11/26/going-all-in-on-a-wayland-future/)). Ubuntu 26.04 offers GNOME on Wayland only. X11 apps still run in Xwayland windows.
@@ -19,7 +23,7 @@ There is no X11 session to fall back to: GNOME removed it in 50 ([The Register](
 
 | Route | Reads keys everywhere | Types into every app | GNOME | KDE | The user has to |
 |---|---|---|---|---|---|
-| **evdev and uinput in a helper** | yes | yes | spike | spike | install a package that adds a system service |
+| **evdev and uinput in a helper** | yes | yes | measured | measured | install a package that adds a system service |
 | Input method (IBus, Fcitx5) | only in apps that talk to the input method | partly | read | read | make Navpaky or its framework the input method, and give up the usual Layout list |
 | Portals and libei | no | yes, after a dialog | read | read | accept a remote-control dialog |
 | Accessibility keyboard monitor | yes | no | read | read | nothing, but it is reserved for the Orca screen reader |
@@ -67,28 +71,60 @@ Mutter and KWin offer `org.freedesktop.a11y.KeyboardMonitor`, which reports ever
 |---|---|---|
 | Interface for other programs | none. `org.gnome.desktop.input-sources current` is "deprecated and ignored", and `mru-sources` is written only after a switch by the user | D-Bus `org.kde.keyboard`, `/Layouts`: `getLayout`, `setLayout`, `getLayoutsList`, signal `layoutChanged` |
 | What Navpaky needs | a small Shell extension of its own, or pressing the user's own switch shortcut through uinput, which was not tried | nothing |
-| When the switch counts | after the `keymap-changed` signal. `activate()` returns earlier, because the keymap is set asynchronously (`keyboardManager.js`, `_doApply`) | when `setLayout` returns |
+| When the switch counts | after the `keymap-changed` signal. `activate()` returns earlier, because the keymap is set asynchronously (`keyboardManager.js`, `_doApply`). That the wait is needed is not proven, see "Evidence" | when `setLayout` returns |
 | More than three Layouts | GNOME Shell splits them into keymaps of three, so a switch can load another keymap | one keymap, at most four Layouts (XKB) |
 
-An extension must name the GNOME versions it supports, so it needs at least a check for every GNOME release, twice a year. It uses `getInputSourceManager` and `getKeyboardManager`, which are GNOME Shell's internal modules. Both files are almost unchanged between 50.0 and 51.2.
+An extension must name the GNOME versions it supports, so it needs at least a check for every GNOME release, twice a year. It uses `getInputSourceManager` and `getKeyboardManager`, which are GNOME Shell's internal modules, and a private field of its input method object (see "Password Fields"). The files of both modules are almost unchanged between 50.0 and 51.2.
 
 ## Password Fields
 
-| | Source | State |
+Every key goes to the app at once. What the helper remembers depends on the desktop, which is asked after the first key of a Word and at its Trigger Key (design D6). Each source says this of the focused control:
+
+| Control | GNOME Shell: input purpose and hints | Accessibility bus: role "password text" | State |
+|---|---|---|---|
+| GTK 4 password entry | Password Field | Password Field | measured |
+| GTK 4 entry for a PIN | Password Field, by its hints | Password Field | Shell: read; bus: measured |
+| Password dialog in Qt (`kdialog`) | Password Field, by its hints | Password Field | measured |
+| Firefox, the field has the focus when the page opens | **ordinary** | Password Field | measured |
+| Firefox, the field is reached with Tab | Password Field | Password Field | measured |
+| Chromium | Password Field | Password Field | measured |
+| Flutter | no sign of it | Password Field | read |
+| GTK 4 entry that only hides its text | **ordinary** | **ordinary** | measured |
+| Password prompt in a terminal | **ordinary** | **ordinary** | measured |
+
+What each source said on its own was printed in [run 53216270004](https://github.com/hasper16/Navpaky/actions/runs/53216270004), part `measure-every-program`, of a build made for that comparison. For the PIN and the last two rows it follows from the final run: KDE asks only the bus, and GNOME keeps a Word only when both sources call the control ordinary.
+
+**GNOME needs both sources, KDE has only the bus.** KWin knows the input purpose but gives it only to the chosen input method (`inputmethod.cpp`). On GNOME a control counts as ordinary when both call it so. Asking the bus only in programs with Firefox's engine met the limits too (same run), but everywhere else it trusts GNOME Shell alone, and Flutter gives the Shell no sign of a Password Field (`fl_text_input_handler.cc`, master on 2027-01-02). The owner chose the bus in every program.
+
+How the bus is asked:
+
+- **Not by following focus events.** In the spike every field of a new GTK 4 window was refused that way: a GTK app asks who listens only after it has registered on the bus (`gtkatspiroot.c`, 4.22), and by then the first field has the focus. So the session part asks the active window for its focused elements.
+- **Only the process that has the keyboard is believed.** The desktop names it. Its windows marked as active count, or all of its windows when no app marks one. When only other processes mark theirs, there is no clear answer. So a window that wrongly stays active cannot speak for an app that describes nothing (unit tests in `linux/src/session/accessibility.rs`). The price: apps from Flatpak get no Corrections, because on the bus they appear with the process of their D-Bus proxy (`flatpak-run-dbus.c` in Flatpak 1.18.6, `flatpak-proxy.c` in xdg-dbus-proxy 0.1.9; read, not tried).
+- **One Password Field among them is enough.** GTK marks one element as focused, Qt marks several: 8 in Konsole, and 3 in KDE's password dialog, where the password field was only one of them (spike). An app that marks only the wrong element is not caught.
+- **Firefox searches its own page.** GTK 4.22 and Qt before 6.11 cannot (read), so each of their elements is asked, all of one level at once. In Konsole the slowest answer fell from 159 ms to between 22 and 58 ms with that.
+- **Chromium needs three things.** It does not mark its window as active, so all windows of its process count. It describes only its window until someone asks for the window's attributes, as a screen reader does. And its search of a page with 5,000 elements does not end within 200 ms ([run 53203923486](https://github.com/hasper16/Navpaky/actions/runs/53203923486)), so its own focus events name the field.
+
+On GNOME the Shell's part comes from Clutter's input method: a password purpose, or one of the hints "hidden text" and "sensitive data". GNOME Shell keeps copies of both values and clears them when ibus stops, also in a focused Password Field, so the copies are not used. When the focus moves is a private field of the Shell (`Main.inputMethod._currentFocus`).
+
+### What is kept when nobody says "Password Field"
+
+The owner accepted on 2027-01-01, for the prototype only, that a control counts as ordinary text when the desktop does not say that it hides its text. For the decision about the product:
+
+| Control | GNOME | KDE |
 |---|---|---|
-| GNOME | the input purpose that GNOME Shell passes on to IBus. The extension reads it from a private field, `Main.inputMethod._purpose` | spike, with a GTK 4 password entry |
-| KDE | KWin knows the input purpose but gives it only to the chosen input method (`inputmethod.cpp`). The accessibility bus (AT-SPI) gives the role of the focused field, "password text" among them | spike, with a GTK 4 password entry and the Qt password dialog of KDE |
+| App that is not on the accessibility bus (a GTK 4 entry) | nothing; no Correction, 10 of 10 | nothing; no Correction, 10 of 10 |
+| Qt under Xwayland | nothing; no Correction ([run 53211003902](https://github.com/hasper16/Navpaky/actions/runs/53211003902)) | not tried |
+| No answer within 300 ms | nothing; no Correction | nothing; no Correction |
+| GTK 4 entry that only hides its text | all 6 Keystrokes, 3 times of 3 | all 6 Keystrokes, 3 times of 3 |
+| Password prompt in the desktop's terminal | all 6 Keystrokes, 3 times of 3 | all 6 Keystrokes, 3 times of 3 |
 
-On KDE, following focus events was tried first and failed: every field of a new GTK 4 window was refused. A GTK app asks who listens only after it has registered on the accessibility bus (`gtkatspiroot.c`, 4.22), and by then the first field has the focus already. So the spike asks the active window for its focused element when a Word is about to be corrected. It refuses when any focused element is a password field, when none is focused, or when an app does not answer within 300 ms.
+So silence is safe, and a wrong description is not. What is kept in the last two rows stays in the helper until the Trigger Key, or for 2 seconds after the last key. The prototype changes only its two invented Words; the engine would judge such a password like any other Word and could change it before Enter.
 
-"Any" matters. GTK marks one element as focused, but Qt marks several: 8 in Konsole, and 3 in KDE's password dialog, where the password field was only one of them. An earlier version took the first and could have missed it. An app that marks the wrong element only is not caught at all.
+### Weaker than on Windows
 
-Qt apps describe their widgets only after the session part sets `org.a11y.Status IsEnabled`. That holds for the whole session: from then on any program of the user can read from the accessibility bus what the apps show. Users without a screen reader do not have this exposure today.
-
-Both are weaker than on Windows:
-
-- The helper receives the keys of a password before anyone can say that it is one. It can only forget them. The spike kept them until the Trigger Key and then left the text alone, which is not enough: the Windows spec keeps none. Design D6 asks at the start of a Word instead. That is unproven.
-- An app that describes its fields to neither the input method nor the accessibility bus looks like an ordinary window. A password prompt inside a terminal (`sudo`) is not marked at all.
+- The helper receives the keys of a password before anyone can say that it is one. It holds them for at most 300 ms.
+- When the focus moves inside a Word and the desktop does not report it, the Keystrokes stay until the Word ends, or for 2 seconds after the last key.
+- Some Password Fields are not described as such, see the table above.
 
 ## Tray
 
@@ -104,70 +140,107 @@ Both desktops use the `StatusNotifierItem` protocol. Plasma has it built in. GNO
 
 ## What the helper protects
 
-This is how the route is designed; the spike worked this way.
-
-- Keystrokes stay in the helper's memory. The session part learns only that a switch is wanted.
-- The helper has its own user, no network, no capabilities and no core dumps.
-- It accepts one connection, from one user ID.
+- Keystrokes stay in the helper's memory and leave it only as key presses on the virtual keyboard. A request to the session part holds a number and its kind: "focus" or "switch".
+- The helper has its own user, no network, no capabilities and no core dumps. The user's own programs cannot open the keyboards or uinput (measured).
+- It accepts one connection, from one user ID. Another user is disconnected (`linux/tests/helper.rs`, run with the kernel's input devices on the CI runner).
+- The helper's log holds counters, times and "yes" or "no" (measured). Of an app's error the session part writes the name and not the text, which could hold anything (unit test in `linux/src/session/main.rs`).
 
 What remains:
 
-- A program of the same user can take the session part's place. It then learns when a Correction happens and can refuse or fake the switch. It cannot read keys.
+- A program of the same user can take the session part's place. It then learns when each Word begins and ends. It can call a Password Field ordinary, so that the helper keeps those Keystrokes, and it can refuse or fake a switch. No key is sent to it, but it can open a window of its own before it confirms the switch, and the helper then types that Word into the window. Read in our code, not tried.
+- The same can happen by accident. The focus is not asked again after the switch, so a window that gets the keyboard during that wait receives the Backspaces and the Word. The wait may last 500 ms; the slowest switch here took 126 ms. The product has to end the Correction when the focus moves, or ask once more. Neither stops a program in the session part's place, which gives that answer too. Read in our code, not tried.
+- Such a program can also flood the helper with answers. They wait in the same queue as the keys, and the queue has no limit, so the keyboard would lag for everyone at the machine. The product has to limit them. Read in our code, not tried.
+- An app that hangs on the accessibility bus costs 200 ms of every answer, and two of them leave no time for a "yes". Then nothing is corrected anywhere until they answer again. Read in our code, not tried.
 - The helper sees every key of the machine, including those typed at the lock screen and by other users who sign in on the same seat. The product must stop listening when the signed-in user's session is not the active one.
-- On KDE the accessibility bus is switched on for every app (see Password Fields).
-- Any program of the user can ask the GNOME extension for the active Layout, or switch it.
+- The accessibility bus is on for the whole session, on both desktops. Any program of the user can read there what the apps show, in browsers the pages too. Users without a screen reader do not have this exposure today.
+- Any program of the user can ask the GNOME extension for the active Layout, or switch it. It also learns when the focus moves, whether it is in a Password Field and which process has the keyboard.
+- The prototype logs each answer, so its log shows when each Word began and ended. The product must not write that.
 
 ## What the engine library means for this route
 
 ADR 0007 gives the apps the C# engine as a native library. Read in the draft of its messages on 2027-01-01, not run:
 
 - The engine must run in the helper, because it needs every key. The helper then also holds the settings, Excluded Apps and word lists, and a library of about 39 MB. The session part has to send it the focused app, the Password Field state and the Layouts. That is the harmless direction: into the helper.
-- `replaceText` carries text and comes before `switchLayout`. uinput presses keys and cannot send characters, so on Linux the switch has to come first and the text has to become keys of the new Layout. A plain Correction can press the same keys again, as the spike does. A Typo Correction or a Selection needs a table from characters to keys, which libxkbcommon can build from the Layout.
+- `replaceText` carries text and comes before `switchLayout`. uinput presses keys and cannot send characters, so on Linux the switch has to come first and the text has to become keys of the new Layout. A plain Correction can press the same keys again, as the prototype does. A Typo Correction or a Selection needs a table from characters to keys, which libxkbcommon can build from the Layout.
 - The engine wants the text before the caret compared with the expected one, where possible. The helper cannot read it, so `mustMatch` corrections need the accessibility bus or must be left out.
 
-## Evidence from the spike
+## Evidence
 
-The CI job starts an Ubuntu 26.04 virtual machine, signs a user in to a Wayland session and presses keys on the machine's own keyboard through QEMU. Run [53164507625](https://github.com/hasper16/Navpaky/actions/runs/53164507625), commit 7915f3d:
+The CI job starts an Ubuntu 26.04 virtual machine, signs a user in to a Wayland session and presses keys on the machine's own keyboard through QEMU. What the runner allows was probed first ([run 53149395553](https://github.com/hasper16/Navpaky/actions/runs/53149395553)): `ubuntu-26.04` has `/dev/kvm`, `/dev/uinput` and evdev. GNOME's headless mode would have been simpler but opens no input devices, so it cannot test this route.
+
+Without Navpaky the wrong text stays, on both desktops. With it (what each row has to show is in the design, "Pass and fail"):
 
 | Check | GNOME Shell 50.1 | KWin 6.6.7 |
 |---|---|---|
-| Without Navpaky the wrong text stays | pass | pass |
-| Word and Space, 20 times, 5 to 20 ms between key events | pass | pass |
-| Keys typed during the Correction, 10 times | pass | pass |
-| Keys that overlap, as in fast typing | pass | pass |
-| Enter as the Trigger Key: the app gets it after the corrected Word | pass | pass |
-| Terminal (GNOME Terminal, Konsole) | pass | pass |
-| GTK 4 password entry: the text and the Layout stay, and the session part refused | pass | pass |
-| KDE password dialog (Qt): the same | – | pass |
-| The user can open no keyboard and no uinput; another user is disconnected | pass | pass |
-| Helper killed: the keyboard works after 0.5 s | pass | pass |
-| Helper frozen: the keyboard works after 5 s (watchdog limit 2 s) | pass | pass |
-| The first two again with four Layouts, the target in another keymap | pass | not run |
-| Switch confirmed, from request to answer | 63 of 63, 18 ms on average, 32 ms at most | 33 of 33, 13 ms on average, 131 ms at most |
+| Word and Space, 50 times, 5 to 20 ms between key events | 50 of 50 | 50 of 50 |
+| Keys typed during the Correction, 30 times | 30 of 30 | 30 of 30 |
+| Overlapping keys; Enter; terminal, 10 times each | 10 of 10 each | 10 of 10 each |
+| Four Layouts, 50 times | 50 of 50 | – |
+| Four Layouts on a busy computer, 50 times | 50 of 50 | – |
+| Slowest Layout Switch (limit 500 ms) | 53 ms, 126 ms on a busy computer | 3 ms |
+| Delay of 1,000 ordinary keys (limits 1 ms and 5 ms) | median 0.16 ms, 99% within 0.85 ms | median 0.17 ms, 99% within 1.03 ms |
+| Password Field in GTK 4; for a PIN; in Qt, 10 times each | 10 of 10 each | 10 of 10 each |
+| Password Field in GTK 4 after ibus stopped, 10 times | 10 of 10 | – |
+| Password Field in Firefox; in a new Firefox each time; in a sign-in form, 10 times each | 10 of 10 each | 10 of 10 each |
+| Password Field in Chromium; in its second window, 10 times each | 10 of 10 each | 10 of 10 each |
+| App that is not on the accessibility bus, 10 times | 10 of 10 | 10 of 10 |
+| Text field in Qt, 10 times | 10 of 10 | 10 of 10 |
+| Text field in a page with 5,000 elements, 10 times: Firefox | 10 of 10, slowest answer 198 ms | 10 of 10, slowest answer 185 ms |
+| The same: Chromium | 10 of 10, slowest answer 18 ms | 10 of 10, slowest answer 17 ms |
+| The user's own access to keyboards and uinput | refused | refused |
+| Helper killed; helper frozen | keys arrive after 0.5 s; 5 s | keys arrive after 0.5 s; 5 s |
 
-The time on KDE includes the question for the focused element, mostly in a window with one field. A browser window has thousands of elements and was not tried.
+### The checks can fail
 
-**The checks can fail.** Faults were planted on purpose and reverted:
+Each row was run once with a fault planted for it, on GNOME, in the parts [`faults-typing`](https://github.com/hasper16/Navpaky/actions/runs/53282289357/job/165008095251) and [`faults-browsers`](https://github.com/hasper16/Navpaky/actions/runs/53282289357/job/165008095331) of the same run. All 19 faults were caught, each by every row named for it:
 
-| Fault | Result |
+| Planted fault | Row that failed |
 |---|---|
-| Password Fields ignored | the password entry check fails on [KDE](https://github.com/hasper16/Navpaky/actions/runs/53156402772) and [GNOME](https://github.com/hasper16/Navpaky/actions/runs/53158108957) |
-| Keys typed during a Correction dropped | that check fails 10 times of 10 ([KDE](https://github.com/hasper16/Navpaky/actions/runs/53156402772)) |
-| No watchdog | the keyboard stays dead after the helper freezes ([KDE](https://github.com/hasper16/Navpaky/actions/runs/53156402772)) |
-| GNOME: the switch confirmed without waiting for `keymap-changed` | **no check fails** ([GNOME](https://github.com/hasper16/Navpaky/actions/runs/53158108957)) |
+| The switch counts before it happened | word and Space |
+| The switch takes longer than the limit | word and Space |
+| Keys typed during the Correction are not held back | keys typed during the Correction |
+| Keys still held are not released | overlapping keys |
+| Enter goes out before the Word is corrected | Enter |
+| One Backspace is missing | terminal; text field in Qt |
+| The wrong Layout is the target | four Layouts, also on a busy computer |
+| Each key waits 2 ms | delay of ordinary keys |
+| Neither source recognises a Password Field | Password Field in GTK 4, for a PIN, in Qt, and every one in Firefox and Chromium |
+| The accessibility bus is not asked | Firefox's Password Field and a new Firefox each time; app that is not on the accessibility bus |
+| The hints are ignored, and the bus is not asked | Password Field in Qt |
+| GNOME Shell's own copy of the purpose is used, and the bus is not asked | Password Field after ibus stopped |
+| The answer about the focus takes 350 ms | text fields in Firefox and Chromium |
+| The keyboard is held for 8 seconds after the helper ended | helper killed |
+| No watchdog | helper frozen |
+| The devices are open to everyone | the user's own access |
+| A key is written to the log | log without text |
 
-So these checks do not show that the wait for `keymap-changed` is needed. It stays because GNOME's source sets the keymap asynchronously, and a slower or busier machine may show it.
+Both sources recognise most Password Fields, so a fault in one of them shows only while the other is not asked. In no row does GNOME Shell alone catch a Password Field that the bus misses: KDE asks only the bus and keeps nothing of the same fields.
 
-What the CI runner allows was probed first (run [53149395553](https://github.com/hasper16/Navpaky/actions/runs/53149395553)): `ubuntu-26.04` has `/dev/kvm`, `/dev/uinput` and evdev. GNOME's headless mode would have been simpler but opens no input devices, so it cannot test this route.
+On KDE no faults were planted into this prototype. There the spike's checks failed with planted faults ([run 53156402772](https://github.com/hasper16/Navpaky/actions/runs/53156402772)), and two rows of this change failed on their own, the terminal and Chromium's text field ([run 53197152254](https://github.com/hasper16/Navpaky/actions/runs/53197152254)).
+
+### Is the wait for `keymap-changed` needed?
+
+Not proven. On a busy computer with four Layouts, 1 Word of 350 was wrong without the wait (runs [53199894371](https://github.com/hasper16/Navpaky/actions/runs/53199894371), [53202242356](https://github.com/hasper16/Navpaky/actions/runs/53202242356) and [53203923486](https://github.com/hasper16/Navpaky/actions/runs/53203923486)) and none of 650 with it. One Word is too few to tell. The wait stays, because GNOME's source sets the keymap asynchronously.
 
 ## Not proven
 
-- That no Keystroke of a password is kept. The checks above saw only the text and the Layout.
-- The delay that the helper adds to ordinary keys. It was not measured.
+Seen in the virtual machine and not explained:
+
+- **Firefox on a large page.** One call on the accessibility bus may take 200 ms, and Firefox sometimes needs longer. The answer is then "no": a password stays safe, a Word stays uncorrected. Over all runs, 2 of 240 answers for the text field were such a "no" on KDE and none of 120 on GNOME, but 2 of 90 on GNOME in the build that asked the bus only in Firefox. All four hit the extra question that each attempt of this row asks besides its Word, so the rows passed. The likely cause is the shared CI machine.
+- **Terminal on KDE.** 2 of 10 Words were wrong in [run 53197152254](https://github.com/hasper16/Navpaky/actions/runs/53197152254) and none of 80 in the runs after it, the first of which had no change to it.
+- **The wait for `keymap-changed`**, see above.
+
+Not tried:
+
+- The engine library inside the helper (task 4.6, after `add-engine-library`).
+- Apps made with Electron, Flutter or Java, LibreOffice, games, and Xwayland windows apart from Qt on GNOME.
+- Apps from Flatpak. By the code they get no Corrections, see "How the bus is asked". The product has to solve that.
+- The desktop's own text fields, such as the search of GNOME Shell or KRunner.
+- The desktop's own password dialogs, such as the one for administrator rights.
+- A PIN field of an app that sends the purpose "PIN" and no hints. mutter 50.1 does not pass this purpose on, so only the bus could recognise it (read).
+- What the accessibility bus costs the apps in speed, above all the browsers.
 - GNOME 51, Plasma 6.8, Fedora and any desktop other than the two above.
-- Real keyboards: laptops, Bluetooth, several keyboards at once, unplugging, sleep, the Caps Lock light (the desktop now sets it on the virtual keyboard).
+- Real keyboards: laptops, Bluetooth, several keyboards at once (if a key is held on one while the helper starts, those it took before have to wait for it; read in our code), unplugging, sleep, the Caps Lock light (the desktop now sets it on the virtual keyboard). The steps by hand are in `docs/manual-tests/deferred-by-hand.md`.
 - Clicks and focus changes that move the caret. A tap on a touchpad is not a button event in evdev, so the product needs focus changes from the desktop and has to treat touches as clicks.
-- Apps other than a GTK 4 window and the desktop's terminal: browsers, Electron, LibreOffice, games and Xwayland windows.
-- Password Fields in other apps than a GTK 4 entry and, on KDE, one Qt dialog. Browsers above all.
 - Keys above 248, such as a laptop's touchpad switch. The virtual keyboard announces every key of the real ones, but the virtual machine cannot press these.
 - Running next to another program that holds the keyboard, such as keyd.

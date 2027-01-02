@@ -21,22 +21,22 @@ Group 1 is done with the documents. The owner accepted this specification on 202
 - [x] 3.2 Helper: socket, watchdog, systemd unit. Verify: another user is disconnected, and a log of a Correction holds none of the typed or corrected text
 - [x] 3.3 Session part for KDE: Layouts over D-Bus, focus over AT-SPI. Verify: the Plasma session of 4.1 answers with a number for an ordinary field and "no" for a Password Field
 - [x] 3.4 GNOME extension: Layouts and focus. Verify: the same in the GNOME session
-- [ ] 3.5 GNOME: the accessibility bus as the second source in every program (D6), as the only path; the measurement of the alternatives is removed. Verify: every GNOME row passes, and the row of Firefox's Password Field fails when the second source is taken away
-- [ ] 3.6 Both desktops: on the accessibility bus only windows of the process that has the keyboard count (D6). Verify: unit tests of the choice, red first; every row passes with it
+- [x] 3.5 GNOME: the accessibility bus as the second source in every program (D6), as the only path; the measurement of the alternatives is removed. Verify: every GNOME row passes, and the row of Firefox's Password Field fails when the second source is taken away
+- [x] 3.6 Both desktops: on the accessibility bus only windows of the process that has the keyboard count (D6). Verify: unit tests of the choice, red first; every row passes with it
 
 ## 4. Evidence from real sessions
 
 - [x] 4.1 CI job that starts a GNOME and a Plasma session in a virtual machine. Verify: each prints its desktop version, and without Navpaky the wrong text stays
 - [x] 4.2 The rows of "Pass and fail" on Words, held keys, switches, recovery and access. Verify: the limits are met, or the failure is recorded
 - [x] 4.3 The delay of ordinary keys. Verify: median and 99% in the job's log against the limits
-- [ ] 4.4 Password Fields and browsers. Verify: the limits are met in GTK 4, Qt, Firefox and Chromium, or the failure is recorded
-- [ ] 4.5 GNOME under load with four Layouts, with and without the wait for `keymap-changed`. Verify: a check fails without the wait, or the study says that the wait stays unproven
+- [x] 4.4 Password Fields and browsers. Verify: the limits are met in GTK 4, Qt, Firefox and Chromium, or the failure is recorded
+- [x] 4.5 GNOME under load with four Layouts, with and without the wait for `keymap-changed`. Verify: a check fails without the wait, or the study says that the wait stays unproven
 - [ ] 4.6 After `add-engine-library` is merged: a Rust test program loads `libnavpaky_engine.so` under the helper's systemd unit in the virtual machine, and the engine corrects one invented Word. Verify: the Correction, the normal stop and the watchdog meet the limits, or the failure is recorded; no typed text in the log
-- [ ] 4.7 One planted fault per row. Verify: each failing run is linked in the study
+- [x] 4.7 One planted fault per row. Verify: each failing run is linked in the study
 
 ## 5. Decision
 
 - [x] 5.1 Section `study-linux-input` in `docs/manual-tests/deferred-by-hand.md`: a laptop keyboard with its special keys, Bluetooth, unplugging, sleep, the Caps Lock light, and the delay a typist feels. Verify: every "by hand" of the design has a step
-- [ ] 5.2 Study and ADR brought to the new evidence; the ADR recommends, limits or drops the route by the rules of the design. Verify: every claim in the ADR is in the study, and every assumption is proven, refuted or named as open
+- [x] 5.2 Study and ADR brought to the new evidence; the ADR recommends, limits or drops the route by the rules of the design. Verify: every claim in the ADR is in the study, and every assumption is proven, refuted or named as open
 - [ ] 5.3 `/ponytail-review branch` and the security review in guidance mode. Verify: recorded in the PR body
 - [ ] 5.4 `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build`. Verify: both pass at the head commit

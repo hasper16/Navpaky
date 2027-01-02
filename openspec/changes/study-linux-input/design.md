@@ -46,7 +46,7 @@ The helper is its own system user without a login, started by systemd with a res
 It holds no privileges. It also says what has the focus (D6).
 
 - **KDE**: `org.kde.keyboard` on the session bus (`getLayout`, `setLayout`).
-- **GNOME**: GNOME has no interface for other programs, so a small Shell extension provides one. Any program of the user can call it too: to switch the Layout, and to learn the active one, when the focus moves, whether it is in a Password Field and which process has the keyboard. It tells nothing about the text. It answers a switch after the `keymap-changed` signal and not after `activate()`, because GNOME's source applies the keymap asynchronously. In the spike, answering too early failed no check, so this wait is **unproven**; task 4.5 tries to prove it under load.
+- **GNOME**: GNOME has no interface for other programs, so a small Shell extension provides one. Any program of the user can call it too: to switch the Layout, and to learn the active one, when the focus moves, whether it is in a Password Field and which process has the keyboard. It tells nothing about the text. It answers a switch after the `keymap-changed` signal and not after `activate()`, because GNOME's source applies the keymap asynchronously. In the spike, answering too early failed no check, and task 4.5 did not prove under load either that the wait is needed. It stays **unproven**.
 
 ### D6. Password Fields: ask at the start of a Word and at its end
 
@@ -62,7 +62,7 @@ Where the answer comes from:
 
 - **Both desktops: the accessibility bus** (AT-SPI, role "password text"), in every program. Focus events came too late in the spike, and Qt marks several elements as focused, so the session part asks the active window. The desktop names the process whose window has the keyboard, and only windows of that process count: those marked as active, or all of them when no app marks one. When only other processes mark theirs, or the desktop names none, there is no clear answer; so a window that wrongly stays active cannot speak for an app that describes nothing. The session part refuses when any of the focused elements is a Password Field and when none has the focus. Chromium is the exception: it does not mark its window as active, describes its fields only after it was asked for its attributes, and cannot search a large page in time. So its own focus events name the field, which is then asked again. Apps describe themselves only after `org.a11y.Status IsEnabled` is set for the whole session, which lets any program of the user read what apps show. The product asks the user first and corrects nothing without that consent.
 - **KDE**: nothing else. KWin does not export the input purpose.
-- **GNOME: GNOME Shell too.** A control is ordinary only when the Shell and the bus both say so. The Shell alone is not enough: Firefox reports a Password Field as an ordinary one when it has the focus as the page opens. The Shell's part is the input purpose and the hints that Clutter's input method holds, with a count of its focus changes. A password purpose means "no", and so does either of the hints "hidden text" and "sensitive data": Qt sends only the hints and leaves the purpose "normal" (`convertV3` in `qwaylandinputmethodeventbuilder.cpp`, 6.9.2 and 6.10.2). The Shell's own copies are not used: it clears them when ibus stops, also in a Password Field. Clutter 50.1 keeps both values when the focus leaves, so a field whose app sends none inherits "password" from the one before and gets no Corrections. That stays: resetting them would make a Password Field ordinary whose app does not send them again. mutter does not pass on the purpose "PIN"; GTK 4.22 sends the hints with it, another app may not. The focused field itself is not a public interface. The count is unproven. When no text input has the focus there, the answer is "no", so an app that does not talk to the input method, such as some X11 apps, gets no Corrections.
+- **GNOME: GNOME Shell too.** A control is ordinary only when the Shell and the bus both say so. The Shell alone is not enough: Firefox reports a Password Field as an ordinary one when it has the focus as the page opens. The Shell's part is the input purpose and the hints that Clutter's input method holds, with a count of its focus changes. A password purpose means "no", and so does either of the hints "hidden text" and "sensitive data": Qt sends only the hints and leaves the purpose "normal" (`convertV3` in `qwaylandinputmethodeventbuilder.cpp`, 6.9.2 and 6.10.2). The Shell's own copies are not used: it clears them when ibus stops, also in a Password Field. Clutter 50.1 keeps both values when the focus leaves, so a field whose app sends none inherits "password" from the one before and gets no Corrections. That stays: resetting them would make a Password Field ordinary whose app does not send them again. mutter does not pass on the purpose "PIN"; GTK 4.22 sends the hints with it, another app may not. The focused field itself is not a public interface. When no text input has the focus there, the answer is "no", so an app that does not talk to the input method, such as some X11 apps, gets no Corrections.
 
 A control that an app describes without saying that it hides its text counts as ordinary on both desktops, such as a password prompt in a terminal. The study says what was kept there.
 
@@ -138,20 +138,20 @@ Each row runs on GNOME and on Plasma unless it names one. "Spike" is the result 
 
 ## Assumptions
 
-Nothing here is proven yet; each has the task that proves it.
+Their state after the runs that the study names, with the task that tested each.
 
-| Assumption | Proven by |
+| Assumption | State |
 |---|---|
-| The session part can number the focused control on both desktops | 3.3, 3.4 |
-| The first answer arrives within 300 ms in a large web page | 4.4 |
-| Firefox and Chromium describe their fields on the accessibility bus once it is switched on | 4.4 |
-| Firefox and Chromium tell GNOME Shell the purpose of their fields without extra switches | 4.4: refuted for Firefox, so GNOME asks the accessibility bus too |
-| Qt tells GNOME Shell by hints that a field hides its text | 4.4 |
-| The helper's delay stays within the limits at hardware speed | 4.3 in the virtual machine, by hand on a laptop |
-| The wait for `keymap-changed` is needed | 4.5 |
-| The engine library works in a process that forbids writable and executable memory | 4.6 |
-| The .NET runtime lives beside the Rust runtime, signal handlers included | 4.6 |
-| Real keyboards behave like the virtual machine's | by hand |
+| The session part can number the focused control on both desktops | Proven (3.3, 3.4) |
+| The first answer arrives within 300 ms in a large web page | Proven in the virtual machine (4.4). Firefox is rarely too slow; the answer is then "no" and nothing is kept |
+| Firefox and Chromium describe their fields on the accessibility bus once it is switched on | Proven for Firefox (4.4). Chromium does it only after it was asked for the attributes of its window |
+| Firefox and Chromium tell GNOME Shell the purpose of their fields without extra switches | Refuted for Firefox, so GNOME asks the accessibility bus too. Proven for Chromium (4.4) |
+| Qt tells GNOME Shell by hints that a field hides its text | Proven: the row fails when the hints are ignored (4.4, 4.7) |
+| The helper's delay stays within the limits at hardware speed | Proven in the virtual machine (4.3). Open on a laptop: by hand |
+| The wait for `keymap-changed` is needed | Open: 1 wrong Word of 350 without it, none of 650 with it (4.5) |
+| The engine library works in a process that forbids writable and executable memory | Open (4.6) |
+| The .NET runtime lives beside the Rust runtime, signal handlers included | Open (4.6) |
+| Real keyboards behave like the virtual machine's | Open: by hand |
 
 ## Open Questions
 
