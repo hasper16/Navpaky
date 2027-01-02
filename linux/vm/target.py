@@ -95,7 +95,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
 def browser(name):
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-    with subprocess.Popen([*BROWSERS[name], f"http://127.0.0.1:{server.server_port}/"]):
+    with subprocess.Popen([*BROWSERS[name], f"http://localhost:{server.server_port}/"]):
         server.serve_forever()
 
 

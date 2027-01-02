@@ -28,6 +28,7 @@ AFTER, AFTER_TEXT = ["r", "f", "r"], "как"
 
 FOCUS_LIMIT_MS, SWITCH_LIMIT_MS = 300, 500
 WRONG_LIMIT = 3
+PASSWORD_FIELD = "Password Field"
 CORRECTED = re.compile(
     r"engine: ready after \d+ ms, first Word corrected in \d+ us, 1000 Words in \d+ ms")
 LOG_LINE = re.compile(
@@ -631,10 +632,10 @@ def plan(part, baseline):
     if baseline:
         return [(None, [("without Navpaky", kind, check_baseline) for kind in ("view", "entry")])]
     browsers = [
-        ("Password Field", "firefox-password", check_password),
+        (PASSWORD_FIELD, "firefox-password", check_password),
         ("Password Field in a new Firefox each time", None, check_new_firefox),
         ("Password Field in a sign-in form", "firefox-signin", check_sign_in),
-        ("Password Field", "chromium-password", check_password),
+        (PASSWORD_FIELD, "chromium-password", check_password),
         ("text field in a large page", "firefox-text", check_large_page),
         ("text field in a large page", "chromium-text", check_large_page),
         ("Password Field in a second window", "chromium-text", check_second_window),
@@ -648,7 +649,7 @@ def plan(part, baseline):
         ("Enter", "entry", check_enter),
         ("terminal", "terminal", check_terminal),
         ("delay of ordinary keys", "view", check_delay),
-        ("Password Field", "password", check_password),
+        (PASSWORD_FIELD, "password", check_password),
         ("Password Field for a PIN", "pin", check_password),
         ("Qt Password Field", None, check_qt_password),
         ("Qt text field", None, check_qt_text),
