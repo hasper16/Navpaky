@@ -22,6 +22,16 @@ struct KeyRingTests {
     #expect(ring.pop() == nil)
   }
 
+  @Test func forgetsReadKeysWithTheNextOne() {
+    let ring = KeyRing(capacity: 4)
+    for _ in 0..<3 { _ = ring.push(TappedKey(phase: .down, keyCode: 5, time: 1)) }
+    while ring.pop() != nil {}
+
+    _ = ring.push(TappedKey(phase: .click, time: 2))
+
+    #expect(ring.slots.count { $0.packed.load(ordering: .relaxed) != 0 } == 1)
+  }
+
   @Test func refusesAKeyWhenFull() {
     let ring = KeyRing(capacity: 2)
     let key = TappedKey(phase: .down, keyCode: 1, time: 1)
