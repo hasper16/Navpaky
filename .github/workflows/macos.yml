@@ -125,9 +125,11 @@ jobs:
           build-mode: manual
           config-file: ./.github/codeql/codeql-config.yml
 
-      # One target does not link, so the engine library is not needed.
+      # A build of one target does not link, so the engine library is not needed.
       - name: Build
-        run: swift build --package-path macos --target TypingChecks
+        run: |
+          swift build --package-path macos --target TypingChecks
+          swift build --package-path macos --target NavpakyPrototype
 
       - uses: github/codeql-action/analyze@v4
         with:
