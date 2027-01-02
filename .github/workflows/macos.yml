@@ -64,6 +64,47 @@ jobs:
           swift test --package-path macos -Xswiftc -warnings-as-errors \
             -Xlinker "-L$PWD/out" -Xlinker -rpath -Xlinker "$PWD/out"
 
+  package:
+    name: App archive (${{ matrix.arch }})
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            rid: osx-arm64
+          # Starts under Rosetta, because the runner has an Apple processor.
+          - arch: x86_64
+            rid: osx-x64
+    runs-on: macos-26
+    timeout-minutes: 30
+    env:
+      DOTNET_NOLOGO: true
+      ARCHIVE: navpaky-prototype-${{ matrix.arch }}.zip
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Publish the engine library
+        run: dotnet publish src/Navpaky.EngineLibrary -c Release -r ${{ matrix.rid }} -o out
+
+      - name: Build the archive
+        run: bash macos/Packaging/package.sh ${{ matrix.arch }} out "$ARCHIVE"
+
+      - name: Check the archive
+        run: bash macos/Packaging/check.sh ${{ matrix.arch }} "$ARCHIVE"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: navpaky-prototype-${{ matrix.arch }}
+          path: ${{ env.ARCHIVE }}
+          if-no-files-found: error
+
   analyze:
     name: Analyze (swift)
     # Code that does not compile cannot be analysed, and macOS runners are few.
