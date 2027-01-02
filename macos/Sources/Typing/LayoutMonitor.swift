@@ -20,9 +20,7 @@ public final class LayoutMonitor {
 
   /// Switches to a Layout for the engine and returns whether macOS did it.
   public func select(_ id: String) -> Bool {
-    guard let source = InputSource.all().first(where: { $0.id == id }), source.select() else {
-      return false
-    }
+    guard InputSource.select(id) else { return false }
     reportChange(to: id, byUser: false)
     return true
   }

@@ -1,0 +1,118 @@
+import Foundation
+import Observation
+import Typing
+
+/// What the window shows and what its buttons do.
+@MainActor
+@Observable
+final class ChecksModel {
+  /// A step of the program and whether macOS allows it.
+  struct Step: Identifiable {
+    let id: Permissions.Step
+    let name: String
+    let isGranted: Bool
+
+    /// What to tell the user about the permission.
+    let state: String
+  }
+
+  private(set) var steps: [Step] = []
+  private(set) var layouts: [String] = []
+  private(set) var activeLayout: String?
+  private(set) var isTyping = false
+
+  /// What was done since the start, without any text.
+  private(set) var results: [String] = []
+
+  private let permissions: Permissions
+
+  @ObservationIgnored private var program: TypingProgram?
+
+  init(access: any SystemAccess = MacAccess()) {
+    permissions = Permissions(access)
+    refresh()
+  }
+
+  /// Looks at the permissions and the Layouts again.
+  func refresh() {
+    steps = Permissions.Step.allCases.map { step in
+      let isGranted = permissions.isGranted(for: step)
+      return Step(id: step, name: step.name, isGranted: isGranted, state: state(step, isGranted))
+    }
+    layouts = InputSource.all().map(\.id)
+    activeLayout = InputSource.active?.id
+  }
+
+  /// Switches to a Layout.
+  func select(_ layout: String) {
+    let isDone = InputSource.select(layout)
+    results.append(isDone ? "Layout switched" : "Layout not switched")
+    refresh()
+  }
+
+  /// Starts correcting Words, and lets macOS ask for the permissions that are missing.
+  func startTyping() {
+    for step in Permissions.Step.allCases { permissions.request(for: step) }
+    refresh()
+    let program = TypingProgram(
+      permissions: permissions,
+      report: { [weak self] report in
+        guard let self else { return }
+        DispatchQueue.main.async { MainActor.assumeIsolated { self.add(report) } }
+      },
+      stopped: { [weak self] reason in self?.ended(reason) })
+    isTyping = program.start()
+    self.program = isTyping ? program : nil
+    results.append(isTyping ? "Typing started" : "Typing not done: a permission is missing")
+  }
+
+  /// Stops correcting Words.
+  func stopTyping() {
+    program?.stop()
+    ended(.asked)
+  }
+
+  /// Adds a line about a step that was done.
+  func add(_ report: TypingReport) {
+    switch report {
+    case .readKey: break
+    case .corrected(let microseconds):
+      let milliseconds = (Double(microseconds) / 1000).formatted(
+        .number.precision(.fractionLength(1)).locale(Locale(identifier: "en")))
+      results.append("Word corrected in \(milliseconds) ms")
+    case .notCorrected: results.append("Word left alone")
+    case .switchedLayout(let isDone):
+      results.append(isDone ? "Layout switched" : "Layout not switched")
+      refresh()
+    case .failed: results.append("The engine failed")
+    }
+  }
+
+  private func ended(_ reason: TypingProgram.Stop) {
+    program = nil
+    isTyping = false
+    refresh()
+    switch reason {
+    case .asked: results.append("Typing stopped")
+    case .noPermission: results.append("Typing stopped: the permission was taken away")
+    case .engineFailed: results.append("Typing stopped: the engine failed")
+    }
+  }
+
+  private func state(_ step: Permissions.Step, _ isGranted: Bool) -> String {
+    guard step != .switchLayouts else { return "Needs no permission" }
+    return isGranted
+      ? "Allowed under \(permissions.settingName)"
+      : "Not done: needs \(permissions.settingName) in System Settings, Privacy & Security"
+  }
+}
+
+extension Permissions.Step {
+  fileprivate var name: String {
+    switch self {
+    case .holdAndRetypeKeys: "Hold and retype keys"
+    case .readFocusedControl: "See Password Fields and check the Word before replacing it"
+    case .switchLayouts: "List and switch Layouts"
+    }
+  }
+}

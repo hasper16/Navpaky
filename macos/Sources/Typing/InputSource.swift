@@ -39,6 +39,11 @@ public struct InputSource {
     (TISCopyCurrentKeyboardInputSource()?.takeRetainedValue()).flatMap(InputSource.init)
   }
 
+  /// Makes an enabled source the active one and returns whether macOS did it.
+  public static func select(_ id: String) -> Bool {
+    all().first { $0.id == id }?.select() ?? false
+  }
+
   /// Makes this source the active one and returns whether macOS did it.
   func select() -> Bool {
     TISSelectInputSource(source) == noErr
