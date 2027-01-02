@@ -7,6 +7,10 @@ enum Document {
     try #require(examples(of: "start").first)
   }
 
+  static func object(_ json: Data) throws -> [String: Any] {
+    try #require(JSONSerialization.jsonObject(with: json) as? [String: Any])
+  }
+
   /// Returns the blocks marked with "json" and `kind`.
   static func examples(of kind: String) throws -> [Data] {
     let path = URL(filePath: #filePath)

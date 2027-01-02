@@ -6,7 +6,7 @@ The owner accepted this specification on 2027-01-01. On 2027-01-02 the owner all
 
 - [ ] 1.1 `macos/` package with the engine library as a C module, and `.github/workflows/macos.yml`. Verify: a Swift test creates an engine and reads its version on the runner; format check, warnings as errors and CodeQL run, and a wrong format fails the job.
 - [ ] 1.2 The rules for Swift come with `add-engine-library` (D8); nothing is written here. Verify: `AGENTS.md` and the security table name `macos/`, before 1.1 on this branch (done on 2027-01-02) and again on `main` after that change is merged.
-- [ ] 1.3 `Codable` types for the messages used here. Verify: each JSON example of `docs/engine-library.md` for them is written and read the same.
+- [ ] 1.3 Types for the messages used here, `Encodable` for what the library reads and `Decodable` for what it writes. Verify: each JSON example of `docs/engine-library.md` for them is written or read the same.
 
 ## 2. Layouts
 
