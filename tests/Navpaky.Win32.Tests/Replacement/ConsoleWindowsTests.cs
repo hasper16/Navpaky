@@ -22,8 +22,13 @@ namespace Navpaky.Win32.Tests.Replacement {
       Assert.Equal(TextTarget.Unsupported, ConsoleWindows.TargetOf("PseudoConsoleWindow"));
     }
 
+    // Design D2 of fix-typing-into-notepad.
+    [Fact]
+    public void NotepadIsATargetOfItsOwn() {
+      Assert.Equal(TextTarget.Notepad, ConsoleWindows.TargetOf("Notepad"));
+    }
+
     [Theory]
-    [InlineData("Notepad")]
     [InlineData("Chrome_WidgetWin_1")]
     [InlineData("")]
     public void OtherWindowsAreEditable(string className) {

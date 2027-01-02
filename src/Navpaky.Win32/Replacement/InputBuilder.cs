@@ -9,30 +9,44 @@ namespace Navpaky.Win32.Replacement {
   internal static class InputBuilder {
     /// <summary>
     /// Returns the inputs of <see cref="Replacement" /> in parts, each but the last ending
-    /// right after a space, so the parts can be sent with a pause between them.
+    /// right after a space or after each letter, so the parts can be sent with a pause between
+    /// them.
     /// </summary>
     /// <remarks>
-    /// Notepad garbles or drops what follows a space typed in the same burst (design D4 of
-    /// add-manual-correction).
+    /// Notepad garbles or drops letters that arrive in one burst (design D1 of
+    /// fix-typing-into-notepad).
     /// </remarks>
     /// <param name="erase">The number of Backspaces to send first.</param>
     /// <param name="text">The text to type.</param>
     /// <param name="heldModifiers">The modifier keys down now, as for Replacement.</param>
+    /// <param name="letterByLetter">
+    /// <see langword="true" /> to end a part after each letter, where a surrogate pair is one
+    /// letter, and to leave out pressing the held modifiers again: the caller sends
+    /// <see cref="Restore" /> once the last letter had time to arrive; otherwise,
+    /// <see langword="false" />.
+    /// </param>
     /// <returns>The parts, in order.</returns>
-    public static IReadOnlyList<INPUT[]> ReplacementParts(
-        int erase, string text, IReadOnlyList<VIRTUAL_KEY> heldModifiers) {
+    public static IReadOnlyList<ReplacementPart> ReplacementParts(
+        int erase,
+        string text,
+        IReadOnlyList<VIRTUAL_KEY> heldModifiers,
+        bool letterByLetter) {
       INPUT[] inputs = Replacement(erase, text, heldModifiers);
+      int beforeText = heldModifiers.Count + (2 * erase);
       int start = 0;
-      var parts = new List<INPUT[]>();
+      bool followsSpace = false;
+      var parts = new List<ReplacementPart>();
       for (int i = 0; i < text.Length - 1; i++) {
-        if (text[i] == ' ') {
-          int end = heldModifiers.Count + (2 * (erase + i + 1));
-          parts.Add(inputs[start..end]);
-          start = end;
+        bool space = text[i] == ' ';
+        if (space || (letterByLetter && !char.IsSurrogatePair(text[i], text[i + 1]))) {
+          int end = beforeText + (2 * (i + 1));
+          parts.Add(new ReplacementPart(inputs[start..end], followsSpace));
+          (start, followsSpace) = (end, space);
         }
       }
 
-      parts.Add(inputs[start..]);
+      int last = letterByLetter ? beforeText + (2 * text.Length) : inputs.Length;
+      parts.Add(new ReplacementPart(inputs[start..last], followsSpace));
       return parts;
     }
 

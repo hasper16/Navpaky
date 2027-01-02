@@ -26,3 +26,7 @@ VIRTUAL_KEY
 RegisterHotKey
 UnregisterHotKey
 AllowSetForegroundWindow
+LoadKeyboardLayout
+UnloadKeyboardLayout
+GetAsyncKeyState
+SetWindowPos

@@ -76,8 +76,11 @@ namespace Navpaky.DesktopChecks {
       }
 
       bool endsWithSpace = text?.EndsWith(' ') == true;
+      string difference = text == expected
+          ? string.Empty
+          : $", {TextDifference.Between(text, expected)}";
       return $"as expected {text == expected}, length {text?.Length} of {expected.Length}, "
-          + $"first {same} characters agree, ends with a space {endsWithSpace}";
+          + $"first {same} characters agree, ends with a space {endsWithSpace}{difference}";
     }
 
     // The Notepad processes running now; the checks close only those they started.

@@ -10,6 +10,7 @@ using Xunit;
 namespace Navpaky.Win32.Tests.Layouts {
   // These load Layouts into the session, which a developer's PC may not have, so they run on CI
   // only.
+  [Collection(nameof(LoadsLayouts))]
   public sealed class LoadedLayoutTests {
     private const byte _keyDown = 0x80;
 

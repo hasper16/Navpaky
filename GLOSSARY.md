@@ -89,7 +89,7 @@ The user reverting the last Correction or Typo Correction with Ctrl+Z or the Hot
 _Avoid_: revert, rollback
 
 **Undo Window**:
-The time after a Correction during which Ctrl+Z is treated as an Undo (5 seconds, as in the original).
+The time after the text of a Correction is typed during which Ctrl+Z is treated as an Undo (5 seconds, as in the original).
 
 ## User control
 

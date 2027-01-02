@@ -490,6 +490,92 @@ namespace Navpaky.Win32.Tests.Replacement {
       Assert.DoesNotContain(_sent[^1], input => input.Anonymous.ki.wScan == 'м');
     }
 
+    // Design D1 of fix-typing-into-notepad: Notepad loses letters that arrive in one burst.
+    [Fact]
+    public void SelectionInNotepadIsTypedLetterByLetter() {
+      var pauses = new List<TimeSpan>();
+      var control = new FakeControl(null) { Selection = "yt vb" };
+      TextReplacer replacer = InNotepad(control, pauses.Add);
+
+      ReplacementResult result =
+          replacer.TypeOver(new TypeOverSelection("yt vb", "не ми"), () => null);
+
+      Assert.Equal(ReplacementResult.Verified, result);
+      Assert.Equal([2, 2, 2, 2, 2], _sent.Select(inputs => inputs.Length));
+      TimeSpan letter = TextReplacer.PauseAfterLetter;
+      Assert.Equal(
+          [letter, letter, letter, TextReplacer.PauseAfterSpace, letter, letter], pauses);
+    }
+
+    // The Undo of an Auto Correction is a Word and its Space.
+    [Fact]
+    public void WordWithItsSpaceInNotepadIsCheckedAndTypedLetterByLetter() {
+      var control = new FakeControl("не ");
+      TextReplacer replacer = InNotepad(control, _ => { });
+
+      ReplacementResult result = replacer.Replace(new ReplaceText("не ", "yt "), _editor);
+
+      Assert.Equal(ReplacementResult.Verified, result);
+      Assert.True(control.Selected);
+      Assert.Equal(3, _sent.Count);
+    }
+
+    [Theory]
+    [InlineData("не", "yt")]
+    [InlineData("не\t", "yt\t")]
+    public void WordWithoutASpaceInNotepadIsTypedLetterByLetter(string expected, string typed) {
+      var pauses = new List<TimeSpan>();
+      TextReplacer replacer = InNotepad(new FakeControl(expected), pauses.Add);
+
+      replacer.Replace(new ReplaceText(expected, typed), _editor);
+
+      Assert.Equal(typed.Length, _sent.Count);
+      Assert.Equal(Enumerable.Repeat(TextReplacer.PauseAfterLetter, typed.Length), pauses);
+    }
+
+    [Fact]
+    public void ClickBetweenTwoLettersStopsTypingInNotepad() {
+      var control = new FakeControl(null) { Selection = "ghbdtn vbh" };
+      TextReplacer replacer = InNotepad(control, _ => { }, VIRTUAL_KEY.VK_LSHIFT);
+
+      ReplacementResult result = replacer.TypeOver(
+          new TypeOverSelection("ghbdtn vbh", "привет мир"),
+          () => null,
+          betweenParts: () => _sent.Count == 2 ? ReplacementResult.Interrupted : null);
+
+      Assert.Equal(ReplacementResult.Cut, result);
+      Assert.Equal(3, _sent.Count);
+      Assert.True(IsPress(Assert.Single(_sent[^1]), VIRTUAL_KEY.VK_LSHIFT));
+    }
+
+    // Asking for the focus can take 50 ms, so only a new Word is worth it.
+    [Fact]
+    public void FocusIsAskedOncePerPartInNotepad() {
+      var control = new FakeControl(null) { Selection = "ghbdtn vbh" };
+      TextReplacer replacer = InNotepad(control, _ => control.FocusMoved = true);
+
+      ReplacementResult result =
+          replacer.TypeOver(new TypeOverSelection("ghbdtn vbh", "привет мир"), () => null);
+
+      Assert.Equal(ReplacementResult.Cut, result);
+      Assert.Equal("привет ".Length, _sent.Count);
+    }
+
+    // The Layout Switch and the user's own modifiers must not overtake the last letter.
+    [Fact]
+    public void HeldModifiersComeBackAfterTheLastWaitInNotepad() {
+      int sentAtLastPause = 0;
+      var control = new FakeControl(null) { Selection = "yt vb" };
+      TextReplacer replacer =
+          InNotepad(control, _ => sentAtLastPause = _sent.Count, VIRTUAL_KEY.VK_LSHIFT);
+
+      replacer.TypeOver(new TypeOverSelection("yt vb", "не ми"), () => null);
+
+      Assert.Equal(5, sentAtLastPause);
+      Assert.Equal(6, _sent.Count);
+      Assert.True(IsPress(Assert.Single(_sent[^1]), VIRTUAL_KEY.VK_LSHIFT));
+    }
+
     // A provider that widens the range is cut to a prefix, whose end need not be the caret.
     [Fact]
     public void TextThatMustMatchIsLeftWhenTheReadIsLonger() {
@@ -554,6 +640,11 @@ namespace Navpaky.Win32.Tests.Replacement {
     private bool Send(INPUT[] inputs) {
       _sent.Add(inputs);
       return true;
+    }
+
+    private TextReplacer InNotepad(
+        ITextBeforeCaret control, Action<TimeSpan> pause, params VIRTUAL_KEY[] held) {
+      return new TextReplacer(control, true, () => held, Send, () => TextTarget.Notepad, pause);
     }
 
     private TextReplacer Replacer(ITextBeforeCaret control, bool verify) {

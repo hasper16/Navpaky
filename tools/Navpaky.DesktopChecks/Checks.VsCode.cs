@@ -48,20 +48,6 @@ namespace Navpaky.DesktopChecks {
           """);
     }
 
-    private static Process StartVsCode(string code, string folder, string file) {
-      var start = new ProcessStartInfo(code) { UseShellExecute = false };
-      foreach (string argument in new[] {
-          "--new-window", "--user-data-dir", Path.Join(folder, "profile"), "--extensions-dir",
-          Path.Join(folder, "extensions"), "--disable-extensions", "--disable-workspace-trust",
-          "--skip-welcome", "--skip-release-notes", file,
-      }) {
-        start.ArgumentList.Add(argument);
-      }
-
-      return Process.Start(start)
-          ?? throw new InvalidOperationException("VS Code did not start.");
-    }
-
     // VS Code's suggestion row: a Group whose class names a list row; codes only, never text.
     private static bool IsSuggestionRowFocused() {
       try {
@@ -72,6 +58,32 @@ namespace Navpaky.DesktopChecks {
       } catch (ElementNotAvailableException) {
         return false;
       }
+    }
+
+    // Starts the separate VS Code; the restorer closes it and then compares the storage that the
+    // user's own VS Code shares with every other profile.
+    private void StartVsCode(string code, string folder, string file) {
+      DateTime? before = VsCodeFiles.LastWrite(VsCodeFiles.UsersSharedFolder);
+      var start = new ProcessStartInfo(code) { UseShellExecute = false };
+      foreach (string argument in VsCodeFiles.ArgumentsFor(folder, file)) {
+        start.ArgumentList.Add(argument);
+      }
+
+      Process vsCode = Process.Start(start)
+          ?? throw new InvalidOperationException("VS Code did not start.");
+      _restorer.Defer("VS Code", () => {
+        if (!vsCode.HasExited) {
+          vsCode.Kill(entireProcessTree: true);
+          vsCode.WaitForExit(TimeSpan.FromSeconds(5));
+        }
+
+        vsCode.Dispose();
+        bool same = VsCodeFiles.LastWrite(VsCodeFiles.UsersSharedFolder) == before;
+        bool own = VsCodeFiles.LastWrite(VsCodeFiles.SharedFolderIn(folder)) is not null;
+        string detail = $"not written during the run {same}, one in the test folder used "
+            + $"instead {own}; a VS Code of your own that is open writes to it too";
+        Expect("VS Code: the storage that all profiles share is untouched", same && own, detail);
+      });
     }
 
     private void CheckVsCode() {
@@ -87,15 +99,7 @@ namespace Navpaky.DesktopChecks {
       File.WriteAllText(file, string.Empty);
       _restorer.Defer("VS Code test folder", () => Directory.Delete(folder, recursive: true));
       WriteVsCodeSettings(folder);
-      Process vsCode = StartVsCode(code, folder, file);
-      _restorer.Defer("VS Code", () => {
-        if (!vsCode.HasExited) {
-          vsCode.Kill(entireProcessTree: true);
-          vsCode.WaitForExit(TimeSpan.FromSeconds(5));
-        }
-
-        vsCode.Dispose();
-      });
+      StartVsCode(code, folder, file);
       HWND? window = Desktop.FindWindow(fileName, TimeSpan.FromSeconds(40));
       if (window is not { } found) {
         Expect("5.4 VS Code", false, "the VS Code window did not appear");
