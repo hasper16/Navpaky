@@ -105,6 +105,7 @@ extension WithKeyboard {
         try await window.expect("text", toHold: String(repeating: "ghbdtn ", count: 3))
         #expect(program.isRunning)
         let output = try program.end()
+        print("Slow: \(output.filter { $0.hasPrefix("lookedAt") || $0.hasPrefix("gaveBack") })")
         // Both questions were slow: the program gave up after the 100 ms of one look.
         #expect(Self.times(of: "lookedAtFocus", in: output).contains { $0 >= 90_000 })
         let held = Self.times(of: "gaveBack", in: output)
@@ -144,6 +145,10 @@ extension WithKeyboard {
       try await TestLayouts.withUSAndRussian {
         let window = try await CheckProcess.window(focus: field, canBeSlow: canBeSlow)
         defer { _ = try? window.end() }
+        // The first key keeps a new window busy for 0.1 seconds and more on the runner.
+        Keyboard.type([kVK_ANSI_H])
+        try await window.expect(field, toHold: "h")
+        #expect(try window.ask("focus \(field)") == "ok")
         let program = try CheckProcess("run")
         defer { _ = try? program.end() }
         #expect(try program.readLine() == "\(TypingReport.started)")
