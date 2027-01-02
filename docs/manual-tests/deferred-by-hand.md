@@ -976,3 +976,14 @@ Tests cover which Words are corrected, the Trigger Keys, Undo, the Hotkey, the c
 - [ ] **Texts.** A speaker of each interface language reads the new texts in Settings and in the statistics window.
   Expected: natural wording, and the limits are understood.
   Observed:
+
+## add-macos-typing-prototype
+
+The steps are in [add-macos-typing-prototype.md](add-macos-typing-prototype.md), with a place for each result. They need a Mac; the app comes from a run of the workflow "macOS". "Not done" is a valid result.
+
+- [ ] **Part A, without a permission.** On the company Mac (arm64, macOS 27.3), only after its administrator agreed.
+  Expected: the app opens, names the missing permission as System Settings does, and lists and switches the Layouts.
+  Observed:
+- [ ] **Part B, with the permission.** On a Mac whose user may grant it; which one is not chosen yet.
+  Expected: as written in each step.
+  Observed:

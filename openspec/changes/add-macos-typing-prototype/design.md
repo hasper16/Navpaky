@@ -91,7 +91,7 @@ The worker asks `AXUIElement` for the focused control at every key, before the e
 ### D7. Checks
 - Unit tests for the key table, Key Maps, the queue of held keys and the messages.
 - One end-to-end test on the runner: a window with a text field and a secure field, keys posted from a second process without the mark, and the field's text and the active Layout read afterwards.
-- Before the test the workflow records the enabled Layouts, and afterwards puts them back.
+- The tests that need US and Russian record the enabled Layouts and the active one before, and put them back afterwards.
 - By-hand checks in two parts, each short enough for the owner alone and with invented words only. Part A needs no permission: open the app, read the permission states, list and switch the Layouts, and type in another app to see that nothing changes. Part B needs the permission and covers the last column of the proposal's table.
 
 ### D8. Rules for Swift, and for Rust
