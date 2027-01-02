@@ -7,7 +7,9 @@ let package = Package(
   targets: [
     .systemLibrary(name: "CNavpakyEngine"),
     .target(name: "EngineLibrary", dependencies: ["CNavpakyEngine"]),
+    .target(name: "Typing", dependencies: ["EngineLibrary"]),
     .executableTarget(name: "TypingChecks", dependencies: ["EngineLibrary"]),
     .testTarget(name: "EngineLibraryTests", dependencies: ["EngineLibrary", "TypingChecks"]),
+    .testTarget(name: "TypingTests", dependencies: ["EngineLibrary", "Typing"]),
   ]
 )
