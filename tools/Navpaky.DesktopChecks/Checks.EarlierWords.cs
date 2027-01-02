@@ -37,6 +37,14 @@ namespace Navpaky.DesktopChecks {
         Point notepad = OpenNotepad()
             ?? throw new RecoveryException("Notepad did not open the test file");
         ExpectGuideTexts("Notepad", notepad);
+
+        // Notepad lost the middle Words with this Hotkey more often than with the other one.
+        ExpectScenario(
+            "Several Words, Notepad, double tap of Shift: one Word further back with each of "
+                + "three presses",
+            notepad,
+            Scenarios.GoingBackWithShift,
+            DoubleTapShift);
         ExpectScenario(
             "Ctrl+Z, Notepad: takes back one step, and the next press goes on from there",
             notepad,

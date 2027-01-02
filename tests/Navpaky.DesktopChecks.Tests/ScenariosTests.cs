@@ -25,6 +25,13 @@ namespace Navpaky.DesktopChecks.Tests {
     }
 
     [Fact]
+    public void ThreeDoubleTapsOfShiftReachTheFirstWord() {
+      Rehearsal run = Run(Scenarios.GoingBackWithShift);
+
+      Assert.Equal("привет не мир", run.Text);
+    }
+
+    [Fact]
     public void TenWordsAreReachedFromTheLastToTheFirst() {
       Rehearsal run = Run(Scenarios.TenWordsButTheFirst);
 

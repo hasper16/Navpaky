@@ -38,7 +38,7 @@ Signing out of Windows removes them in any case.
 
 | Check | What the tool expects |
 |---|---|
-| Several Words | With "Fix the previous word" on and Auto Correction off, "ghbdtn yt vbh": three presses give the three texts of the user guide, the fourth changes nothing; also with a Space at the end and with two spaces between two Words. Test window, Notepad, multi-line box in the browser |
+| Several Words | With "Fix the previous word" on and Auto Correction off, "ghbdtn yt vbh": three presses give the three texts of the user guide, the fourth changes nothing; also with a Space at the end and with two spaces between two Words. Test window, Notepad, multi-line box in the browser. In Notepad three presses also with the double tap of Shift, where a Word went missing most often |
 | Every Hotkey | The same with Win+Space, Ctrl+Space and Ctrl+Alt+K while the modifier stays held; Start stays closed and no modifier stays pressed |
 | What ends it | After a click, an arrow key, 11 seconds or a Layout Switch by the user, the next press leaves the earlier Words and switches the Layout |
 | Typing during a long step | A letter typed while nine Words are typed again comes after the whole text |
@@ -71,7 +71,7 @@ Signing out of Windows removes them in any case.
 
 First run, at 847e68d: `earlier-words` 22 of 22, `altgr-and-dead-keys` 11 of 14, `typing-languages` 27 of 28 with "Rare word learned" skipped. The three AltGr lines and the skip were faults of the tool. Greek in Notepad showed a wrong last letter after Ctrl+Z; its cause is still open.
 
-Second run, at c094879: `text-replacement` 20 of 20, `earlier-words` 22 of 23, `altgr-and-dead-keys` 14 of 14, `typing-languages` 27 of 29, in 61, 104, 65 and 133 s. One line failed because Navpaky reached a Ctrl+Z too late; such a line is now played again. Two lines in Notepad are open: the third press of "Several Words" left text out, and Greek showed a wrong last letter after Ctrl+Z again.
+Second run, at c094879: `text-replacement` 20 of 20, `earlier-words` 22 of 23, `altgr-and-dead-keys` 14 of 14, `typing-languages` 27 of 29, in 61, 104, 65 and 133 s. One line failed because Navpaky reached a Ctrl+Z too late; such a line is now played again. Two lines in Notepad are open: the third press of "Several Words" left text out, and Greek showed a wrong last letter after Ctrl+Z again. Both come from the way Navpaky types into Notepad; the change `fix-typing-into-notepad` is for that. Since then `earlier-words` has one more check, 24 in all.
 
 ## By hand
 

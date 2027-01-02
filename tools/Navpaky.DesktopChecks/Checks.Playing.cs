@@ -86,9 +86,12 @@ namespace Navpaky.DesktopChecks {
       return current.Finder;
     }
 
-    private void ExpectScenario(string item, Point box, Func<WordFinder, Scenario> create) {
+    // Presses Ctrl+Alt+K unless the scenario has another Hotkey.
+    private void ExpectScenario(
+        string item, Point box, Func<WordFinder, Scenario> create, Action? hotkey = null) {
       ExpectInTime(item, () => {
-        (Outcome outcome, _) = Play(box, create(Finder()), () => ScanInput.Hotkey());
+        (Outcome outcome, _) = Play(
+            box, create(Finder()), hotkey ?? (() => ScanInput.Hotkey()));
         string down = ScanInput.ModifiersDown();
         bool clean = down == "none";
         return new LineTry(

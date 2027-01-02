@@ -7,7 +7,8 @@ namespace Navpaky.DesktopChecks {
   // What the new sets do in a text box. Everything but the user guide's own example and the
   // by-hand items' invented Words comes from the Language Profiles.
   internal static class Scenarios {
-    // One Hotkey for every scenario: taps of Shift in a row could open Sticky Keys.
+    // One Hotkey for every scenario but GoingBackWithShift: taps of Shift in a row could open
+    // Sticky Keys.
     public static readonly Hotkey Hotkey =
         Hotkey.Custom(KeyModifiers.Control | KeyModifiers.Alt, (ushort)VIRTUAL_KEY.VK_K);
 
@@ -37,6 +38,16 @@ namespace Navpaky.DesktopChecks {
           Move.Hotkey,
           Move.Hotkey,
           Move.Hotkey);
+    }
+
+    // Three presses only: the text typed after each keeps the taps of Shift apart, and a fourth
+    // would follow a press that types nothing.
+    public static Scenario GoingBackWithShift(WordFinder finder) {
+      Scenario scenario = GoingBack(finder, GuideTexts[0]);
+      return scenario with {
+        Settings = scenario.Settings with { Hotkey = Navpaky.Core.Hotkey.DoubleShift },
+        Moves = [.. scenario.Moves.SkipLast(1)],
+      };
     }
 
     public static Scenario UndoOfOneStep(WordFinder finder) {
