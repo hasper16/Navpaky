@@ -343,13 +343,18 @@ def check_terminal(machine, window):
             print(f"      {line}", flush=True)
 
 
+def expect_none_kept():
+    """After the time that an answer may take."""
+    time.sleep(FOCUS_LIMIT_MS / 1000)
+    if kept():
+        raise Failed("Keystrokes are kept")
+
+
 def expect_nothing_kept(machine, window):
     clear(machine)
     new_log_lines()
     machine.type(SHORT)
-    time.sleep(FOCUS_LIMIT_MS / 1000)
-    if kept():
-        raise Failed("Keystrokes are kept")
+    expect_none_kept()
     machine.type(["spc"])
     expect(window.out, SHORT_WRONG + " ")
     expect_layout(0)
@@ -444,9 +449,7 @@ def check_move_to_password(machine, _):
         with Window("secret3") as window:
             begin_in_first_field(machine)
             machine.type(SHORT[2:])
-            time.sleep(FOCUS_LIMIT_MS / 1000)
-            if kept():
-                raise Failed("Keystrokes are kept")
+            expect_none_kept()
             machine.type(["spc"])
             expect_two_fields(window, 3)
     return ten_times(attempt)
@@ -485,9 +488,7 @@ def check_qt_password(machine, _):
             machine.chord("ctrl")  # the Helper may still be silent from the last dialog
             new_log_lines()
             machine.type(SHORT)
-            time.sleep(FOCUS_LIMIT_MS / 1000)
-            if kept():
-                raise Failed("Keystrokes are kept")
+            expect_none_kept()
             machine.type(["spc"])
             time.sleep(0.5)
             expect_layout(0)
