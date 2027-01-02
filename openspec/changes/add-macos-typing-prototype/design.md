@@ -95,7 +95,7 @@ Where Accessibility gives the text before the caret, it is compared with `expect
 - By-hand checks in two parts, each short enough for the owner alone and with invented words only. Part A needs no permission: open the app, read the permission states, list and switch the Layouts, and type in another app to see that nothing changes. Part B needs the permission and covers the last column of the proposal's table.
 
 ### D8. Rules for Swift, and for Rust
-The C# rules stay as they are. Each language gets the same strictness. The owner approved the text on 2027-01-01. It comes into `AGENTS.md`, `GLOSSARY.md` and the security table with `add-engine-library`, which is merged before any Swift or Rust code. This table gives the reasons; if it differs from that text, the text counts.
+The C# rules stay as they are. Each language gets the same strictness. The owner approved the text on 2027-01-01. It comes into `AGENTS.md`, `GLOSSARY.md` and the security table with `add-engine-library`. That change is merged into this branch before any Swift code, and into `main` before this change is. This table gives the reasons; if it differs from that text, the text counts.
 
 | | Swift (`macos/`) | Rust (`linux/`) |
 |---|---|---|
@@ -158,3 +158,5 @@ On 2027-01-01 the owner accepted this specification with the recommended answers
 4. Which Mac is it? An M3 Pro with macOS 27.3.
 
 Later that day the owner also approved the text of the rules (D8), which comes with `add-engine-library`.
+
+On 2027-01-02 the owner was asked whether the code of this prototype may start before 1.1.0 is released, and answered yes. The code stays on its own branch and is checked only on GitHub, nothing is merged before the release, and if the library changes again, part of the prototype is adapted.

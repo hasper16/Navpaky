@@ -1,11 +1,11 @@
 # Tasks
 
-The owner accepted this specification on 2027-01-01. Work starts after `add-engine-library` is merged. Every task with logic starts with its failing test.
+The owner accepted this specification on 2027-01-01. On 2027-01-02 the owner allowed the code to start before 1.1.0 is released, on this branch and checked only on GitHub, so `add-engine-library` ([hasper16/Navpaky#140](https://github.com/hasper16/Navpaky/pull/140)) is merged into this branch. It is merged into `main` before this change is. Every task with logic starts with its failing test.
 
 ## 1. Package
 
 - [ ] 1.1 `macos/` package with the engine library as a C module, and `.github/workflows/macos.yml`. Verify: a Swift test creates an engine and reads its version on the runner; format check, warnings as errors and CodeQL run, and a wrong format fails the job.
-- [ ] 1.2 The rules for Swift come with `add-engine-library` (D8); nothing is written here. Verify before 1.1: `AGENTS.md` and the security table on `main` name `macos/`.
+- [ ] 1.2 The rules for Swift come with `add-engine-library` (D8); nothing is written here. Verify: `AGENTS.md` and the security table name `macos/`, before 1.1 on this branch (done on 2027-01-02) and again on `main` after that change is merged.
 - [ ] 1.3 `Codable` types for the messages used here. Verify: each JSON example of `docs/engine-library.md` for them is written and read the same.
 
 ## 2. Layouts

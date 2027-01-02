@@ -30,7 +30,7 @@ None.
 ## Impact
 
 - New: `macos/`, `.github/workflows/macos.yml`, `docs/research/macos-typing.md`, `docs/manual-tests/add-macos-typing-prototype.md`, a section in `docs/manual-tests/deferred-by-hand.md`.
-- Needs `add-engine-library` merged. It also brings the rules for Swift and Rust in `AGENTS.md`, the terms in `GLOSSARY.md` and the security table of `docs/agents/orchestration.md` (design D8). No third-party Swift package, no Apple Developer account.
+- Needs `add-engine-library`: in this branch before the first code, and in `main` before this change is merged (the owner's decision of 2027-01-02, design). It also brings the rules for Swift and Rust in `AGENTS.md`, the terms in `GLOSSARY.md` and the security table of `docs/agents/orchestration.md` (design D8). No third-party Swift package, no Apple Developer account.
 - macOS 14 or later, which .NET 11 needs.
 
 ## What can be proven where
