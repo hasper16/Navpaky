@@ -64,7 +64,7 @@ final class TextWindow {
     return window.makeFirstResponder(field) ? "ok" : "refused"
   }
 
-  /// Clicks a field as a user does: macOS ignores a program in the background that activates itself.
+  /// Clicks a field as a user does: macOS ignores a background program that activates itself.
   private func click(_ field: NSView) {
     let frame = window.convertToScreen(field.convert(field.bounds, to: nil))
     // AppKit counts from the bottom of the first screen, CoreGraphics from its top.
