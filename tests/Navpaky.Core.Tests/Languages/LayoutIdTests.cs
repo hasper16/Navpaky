@@ -3,7 +3,10 @@ using Xunit;
 
 namespace Navpaky.Core.Tests.Languages {
   public sealed class LayoutIdTests {
-    [Theory]
+    [Theory(
+        Skip = Only.CultureData,
+        SkipUnless = nameof(Only.WithCultures),
+        SkipType = typeof(Only))]
     [InlineData(0x00000409u, "EN")]
     [InlineData(0x00000419u, "RU")]
     [InlineData(0x00000422u, "UK")]

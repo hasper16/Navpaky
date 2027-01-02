@@ -1,0 +1,136 @@
+# The macOS prototype (add-macos-typing-prototype). Nothing here is shipped.
+name: macOS
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    paths:
+      - "macos/**"
+      - "src/Navpaky.Core/**"
+      - "src/Navpaky.EngineLibrary/**"
+      - "docs/engine-library.md"
+      - ".github/workflows/macos.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  format:
+    name: swift format
+    runs-on: macos-26
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - run: swift format lint --strict --recursive macos
+
+  test:
+    name: swift test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      DOTNET_NOLOGO: true
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/cache@v6
+        id: library
+        with:
+          path: out
+          key: engine-${{ matrix.os }}-${{ hashFiles('src/Navpaky.Core/**', 'src/Navpaky.EngineLibrary/**', 'Directory.*', 'global.json') }}
+
+      - uses: actions/setup-dotnet@v6
+        if: steps.library.outputs.cache-hit != 'true'
+        with:
+          global-json-file: global.json
+
+      - name: Publish the engine library
+        if: steps.library.outputs.cache-hit != 'true'
+        run: dotnet publish src/Navpaky.EngineLibrary -c Release -r osx-arm64 -o out
+
+      - name: Test
+        run: |
+          sw_vers
+          swift --version
+          swift test --package-path macos -Xswiftc -warnings-as-errors \
+            -Xlinker "-L$PWD/out" -Xlinker -rpath -Xlinker "$PWD/out"
+
+  package:
+    name: App archive (${{ matrix.arch }})
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            rid: osx-arm64
+          # Starts under Rosetta, because the runner has an Apple processor.
+          - arch: x86_64
+            rid: osx-x64
+    runs-on: macos-26
+    timeout-minutes: 30
+    env:
+      DOTNET_NOLOGO: true
+      ARCHIVE: navpaky-prototype-${{ matrix.arch }}.zip
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Publish the engine library
+        run: dotnet publish src/Navpaky.EngineLibrary -c Release -r ${{ matrix.rid }} -o out
+
+      - name: Build the archive
+        run: bash macos/Packaging/package.sh ${{ matrix.arch }} out "$ARCHIVE"
+
+      - name: Check the archive
+        run: bash macos/Packaging/check.sh ${{ matrix.arch }} "$ARCHIVE"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: navpaky-prototype-${{ matrix.arch }}
+          path: ${{ env.ARCHIVE }}
+          if-no-files-found: error
+
+  analyze:
+    name: Analyze (swift)
+    # Code that does not compile cannot be analysed, and macOS runners are few.
+    needs: test
+    runs-on: macos-26
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: github/codeql-action/init@v4
+        with:
+          languages: swift
+          build-mode: manual
+          config-file: ./.github/codeql/codeql-config.yml
+
+      # A build of one target does not link, so the engine library is not needed.
+      - name: Build
+        run: |
+          swift build --package-path macos --target TypingChecks
+          swift build --package-path macos --target NavpakyPrototype
+
+      - uses: github/codeql-action/analyze@v4
+        with:
+          category: /language:swift

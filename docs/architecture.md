@@ -1,6 +1,6 @@
 # Architecture
 
-How Navpaky sees typing and Layouts at run time. Decisions behind it: ADR 0002 (the engine returns actions) and the design of change `add-keyboard-capture-and-layouts`.
+How Navpaky for Windows sees typing and Layouts at run time. The macOS and Linux apps reach the same engine through a library ([engine-library.md](engine-library.md), ADR 0007). Decisions behind it: ADR 0002 (the engine returns actions) and the design of change `add-keyboard-capture-and-layouts`.
 
 ## Threads
 

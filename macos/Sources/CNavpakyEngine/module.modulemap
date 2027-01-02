@@ -1,0 +1,5 @@
+module CNavpakyEngine {
+  header "../../../src/Navpaky.EngineLibrary/navpaky_engine.h"
+  link "navpaky_engine"
+  export *
+}
