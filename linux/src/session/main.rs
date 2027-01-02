@@ -47,6 +47,18 @@ impl Desktop {
         }
     }
 
+    /// Takes a report of the accessibility bus. Returns the control that got the focus, except on
+    /// GNOME, where the Shell reports each focus change.
+    fn focused(&mut self, element: Element, has_focus: bool) -> Option<Control> {
+        match self {
+            Self::Gnome(gnome) => {
+                gnome.focused(element, has_focus);
+                None
+            }
+            Self::Kde(kde) => kde.focused(element, has_focus),
+        }
+    }
+
     /// Whether `from` was active and the desktop confirmed `to`.
     async fn switch(&self, from: u32, to: u32) -> Result<bool> {
         match self {
@@ -115,11 +127,11 @@ fn run() -> Result<()> {
                 continue;
             }
             Event::Focused(element, has_focus) => {
-                match &mut desktop {
-                    Desktop::Gnome(gnome) => gnome.focused(element, has_focus),
-                    Desktop::Kde(kde) => kde.focused(element, has_focus),
+                let control = desktop.focused(element, has_focus);
+                if control.is_none() {
+                    continue;
                 }
-                continue;
+                Answer::Moved { control }
             }
             Event::Gone => break,
         };

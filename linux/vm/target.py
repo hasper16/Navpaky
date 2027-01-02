@@ -2,11 +2,12 @@
 """A window with one field that writes what the field holds to a file.
 
 Usage: target.py KIND OUT
-KIND is a GTK 4 field: entry, view, password, pin, hidden (it only hides its text), undescribed
-(not on the accessibility bus), or moves1 or moves3, which moves the focus to a second field after
-so many characters. Or it is a page with 5,000 elements around the field: firefox-text,
-firefox-password, chromium-text, chromium-password, or firefox-signin, which has a field for the
-name before the password and starts there.
+KIND is a GTK 4 field: entry, view, password, pin, hidden (it only hides its text) or undescribed
+(not on the accessibility bus). Or it is two fields, where the app moves the focus to the second
+one after so many characters: moves1, moves3, or secret3, whose second one is a Password Field. Or
+it is a page with 5,000 elements around the field: firefox-text, firefox-password, chromium-text,
+chromium-password, or firefox-signin, which has a field for the name before the password and starts
+there.
 OUT gets the text, OUT.second that of the second field, OUT.enter the text at the moment Enter
 arrived, OUT.active exists while the window has the keyboard. Only the invented words of check.py
 are ever typed here.
@@ -104,7 +105,7 @@ def two_fields(first):
     from gi.repository import Gtk
 
     length = int(KIND[-1])
-    second = Gtk.Entry()
+    second = Gtk.PasswordEntry() if KIND.startswith("secret") else Gtk.Entry()
     second.connect("changed", lambda e: save(".second", e.get_text()))
     first.connect("changed", lambda e: len(e.get_text()) == length and second.grab_focus())
     box = Gtk.Box()
@@ -136,7 +137,7 @@ def gtk():
                 field.set_input_purpose(Gtk.InputPurpose.PIN)
             field.connect("changed", lambda e: save("", e.get_text()))
             field.connect("activate", lambda e: save(".enter", e.get_text()))
-        window.set_child(two_fields(field) if KIND.startswith("moves") else field)
+        window.set_child(two_fields(field) if KIND[-1].isdigit() else field)
         window.connect("notify::is-active", lambda *_: set_active(window.is_active()))
         window.present()
         field.grab_focus()

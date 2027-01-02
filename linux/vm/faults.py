@@ -65,6 +65,9 @@ FAULTS = {
     "same-number-for-every-control": ("typing", MOVED_ROW, [
         (GNOME, "Ok((Control::new(number),", "Ok((Control::new(1),"),
         (GNOME, "Event::Moved(Control::new(number))", "Event::Moved(Control::new(1))")]),
+    "focus-changes-not-reported": ("typing", "moved by the app into", [
+        (GNOME, "if sender.send(Event::Moved(",
+         "if number == u32::MAX && sender.send(Event::Moved(")]),
     "another-word-for-the-engine": ("typing", ENGINE_ROW, [
         ("src/engine_test/main.rs", "[19, 36, 34, 36,", "[19, 36, 34, 37,")]),
     "text-in-the-log": ("typing", "log without", [
@@ -84,7 +87,11 @@ FAULTS = {
 # Plasma has only what GNOME cannot show: KDE numbers the controls in its own way.
 PLASMA_FAULTS = {
     "same-number-for-every-control": ("typing", MOVED_ROW, [
-        (KDE, "self.number += 1;", "self.number = 1;")]),
+        (KDE, "Ok(Control::new(self.number))", "Ok(Control::new(1))"),
+        (KDE, "        Control::new(self.number)\n", "        Control::new(1)\n")]),
+    "focus-changes-not-reported": (
+        "typing", "moved by the app at the first letter|moved by the app into",
+        [(KDE, "        if !has_focus {", "        if true {")]),
 }
 # Takes the keyboard for a while when the helper was killed, before systemd starts it again.
 GRABBER = """

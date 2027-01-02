@@ -52,11 +52,12 @@ It holds no privileges. It also says what has the focus (D6).
 
 The helper asks the session part twice per Word: after the first key and at the Trigger Key. The answer is either "ordinary control" with a number that stands for that control, or "no". Every key goes to the application at once; only the remembered copy depends on the answer.
 
-- "No", or no answer within 300 ms, drops the copy. The helper then remembers nothing until a key that can move the focus (Tab, Enter, Escape, a shortcut) is pressed or, on GNOME, the session part reports another focus. On KDE, where focus events came too late in the spike, a click after a Password Field therefore brings no Corrections back until such a key.
+- "No", or no answer within 300 ms, drops the copy. The helper then remembers nothing until a key that can move the focus (Tab, Enter, Escape, a shortcut) is pressed or the session part reports another focus.
 - A different number at the end means that the focus moved inside the Word, so the Word is dropped.
+- The session part also reports each focus change that the desktop announces, and that ends the Word at once: GNOME Shell's own, and on KDE the focus events of the accessibility bus. The number at the end is not enough, because a first answer that comes after the move already names the second control. Without the reports KDE corrected 10 of 10 Words in a field where they had not begun ([run 53313577291](https://github.com/hasper16/Navpaky/actions/runs/53313577291)).
 - A Word is dropped 2 seconds after its last key, as on Windows.
 
-Asking for every key, as Windows does, was rejected: the session part would then see the rhythm of all typing, passwords included, and any program of the user could take its place. Two requests per Word show only where Words begin and end. The price is the known limit in the spec, and it is weaker than on Windows in a common case: type a user name, click the password box and go on typing within 2 seconds. Those Keystrokes join the Word and stay until the Trigger Key or the 2 seconds. The prototype does not read the mouse; the product has to end the Word on a click and on a reported focus change, also for taps on a touchpad, which evdev does not report as clicks.
+Asking for every key, as Windows does, was rejected: the session part would then see the rhythm of all typing, passwords included, and any program of the user could take its place. Two requests per Word show only where Words begin and end. The price is the known limit in the spec, and it is weaker than on Windows: when an app does not report that the focus moved, as from a user name to the password box, the Keystrokes typed there join the Word and stay until the Trigger Key or the 2 seconds. The prototype does not read the mouse; the product has to end the Word on a click too, also for taps on a touchpad, which evdev does not report as clicks.
 
 Where the answer comes from:
 
@@ -112,7 +113,7 @@ Each row runs on GNOME and on Plasma unless it names one. "Spike" is the result 
 | Delay of ordinary keys, 1,000 keys | median below 1 ms, 99% below 5 ms | typing feels slow, the route is not acceptable | not measured |
 | Password Field in GTK 4, a PIN included; in Qt; in Firefox, also right after its start and in a sign-in form; in Chromium, also in a second window; on GNOME also after ibus stopped | text and Layout unchanged, and the helper's counter of kept Keystrokes is 0 within 300 ms, 10 of 10 each | passwords are kept | text and Layout unchanged in GTK 4 and Qt; the counter would not have been 0 |
 | Text field of an app that is not on the accessibility bus | the same, 10 of 10 | silence counts as "ordinary" | not tried |
-| A Word that begins in one field and ends in another, because the app moves the focus itself | text and Layout unchanged, 10 of 10 | a Correction reaches a field the Word was not typed in, maybe a Password Field | not tried |
+| A Word that begins in one field and ends in another, because the app moves the focus itself: after the first answer; at the first letter; into a Password Field | text and Layout unchanged, 10 of 10 each; in the Password Field the counter of kept Keystrokes is 0 within 300 ms | a Correction reaches a field the Word was not typed in, maybe a Password Field | not tried |
 | Text field in Qt, and in Firefox and Chromium in a page with 5,000 elements | 10 of 10 corrected, each answer within 300 ms | no Corrections where people type most | not tried |
 | Helper killed, helper frozen | keys arrive after 0.5 s and after 5 s | the keyboard stays dead | pass |
 | The user's own access | keyboards and uinput refused | every program of the user can read keys | pass |

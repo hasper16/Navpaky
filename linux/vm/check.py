@@ -392,42 +392,64 @@ def check_undescribed(machine, _):
         return check_password(machine, window)
 
 
+def begin_in_first_field(machine):
+    """Two letters, and time for the answer that names the first field."""
+    set_layout(0)
+    machine.chord("ctrl")  # the helper may still be silent from the last window
+    machine.type(SHORT[:2])
+    time.sleep(FOCUS_LIMIT_MS / 1000)
+    if kept() != 2:
+        raise Failed("the Word is not kept in the first field")
+
+
+def expect_two_fields(window, length):
+    """The Word is as it was typed, with so many letters in the first field."""
+    expect(window.out, SHORT_WRONG[:length])
+    expect(window.out + ".second", SHORT_WRONG[length:] + " ")
+    expect_layout(0)
+
+
 def check_focus_moves(machine, _):
     """The app moves the focus after the third letter, so the Word lies in two fields."""
     held = set()
 
     def attempt(_):
         with Window("moves3") as window:
-            set_layout(0)
-            machine.chord("ctrl")  # the helper may still be silent from the last window
-            machine.type(SHORT[:2])
-            time.sleep(FOCUS_LIMIT_MS / 1000)  # the first answer has to name the first field
-            if kept() != 2:
-                raise Failed("the Word is not kept in the first field")
+            begin_in_first_field(machine)
             first = shell("Focus") if DESKTOP == "gnome" else None
             machine.type(SHORT[2:])
             held.add(kept())
             if first and shell("Focus") in (first, "0"):
                 raise Failed("GNOME Shell has no other number for the second field")
             machine.type(["spc"])
-            expect(window.out, SHORT_WRONG[:3])
-            expect(window.out + ".second", SHORT_WRONG[3:] + " ")
-            expect_layout(0)
+            expect_two_fields(window, 3)
     result = ten_times(attempt)
     return f"{result}, {sorted(held)} of {len(SHORT)} Keystrokes kept before Space"
 
 
-def count_early_moves(machine, _):
-    """No limit: the first answer may name the second field, where the Word did not begin (D6)."""
-    changed = 0
-    for _ in range(10):
+def check_early_move(machine, _):
+    """The first answer may name the second field already, where the Word did not begin (D6)."""
+    def attempt(_):
         with Window("moves1") as window:
             set_layout(0)
             machine.chord("ctrl")  # the helper may still be silent from the last window
             machine.type([*SHORT, "spc"])
-            time.sleep(1)
-            changed += read(window.out + ".second") != SHORT_WRONG[1:] + " "
-    return f"{changed} of 10 Words changed in the second field"
+            expect_two_fields(window, 1)
+    return ten_times(attempt)
+
+
+def check_move_to_password(machine, _):
+    """A name and the password typed right after it must not be one Word."""
+    def attempt(_):
+        with Window("secret3") as window:
+            begin_in_first_field(machine)
+            machine.type(SHORT[2:])
+            time.sleep(FOCUS_LIMIT_MS / 1000)
+            if kept():
+                raise Failed("Keystrokes are kept")
+            machine.type(["spc"])
+            expect_two_fields(window, 3)
+    return ten_times(attempt)
 
 
 def count_kept(machine, _):
@@ -668,7 +690,8 @@ def plan(part, baseline):
         ("Qt text field", None, check_qt_text),
         ("app that is not on the accessibility bus", "entry", check_undescribed),
         ("focus moved by the app inside a Word", None, check_focus_moves),
-        ("counted, no limit: focus moved at the first letter", None, count_early_moves),
+        ("focus moved by the app at the first letter", None, check_early_move),
+        ("focus moved by the app into a Password Field", None, check_move_to_password),
         ("counted, no limit: field that only hides its text", "hidden", count_kept),
         ("counted, no limit: password prompt in a terminal", "prompt", count_kept),
         ("the user's own access", None, check_access),

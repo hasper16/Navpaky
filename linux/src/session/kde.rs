@@ -17,8 +17,9 @@ const SCRIPT: &str = "navpaky";
 pub struct Kde {
     layouts: Proxy<'static>,
     accessibility: Accessibility,
-    /// What had the focus at the last request, and the number that stands for it.
+    /// What had the focus at the last request.
     focused: Vec<Element>,
+    /// The number that stands for it. Each reported focus change takes the next one.
     number: u32,
     /// The process of the active window, as `KWin` reported it last.
     process: Option<u32>,
@@ -48,8 +49,15 @@ impl Kde {
         self.accessibility.wake(process).await
     }
 
-    pub fn focused(&mut self, element: Element, has_focus: bool) {
+    /// The control that got the focus, if one did.
+    pub fn focused(&mut self, element: Element, has_focus: bool) -> Option<Control> {
         self.accessibility.focused(element, has_focus);
+        if !has_focus {
+            return None;
+        }
+        // Always a new number: an answer may have named this control before the report came.
+        self.number += 1;
+        Control::new(self.number)
     }
 
     pub async fn switch(&self, from: u32, to: u32) -> Result<bool> {

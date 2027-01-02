@@ -85,7 +85,7 @@ The program SHALL keep a Keystroke only after the desktop has confirmed that the
 - **THEN** the privileged part keeps nothing that is typed there, and no Correction is made
 
 #### Scenario: Focus moved inside the Word
-- **WHEN** the focused control at the Trigger Key is not the one confirmed at the start of the Word
+- **WHEN** the desktop reports another focus inside a Word, or the focused control at the Trigger Key is not the one confirmed at the start of the Word
 - **THEN** the Word is dropped without a Correction
 
 #### Scenario: Known limit — focus moves in the middle of a Word
