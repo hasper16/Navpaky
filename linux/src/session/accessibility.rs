@@ -126,8 +126,8 @@ impl Accessibility {
         }
     }
 
-    /// The focused elements of the active windows, or nothing when one of them is a Password Field.
-    /// Qt marks several elements as focused. An error when none has the focus.
+    /// The focused elements of the process that has the keyboard, or nothing when one of them is a
+    /// Password Field. Qt marks several elements as focused. An error when none has the focus.
     pub async fn focus(&self, process: u32) -> Result<Option<Vec<Element>>> {
         let limit = Instant::now() + SEARCH_LIMIT;
         let mut focused = Vec::new();
@@ -293,13 +293,14 @@ impl Accessibility {
     }
 }
 
-/// The active windows. Chromium may not mark its window as active. So when no app does, all windows
-/// of the process that has the keyboard count.
+/// The active windows of the process that has the keyboard. Any other window that calls itself
+/// active must not speak for it. Chromium may not mark its window as active, so when no app does,
+/// all windows of the process count.
 fn with_keyboard(windows: Vec<Window>, process: u32) -> Vec<Element> {
     let marked = windows.iter().any(|window| window.active);
     windows
         .into_iter()
-        .filter(|window| window.active || !marked && window.process == Some(process))
+        .filter(|window| window.process == Some(process) && (window.active || !marked))
         .map(|window| window.element)
         .collect()
 }
@@ -354,7 +355,7 @@ mod tests {
     #[test]
     fn nothing_counts_when_only_another_process_has_an_active_window() {
         let windows = vec![window("other", OTHER, true), window("own", OWN, false)];
-        assert!(chosen(windows).is_empty());
+        assert_eq!(chosen(windows), [] as [String; 0]);
     }
 
     #[test]
