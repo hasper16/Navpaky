@@ -2,7 +2,7 @@
 
 ## 1. Undo Window (design D3)
 
-- [ ] 1.1 Failing test first in `tests/Navpaky.Core.Tests`: after a replacement that took 8 seconds, Ctrl+Z within 5 seconds of its end undoes it, and 6 seconds after its end does not. Then the change in `Engine`. Verify: the tests pass, and the time a Correction took is counted as before
+- [x] 1.1 Failing test first in `tests/Navpaky.Core.Tests`: after a replacement that took 8 seconds, Ctrl+Z within 5 seconds of its end undoes it, and 6 seconds after its end does not. Then the change in `Engine`. Verify: the tests pass, and the time a Correction took is counted as before
 
 ## 2. Typing into Notepad (design D1, D2)
 
