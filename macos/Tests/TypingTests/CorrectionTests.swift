@@ -23,6 +23,21 @@ extension WithKeyboard {
       }
     }
 
+    @Test func replacesTheFirstWordInAWindowOpenedLater() async throws {
+      try await TestLayouts.withUSAndRussian {
+        let program = try CheckProcess("run")
+        defer { _ = try? program.end() }
+        #expect(try program.readLine() == "\(TypingReport.started)")
+        let window = try await CheckProcess.window(focus: "text")
+        defer { _ = try? window.end() }
+        try await Task.sleep(for: .seconds(1))
+
+        Keyboard.type(Keyboard.word)
+
+        try await window.expect("text", toHold: "привет ")
+      }
+    }
+
     @Test func leavesARightWordAlone() async throws {
       try await inField("text") { window, _ in
         Keyboard.type(Keyboard.rightWord)
