@@ -60,12 +60,20 @@ The program SHALL keep no Keystrokes while secure event input is on, while the f
 - **WHEN** the focus is in a secure text field
 - **THEN** the program sends the engine no keys, and nothing in the field is changed
 
+#### Scenario: Program falls behind the typing
+- **WHEN** a later key or click has already reached an application while the program still asks for the focus of a key
+- **THEN** the program does not read that key and nothing more of its Word, because the answer may be about another control
+
 ### Requirement: The keyboard never waits
-The handler that macOS calls for each key SHALL only copy the event and decide from a value computed earlier whether to hold it. Its median SHALL be below 1 ms (design decision). When macOS turns the event tap off, the program SHALL turn it on again and report the keys as possibly missed.
+The handler that macOS calls for each key SHALL only copy the event and decide from a value computed earlier whether to hold it. Its median SHALL be below 1 ms (design decision). When macOS turns the event tap off, the program SHALL turn it on again and report the keys as possibly missed. The program SHALL hold no key for longer than 300 ms (design decision); when an application answers too slowly for that, it SHALL give up the Word and not the keyboard.
 
 #### Scenario: Tap turned off by macOS
 - **WHEN** macOS reports that it disabled the event tap after a timeout
 - **THEN** the program enables it again, and the current Word is not corrected
+
+#### Scenario: Application that answers slowly or not at all
+- **WHEN** the focused application needs longer than 0.1 seconds to say which control is focused, or does not answer
+- **THEN** the program goes on running, the Word is not corrected, and every key reaches the application in its order, none held for longer than 300 ms
 
 ### Requirement: The keyboard survives the program
 When the program ends or hangs, also while it holds a key, the user's keys SHALL reach applications again without any action: within 0.5 seconds after it ended and within 5 seconds after it hung (design decisions). Keys held at that moment MAY be lost; text already in the application SHALL stay.

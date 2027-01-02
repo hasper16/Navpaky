@@ -50,5 +50,7 @@ Keep a mouse at hand: if the keyboard stops, quit the app with the mouse. US and
 | B14 | Let the Mac sleep and wake, then correct. Switch to another user and back, then correct. | Corrected both times. | |
 | B15 | On macOS 27.3 watch the menu bar while the app waits and while it corrects. | Note when the indicator for the override is shown. | |
 | B16 | Write as usual for ten minutes. | No delay that you feel. | |
+| B17 | After each application of B7 read "Time to learn the focus" in the app, then press Stop and Start the app again for the next one. | Write down the median, 99% and slowest time per application. Above 100 ms its Words are not corrected. | |
+| B18 | Hide the app window (Command-H) for ten minutes and leave the Mac awake, then correct a Word in TextEdit. | Corrected, and the app is still running. | |
 
 Afterwards take the permission away and delete the app.
