@@ -1,3 +1,4 @@
+import AppKit
 import Carbon
 import EngineLibrary
 import Foundation
@@ -29,6 +30,7 @@ public final class TypingProgram {
     let worker: WorkerThread
     let monitor: LayoutMonitor
     let timer: Timer
+    let activation: any NSObjectProtocol
   }
 
   /// How often to look at the permission and at secure event input, in seconds.
@@ -99,7 +101,16 @@ public final class TypingProgram {
       [weak self] _ in
       MainActor.assumeIsolated { self?.check(mailbox) }
     }
-    parts = Parts(tap: tap, watchdog: watchdog, worker: worker, monitor: monitor, timer: timer)
+    // Only a hint to ask early: whether a key may be read is asked again for each key.
+    let activation = NSWorkspace.shared.notificationCenter.addObserver(
+      forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: .main
+    ) { _ in
+      link.activations.add(1, ordering: .releasing)
+      link.arrived.signal()
+    }
+    parts = Parts(
+      tap: tap, watchdog: watchdog, worker: worker, monitor: monitor, timer: timer,
+      activation: activation)
     return nil
   }
 
@@ -125,6 +136,7 @@ public final class TypingProgram {
     guard let parts else { return }
     self.parts = nil
     parts.timer.invalidate()
+    NSWorkspace.shared.notificationCenter.removeObserver(parts.activation)
     parts.tap.stop()
     parts.worker.stop()
     parts.watchdog.stop()

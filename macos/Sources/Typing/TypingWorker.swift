@@ -31,6 +31,11 @@ final class TypingWorker {
   private static let readings = 10
   private static let pause: useconds_t = 10_000
 
+  /// How often to ask an application that has just become active. Its first answer can take longer
+  /// than one question waits.
+  private static let looks = 5
+  private static let lookPause: useconds_t = 50_000
+
   private let link: TapLink
   private let mailbox: Mailbox
   private let engine: Engine
@@ -41,6 +46,7 @@ final class TypingWorker {
   private let typer = KeyTyper()
 
   private var focus: Focus?
+  private var activations = -1
   private var lastTime: Int64 = 0
   private var timePassedAt: Int64?
 
@@ -82,6 +88,7 @@ final class TypingWorker {
 
   private func work() throws(EngineError) {
     try readMail()
+    try lookAhead()
     while let (sequence, key) = link.keys.pop() {
       try readMail()
       defer { postIfHeld(key, sequence) }
@@ -92,6 +99,19 @@ final class TypingWorker {
 
   private func readMail() throws(EngineError) {
     for (time, event) in mailbox.take() { try tell(event, at: time) }
+  }
+
+  /// Learns the focus before the first key, at the start and after another application became
+  /// active.
+  private func lookAhead() throws(EngineError) {
+    let current = link.activations.load(ordering: .acquiring)
+    guard current != activations else { return }
+    activations = current
+    for _ in 0..<Self.looks {
+      _ = try isReadable(at: Clock.now)
+      if focus != nil { return }
+      usleep(Self.lookPause)
+    }
   }
 
   private func postIfHeld(_ key: TappedKey, _ sequence: Int) {

@@ -25,4 +25,9 @@ final class TapLink: Sendable {
   ///
   /// Written by the tap thread.
   let lastClick = Atomic<Int>(0)
+
+  /// How often another application became active.
+  ///
+  /// Written by the main thread.
+  let activations = Atomic<Int>(0)
 }
