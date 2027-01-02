@@ -94,7 +94,7 @@ final class TapHandler {
     case .flagsChanged: phase = .modifiers
     default:
       if let sequence = send(TappedKey(phase: .click, time: now)) {
-        link.lastClick.store(sequence, ordering: .releasing)
+        link.lastPassed.store(sequence, ordering: .releasing)
       }
       return false
     }
@@ -117,11 +117,12 @@ final class TapHandler {
     key.isHeld = gate.holds(
       key, sequence: link.keys.nextSequence,
       triggers: HeldTriggerKeys(rawValue: link.heldTriggerKeys.load(ordering: .acquiring)))
-    guard send(key) != nil else {
+    guard let sequence = send(key) else {
       // The worker does not know this key, so it would never come back.
       gate.reset()
       return false
     }
+    if phase == .down, !key.isHeld { link.lastPassed.store(sequence, ordering: .releasing) }
     if key.isHeld, !wasHolding { link.heldSince.store(now, ordering: .releasing) }
     return key.isHeld
   }

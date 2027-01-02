@@ -32,6 +32,9 @@ final class KeyRing: Sendable {
     return index + 1
   }
 
+  /// Whether no key waits; for the worker thread.
+  var isEmpty: Bool { read.load(ordering: .relaxed) == written.load(ordering: .acquiring) }
+
   /// Takes the oldest key on the worker thread.
   func pop() -> (sequence: Int, key: TappedKey)? {
     let index = read.load(ordering: .relaxed)

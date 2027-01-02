@@ -24,7 +24,18 @@ final class ChecksModel {
   /// What was done since the start, without any text.
   private(set) var results: [String] = []
 
+  /// How long the question for the focus took since the start, or `nil` before the first.
+  var focusTimes: String? {
+    guard let slowest = looks.max() else { return nil }
+    let sorted = looks.sorted()
+    let median = Self.milliseconds(sorted[sorted.count / 2])
+    let high = Self.milliseconds(sorted[sorted.count * 99 / 100])
+    return "median \(median), 99% \(high), slowest \(Self.milliseconds(slowest))"
+      + " (\(sorted.count) keys)"
+  }
+
   private let permissions: Permissions
+  private var looks: [Int64] = []
 
   @ObservationIgnored private var program: TypingProgram?
 
@@ -80,18 +91,23 @@ final class ChecksModel {
   /// Adds a line about a step that was done.
   func add(_ report: TypingReport) {
     switch report {
-    case .readKey: break
+    case .readKey, .gaveBack: break
+    case .lookedAtFocus(let microseconds): looks.append(microseconds)
     case .started: results.append("Typing started")
     case .corrected(let microseconds):
-      let milliseconds = (Double(microseconds) / 1000).formatted(
-        .number.precision(.fractionLength(1)).locale(Locale(identifier: "en")))
-      results.append("Word corrected in \(milliseconds) ms")
+      results.append("Word corrected in \(Self.milliseconds(microseconds))")
     case .notCorrected: results.append("Word left alone")
     case .switchedLayout(let isDone):
       results.append(isDone ? "Layout switched" : "Layout not switched")
       refresh()
     case .failed: results.append("The engine failed")
     }
+  }
+
+  private static func milliseconds(_ microseconds: Int64) -> String {
+    let number = (Double(microseconds) / 1000).formatted(
+      .number.precision(.fractionLength(1)).locale(Locale(identifier: "en")))
+    return "\(number) ms"
   }
 
   private func ended(_ reason: TypingProgram.Stop) {

@@ -35,6 +35,7 @@ struct ChecksView: View {
         TextField("Try it here", text: $text)
       }
       Section("Results") {
+        LabeledContent("Time to learn the focus", value: model.focusTimes ?? "No key yet")
         ForEach(Array(model.results.enumerated().reversed().prefix(20)), id: \.offset) { result in
           Text(result.element)
         }

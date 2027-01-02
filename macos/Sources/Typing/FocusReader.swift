@@ -13,17 +13,19 @@ struct Focus: Equatable {
 
 /// Asks Accessibility about the focused control; used on the worker thread only.
 final class FocusReader {
-  /// The longest wait for one answer of an application, in seconds.
-  private static let timeout: Float = 0.1
+  /// The longest time for all questions of one look, in microseconds.
+  private static let lookLimit: Int64 = 100_000
+
+  /// When to ask nothing more about the key that is handled.
+  var deadline: Int64 = .max
 
   private let system = AXUIElementCreateSystemWide()
 
-  init() {
-    AXUIElementSetMessagingTimeout(system, Self.timeout)
-  }
+  private var lookEnd: Int64 = 0
 
-  /// Returns the focused control, or `nil` when it or its kind is not known.
+  /// Returns the focused control, or `nil` when it or its kind is not known in time.
   func read() -> Focus? {
+    startLook()
     guard let value = copy(kAXFocusedUIElementAttribute, of: system).value,
       CFGetTypeID(value) == AXUIElementGetTypeID()
     else { return nil }
@@ -48,6 +50,7 @@ final class FocusReader {
   /// Returns up to `length` UTF-16 units before the caret, or `nil` when the control does not tell
   /// them or has a selection.
   func textBeforeCaret(in element: AXUIElement, length: Int) -> String? {
+    startLook()
     guard let value = copy(kAXSelectedTextRangeAttribute, of: element).value,
       CFGetTypeID(value) == AXValueGetTypeID()
     else { return nil }
@@ -58,16 +61,30 @@ final class FocusReader {
     else { return nil }
     let start = max(0, selection.location - length)
     var range = CFRange(location: start, length: selection.location - start)
-    guard let parameter = AXValueCreate(.cfRange, &range) else { return nil }
+    guard let parameter = AXValueCreate(.cfRange, &range), limitWait() else { return nil }
     var text: CFTypeRef?
     AXUIElementCopyParameterizedAttributeValue(
       element, kAXStringForRangeParameterizedAttribute as CFString, parameter, &text)
     return text as? String
   }
 
+  private func startLook() {
+    lookEnd = min(deadline, Clock.now + Self.lookLimit)
+  }
+
+  /// Lets the next question wait until the end of the look, and returns whether time is left.
+  private func limitWait() -> Bool {
+    let left = lookEnd - Clock.now
+    guard left > 0 else { return false }
+    // Set for the system-wide element, it counts for every element.
+    AXUIElementSetMessagingTimeout(system, Float(left) / 1_000_000)
+    return true
+  }
+
   private func copy(
     _ attribute: String, of element: AXUIElement
   ) -> (value: CFTypeRef?, error: AXError) {
+    guard limitWait() else { return (nil, .cannotComplete) }
     var value: CFTypeRef?
     let error = AXUIElementCopyAttributeValue(element, attribute as CFString, &value)
     return (value, error)

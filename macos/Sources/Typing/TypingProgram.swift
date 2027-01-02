@@ -31,6 +31,7 @@ public final class TypingProgram {
     let monitor: LayoutMonitor
     let timer: Timer
     let activation: any NSObjectProtocol
+    let activity: any NSObjectProtocol
   }
 
   /// How often to look at the permission and at secure event input, in seconds.
@@ -110,7 +111,10 @@ public final class TypingProgram {
     }
     parts = Parts(
       tap: tap, watchdog: watchdog, worker: worker, monitor: monitor, timer: timer,
-      activation: activation)
+      activation: activation,
+      // App Nap would slow the signs of life, and the guard would end a healthy program.
+      activity: ProcessInfo.processInfo.beginActivity(
+        options: .userInitiatedAllowingIdleSystemSleep, reason: "Correcting words while typing"))
     return nil
   }
 
@@ -136,6 +140,7 @@ public final class TypingProgram {
     guard let parts else { return }
     self.parts = nil
     parts.timer.invalidate()
+    ProcessInfo.processInfo.endActivity(parts.activity)
     NSWorkspace.shared.notificationCenter.removeObserver(parts.activation)
     parts.tap.stop()
     parts.worker.stop()

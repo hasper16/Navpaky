@@ -21,10 +21,11 @@ final class TapLink: Sendable {
   /// Written by the tap thread.
   let heldSince = Atomic<Int64>(0)
 
-  /// The sequence number of the last mouse click.
+  /// The sequence number of the last key or click that reached an application; it may have moved
+  /// the focus.
   ///
   /// Written by the tap thread.
-  let lastClick = Atomic<Int>(0)
+  let lastPassed = Atomic<Int>(0)
 
   /// How often another application became active.
   ///

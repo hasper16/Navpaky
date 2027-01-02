@@ -7,6 +7,12 @@ public enum TypingReport: Equatable, Sendable {
   /// The engine is loaded and knows the Layouts; keys typed before are not corrected.
   case started
 
+  /// The program asked for the focus of a key, and got an answer or gave up after this time.
+  case lookedAtFocus(microseconds: Int64)
+
+  /// A held key was posted this long after it was pressed.
+  case gaveBack(microseconds: Int64)
+
   /// The engine got a key.
   case readKey
 
@@ -31,7 +37,12 @@ final class TypingWorker {
   private static let readings = 10
   private static let pause: useconds_t = 10_000
 
-  /// How often to ask an application that has just become active. Its first answer can take longer
+  /// When to ask nothing more about a key, in microseconds after it was pressed (design D6).
+  private static let keyLimit: Int64 = 250_000
+
+  /// How often to ask an application that has just become active.
+  ///
+  /// Its first answer can take longer
   /// than one question waits.
   private static let looks = 5
   private static let lookPause: useconds_t = 50_000
@@ -47,6 +58,12 @@ final class TypingWorker {
 
   private var focus: Focus?
   private var activations = -1
+
+  /// Whether a key of the current Word was not read, so that the rest is not read either.
+  private var skipsWord = false
+
+  /// Whether a key posted in the current hold may move the focus later.
+  private var mayMoveFocus = false
   private var lastTime: Int64 = 0
   private var timePassedAt: Int64?
 
@@ -107,43 +124,76 @@ final class TypingWorker {
     let current = link.activations.load(ordering: .acquiring)
     guard current != activations else { return }
     activations = current
-    for _ in 0..<Self.looks {
-      _ = try isReadable(at: Clock.now)
+    for _ in 0..<Self.looks where link.keys.isEmpty {
+      reader.deadline = .max
+      try learn(reader.read(), at: Clock.now)
       if focus != nil { return }
       usleep(Self.lookPause)
     }
   }
 
   private func postIfHeld(_ key: TappedKey, _ sequence: Int) {
-    if key.isHeld { typer.post(key, sequence: sequence) }
+    guard key.isHeld else { return }
+    typer.post(key, sequence: sequence)
+    if key.phase == .down { report(.gaveBack(microseconds: Clock.now - key.time)) }
   }
 
   private func handle(_ key: TappedKey, _ sequence: Int) throws(EngineError) {
     switch key.phase {
     case .up, .modifiers: break
-    case .click: try tell(.mouseClick, at: key.time)
+    case .click:
+      skipsWord = false
+      try tell(.mouseClick, at: key.time)
     case .lost: try tell(.inputLost, at: key.time)
     case .down:
-      guard try isReadable(at: key.time) else { return }
+      guard try isReadable(key, sequence) else { return }
       report(.readKey)
       try tell(.keyDown(KeyDown(key, positions: positions)), at: key.time, sequence: sequence)
     }
   }
 
-  /// Looks at the focused control, tells the engine when it is another one, and returns whether its
-  /// keys may be read.
-  private func isReadable(at time: Int64) throws(EngineError) -> Bool {
-    let current = reader.read()
-    if let current {
-      if current != focus {
-        try tell(
-          .focusChanged(app: current.app, isPassword: current.isPassword), at: time - 1)
-      }
-    } else if focus != nil {
-      try tell(.focusLost, at: time - 1)
+  /// Returns whether a key may be read: it went to a control that is known to be no Password Field.
+  ///
+  /// After a key that may not, the rest of its Word is not read either (design D6).
+  private func isReadable(_ key: TappedKey, _ sequence: Int) throws(EngineError) -> Bool {
+    let kind = KeyPositions.kind(of: key.keyCode)
+    let isInWord = kind == .character || kind == .backspace
+    let isShortcut = !key.flags.isDisjoint(with: [.maskCommand, .maskControl])
+    if !key.isHeld { mayMoveFocus = false }
+    defer {
+      if isShortcut || !(isInWord || kind == .space) { mayMoveFocus = true }
     }
+    if skipsWord, isInWord { return false }
+
+    reader.deadline = key.time + Self.keyLimit
+    var current: Focus?
+    if !mayMoveFocus, !hasPassed(since: sequence) {
+      let start = Clock.now
+      current = reader.read()
+      report(.lookedAtFocus(microseconds: Clock.now - start))
+      // The answer may be about the control that a later key or click went to.
+      if hasPassed(since: sequence) { current = nil }
+    }
+    try learn(current, at: key.time - 1)
+    let isReadable = current?.isPassword == false
+    skipsWord = !isReadable && isInWord
+    return isReadable
+  }
+
+  private func hasPassed(since sequence: Int) -> Bool {
+    link.lastPassed.load(ordering: .acquiring) > sequence
+  }
+
+  /// Tells the engine when the focused control is another one or not known.
+  private func learn(_ current: Focus?, at time: Int64) throws(EngineError) {
+    let last = focus
     focus = current
-    return current?.isPassword == false
+    if let current {
+      guard current != last else { return }
+      try tell(.focusChanged(app: current.app, isPassword: current.isPassword), at: time)
+    } else if last != nil {
+      try tell(.focusLost, at: time)
+    }
   }
 
   /// Gives the engine an event and carries out its answer. `sequence` is the key that caused it.
@@ -172,8 +222,8 @@ final class TypingWorker {
   }
 
   private func replace(_ replacement: Replacement, sequence: Int?) -> Bool {
-    guard let focus, isBeforeCaret(replacement, in: focus), reader.read() == focus,
-      link.lastClick.load(ordering: .acquiring) <= sequence ?? 0
+    guard let sequence, let focus, isBeforeCaret(replacement, in: focus), reader.read() == focus,
+      !hasPassed(since: sequence)
     else { return false }
     typer.erase(replacement.erase)
     typer.type(replacement.replacement)
