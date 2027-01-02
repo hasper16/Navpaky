@@ -1145,7 +1145,7 @@ namespace Navpaky.Win32 {
     // which is never held, may have moved the caret, the app may have moved focus, or the
     // valve may have let later keys through. A move is reported first, since what is cleaned
     // up depends on where the caret went.
-    // A click or a window change while a text with spaces is typed in parts; the time does not
+    // A click or a window change while a text is typed in parts; the time does not
     // count there, as stopping half-way would leave a half-typed Word.
     private ReplacementResult? Moved(in RawInput held) {
       return Stale(held, long.MaxValue);

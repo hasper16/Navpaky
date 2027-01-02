@@ -13,8 +13,8 @@ namespace Navpaky.Win32.Replacement {
     /// them.
     /// </summary>
     /// <remarks>
-    /// Notepad garbles or drops letters of a text with a space that arrives in one burst (design
-    /// D1 of fix-typing-into-notepad).
+    /// Notepad garbles or drops letters that arrive in one burst (design D1 of
+    /// fix-typing-into-notepad).
     /// </remarks>
     /// <param name="erase">The number of Backspaces to send first.</param>
     /// <param name="text">The text to type.</param>
