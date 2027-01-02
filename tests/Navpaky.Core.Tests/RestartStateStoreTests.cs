@@ -22,7 +22,10 @@ namespace Navpaky.Core.Tests {
       Assert.Equal(time, new RestartStateStore(_root.FullName).LoadLastRestart());
     }
 
-    [Fact]
+    [Fact(
+        Skip = Only.WindowsFiles,
+        SkipUnless = nameof(Only.OnWindows),
+        SkipType = typeof(Only))]
     public void ReadOnlyFileReportsAFailedSave() {
       var store = new RestartStateStore(_root.FullName);
       File.WriteAllText(store.FilePath, "x");

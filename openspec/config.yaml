@@ -3,7 +3,7 @@ schema: spec-driven
 context: |
   Language: English. All OpenSpec artifacts (proposal, design, specs, tasks) are written in English.
 
-  Product: Navpaky for Windows — a background tray app that fixes a word typed in the wrong
+  Product: Navpaky, released for Windows — a background tray app that fixes a word typed in the wrong
   keyboard layout ("ghbdtn" -> "привет") and switches the layout. Windows analog of the macOS
   app Rekey 1.0.0-beta.16. Observed behavior of the original is in the owner's local notes
   .private/reverse-engineering/rekey-macos.md (git-ignored); artifacts describe that behavior
@@ -17,7 +17,11 @@ context: |
   the tray, Velopack for updates, xUnit for tests. WPF does not support NativeAOT: publish
   self-contained as a folder + ReadyToRun (no single-file: it extracts to %TEMP%, publish-as-folder).
 
+  Other systems: native apps in Swift (macOS) and Rust with GTK 4 (Linux) share Navpaky.Core
+  through Navpaky.EngineLibrary, a NativeAOT library with a C interface (ADR 0007).
+
   Solution layout: Navpaky.Core (pure logic, no Win32, fully unit-testable),
+  Navpaky.EngineLibrary (C interface to Core for the macOS and Linux apps),
   Navpaky.Win32 (keyboard hook, layouts, input injection, UIA), Navpaky.App (WPF, tray, windows).
 
   Correction languages: English, Russian, Ukrainian, Belarusian, Bulgarian, Kazakh, Georgian,
@@ -36,7 +40,7 @@ rules:
     - Every requirement has at least one Scenario in WHEN/THEN form.
     - Numeric thresholds and timings not observed in the original are marked as design decisions.
   design:
-    - State which Win32/UIA APIs are used and on which thread they are called.
+    - State which Win32/UIA, macOS or Linux APIs are used and on which thread they are called.
   tasks:
     - Tasks are at most 2 hours; every task with logic has a test.
     - Code follows the ub-mode skill - First Make it Work, Then Make it Right, Follow Practice.

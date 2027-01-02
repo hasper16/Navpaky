@@ -5,7 +5,7 @@ Navpaky (Ukrainian «навпаки», "vice versa") watches what the user types
 ## Typing
 
 **Layout**:
-A keyboard layout installed for the Windows user, mapping physical keys to characters (e.g. "English (US)", "Russian").
+A keyboard layout installed for the user, on Windows, macOS or Linux, mapping physical keys to characters (e.g. "English (US)", "Russian").
 _Avoid_: input source, keyboard, input language
 
 **Keystroke**:
@@ -126,6 +126,16 @@ _Avoid_: packaged app, MSIX copy
 **Installer Copy**:
 The Navpaky that NavpakySetup installs, for one user or for all users of the PC. User-facing texts call it "the installer copy" («копія з інсталятора»); code and specs about the release channel may still say GitHub copy.
 _Avoid_: GitHub copy (in user-facing texts)
+
+## Linux
+
+**Helper**:
+The privileged part of Navpaky for Linux: it holds the keyboards, keeps the Word and types Corrections. It passes no Keystrokes to the Session Part.
+_Avoid_: daemon, service, root process
+
+**Session Part**:
+The part of Navpaky for Linux that runs in the user's desktop session without privileges: it switches the Layout and tells the Helper whether the focused control is a Password Field.
+_Avoid_: agent, client
 
 ## Health
 
