@@ -175,7 +175,11 @@ def unclear_lines():
 
 
 def unclear_answers():
-    return len(unclear_lines())
+    """Prints the reasons and returns their number."""
+    lines = unclear_lines()
+    for line in sorted(set(lines)):
+        print(f"      {lines.count(line)} times {line}", flush=True)
+    return len(lines)
 
 
 def focus_times():
@@ -264,7 +268,7 @@ def repeat(times, attempt):
 
 def ten_times(attempt):
     """With the number of questions to which the desktop gave no clear answer."""
-    unclear_answers()
+    unclear_lines()
     result = repeat(10, attempt)
     return f"{result}, {unclear_answers()} without a clear answer"
 
@@ -339,8 +343,7 @@ def check_terminal(machine, window):
         return repeat(10, attempt)
     finally:
         focus_times()
-        for line in sorted(set(unclear_lines())):
-            print(f"      {line}", flush=True)
+        unclear_answers()
 
 
 def expect_none_kept():
