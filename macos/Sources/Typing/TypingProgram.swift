@@ -1,0 +1,156 @@
+import Carbon
+import EngineLibrary
+import Foundation
+import Synchronization
+
+/// Corrects Words while it runs: the event tap, the worker with the engine, the watchdog and the
+/// Layouts together.
+@MainActor
+public final class TypingProgram {
+  /// Why the program does not read keys.
+  public enum Stop: Equatable, Sendable {
+    /// It was asked to stop.
+    case asked
+
+    /// The permission to hold and retype keys is missing.
+    case noPermission
+
+    /// The engine failed.
+    case engineFailed
+  }
+
+  /// What a running program consists of.
+  private struct Parts {
+    let tap: EventTap
+    let watchdog: Watchdog
+    let worker: WorkerThread
+    let monitor: LayoutMonitor
+    let timer: Timer
+  }
+
+  /// How often to look at the permission and at secure event input, in seconds.
+  private static let checkPeriod: TimeInterval = 0.1
+
+  /// Gets each step that was done. Called on the worker thread.
+  private let report: @Sendable (TypingReport) -> Void
+
+  /// Gets the reason when the program stops without being asked.
+  private let stopped: (Stop) -> Void
+
+  private let permissions: Permissions
+  private var parts: Parts?
+  private var wasSecure = false
+
+  /// Creates a program that does nothing yet.
+  public init(
+    permissions: Permissions, report: @escaping @Sendable (TypingReport) -> Void,
+    stopped: @escaping (Stop) -> Void
+  ) {
+    self.permissions = permissions
+    self.report = report
+    self.stopped = stopped
+  }
+
+  /// Whether keys are read.
+  public var isRunning: Bool { parts != nil }
+
+  /// Starts reading keys and returns whether the permissions allow it.
+  public func start() -> Bool {
+    guard parts == nil else { return true }
+    guard isAllowed else { return false }
+    let link = TapLink()
+    let mailbox = Mailbox(arrived: link.arrived)
+    let monitor = LayoutMonitor(report: mailbox.send)
+    let worker = WorkerThread(
+      link: link, mailbox: mailbox, positions: .ofThisKeyboard, report: report,
+      selectLayout: { [weak monitor] id in
+        guard let monitor else { return false }
+        return DispatchQueue.main.sync { MainActor.assumeIsolated { monitor.select(id) } }
+      },
+      failed: { [weak self] in
+        guard let self else { return }
+        DispatchQueue.main.async { MainActor.assumeIsolated { self.end(.engineFailed) } }
+      })
+    let watchdog = Watchdog()
+    let tap = EventTap()
+    watchdog.start(link: link)
+    guard tap.start(link: link) else {
+      watchdog.stop()
+      return false
+    }
+    worker.start()
+    let timer = Timer.scheduledTimer(withTimeInterval: Self.checkPeriod, repeats: true) {
+      [weak self] _ in
+      MainActor.assumeIsolated { self?.check(mailbox) }
+    }
+    parts = Parts(tap: tap, watchdog: watchdog, worker: worker, monitor: monitor, timer: timer)
+    return true
+  }
+
+  /// Stops reading keys; they reach applications untouched when this returns.
+  public func stop() {
+    end(.asked)
+  }
+
+  private var isAllowed: Bool {
+    permissions.isGranted(for: .holdAndRetypeKeys)
+      && permissions.isGranted(for: .readFocusedControl)
+  }
+
+  private func check(_ mailbox: Mailbox) {
+    guard isAllowed else { return end(.noPermission) }
+    // While a program protects a password, macOS gives the tap no keys.
+    let isSecure = IsSecureEventInputEnabled()
+    if isSecure, !wasSecure { mailbox.send(.focusLost) }
+    wasSecure = isSecure
+  }
+
+  private func end(_ reason: Stop) {
+    guard let parts else { return }
+    self.parts = nil
+    parts.timer.invalidate()
+    parts.tap.stop()
+    parts.worker.stop()
+    parts.watchdog.stop()
+    if reason != .asked { stopped(reason) }
+  }
+}
+
+/// Runs a `TypingWorker` on a thread of its own.
+private final class WorkerThread: Sendable {
+  private let isStopping = Atomic<Bool>(false)
+  private let link: TapLink
+  private let body: @Sendable (WorkerThread) -> Void
+
+  init(
+    link: TapLink, mailbox: Mailbox, positions: KeyPositions,
+    report: @escaping @Sendable (TypingReport) -> Void,
+    selectLayout: @escaping @Sendable (String) -> Bool, failed: @escaping @Sendable () -> Void
+  ) {
+    self.link = link
+    body = { thread in
+      do throws(EngineError) {
+        let worker = try TypingWorker(
+          link: link, mailbox: mailbox, positions: positions, selectLayout: selectLayout,
+          report: report)
+        if !worker.run(isStopping: thread.isStopping) { failed() }
+      } catch {
+        report(.failed(error))
+        failed()
+      }
+    }
+  }
+
+  func start() {
+    let thread = Thread { self.body(self) }
+    thread.qualityOfService = .userInteractive
+    thread.start()
+  }
+
+  /// Lets the worker post the keys still held and end. It does not wait, because the worker may be
+  /// waiting for the main thread.
+  func stop() {
+    isStopping.store(true, ordering: .releasing)
+    link.arrived.signal()
+  }
+}
