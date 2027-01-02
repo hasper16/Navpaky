@@ -28,9 +28,12 @@ AFTER, AFTER_TEXT = ["r", "f", "r"], "как"
 
 FOCUS_LIMIT_MS, SWITCH_LIMIT_MS = 300, 500
 WRONG_LIMIT = 3
+CORRECTED = re.compile(
+    r"engine: ready after \d+ ms, first Word corrected in \d+ us, 1000 Words in \d+ ms")
 LOG_LINE = re.compile(
     r"keyboards: \d+|(focus|switch): (yes|no) after \d+ ms"
-    r"|delay of 1000 keys: median \d+ us, 99% within \d+ us")
+    r"|delay of 1000 keys: median \d+ us, 99% within \d+ us"
+    r"|engine: writable code (allowed|refused)|" + CORRECTED.pattern)
 
 
 class Failed(Exception):
@@ -192,6 +195,11 @@ def answers(lines, kind):
 
 def kept():
     return int(guest("sudo cat /run/navpaky/kept"))
+
+
+def unit(name):
+    """What systemd says of the helper's unit."""
+    return guest(f"systemctl show -p {name} --value navpaky-keys").strip()
 
 
 QT_DIALOGS = {"qt-password": "--password", "qt-text": "--inputbox"}
@@ -383,6 +391,31 @@ def check_undescribed(machine, _):
         return check_password(machine, window)
 
 
+def check_focus_moves(machine, _):
+    """The app moves the focus after the third letter, so the Word lies in two fields."""
+    held = set()
+
+    def attempt(_):
+        with Window("two") as window:
+            set_layout(0)
+            machine.chord("ctrl")  # the helper may still be silent from the last window
+            machine.type(SHORT[:2])
+            time.sleep(FOCUS_LIMIT_MS / 1000)  # the first answer has to name the first field
+            if kept() != 2:
+                raise Failed("the Word is not kept in the first field")
+            first = shell("Focus") if DESKTOP == "gnome" else None
+            machine.type(SHORT[2:])
+            held.add(kept())
+            if first and shell("Focus") in (first, "0"):
+                raise Failed("GNOME Shell has no other number for the second field")
+            machine.type(["spc"])
+            expect(window.out, SHORT_WRONG[:3])
+            expect(window.out + ".second", SHORT_WRONG[3:] + " ")
+            expect_layout(0)
+    result = ten_times(attempt)
+    return f"{result}, {sorted(held)} of {len(SHORT)} Keystrokes kept before Space"
+
+
 def count_kept(machine, _):
     """No limit: the app describes the field and does not say that it hides the text (D6)."""
     counts = []
@@ -506,6 +539,58 @@ def check_helper_gone(signal, seconds):
     return check
 
 
+def handled_signals():
+    """The signals for which the program in the helper's unit has a handler."""
+    line = guest(f"sudo grep SigCgt /proc/{unit('MainPID')}/status")
+    handled = int(line.split()[1], 16)
+    return [number for number in range(1, 65) if handled >> (number - 1) & 1]
+
+
+def why_not_ready():
+    """What the test program said, how it ended, and a system call that the unit refused."""
+    ended = guest("systemctl show -p Result -p ExecMainCode -p ExecMainStatus navpaky-keys")
+    refused = guest("sudo journalctl -k -q -o cat --since=-1min | grep type=1326 | tail -1",
+                    check=False)
+    return "; ".join([*new_log_lines(), *ended.split(), refused.strip()])
+
+
+def check_engine(_machine, _window):
+    """The engine library under the helper's unit as it is: a test program takes the helper's
+    place. It is ready only after its Corrections."""
+    alone = guest("timeout -k 2 5 ./navpaky-engine-test 2>&1", check=False).splitlines()
+    if not any(CORRECTED.fullmatch(line) for line in alone):
+        raise Failed(f"fails outside the unit too: {'; '.join(alone)}")
+    without_engine = handled_signals()
+    new_log_lines()
+    guest("sudo systemctl stop navpaky-keys; "
+          "sudo install -m 755 navpaky-engine-test /usr/local/bin/navpaky-keys")
+    try:
+        guest("sudo systemctl start navpaky-keys; sudo journalctl --sync", check=False)
+        if unit("ActiveState") != "active":
+            raise Failed(why_not_ready())
+        lines = new_log_lines()
+        if "engine: writable code refused" not in lines:
+            raise Failed("the unit allows writable code")
+        with_engine = handled_signals()
+        guest("sudo systemctl kill --signal=STOP navpaky-keys")
+        if not until(lambda: unit("Result") == "watchdog", 5):
+            raise Failed("frozen, and the watchdog did not end it within 5 s")
+        if not until(lambda: unit("ActiveState") == "active", 10):
+            raise Failed(f"not ready after the watchdog: {why_not_ready()}")
+        begin = time.monotonic()
+        guest("sudo systemctl stop navpaky-keys")
+        seconds, result = time.monotonic() - begin, unit("Result")
+        if seconds > 2 or result != "success":
+            raise Failed(f"stopped after {seconds:.1f} s with the result {result}")
+        return (f"{lines[-1]}; stopped after {seconds:.1f} s; signals handled: {with_engine}, "
+                f"by the helper {without_engine}")
+    finally:
+        guest("sudo systemctl stop navpaky-keys; sudo systemctl reset-failed navpaky-keys; "
+              "sudo install -m 755 navpaky-keys /usr/local/bin/; "
+              "sudo systemctl start navpaky-keys")
+        time.sleep(4)
+
+
 def check_log(_machine, _window):
     """Every line the helper ever wrote has one of the known forms."""
     lines = guest("sudo journalctl _COMM=navpaky-keys -o cat -q").splitlines()
@@ -568,11 +653,13 @@ def plan(part, baseline):
         ("Qt Password Field", None, check_qt_password),
         ("Qt text field", None, check_qt_text),
         ("app that is not on the accessibility bus", "entry", check_undescribed),
+        ("focus moved by the app inside a Word", None, check_focus_moves),
         ("counted, no limit: field that only hides its text", "hidden", count_kept),
         ("counted, no limit: password prompt in a terminal", "prompt", count_kept),
         ("the user's own access", None, check_access),
         ("helper killed", "entry", check_helper_gone("KILL", 0.5)),
         ("helper frozen", "entry", check_helper_gone("STOP", 5)),
+        ("engine library in the helper's unit", None, check_engine),
         ("log without text", None, check_log),
     ]
     if DESKTOP == "plasma":

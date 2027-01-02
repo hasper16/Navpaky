@@ -112,6 +112,7 @@ Each row runs on GNOME and on Plasma unless it names one. "Spike" is the result 
 | Delay of ordinary keys, 1,000 keys | median below 1 ms, 99% below 5 ms | typing feels slow, the route is not acceptable | not measured |
 | Password Field in GTK 4, a PIN included; in Qt; in Firefox, also right after its start and in a sign-in form; in Chromium, also in a second window; on GNOME also after ibus stopped | text and Layout unchanged, and the helper's counter of kept Keystrokes is 0 within 300 ms, 10 of 10 each | passwords are kept | text and Layout unchanged in GTK 4 and Qt; the counter would not have been 0 |
 | Text field of an app that is not on the accessibility bus | the same, 10 of 10 | silence counts as "ordinary" | not tried |
+| A Word that begins in one field and ends in another, because the app moves the focus itself | text and Layout unchanged, 10 of 10 | a Correction reaches a field the Word was not typed in, maybe a Password Field | not tried |
 | Text field in Qt, and in Firefox and Chromium in a page with 5,000 elements | 10 of 10 corrected, each answer within 300 ms | no Corrections where people type most | not tried |
 | Helper killed, helper frozen | keys arrive after 0.5 s and after 5 s | the keyboard stays dead | pass |
 | The user's own access | keyboards and uinput refused | every program of the user can read keys | pass |

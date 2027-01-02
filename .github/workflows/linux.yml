@@ -62,11 +62,34 @@ jobs:
           path: |
             linux/target/release/navpaky-keys
             linux/target/release/navpaky-session
+            linux/target/release/navpaky-engine-test
+          retention-days: 1
+
+  # The engine as a native library (ADR 0007). Only the test program loads it.
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Publish
+        run: dotnet publish src/Navpaky.EngineLibrary -c Release -r linux-x64 -o out
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: engine-library
+          path: out/libnavpaky_engine.so
           retention-days: 1
 
   # Real sessions in a virtual machine (design D7).
   session:
-    needs: prototype
+    needs: [prototype, engine]
     runs-on: ubuntu-26.04
     timeout-minutes: 60
     strategy:
@@ -75,7 +98,7 @@ jobs:
         desktop: [gnome, plasma]
         # Two machines per desktop, so the result comes sooner.
         part: [typing, browsers, faults-typing, faults-browsers]
-        # One planted fault per row, on GNOME; their machines pass when each fault is found.
+        # One planted fault per row; the machines for GNOME's pass when each fault is found.
         exclude:
           - {desktop: plasma, part: faults-typing}
           - {desktop: plasma, part: faults-browsers}
@@ -92,6 +115,11 @@ jobs:
           name: navpaky-linux
           path: bin
 
+      - uses: actions/download-artifact@v8
+        with:
+          name: engine-library
+          path: engine
+
       - name: Start the desktop
         run: |
           sudo apt-get -q update > /dev/null
@@ -105,19 +133,18 @@ jobs:
       - name: Install the prototype
         run: |
           chmod +x bin/*
-          linux/vm/install.sh "$VM" bin
-
-      - name: Planted faults
-        if: ${{ startsWith(matrix.part, 'faults-') }}
-        run: |
-          mkdir faulty
-          cp -r bin faulty/good
-          python3 linux/vm/faults.py build faulty "$APPS"
-          python3 linux/vm/faults.py check "$VM" faulty "$APPS"
+          linux/vm/install.sh "$VM" bin engine/libnavpaky_engine.so
 
       - name: Pass and fail
         if: ${{ !startsWith(matrix.part, 'faults-') }}
         run: linux/vm/check.py ${{ matrix.desktop }} "$VM" ${{ matrix.part }}
+
+      # Plasma has one fault of its own, too little for another machine.
+      - name: Planted faults
+        if: ${{ startsWith(matrix.part, 'faults-') || matrix.desktop == 'plasma' && matrix.part == 'typing' }}
+        run: |
+          python3 linux/vm/faults.py build ${{ matrix.desktop }} "$APPS"
+          python3 linux/vm/faults.py check ${{ matrix.desktop }} "$APPS"
 
       # Errors of the programs; they write no typed text.
       - name: Logs

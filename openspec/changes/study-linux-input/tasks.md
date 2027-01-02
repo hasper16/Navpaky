@@ -31,7 +31,7 @@ Group 1 is done with the documents. The owner accepted this specification on 202
 - [x] 4.3 The delay of ordinary keys. Verify: median and 99% in the job's log against the limits
 - [x] 4.4 Password Fields and browsers. Verify: the limits are met in GTK 4, Qt, Firefox and Chromium, or the failure is recorded
 - [x] 4.5 GNOME under load with four Layouts, with and without the wait for `keymap-changed`. Verify: a check fails without the wait, or the study says that the wait stays unproven
-- [ ] 4.6 After `add-engine-library` is merged: a Rust test program loads `libnavpaky_engine.so` under the helper's systemd unit in the virtual machine, and the engine corrects one invented Word. Verify: the Correction, the normal stop and the watchdog meet the limits, or the failure is recorded; no typed text in the log
+- [ ] 4.6 With `add-engine-library` merged into this branch: a Rust test program loads `libnavpaky_engine.so` under the helper's systemd unit in the virtual machine, and the engine corrects one invented Word. Verify: the Correction, the normal stop and the watchdog meet the limits, or the failure is recorded; no typed text in the log
 - [x] 4.7 One planted fault per row. Verify: each failing run is linked in the study
 - [ ] 4.8 Together with 4.6: a Word that begins in one field and ends in another, where the app moves the focus itself. Until now only unit tests with invented numbers show that it is dropped. Verify: no Correction on either desktop, and the row fails when the session part always answers with the same number
 

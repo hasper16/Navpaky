@@ -17,6 +17,10 @@ path = "src/helper/main.rs"
 name = "navpaky-session"
 path = "src/session/main.rs"
 
+[[bin]]
+name = "navpaky-engine-test"
+path = "src/engine_test/main.rs"
+
 [dependencies]
 evdev = "0.13.2"
 futures-util = { version = "0.3", default-features = false, features = ["alloc"] }

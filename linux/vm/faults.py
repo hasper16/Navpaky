@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Plants one fault per row of "Pass and fail" and wants the row to fail (task 4.7).
 
-Usage: faults.py build OUT PART     builds the faulty programs
-       faults.py check DIR BIN PART  runs the rows with them in the virtual machine (GNOME)
+Usage: faults.py build gnome|plasma typing|browsers    builds the faulty programs
+       faults.py check gnome|plasma typing|browsers    runs the rows with them
+The good programs are in bin/ at the root of the repository and the virtual machine in vm/. The
+faulty programs go to faulty/.
 """
 
 import pathlib
@@ -12,14 +14,19 @@ import sys
 import time
 
 LINUX = pathlib.Path(__file__).resolve().parent.parent
+GOOD, FAULTY = LINUX.parent / "bin", LINUX.parent / "faulty"
+MACHINE = LINUX.parent / "vm"
+CONFIG = str(MACHINE / "ssh_config")
+PROGRAMS = ("navpaky-keys", "navpaky-session", "navpaky-engine-test")
 CORRECTION, HELPER = "src/correction.rs", "src/helper/main.rs"
-GNOME = "src/session/gnome.rs"
+GNOME, KDE = "src/session/gnome.rs", "src/session/kde.rs"
 # GNOME Shell and the accessibility bus both recognise most Password Fields, so a fault of one of
 # them shows only while the other one is not asked.
 BLIND_SHELL = (GNOME, "Ok((Control::new(number),", "Ok((Control::new(number.max(1)),")
 NO_SECOND_SOURCE = (GNOME, "let focused = self.accessibility.focus(process).await?;",
                     "let focused = Some(process);")
-# name: (part, rows, [(file, old, new)]); "|" stands between several rows
+MOVED_ROW, ENGINE_ROW = "moved by the app", "engine library"
+# On GNOME. name: (part, rows, [(file, old, new)]); "|" stands between several rows
 FAULTS = {
     "no-wait-for-the-switch": ("typing", "word and Space (view)", [
         (GNOME, 'Ok(self.extension.call("Switch", &(from, to)).await?)',
@@ -54,6 +61,12 @@ FAULTS = {
         "typing", "Password Field (password)|Password Field for a PIN|Qt Password Field",
         [BLIND_SHELL, NO_SECOND_SOURCE]),
     "no-second-source": ("typing", "not on the accessibility bus", [NO_SECOND_SOURCE]),
+    # In both reports of the focus: either of them ends the Word.
+    "same-number-for-every-control": ("typing", MOVED_ROW, [
+        (GNOME, "Ok((Control::new(number),", "Ok((Control::new(1),"),
+        (GNOME, "Event::Moved(Control::new(number))", "Event::Moved(Control::new(1))")]),
+    "another-word-for-the-engine": ("typing", ENGINE_ROW, [
+        ("src/engine_test/main.rs", "[19, 36, 34, 36,", "[19, 36, 34, 37,")]),
     "text-in-the-log": ("typing", "log without", [
         (HELPER, '    systemd::notify("READY=1");',
          '    systemd::notify("READY=1");\n    println!("key 34");')]),
@@ -68,6 +81,11 @@ FAULTS = {
     "no-second-source-in-firefox": (
         "browsers", "(firefox-password)|new Firefox", [NO_SECOND_SOURCE]),
 }
+# Plasma has only what GNOME cannot show: KDE numbers the controls in its own way.
+PLASMA_FAULTS = {
+    "same-number-for-every-control": ("typing", MOVED_ROW, [
+        (KDE, "self.number += 1;", "self.number = 1;")]),
+}
 # Takes the keyboard for a while when the helper was killed, before systemd starts it again.
 GRABBER = """
 import fcntl, glob, os, time
@@ -78,22 +96,30 @@ if os.environ["EXIT_STATUS"] == "KILL":
     time.sleep(8)
 """
 EXTENSION = "/usr/share/gnome-shell/extensions/navpaky@hasper16.github.io/extension.js"
-# Faults of the installation: row, programs and what is done in the guest before it.
+DROP_IN = "/etc/systemd/system/navpaky-keys.service.d/fault.conf"
+
+
+def unit_with(*lines):
+    """Changes the helper's unit until the next fault."""
+    text = "\\n".join(["[Service]", *lines, ""])
+    return (f"printf '{text}' | sudo install -D -m 644 /dev/stdin {DROP_IN}; "
+            "sudo systemctl daemon-reload")
+
+
+# Faults of the installation, on GNOME: rows, programs and what is done in the guest before them.
 SETUP = {
     "keyboard-not-given-back": (
         "helper killed", "good",
         "sudo install -D -m 644 grabber.py /usr/local/lib/grabber.py; "
-        "printf '[Service]\\nExecStopPost=/usr/bin/python3 /usr/local/lib/grabber.py\\n' "
-        "| sudo install -D -m 644 /dev/stdin "
-        "/etc/systemd/system/navpaky-keys.service.d/fault.conf; sudo systemctl daemon-reload"),
+        + unit_with("ExecStopPost=/usr/bin/python3 /usr/local/lib/grabber.py")),
     "devices-open": (
-        "the user's own", "good",
-        "sudo rm -f /etc/systemd/system/navpaky-keys.service.d/fault.conf; "
-        "sudo systemctl daemon-reload; sudo chmod 666 /dev/input/event* /dev/uinput"),
-    "no-watchdog": (
-        "helper frozen", "good",
-        "sudo sed -i 's/^WatchdogSec=.*/WatchdogSec=0/' "
-        "/etc/systemd/system/navpaky-keys.service; sudo systemctl daemon-reload"),
+        "the user's own", "good", "sudo chmod 666 /dev/input/event* /dev/uinput"),
+    "no-watchdog": ("helper frozen|" + ENGINE_ROW, "good", unit_with("WatchdogSec=0")),
+    "library-hidden-from-the-unit": (
+        ENGINE_ROW, "good", unit_with("InaccessiblePaths=/usr/local/lib/navpaky")),
+    "stop-signal-without-effect": (
+        ENGINE_ROW, "good", unit_with("KillSignal=SIGWINCH", "TimeoutStopSec=5")),
+    "writable-code-allowed": (ENGINE_ROW, "good", unit_with("MemoryDenyWriteExecute=no")),
     # The Shell reads the extension only when it starts.
     "purpose-from-the-shells-copy": (
         "after ibus stopped", "no-second-source",
@@ -107,8 +133,9 @@ SETUP = {
 }
 
 
-def build(out, part):
-    for name, (_, _, edits) in ((n, f) for n, f in FAULTS.items() if f[0] == part):
+def build(faults):
+    shutil.copytree(GOOD, FAULTY / "good")
+    for name, (_, edits) in faults.items():
         before = {}
         for file, old, new in edits:
             path = LINUX / file
@@ -118,19 +145,19 @@ def build(out, part):
                 sys.exit(f"{name}: the place for the fault is gone")
             path.write_text(text.replace(old, new), encoding="utf-8")
         subprocess.run(["cargo", "build", "--locked", "--release", "-q"], cwd=LINUX, check=True)
-        (out / name).mkdir(parents=True)
-        for program in ("navpaky-keys", "navpaky-session"):
-            shutil.copy2(LINUX / "target/release" / program, out / name)
+        (FAULTY / name).mkdir()
+        for program in PROGRAMS:
+            shutil.copy2(LINUX / "target/release" / program, FAULTY / name)
         for path, text in before.items():
             path.write_text(text, encoding="utf-8")
         print("built", name, flush=True)
 
 
-def wait_for_the_desktop(config):
-    subprocess.run(["ssh", "-F", config, "-O", "exit", "guest"], check=False)
+def wait_for_the_desktop():
+    subprocess.run(["ssh", "-F", CONFIG, "-O", "exit", "guest"], check=False)
     time.sleep(10)
     for _ in range(90):
-        if subprocess.run(["ssh", "-F", config, "guest", "systemctl --user is-active "
+        if subprocess.run(["ssh", "-F", CONFIG, "guest", "systemctl --user is-active "
                            "graphical-session.target"], check=False).returncode == 0:
             time.sleep(10)
             return
@@ -138,26 +165,25 @@ def wait_for_the_desktop(config):
     sys.exit("the desktop did not come back")
 
 
-def check(directory, binaries, part):
+def check(desktop, part, faults):
     missed = []
-    (binaries / "good" / "grabber.py").write_text(GRABBER, encoding="utf-8")
-    rows = [(n, row, binaries / n, "true") for n, (p, row, _) in FAULTS.items() if p == part]
-    if part == "typing":
-        rows += [(n, row, binaries / programs, setup)
-                 for n, (row, programs, setup) in SETUP.items()]
-    for name, row, programs, setup in rows:
-        config = str(directory / "ssh_config")
-        subprocess.run(["scp", "-q", "-F", config, *map(str, programs.glob("*")), "guest:"],
-                       check=True)
-        install = ("chmod +x navpaky-keys navpaky-session; "
-                   "sudo install -m 755 navpaky-keys navpaky-session /usr/local/bin/; ")
-        subprocess.run(["ssh", "-F", config, "guest", install + setup],
+    (FAULTY / "good" / "grabber.py").write_text(GRABBER, encoding="utf-8")
+    plan = [(name, rows, name, "true") for name, (rows, _) in faults.items()]
+    if (desktop, part) == ("gnome", "typing"):
+        plan += [(name, *fault) for name, fault in SETUP.items()]
+    install = (f"chmod +x {' '.join(PROGRAMS)}; "
+               "sudo install -m 755 navpaky-keys navpaky-session /usr/local/bin/; "
+               f"sudo rm -f {DROP_IN}; sudo systemctl daemon-reload; ")
+    for name, rows, programs, setup in plan:
+        files = map(str, (FAULTY / programs).glob("*"))
+        subprocess.run(["scp", "-q", "-F", CONFIG, *files, "guest:"], check=True)
+        subprocess.run(["ssh", "-F", CONFIG, "guest", install + setup],
                        check="reboot" not in setup)
         if "reboot" in setup:
-            wait_for_the_desktop(config)
+            wait_for_the_desktop()
         print(f"== {name}", flush=True)
-        result = subprocess.run([sys.executable, LINUX / "vm/check.py", "gnome", directory, part,
-                                 "--only", row], capture_output=True, text=True)
+        result = subprocess.run([sys.executable, LINUX / "vm/check.py", desktop, MACHINE, part,
+                                 "--only", rows], capture_output=True, text=True)
         print(result.stdout, result.stderr[-600:], flush=True)
         results = [line[:4] for line in result.stdout.splitlines()]
         if "FAIL" not in results or "pass" in results:
@@ -165,7 +191,19 @@ def check(directory, binaries, part):
     sys.exit(f"not caught: {missed}" if missed else 0)
 
 
-if sys.argv[1] == "build":
-    build(pathlib.Path(sys.argv[2]), sys.argv[3])
-else:
-    check(pathlib.Path(sys.argv[2]), pathlib.Path(sys.argv[3]), sys.argv[4])
+def main(action, desktop, part):
+    faults = {name: (rows, edits) for name, (where, rows, edits)
+              in (FAULTS if desktop == "gnome" else PLASMA_FAULTS).items() if where == part}
+    if action == "build":
+        build(faults)
+    else:
+        check(desktop, part, faults)
+
+
+def argument(number, known):
+    """The known word itself, so that nothing from the command line gets into a command."""
+    return known[known.index(sys.argv[number])]
+
+
+main(argument(1, ("build", "check")), argument(2, ("gnome", "plasma")),
+     argument(3, ("typing", "browsers")))
