@@ -6,17 +6,17 @@
 
 ## 2. Typing into Notepad (design D1, D2)
 
-- [ ] 2.1 Failing test first in `ConsoleWindowsTests.cs`: the class `Notepad` has its own `TextTarget`. Then the value, with a failing test in `TextReplacerTests.cs` that Notepad text is still checked and selected. Verify: the tests pass
-- [ ] 2.2 Failing tests first in `InputBuilderTests.cs`: a text becomes one call per letter, a surrogate pair stays together, and the erasing and the release of held modifiers come first. Then the change in `InputBuilder`. Verify: the tests pass
-- [ ] 2.3 Failing tests first in `TextReplacerTests.cs`, through `Replace` and `TypeOver`: in Notepad a text with a space waits after every letter, the last one included; a trailing space counts; a single Word and every other target go out as before; a click between two letters stops the typing; held modifiers come back after the last wait; focus is asked once per part. Then the change in `SendInParts`. Verify: the tests pass, and each fails when its rule is broken
+- [x] 2.1 Failing test first in `ConsoleWindowsTests.cs`: the class `Notepad` has its own `TextTarget`. Then the value, with a failing test in `TextReplacerTests.cs` that Notepad text is still checked and selected. Verify: the tests pass
+- [x] 2.2 Failing tests first in `InputBuilderTests.cs`: a text becomes one call per letter, a surrogate pair stays together, and the erasing and the release of held modifiers come first. Then the change in `InputBuilder`. Verify: the tests pass
+- [x] 2.3 Failing tests first in `TextReplacerTests.cs`, through `Replace` and `TypeOver`: in Notepad a text with a space waits after every letter, the last one included; a trailing space counts; a single Word and every other target go out as before; a click between two letters stops the typing; held modifiers come back after the last wait; focus is asked once per part. Then the change in `SendInParts`. Verify: the tests pass, and each fails when its rule is broken
 
 ## 3. Freeze watchdog (design D3)
 
-- [ ] 3.1 Failing test first: the heartbeat moves while a replacement waits between letters. Then the change in the worker's pause function. Verify: the test passes
+- [x] 3.1 Failing test first: the heartbeat moves while a replacement waits between letters. Then the change in the worker's pause function. Verify: the test passes
 
 ## 4. Documents
 
-- [ ] 4.1 A row in `docs/roadmap.md` between N9 and `add-typing-desktop-checks`. Verify: the order matches the merges
+- [x] 4.1 Row N9a in `docs/roadmap.md`. Verify: it follows N9 and comes before `add-typing-desktop-checks`
 - [ ] 4.2 The result of the desktop test in D1, and in `docs/manual-tests/` with the commit and the rounds. Verify: the design has no open point
 
 ## 5. Verification

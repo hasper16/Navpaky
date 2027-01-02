@@ -9,6 +9,12 @@ namespace Navpaky.Win32.Replacement {
     Editable,
 
     /// <summary>
+    /// Notepad: as <see cref="Editable" />, but it loses letters of a text with a space that
+    /// arrives in one burst, so such a text is typed one letter at a time.
+    /// </summary>
+    Notepad,
+
+    /// <summary>
     /// A console proven to take Backspaces and typed Unicode characters: its text may be
     /// checked, but its UI Automation selection is the terminal's own, so it is retyped.
     /// </summary>

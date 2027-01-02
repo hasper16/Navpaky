@@ -61,20 +61,42 @@ namespace Navpaky.Win32.Tests.Replacement {
 
     [Fact]
     public void ReplacementPartsEndAfterEachSpace() {
-      IReadOnlyList<INPUT[]> parts = InputBuilder.ReplacementParts(
-          erase: 1, "a b c", [VIRTUAL_KEY.VK_LSHIFT]);
+      IReadOnlyList<ReplacementPart> parts = InputBuilder.ReplacementParts(
+          erase: 1, "a b c", [VIRTUAL_KEY.VK_LSHIFT], letterByLetter: false);
 
       Assert.Equal(3, parts.Count);
       Assert.Equal(
-          Unicode(' ', up: true), Describe(parts[0][^1]));
+          Unicode(' ', up: true), Describe(parts[0].Inputs[^1]));
       Assert.Equal(
           InputBuilder.Replacement(1, "a b c", [VIRTUAL_KEY.VK_LSHIFT]).Select(Describe),
-          parts.SelectMany(part => part).Select(Describe));
+          parts.SelectMany(part => part.Inputs).Select(Describe));
+    }
+
+    // Design D1 of fix-typing-into-notepad. The held modifiers are pressed again by the caller,
+    // after the wait that follows the last letter.
+    [Fact]
+    public void LettersGoOutOneByOneWithTheErasingBeforeTheFirst() {
+      IReadOnlyList<ReplacementPart> parts = InputBuilder.ReplacementParts(
+          erase: 1, "a b", [VIRTUAL_KEY.VK_LSHIFT], letterByLetter: true);
+
+      Assert.Equal([5, 2, 2], parts.Select(part => part.Inputs.Length));
+      Assert.Equal([false, false, true], parts.Select(part => part.FollowsSpace));
+      Assert.Equal(
+          InputBuilder.Replacement(1, "a b", [VIRTUAL_KEY.VK_LSHIFT]).SkipLast(1).Select(Describe),
+          parts.SelectMany(part => part.Inputs).Select(Describe));
+    }
+
+    [Fact]
+    public void SurrogatePairGoesOutTogether() {
+      IReadOnlyList<ReplacementPart> parts =
+          InputBuilder.ReplacementParts(erase: 0, "a\U0001F600 ", [], letterByLetter: true);
+
+      Assert.Equal([2, 4, 2], parts.Select(part => part.Inputs.Length));
     }
 
     [Fact]
     public void TextEndingInASpaceIsOnePart() {
-      Assert.Single(InputBuilder.ReplacementParts(erase: 0, "yt ", []));
+      Assert.Single(InputBuilder.ReplacementParts(erase: 0, "yt ", [], false));
     }
 
     [Fact]
