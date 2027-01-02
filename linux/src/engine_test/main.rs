@@ -106,7 +106,9 @@ fn correct_words() -> Result<String, String> {
 fn layout(language: &str, map: &str) -> Result<String, String> {
     let keys = map.find(r#""keys""#).ok_or("a Key Map has no keys")?;
     let keys = &map[keys..];
-    Ok(format!(r#"{{"id": "{language}", "language": "{language}", {keys}"#))
+    Ok(format!(
+        r#"{{"id": "{language}", "language": "{language}", {keys}"#
+    ))
 }
 
 /// Talks to the engine as the helper of the product will.

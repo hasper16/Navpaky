@@ -48,7 +48,9 @@ impl Engine {
         // SAFETY: the function takes nothing and only returns a number.
         let version = unsafe { version() };
         if version != VERSION {
-            return Err(format!("the library has version {version} of the interface"));
+            return Err(format!(
+                "the library has version {version} of the interface"
+            ));
         }
         let length = byte_count(message)?;
         let mut number = 0;
