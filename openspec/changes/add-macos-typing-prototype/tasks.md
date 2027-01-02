@@ -30,7 +30,7 @@ The owner accepted this specification on 2027-01-01. On 2027-01-02 the owner all
 ## 5. App for the checks
 
 - [ ] 5.1 Window with permission states, Layout list and switch, a text field and the results without text. Verify: a test that the steps without permissions run when all are missing.
-- [ ] 5.2 Signed ad hoc, one archive per processor as a workflow artifact (D2a). Verify: the job unpacks it into a user folder, checks the signature, and starts it, the x64 one under Rosetta.
+- [ ] 5.2 Signed ad hoc, one archive per processor as a workflow artifact (D2a). Verify: the job unpacks it into a user folder, checks the signature and the minimum macOS version in `Info.plist`, and starts it, the x64 one under Rosetta.
 
 ## 6. Report
 

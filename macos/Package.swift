@@ -3,13 +3,13 @@ import PackageDescription
 
 let package = Package(
   name: "Navpaky",
-  platforms: [.macOS(.v14)],
+  platforms: [.macOS(.v15)],
   targets: [
     .systemLibrary(name: "CNavpakyEngine"),
     .target(name: "EngineLibrary", dependencies: ["CNavpakyEngine"]),
     .target(name: "Typing", dependencies: ["EngineLibrary"]),
-    .executableTarget(name: "TypingChecks", dependencies: ["EngineLibrary"]),
+    .executableTarget(name: "TypingChecks", dependencies: ["EngineLibrary", "Typing"]),
     .testTarget(name: "EngineLibraryTests", dependencies: ["EngineLibrary", "TypingChecks"]),
-    .testTarget(name: "TypingTests", dependencies: ["EngineLibrary", "Typing"]),
+    .testTarget(name: "TypingTests", dependencies: ["EngineLibrary", "Typing", "TypingChecks"]),
   ]
 )

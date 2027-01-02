@@ -31,7 +31,7 @@ None.
 
 - New: `macos/`, `.github/workflows/macos.yml`, `docs/research/macos-typing.md`, `docs/manual-tests/add-macos-typing-prototype.md`, a section in `docs/manual-tests/deferred-by-hand.md`.
 - Needs `add-engine-library`: in this branch before the first code, and in `main` before this change is merged (the owner's decision of 2027-01-02, design). It also brings the rules for Swift and Rust in `AGENTS.md`, the terms in `GLOSSARY.md` and the security table of `docs/agents/orchestration.md` (design D8). No third-party Swift package, no Apple Developer account.
-- macOS 14 or later, which .NET 11 needs.
+- macOS 15 or later (decided by the orchestrator on 2027-01-02). The queue of the event tap uses Swift's `Synchronization`, which Apple offers from macOS 15, and .NET 11 [supports](https://github.com/dotnet/core/blob/main/release-notes/11.0/supported-os.json) macOS 15, 26 and 27. The minimum for the later app is decided by the owner with its proposal.
 
 ## What can be proven where
 

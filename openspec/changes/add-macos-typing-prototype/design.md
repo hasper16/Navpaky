@@ -15,7 +15,7 @@ Apple's pages and its published [device management schema](https://github.com/ap
 ## Decisions
 
 ### D1. Swift package with three parts
-`macos/Package.swift` with `EngineLibrary` (the C header as a module, and `Codable` types for its messages), `Typing` (the steps below) and the app. Tests use Swift Testing. `swift build` needs the library at a given path; CI publishes it in the same job. Swift 6 language mode, so that the compiler checks data shared between threads.
+`macos/Package.swift` with `EngineLibrary` (the C header as a module, and `Codable` types for its messages), `Typing` (the steps below) and the app. Tests use Swift Testing. `swift build` needs the library at a given path; CI publishes it in the same job. Swift 6 language mode, so that the compiler checks data shared between threads. The smallest macOS version, 15, stands in the package manifest and in the app's `Info.plist`, so that an older macOS refuses the app with its own message.
 
 ### D2. Permissions
 | Step | API | Checked and requested with | Listed in System Settings |
@@ -60,7 +60,7 @@ macOS recognises an ad hoc app by its exact build, so a new build loses what was
 Company policy is never worked around: no removing of the quarantine mark, no other way of starting, no request to the user to change a managed setting. An app that reads keys can also alarm the company's security software, so the owner asks the administrator before the first start there. A blocked step is written down as not done.
 
 ### D3. Threads
-- The **tap thread** runs a run loop with the event tap. Its callback copies the event into a queue and returns; it holds a Trigger Key when the last answer of the engine says so. While a key is held, later keys are held too.
+- The **tap thread** runs a run loop with the event tap. Its callback copies the event into a queue of atomic numbers (`Synchronization`) and returns; it holds a Trigger Key when the last answer of the engine says so. While a key is held, later keys are held too. A held key is posted again by the worker with its number in the mark; holding ends when the tap sees the last held one come back, so no later key can overtake it.
 - The **worker thread** owns the engine, as on Windows, and posts events.
 - The **main thread** makes every call to Text Input Sources and `IsSecureEventInputEnabled`. The headers say that these are not thread safe and that an app with an interface must use the main thread.
 - macOS disables a tap whose callback is slow and reports `tapDisabledByTimeout`. The callback enables it again and sends `inputLost`.
@@ -86,7 +86,7 @@ Posted events carry a mark in `eventSourceUserData`; the tap passes them on and 
 Where Accessibility gives the text before the caret, it is compared with `expected` first.
 
 ### D6. Focus and passwords
-`NSWorkspace` reports the active application, and an `AXObserver` the focused control. The bundle identifier is the application's name. A control with the subrole `kAXSecureTextFieldSubrole` is a Password Field. `IsSecureEventInputEnabled` is true when any process turned protection on, and then the tap gets no keys; the host sends `focusLost`, so the Word is dropped.
+The worker asks `AXUIElement` for the focused control at every key, before the engine gets that key, and waits at most 0.1 seconds for an answer. Notifications (`NSWorkspace`, `AXObserver`) were planned first, but one that arrives after the next key would let the first key of a Password Field through. Without an answer the focus counts as unknown, and the key is not read. The bundle identifier of the control's process is the application's name. A control with the subrole `kAXSecureTextFieldSubrole` is a Password Field. `IsSecureEventInputEnabled` is true when any process turned protection on, and then the tap gets no keys; the host sends `focusLost`, so the Word is dropped.
 
 ### D7. Checks
 - Unit tests for the key table, Key Maps, the queue of held keys and the messages.
