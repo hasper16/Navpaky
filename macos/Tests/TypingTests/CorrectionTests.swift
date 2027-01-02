@@ -51,7 +51,7 @@ extension WithKeyboard {
 
     @Test(arguments: [0, 1_000, 5_000] as [useconds_t])
     func keysTypedDuringTheReplacementComeAfterIt(pause: useconds_t) async throws {
-      try await inField("text") { window, _ in
+      try await inField("text") { window, program in
         // With its first key the program learns the focus; only then it holds a Space (design D3).
         Keyboard.type(Keyboard.rightWord)
         try await window.expect("text", toHold: "hello ")
@@ -60,6 +60,11 @@ extension WithKeyboard {
 
         let expected = "hello " + String(repeating: "привет ", count: 5)
         try await window.expect("text", toHold: expected)
+
+        // For the report, docs/research/macos-typing.md.
+        let memory = try program.residentMemory()
+        let times = try program.end().filter { $0.hasPrefix("corrected") }
+        print("Pause \(pause): \(times.joined(separator: ", ")); memory \(memory) KB")
       }
     }
 

@@ -34,6 +34,18 @@ final class CheckProcess {
     if process.isRunning { kill(process.processIdentifier, signal) }
   }
 
+  /// Returns the resident memory of the process in kilobytes, as `ps` tells it.
+  func residentMemory() throws -> String {
+    let ps = Process()
+    let output = Pipe()
+    ps.executableURL = URL(filePath: "/bin/ps")
+    ps.arguments = ["-o", "rss=", "-p", "\(process.processIdentifier)"]
+    ps.standardOutput = output
+    try ps.run()
+    let data = try output.fileHandleForReading.readToEnd() ?? Data()
+    return String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+  }
+
   /// Sends a command and returns the line that answers it.
   func ask(_ command: String) throws -> String {
     try input.fileHandleForWriting.write(contentsOf: Data("\(command)\n".utf8))
