@@ -7,8 +7,8 @@ public enum TypingReport: Equatable, Sendable {
   /// The engine is loaded and knows the Layouts; keys typed before are not corrected.
   case started
 
-  /// The program asked for the focus of a key, and got an answer or gave up after this time.
-  case lookedAtFocus(microseconds: Int64)
+  /// The program asked for the focus of a key, and knew it or gave up after this time.
+  case lookedAtFocus(microseconds: Int64, isKnown: Bool)
 
   /// A held key was posted this long after it was pressed.
   case gaveBack(microseconds: Int64)
@@ -170,7 +170,7 @@ final class TypingWorker {
     if !mayMoveFocus, !hasPassed(since: sequence) {
       let start = Clock.now
       current = reader.read()
-      report(.lookedAtFocus(microseconds: Clock.now - start))
+      report(.lookedAtFocus(microseconds: Clock.now - start, isKnown: current != nil))
       // The answer may be about the control that a later key or click went to.
       if hasPassed(since: sequence) { current = nil }
     }

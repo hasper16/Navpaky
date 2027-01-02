@@ -67,6 +67,7 @@ extension WithKeyboard {
         let held = Self.times(of: "gaveBack", in: output)
         print("Pause \(pause): corrected \(corrected), held \(held) µs, \(memory) KB")
         print("Pause \(pause): looks \(looks) µs")
+        #expect(output.allSatisfy { !$0.contains("isKnown: false") })
       }
     }
 
@@ -94,17 +95,21 @@ extension WithKeyboard {
 
     /// An application that answers each question after 80 ms, so two take longer than a look may.
     @Test func aSlowApplicationGetsItsKeysInTime() async throws {
-      try await inField("text") { window, program in
+      try await inField("text", canBeSlow: true) { window, program in
+        Keyboard.type(Keyboard.word.dropLast())
+        try await window.expect("text", toHold: "ghbdtn")
         #expect(try window.ask("slow 80") == "ok")
 
-        for _ in 0..<3 { Keyboard.type(Keyboard.word) }
+        Keyboard.type([kVK_Space] + Keyboard.word + Keyboard.word)
 
         try await window.expect("text", toHold: String(repeating: "ghbdtn ", count: 3))
         #expect(program.isRunning)
         let output = try program.end()
         // Both questions were slow: the program gave up after the 100 ms of one look.
         #expect(Self.times(of: "lookedAtFocus", in: output).contains { $0 >= 90_000 })
-        #expect(Self.times(of: "gaveBack", in: output).allSatisfy { $0 <= Self.limit })
+        let held = Self.times(of: "gaveBack", in: output)
+        #expect(!held.isEmpty)
+        #expect(held.allSatisfy { $0 <= Self.limit })
       }
     }
 
@@ -133,10 +138,11 @@ extension WithKeyboard {
     }
 
     private func inField(
-      _ field: String, _ body: @MainActor (CheckProcess, CheckProcess) async throws -> Void
+      _ field: String, canBeSlow: Bool = false,
+      _ body: @MainActor (CheckProcess, CheckProcess) async throws -> Void
     ) async throws {
       try await TestLayouts.withUSAndRussian {
-        let window = try await CheckProcess.window(focus: field)
+        let window = try await CheckProcess.window(focus: field, canBeSlow: canBeSlow)
         defer { _ = try? window.end() }
         let program = try CheckProcess("run")
         defer { _ = try? program.end() }

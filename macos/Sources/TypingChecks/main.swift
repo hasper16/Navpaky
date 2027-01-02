@@ -20,7 +20,7 @@ case "engine":
   withExtendedLifetime(engine) { _ = pause() }
 
 case "window":
-  TextWindow().run()
+  TextWindow(canBeSlow: CommandLine.arguments.contains("--slow")).run()
 
 case "run":
   // The whole program; each report is a line.

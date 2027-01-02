@@ -42,10 +42,12 @@ extension WithKeyboard {
       #expect(model.focusTimes == nil)
 
       for milliseconds in (1...200).reversed() {
-        model.add(.lookedAtFocus(microseconds: Int64(milliseconds) * 1000))
+        model.add(
+          .lookedAtFocus(microseconds: Int64(milliseconds) * 1000, isKnown: milliseconds <= 100))
       }
 
-      #expect(model.focusTimes == "median 101.0 ms, 99% 199.0 ms, slowest 200.0 ms (200 keys)")
+      let expected = "median 101.0 ms, 99% 199.0 ms, slowest 200.0 ms; unknown for 100 of 200"
+      #expect(model.focusTimes == expected)
       #expect(model.results.isEmpty)
     }
 

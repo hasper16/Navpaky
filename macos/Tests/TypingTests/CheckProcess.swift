@@ -76,8 +76,8 @@ final class CheckProcess {
 
 extension CheckProcess {
   /// Starts a window and waits until one of its fields has the keyboard.
-  static func window(focus field: String) async throws -> CheckProcess {
-    let window = try CheckProcess("window")
+  static func window(focus field: String, canBeSlow: Bool = false) async throws -> CheckProcess {
+    let window = try CheckProcess("window", canBeSlow ? "--slow" : "")
     var answer = ""
     for _ in 0..<50 {
       answer = try window.ask("focus \(field)")

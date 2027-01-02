@@ -31,11 +31,12 @@ final class ChecksModel {
     let median = Self.milliseconds(sorted[sorted.count / 2])
     let high = Self.milliseconds(sorted[sorted.count * 99 / 100])
     return "median \(median), 99% \(high), slowest \(Self.milliseconds(slowest))"
-      + " (\(sorted.count) keys)"
+      + "; unknown for \(unknownLooks) of \(sorted.count)"
   }
 
   private let permissions: Permissions
   private var looks: [Int64] = []
+  private var unknownLooks = 0
 
   @ObservationIgnored private var program: TypingProgram?
 
@@ -92,7 +93,9 @@ final class ChecksModel {
   func add(_ report: TypingReport) {
     switch report {
     case .readKey, .gaveBack: break
-    case .lookedAtFocus(let microseconds): looks.append(microseconds)
+    case .lookedAtFocus(let microseconds, let isKnown):
+      looks.append(microseconds)
+      if !isKnown { unknownLooks += 1 }
     case .started: results.append("Typing started")
     case .corrected(let microseconds):
       results.append("Word corrected in \(Self.milliseconds(microseconds))")

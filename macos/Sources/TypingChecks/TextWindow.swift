@@ -6,7 +6,8 @@ import AppKit
 ///
 /// - `focus text`, `focus secure`: empties both fields and moves the caret there; `ok`, or what
 ///   is missing while the window does not have the keyboard.
-/// - `slow <ms>`: takes that long for each answer to Accessibility from now on; `ok`.
+/// - `slow <ms>`: takes that long for each answer to Accessibility from now on, in a window that
+///   can be slow; `ok`.
 /// - `hang <ms>`: answers `ok` and then nobody for that long.
 /// - `compare text <expected>`, `compare secure <expected>`: `same`, or where the texts differ.
 @MainActor
@@ -14,8 +15,16 @@ final class TextWindow {
   private let window = NSWindow(
     contentRect: NSRect(x: 200, y: 200, width: 600, height: 300), styleMask: [.titled],
     backing: .buffered, defer: false)
-  private let text = SlowTextView(frame: NSRect(x: 0, y: 50, width: 600, height: 250))
+  private let text: NSTextView
   private let secure = NSSecureTextField(frame: NSRect(x: 0, y: 10, width: 600, height: 30))
+
+  private let canBeSlow: Bool
+
+  init(canBeSlow: Bool) {
+    self.canBeSlow = canBeSlow
+    let frame = NSRect(x: 0, y: 50, width: 600, height: 250)
+    text = canBeSlow ? SlowTextView(frame: frame) : NSTextView(frame: frame)
+  }
 
   func run() {
     text.isRichText = false
@@ -26,7 +35,7 @@ final class TextWindow {
     text.inlinePredictionType = .no
     window.contentView?.addSubview(text)
     window.contentView?.addSubview(secure)
-    let application = SlowApplication.shared
+    let application = canBeSlow ? SlowApplication.shared : NSApplication.shared
     application.setActivationPolicy(.regular)
     // Above all other windows, so that a click always meets it.
     window.level = .floating
@@ -103,7 +112,8 @@ private enum Slowness {
 private final class SlowApplication: NSApplication {
   override func accessibilityApplicationFocusedUIElement() -> Any? {
     usleep(Slowness.delay)
-    return super.accessibilityApplicationFocusedUIElement()
+    // The method of the superclass only returns what was set.
+    return keyWindow?.firstResponder
   }
 }
 
