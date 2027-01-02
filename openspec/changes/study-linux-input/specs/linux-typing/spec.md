@@ -76,6 +76,14 @@ The program SHALL keep a Keystroke only after the desktop has confirmed that the
 - **WHEN** the desktop names several focused controls and one of them is a Password Field
 - **THEN** it is treated as a Password Field
 
+#### Scenario: Window of another application claims to be active
+- **WHEN** the accessibility services name only windows of other applications as active, and not one of the application whose window has the keyboard
+- **THEN** the privileged part keeps nothing that is typed there, and no Correction is made
+
+#### Scenario: Application without accessibility
+- **WHEN** an application does not describe its controls to the accessibility services
+- **THEN** the privileged part keeps nothing that is typed there, and no Correction is made
+
 #### Scenario: Focus moved inside the Word
 - **WHEN** the focused control at the Trigger Key is not the one confirmed at the start of the Word
 - **THEN** the Word is dropped without a Correction
@@ -84,9 +92,16 @@ The program SHALL keep a Keystroke only after the desktop has confirmed that the
 - **WHEN** the user clicks into a Password Field less than 2 seconds after typing elsewhere and goes on typing, or a page moves the focus there, and the desktop does not report it
 - **THEN** the Keystrokes typed there may stay in memory until the Word ends, or for 2 seconds after the last key, and are then dropped (accepted by the owner on 2027-01-01 for the prototype only, which runs in the CI virtual machine)
 
-#### Scenario: Known limit — field the desktop does not describe
-- **WHEN** an application does not tell the desktop that a control hides its text, such as a password prompt in a terminal
+#### Scenario: Known limit — field described without saying that it hides its text
+- **WHEN** an application describes a control to the desktop but does not say that it hides its text, such as a password prompt in a terminal
 - **THEN** the program treats it as ordinary text (accepted by the owner on 2027-01-01 for the prototype only, which runs in the CI virtual machine)
+
+### Requirement: Two sources decide on GNOME
+On GNOME the program SHALL keep a Keystroke only after both GNOME Shell and the accessibility services have confirmed that the focused control is not a Password Field. This SHALL hold in every application.
+
+#### Scenario: The sources disagree
+- **WHEN** one of GNOME Shell and the accessibility services calls the focused control a Password Field and the other calls it an ordinary one
+- **THEN** it is treated as a Password Field
 
 ### Requirement: The keyboard survives the program
 When the privileged part ends or stops answering, the user's keys SHALL reach applications again without any action: within 0.5 seconds after it ended and within 5 seconds after it stopped answering (design decisions).

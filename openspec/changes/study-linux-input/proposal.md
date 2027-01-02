@@ -7,7 +7,7 @@ The owner decided on 2027-01-01 to start a Linux version (Rust and GTK4, the eng
 ## What Changes
 
 - A study of the ways to read keys, replace the last Word and switch the Layout on GNOME and KDE: `linux/docs/input-routes.md`. Every claim names its source and version, and says whether it was only read or also run.
-- A recommended route: a small privileged helper that holds the keyboards through evdev and types through uinput, and a session part without privileges that switches the Layout through the desktop.
+- A recommended route: a small privileged helper that holds the keyboards through evdev and types through uinput, and a session part without privileges that switches the Layout through the desktop and asks it whether the focus is in a Password Field: the accessibility bus on both desktops, and GNOME Shell as well on GNOME.
 - The smallest Rust prototype of that route under `linux/`. It corrects two invented Words, a short and a long one.
 - A small test program that loads the engine library (`add-engine-library`) under the restrictions of the helper. The prototype itself does not use the engine.
 - A CI workflow that runs the prototype in real GNOME and Plasma Wayland sessions inside a virtual machine, with measurable limits (design, "Pass and fail") that can disprove the route.
@@ -29,12 +29,13 @@ None.
 
 - New: `linux/`, `.github/workflows/linux.yml`, ADR 0008, a section in `docs/manual-tests/deferred-by-hand.md`. The Windows build and the existing workflows do not change.
 - The prototype reads every key of the machine it runs on, so it runs only in the CI virtual machine.
-- New Rust dependencies, used by the prototype only: `evdev`, `zbus`, `serde`, `libc`.
+- The accessibility bus has to be on for the whole session, on GNOME too. The product asks the user first, and without that consent it corrects nothing.
+- New Rust dependencies, used by the prototype only: `evdev`, `zbus`, `nix`, `futures-util`.
 - The owner allowed the code to start before `v1.1.0` is tagged; nothing merges before the tag.
 
-## What is known today
+## What was known before the prototype
 
-A first prototype, called the spike here, was written before the order "specs first" arrived. It is parked on `change/study-linux-input` ([hasper16/Navpaky#139](https://github.com/hasper16/Navpaky/pull/139)) and is never merged. Its code does not count as done: the tasks build the prototype again, test first. Its results shaped this specification:
+A first prototype, called the spike here, was written before the order "specs first" arrived. It is parked on `change/study-linux-input` ([hasper16/Navpaky#139](https://github.com/hasper16/Navpaky/pull/139)) and is never merged. Its code does not count as done: the tasks build the prototype again, test first. Its results shaped this specification; what the prototype of the tasks showed is in `linux/docs/input-routes.md`:
 
 | | State |
 |---|---|

@@ -21,6 +21,8 @@ Group 1 is done with the documents. The owner accepted this specification on 202
 - [x] 3.2 Helper: socket, watchdog, systemd unit. Verify: another user is disconnected, and a log of a Correction holds none of the typed or corrected text
 - [x] 3.3 Session part for KDE: Layouts over D-Bus, focus over AT-SPI. Verify: the Plasma session of 4.1 answers with a number for an ordinary field and "no" for a Password Field
 - [x] 3.4 GNOME extension: Layouts and focus. Verify: the same in the GNOME session
+- [ ] 3.5 GNOME: the accessibility bus as the second source in every program (D6), as the only path; the measurement of the alternatives is removed. Verify: every GNOME row passes, and the row of Firefox's Password Field fails when the second source is taken away
+- [ ] 3.6 Both desktops: on the accessibility bus only windows of the process that has the keyboard count (D6). Verify: unit tests of the choice, red first; every row passes with it
 
 ## 4. Evidence from real sessions
 
