@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Plants one fault per row of "Pass and fail" and wants the row to fail (task 4.7, temporary).
+"""Plants one fault per row of "Pass and fail" and wants the row to fail (task 4.7).
 
 Usage: faults.py build OUT PART     builds the faulty programs
        faults.py check DIR BIN PART  runs the rows with them in the virtual machine (GNOME)
@@ -14,7 +14,12 @@ import time
 LINUX = pathlib.Path(__file__).resolve().parent.parent
 CORRECTION, HELPER = "src/correction.rs", "src/helper/main.rs"
 GNOME = "src/session/gnome.rs"
-# name: (part, row, [(file, old, new)])
+# GNOME Shell and the accessibility bus both recognise most Password Fields, so a fault of one of
+# them shows only while the other one is not asked.
+BLIND_SHELL = (GNOME, "Ok((Control::new(number),", "Ok((Control::new(number.max(1)),")
+NO_SECOND_SOURCE = (GNOME, "let focused = self.accessibility.focus(process).await?;",
+                    "let focused = Some(process);")
+# name: (part, rows, [(file, old, new)]); "|" stands between several rows
 FAULTS = {
     "no-wait-for-the-switch": ("typing", "word and Space (view)", [
         (GNOME, 'Ok(self.extension.call("Switch", &(from, to)).await?)',
@@ -31,9 +36,9 @@ FAULTS = {
     "enter-before-the-word": ("typing", "Enter", [
         (CORRECTION, "            .chain([Action::Ask(request)])",
          "            .chain([Action::Key { code: trigger, down: true }, Action::Ask(request)])")]),
-    "one-backspace-missing": ("typing", "terminal", [
+    "one-backspace-missing": ("typing", "terminal (terminal)|Qt text field", [
         (CORRECTION, "    for _ in strokes {", "    for _ in &strokes[1..] {")]),
-    "wrong-target": ("typing", "Space, four Layouts", [
+    "wrong-target": ("typing", "four Layouts", [
         (GNOME, '"Switch", &(from, to)', '"Switch", &(from, to - 1)')]),
     "slow-switch": ("typing", "word and Space (view)", [
         (CORRECTION, "SWITCH_LIMIT: Duration = Duration::from_millis(500)",
@@ -43,20 +48,25 @@ FAULTS = {
          "        thread::sleep(std::time::Duration::from_millis(600));\n")]),
     "slow-keys": ("typing", "delay", [
         (HELPER, "        self.perform(actions)?;\n        if passed",
-         "        thread::sleep(Duration::from_millis(2));\n        self.perform(actions)?;\n        if passed")]),
-    "password-not-recognised": ("typing", "Password Field", [
-        (GNOME, "Ok(Control::new(number))", "let _: u32 = number;\n        Ok(Control::new(1))")]),
+         "        thread::sleep(Duration::from_millis(2));\n        self.perform(actions)?;\n"
+         "        if passed")]),
+    "password-not-recognised": (
+        "typing", "Password Field (password)|Password Field for a PIN|Qt Password Field",
+        [BLIND_SHELL, NO_SECOND_SOURCE]),
+    "no-second-source": ("typing", "not on the accessibility bus", [NO_SECOND_SOURCE]),
     "text-in-the-log": ("typing", "log without", [
         (HELPER, '    systemd::notify("READY=1");',
          '    systemd::notify("READY=1");\n    println!("key 34");')]),
     "slow-focus": ("browsers", "text field", [
         (CORRECTION, "FOCUS_LIMIT: Duration = Duration::from_millis(300)",
          "FOCUS_LIMIT: Duration = Duration::from_millis(1000)"),
-        (GNOME, '        let number = self.extension.call("Focus"',
-         '        thread::sleep(std::time::Duration::from_millis(350));\n'
-         '        let number = self.extension.call("Focus"')]),
-    "password-not-recognised-in-browsers": ("browsers", "chromium-password", [
-        (GNOME, "Ok(Control::new(number))", "let _: u32 = number;\n        Ok(Control::new(1))")]),
+        (GNOME, "        let (Some(control), process) =",
+         "        thread::sleep(std::time::Duration::from_millis(350));\n"
+         "        let (Some(control), process) =")]),
+    "password-not-recognised-in-browsers": (
+        "browsers", "Password Field", [BLIND_SHELL, NO_SECOND_SOURCE]),
+    "no-second-source-in-firefox": (
+        "browsers", "(firefox-password)|new Firefox", [NO_SECOND_SOURCE]),
 }
 # Takes the keyboard for a while when the helper was killed, before systemd starts it again.
 GRABBER = """
@@ -68,25 +78,31 @@ if os.environ["EXIT_STATUS"] == "KILL":
     time.sleep(8)
 """
 EXTENSION = "/usr/share/gnome-shell/extensions/navpaky@hasper16.github.io/extension.js"
-# Faults of the installation: row and what is done in the guest before it.
+# Faults of the installation: row, programs and what is done in the guest before it.
 SETUP = {
     "keyboard-not-given-back": (
-        "helper killed", "sudo install -D -m 644 grabber.py /usr/local/lib/grabber.py; "
+        "helper killed", "good",
+        "sudo install -D -m 644 grabber.py /usr/local/lib/grabber.py; "
         "printf '[Service]\\nExecStopPost=/usr/bin/python3 /usr/local/lib/grabber.py\\n' "
-        "| sudo install -D -m 644 /dev/stdin /etc/systemd/system/navpaky-keys.service.d/fault.conf; "
-        "sudo systemctl daemon-reload"),
+        "| sudo install -D -m 644 /dev/stdin "
+        "/etc/systemd/system/navpaky-keys.service.d/fault.conf; sudo systemctl daemon-reload"),
     "devices-open": (
-        "the user's own", "sudo rm -f /etc/systemd/system/navpaky-keys.service.d/fault.conf; "
+        "the user's own", "good",
+        "sudo rm -f /etc/systemd/system/navpaky-keys.service.d/fault.conf; "
         "sudo systemctl daemon-reload; sudo chmod 666 /dev/input/event* /dev/uinput"),
-    "no-watchdog": ("helper frozen", "sudo sed -i 's/^WatchdogSec=.*/WatchdogSec=0/' "
-                    "/etc/systemd/system/navpaky-keys.service; sudo systemctl daemon-reload"),
+    "no-watchdog": (
+        "helper frozen", "good",
+        "sudo sed -i 's/^WatchdogSec=.*/WatchdogSec=0/' "
+        "/etc/systemd/system/navpaky-keys.service; sudo systemctl daemon-reload"),
     # The Shell reads the extension only when it starts.
     "purpose-from-the-shells-copy": (
-        "after ibus stopped", "sudo sed -i 's/method.content_purpose === .*PASSWORD/"
+        "after ibus stopped", "no-second-source",
+        "sudo sed -i 's/method.content_purpose === .*PASSWORD/"
         f"method._purpose === 8/; s/SECRET_HINTS) !== 0/0) !== 0/' {EXTENSION}; "
         "sudo systemctl reboot"),
     "hints-ignored": (
-        "Qt Password Field", f"sudo sed -i 's/(method.content_hints & .*) !== 0/false/' "
+        "Qt Password Field", "no-second-source",
+        "sudo sed -i 's/(method.content_hints & .*) !== 0/false/' "
         f"{EXTENSION}; sudo systemctl reboot"),
 }
 
@@ -127,13 +143,15 @@ def check(directory, binaries, part):
     (binaries / "good" / "grabber.py").write_text(GRABBER, encoding="utf-8")
     rows = [(n, row, binaries / n, "true") for n, (p, row, _) in FAULTS.items() if p == part]
     if part == "typing":
-        rows += [(n, row, binaries / "good", setup) for n, (row, setup) in SETUP.items()]
+        rows += [(n, row, binaries / programs, setup)
+                 for n, (row, programs, setup) in SETUP.items()]
     for name, row, programs, setup in rows:
         config = str(directory / "ssh_config")
         subprocess.run(["scp", "-q", "-F", config, *map(str, programs.glob("*")), "guest:"],
                        check=True)
-        subprocess.run(["ssh", "-F", config, "guest", f"chmod +x navpaky-keys navpaky-session; "
-                        f"sudo install -m 755 navpaky-keys navpaky-session /usr/local/bin/; {setup}"],
+        install = ("chmod +x navpaky-keys navpaky-session; "
+                   "sudo install -m 755 navpaky-keys navpaky-session /usr/local/bin/; ")
+        subprocess.run(["ssh", "-F", config, "guest", install + setup],
                        check="reboot" not in setup)
         if "reboot" in setup:
             wait_for_the_desktop(config)
@@ -141,7 +159,8 @@ def check(directory, binaries, part):
         result = subprocess.run([sys.executable, LINUX / "vm/check.py", "gnome", directory, part,
                                  "--only", row], capture_output=True, text=True)
         print(result.stdout, result.stderr[-600:], flush=True)
-        if "FAIL" not in result.stdout:
+        results = [line[:4] for line in result.stdout.splitlines()]
+        if "FAIL" not in results or "pass" in results:
             missed.append(name)
     sys.exit(f"not caught: {missed}" if missed else 0)
 

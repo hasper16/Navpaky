@@ -2,14 +2,16 @@
 """A window with one field that writes what the field holds to a file.
 
 Usage: target.py KIND OUT
-KIND is entry, view or password (GTK 4), or firefox-text, firefox-password, chromium-text or
-chromium-password: a page with 5,000 elements around the field. firefox-signin has a field for the
-name before the password and starts there. otherfox-password is Firefox under another name.
+KIND is a GTK 4 field: entry, view, password, pin, hidden (it only hides its text) or undescribed
+(not on the accessibility bus). Or it is a page with 5,000 elements around the field: firefox-text,
+firefox-password, chromium-text, chromium-password, or firefox-signin, which has a field for the
+name before the password and starts there.
 OUT gets the text, OUT.enter the text at the moment Enter arrived, OUT.active exists while the
 field has the keyboard. Only the invented words of check.py are ever typed here.
 """
 
 import http.server
+import os
 import pathlib
 import subprocess
 import sys
@@ -40,7 +42,6 @@ window.addEventListener('load', () => first.focus());
 </script>"""
 BROWSERS = {
     "firefox": ["firefox", "--kiosk"],
-    "otherfox": ["env", "MOZ_APP_REMOTINGNAME=otherfox", "/opt/otherfox/otherfox", "--kiosk"],
     "chromium": ["chromium", "--no-first-run", "--no-default-browser-check",
                  "--password-store=basic", "--start-maximized", "--new-window"],
 }
@@ -97,6 +98,8 @@ def browser(name):
 
 
 def gtk():
+    if KIND == "undescribed":
+        os.environ["GTK_A11Y"] = "none"
     import gi
 
     gi.require_version("Gtk", "4.0")
@@ -111,6 +114,10 @@ def gtk():
             buffer.connect("changed", lambda b: save("", b.get_text(*b.get_bounds(), True)))
         else:
             field = Gtk.PasswordEntry() if KIND == "password" else Gtk.Entry()
+            if KIND in ("hidden", "pin"):
+                field.set_visibility(False)
+            if KIND == "pin":
+                field.set_input_purpose(Gtk.InputPurpose.PIN)
             field.connect("changed", lambda e: save("", e.get_text()))
             field.connect("activate", lambda e: save(".enter", e.get_text()))
         window.set_child(field)

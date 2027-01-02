@@ -47,14 +47,6 @@ type Rule<'a> = (
 type StateChanged = (String, i32, i32, OwnedVariant, Details);
 type Details = HashMap<String, OwnedVariant>;
 
-/// What the active windows say about the focus.
-pub enum Focus {
-    Password,
-    Ordinary(Vec<Element>),
-    /// No window is active, or none of its elements has the focus.
-    Nowhere,
-}
-
 pub struct Accessibility {
     connection: Connection,
     bus: Proxy<'static>,
@@ -127,11 +119,12 @@ impl Accessibility {
         }
     }
 
-    /// Qt marks several elements as focused, so one Password Field among them is enough.
+    /// The focused elements of the active windows, or nothing when one of them is a Password Field.
+    /// Qt marks several elements as focused. An error when none has the focus.
     ///
     /// Chromium may not mark its window as active. Then the windows of the process that has the
     /// keyboard count, if the caller knows it.
-    pub async fn focus(&self, process: Option<u32>) -> Result<Focus> {
+    pub async fn focus(&self, process: Option<u32>) -> Result<Option<Vec<Element>>> {
         let limit = Instant::now() + SEARCH_LIMIT;
         let mut focused = Vec::new();
         for window in self.active_windows(process).await? {
@@ -142,16 +135,19 @@ impl Accessibility {
                 focused.extend(self.focused_in(window, limit).await?);
             }
         }
+        if focused.is_empty() {
+            // The app may have come to the bus after its window got the keyboard.
+            if let Some(process) = process {
+                self.wake(process).await?;
+            }
+            return Err("no focused control on the accessibility bus".into());
+        }
         for element in &focused {
             if self.ask::<u32>(element, "GetRole").await? == PASSWORD {
-                return Ok(Focus::Password);
+                return Ok(None);
             }
         }
-        Ok(if focused.is_empty() {
-            Focus::Nowhere
-        } else {
-            Focus::Ordinary(focused)
-        })
+        Ok(Some(focused))
     }
 
     /// Chromium describes only its window until someone asks for its attributes, as a screen reader

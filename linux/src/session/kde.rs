@@ -7,7 +7,7 @@ use futures_util::StreamExt;
 use navpaky_linux::messages::Control;
 use zbus::{Connection, MessageStream, Proxy, block_on, message};
 
-use crate::accessibility::{Accessibility, Element, Focus};
+use crate::accessibility::{Accessibility, Element};
 use crate::{Event, Result};
 
 const KWIN: &str = "org.kde.KWin";
@@ -61,16 +61,8 @@ impl Kde {
     }
 
     pub async fn focus(&mut self) -> Result<Option<Control>> {
-        let focused = match self.accessibility.focus(self.process).await? {
-            Focus::Password => return Ok(None),
-            Focus::Nowhere => {
-                // The app may have come to the bus after its window got the keyboard.
-                if let Some(process) = self.process {
-                    self.accessibility.wake(process).await?;
-                }
-                return Err("no focused control on the accessibility bus".into());
-            }
-            Focus::Ordinary(focused) => focused,
+        let Some(focused) = self.accessibility.focus(self.process).await? else {
+            return Ok(None);
         };
         if focused != self.focused {
             self.focused = focused;

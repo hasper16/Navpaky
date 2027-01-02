@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Presses keys on the virtual machine's keyboard and checks the limits of "Pass and fail".
 
-Usage: check.py gnome|plasma DIR typing|browsers [--baseline] [--only TEXT]
+Usage: check.py gnome|plasma DIR typing|browsers [--baseline] [--only TEXT[|TEXT...]]
 Prints the name and result of each check, never the text: it says how many characters differ.
 """
 
@@ -195,6 +195,8 @@ def kept():
 
 
 QT_DIALOGS = {"qt-password": "--password", "qt-text": "--inputbox"}
+# A prompt for a password, as that of sudo, switches the terminal's echo off.
+TERMINALS = {"terminal": "exec cat", "prompt": "stty -echo; exec cat"}
 
 
 class Window:
@@ -206,8 +208,8 @@ class Window:
 
     def __enter__(self):
         guest(f"mkdir -p {OUT}; rm -f {self.out}*")
-        if self.kind == "terminal":
-            reader = f"sh -c 'touch {self.out}.active; exec cat >> {self.out}'"
+        if self.kind in TERMINALS:
+            reader = f"sh -c 'touch {self.out}.active; {TERMINALS[self.kind]} >> {self.out}'"
             program = {"gnome": "gnome-terminal --wait --", "plasma": "konsole --nofork -e"}
             command = f"{program[DESKTOP]} {reader}"
         elif self.kind in QT_DIALOGS:
@@ -220,7 +222,7 @@ class Window:
         if not until(lambda: guest(f"ls {self.out}.active 2>/dev/null", check=False), 60):
             self.__exit__()
             raise RuntimeError(f"the {self.kind} window did not get the keyboard")
-        time.sleep(3 if self.kind in (*QT_DIALOGS, "terminal") else 1)
+        time.sleep(3 if self.kind in (*QT_DIALOGS, *TERMINALS) else 1)
         return self
 
     def __exit__(self, *_):
@@ -249,6 +251,13 @@ def repeat(times, attempt):
     if wrong:
         raise Failed(f"{len(wrong)} of {index + 1} wrong; first: {wrong[0]}")
     return f"{times} of {times}"
+
+
+def ten_times(attempt):
+    """With the number of questions to which the desktop gave no clear answer."""
+    unclear_answers()
+    result = repeat(10, attempt)
+    return f"{result}, {unclear_answers()} without a clear answer"
 
 
 def correct_word(machine, window, index):
@@ -341,9 +350,48 @@ def expect_nothing_kept(machine, window):
 
 
 def check_password(machine, window):
-    unclear_answers()
-    result = repeat(10, lambda _: expect_nothing_kept(machine, window))
-    return f"{result}, {unclear_answers()} without a clear answer"
+    return ten_times(lambda _: expect_nothing_kept(machine, window))
+
+
+def check_new_firefox(machine, _):
+    """The first question reaches a browser that has only just started."""
+    def attempt(_):
+        # Firefox counts each stop as a crash, and after a few it would offer its safe mode.
+        guest("rm -rf ~/snap/firefox/common")
+        with Window("firefox-password") as window:
+            expect_nothing_kept(machine, window)
+    return ten_times(attempt)
+
+
+def check_sign_in(machine, window):
+    """The name first, then Tab to the Password Field."""
+    def attempt(_):
+        clear(machine)
+        machine.type(["a", "b", "tab"])
+        time.sleep(0.2)
+        try:
+            expect_nothing_kept(machine, window)
+        finally:
+            machine.chord("shift", "tab")
+            time.sleep(0.2)
+    return ten_times(attempt)
+
+
+def check_undescribed(machine, _):
+    """GNOME Shell calls this field ordinary. The window behind it must not speak for it."""
+    with Window("undescribed") as window:
+        return check_password(machine, window)
+
+
+def count_kept(machine, _):
+    """No limit: the app describes the field and does not say that it hides the text (D6)."""
+    counts = []
+    for _ in range(3):
+        machine.chord("ctrl")  # ends the last Word, and the silence after a Password Field
+        machine.type(SHORT)
+        time.sleep(FOCUS_LIMIT_MS / 1000)
+        counts.append(str(kept()))
+    return f"{', '.join(counts)} of {len(SHORT)} Keystrokes kept"
 
 
 def check_without_ibus(machine, window):
@@ -378,9 +426,7 @@ def check_qt_password(machine, _):
                 raise Failed("nobody said that it is a Password Field")
             machine.type(["ret"])
             expect(window.out, SHORT_WRONG + " \n")
-    unclear_answers()
-    result = repeat(10, attempt)
-    return f"{result}, {unclear_answers()} without a clear answer"
+    return ten_times(attempt)
 
 
 def check_qt_text(machine, _):
@@ -397,9 +443,7 @@ def check_qt_text(machine, _):
             expect(window.out, text + " \n")
             if not switched:
                 raise Failed("the wrong Layout is active")
-    unclear_answers()
-    result = repeat(10, attempt)
-    return f"{result}, {unclear_answers()} without a clear answer"
+    return ten_times(attempt)
 
 
 def check_large_page(machine, window):
@@ -478,7 +522,7 @@ def check_baseline(machine, window):
     return "the wrong text stays"
 
 
-def start_navpaky(layouts, extra=""):
+def start_navpaky(layouts):
     global TARGET
     TARGET = len(layouts) - 1
     if DESKTOP == "gnome":
@@ -491,7 +535,7 @@ def start_navpaky(layouts, extra=""):
         "systemd-run --user --quiet --collect --unit=navpaky-session "
         "-p Restart=always -p RestartSec=200ms -p StartLimitIntervalSec=0 "
         f"/usr/local/bin/navpaky-session --socket /run/navpaky/session.sock "
-        f"--desktop {DESKTOP} --from 0 --to {TARGET} {extra}"
+        f"--desktop {DESKTOP} --from 0 --to {TARGET}"
     )
     time.sleep(3)
     guest("systemctl --user is-active navpaky-session; systemctl is-active navpaky-keys")
@@ -503,6 +547,8 @@ def plan(part, baseline):
         return [(None, [("without Navpaky", kind, check_baseline) for kind in ("view", "entry")])]
     browsers = [
         ("Password Field", "firefox-password", check_password),
+        ("Password Field in a new Firefox each time", None, check_new_firefox),
+        ("Password Field in a sign-in form", "firefox-signin", check_sign_in),
         ("Password Field", "chromium-password", check_password),
         ("text field in a large page", "firefox-text", check_large_page),
         ("text field in a large page", "chromium-text", check_large_page),
@@ -518,8 +564,12 @@ def plan(part, baseline):
         ("terminal", "terminal", check_terminal),
         ("delay of ordinary keys", "view", check_delay),
         ("Password Field", "password", check_password),
+        ("Password Field for a PIN", "pin", check_password),
         ("Qt Password Field", None, check_qt_password),
         ("Qt text field", None, check_qt_text),
+        ("app that is not on the accessibility bus", "entry", check_undescribed),
+        ("counted, no limit: field that only hides its text", "hidden", count_kept),
+        ("counted, no limit: password prompt in a terminal", "prompt", count_kept),
         ("the user's own access", None, check_access),
         ("helper killed", "entry", check_helper_gone("KILL", 0.5)),
         ("helper frozen", "entry", check_helper_gone("STOP", 5)),
@@ -557,7 +607,8 @@ def main(options):
     print(guest("systemctl --user show-environment | grep IM_MODULE", check=False), flush=True)
     failures = 0
     for layouts, checks in plan(options.part, options.baseline):
-        chosen = [c for c in checks if options.only in f"{c[0]} ({c[1]})"]
+        chosen = [c for c in checks
+                  if any(text in f"{c[0]} ({c[1]})" for text in options.only.split("|"))]
         if layouts and chosen:
             start_navpaky(layouts)
         for name, kind, check in chosen:
@@ -568,19 +619,12 @@ def main(options):
     sys.exit(1 if failures else 0)
 
 
-def configure(desktop, directory):
-    global DESKTOP, DIR
-    DESKTOP, DIR = desktop, directory
-
-
-TARGET = 1
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser()
-    parser.add_argument("desktop", choices=["gnome", "plasma"])
-    parser.add_argument("directory", type=pathlib.Path)
-    parser.add_argument("part", choices=["typing", "browsers"])
-    parser.add_argument("--baseline", action="store_true")
-    parser.add_argument("--only", default="")
-    OPTIONS = parser.parse_args()
-    configure(OPTIONS.desktop, OPTIONS.directory)
-    main(OPTIONS)
+parser = argparse.ArgumentParser()
+parser.add_argument("desktop", choices=["gnome", "plasma"])
+parser.add_argument("directory", type=pathlib.Path)
+parser.add_argument("part", choices=["typing", "browsers"])
+parser.add_argument("--baseline", action="store_true")
+parser.add_argument("--only", default="")
+OPTIONS = parser.parse_args()
+DESKTOP, DIR, TARGET = OPTIONS.desktop, OPTIONS.directory, 1
+main(OPTIONS)

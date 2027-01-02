@@ -35,12 +35,6 @@ if [[ $part == browsers ]]; then
   snap wait system seed.loaded
   retry snap install firefox > /dev/null
   retry snap install chromium > /dev/null
-  # The same Firefox under another name, as LibreWolf and Tor Browser are; outside of the snap it
-  # needs the system's libraries.
-  retry apt-get -q -y install --no-install-recommends libgtk-3-0t64 libasound2t64 >> apt.log 2>&1 \
-    || { tail -40 apt.log; exit 1; }
-  cp -r /snap/firefox/current/usr/lib/firefox /opt/otherfox
-  cp /opt/otherfox/firefox /opt/otherfox/otherfox
 fi
 mkdir -p /etc/firefox/policies
 cat > /etc/firefox/policies/policies.json <<'EOF'
@@ -66,7 +60,7 @@ EOF
     # GNOME Shell looks for new extensions only when it starts.
     extension=/usr/share/gnome-shell/extensions/navpaky@hasper16.github.io
     mkdir -p "$extension"
-    install -m 644 extension.js measure.js metadata.json "$extension"
+    install -m 644 extension.js metadata.json "$extension"
     ;;
   plasma)
     mkdir -p /etc/sddm.conf.d ~tester/.config

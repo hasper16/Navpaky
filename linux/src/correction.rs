@@ -352,7 +352,7 @@ impl Corrector {
 
     fn focus_moved(&mut self, control: Option<Control>) {
         match (&self.state, control) {
-            // The question at the end of the Word finds out.
+            // The question at the end of the Word finds out. Once it is answered, nothing does.
             (State::Held(_), _) => {}
             (_, None) => self.state = State::Silent,
             (State::Typing(word), Some(control)) if word.focus == Focus::Ordinary(control) => {}

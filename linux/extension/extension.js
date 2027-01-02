@@ -1,8 +1,8 @@
 // Lets the session part switch the Layout and learn whether the focus is in a Password Field:
 // GNOME Shell offers other programs no way to do either.
 //
-// Any program of the user can call this. It learns the active Layout and when the focus moves,
-// and nothing about the text.
+// Any program of the user can call this. It learns the active Layout, when the focus moves, whether
+// it is in a Password Field and which process has the keyboard, and nothing about the text.
 
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
@@ -12,14 +12,16 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {getInputSourceManager} from 'resource:///org/gnome/shell/ui/status/keyboard.js';
 import {getKeyboardManager} from 'resource:///org/gnome/shell/misc/keyboardManager.js';
 
-import {exportMeasure} from './measure.js';
-
-// Focus and Moved give the number of the focused control, or 0 for a Password Field or none.
+// Focus and Moved give the number of the focused control, or 0 for a Password Field or none. The
+// process is the one whose window has the keyboard, or 0.
 const INTERFACE = `
 <node>
   <interface name="io.github.hasper16.Navpaky">
     <method name="Active"><arg type="u" direction="out"/></method>
-    <method name="Focus"><arg type="u" direction="out"/></method>
+    <method name="Focus">
+      <arg name="control" type="u" direction="out"/>
+      <arg name="process" type="i" direction="out"/>
+    </method>
     <method name="Switch">
       <arg name="from" type="u" direction="in"/>
       <arg name="to" type="u" direction="in"/>
@@ -41,17 +43,14 @@ export default class NavpakyExtension {
         this._focusChanges = 1;
         this._bus = Gio.DBusExportedObject.wrapJSObject(INTERFACE, this);
         this._bus.export(Gio.DBus.session, '/io/github/hasper16/Navpaky');
-        this._measure = exportMeasure();
         this._stopWatching = watchFocus(() => {
             this._focusChanges++;
-            this._bus.emit_signal('Moved', new GLib.Variant('(u)', [this.Focus()]));
+            this._bus.emit_signal('Moved', new GLib.Variant('(u)', [this._control()]));
         });
     }
 
     disable() {
         this._stopWatching();
-        this._measure.unexport();
-        this._measure = null;
         this._bus.unexport();
         this._bus = null;
     }
@@ -61,6 +60,10 @@ export default class NavpakyExtension {
     }
 
     Focus() {
+        return [this._control(), global.display.focus_window?.get_pid() ?? 0];
+    }
+
+    _control() {
         // Not the Shell's own copies of these two: it clears them when ibus stops.
         const method = Main.inputMethod;
         const secret = method.content_purpose === Clutter.InputContentPurpose.PASSWORD ||

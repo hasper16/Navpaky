@@ -1,4 +1,5 @@
-//! GNOME: the Shell extension in `linux/extension` knows the focus and the Layouts.
+//! GNOME: the Shell extension in `linux/extension` knows the focus and the Layouts. The
+//! accessibility bus has to agree about the focus.
 
 use std::sync::mpsc::Sender;
 use std::thread;
@@ -7,6 +8,7 @@ use futures_util::StreamExt;
 use navpaky_linux::messages::Control;
 use zbus::{Connection, MatchRule, MessageStream, Proxy, block_on, message};
 
+use crate::accessibility::{Accessibility, Element};
 use crate::{Event, Result};
 
 const SERVICE: &str = "org.gnome.Shell";
@@ -15,21 +17,51 @@ const INTERFACE: &str = "io.github.hasper16.Navpaky";
 
 pub struct Gnome {
     extension: Proxy<'static>,
+    accessibility: Accessibility,
 }
 
 impl Gnome {
-    pub async fn connect(bus: &Connection) -> Result<Self> {
+    pub async fn connect(bus: &Connection, sender: Sender<Event>) -> Result<Self> {
         let extension = Proxy::new(bus, SERVICE, PATH, INTERFACE).await?;
-        Ok(Self { extension })
+        let accessibility = Accessibility::connect(bus).await?;
+        accessibility.report_focus(sender).await?;
+        Ok(Self {
+            extension,
+            accessibility,
+        })
     }
 
+    /// Another control has the focus: its app may have to be woken before the next Word.
+    pub async fn moved(&self) -> Result<()> {
+        if let (_, Some(process)) = self.ask_shell().await? {
+            self.accessibility.wake(process).await?;
+        }
+        Ok(())
+    }
+
+    pub fn focused(&mut self, element: Element, has_focus: bool) {
+        self.accessibility.focused(element, has_focus);
+    }
+
+    /// Firefox reports a Password Field to the Shell as an ordinary one when it has the focus as
+    /// the page opens, so the Shell alone is not believed.
     pub async fn focus(&self) -> Result<Option<Control>> {
-        let number = self.extension.call("Focus", &()).await?;
-        Ok(Control::new(number))
+        let (Some(control), process) = self.ask_shell().await? else {
+            return Ok(None);
+        };
+        let focused = self.accessibility.focus(process).await?;
+        Ok(focused.map(|_| control))
     }
 
     pub async fn switch(&self, from: u32, to: u32) -> Result<bool> {
         Ok(self.extension.call("Switch", &(from, to)).await?)
+    }
+
+    /// The focused control if the Shell calls it ordinary, and the process that has the keyboard.
+    async fn ask_shell(&self) -> Result<(Option<Control>, Option<u32>)> {
+        let (number, process): (u32, i32) = self.extension.call("Focus", &()).await?;
+        let process = u32::try_from(process).ok().filter(|id| *id != 0);
+        Ok((Control::new(number), process))
     }
 }
 
