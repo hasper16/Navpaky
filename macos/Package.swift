@@ -9,7 +9,10 @@ let package = Package(
     .target(name: "EngineLibrary", dependencies: ["CNavpakyEngine"]),
     .target(name: "Typing", dependencies: ["EngineLibrary"]),
     .executableTarget(name: "TypingChecks", dependencies: ["EngineLibrary", "Typing"]),
+    .executableTarget(name: "NavpakyPrototype", dependencies: ["Typing"]),
     .testTarget(name: "EngineLibraryTests", dependencies: ["EngineLibrary", "TypingChecks"]),
-    .testTarget(name: "TypingTests", dependencies: ["EngineLibrary", "Typing", "TypingChecks"]),
+    .testTarget(
+      name: "TypingTests",
+      dependencies: ["EngineLibrary", "NavpakyPrototype", "Typing", "TypingChecks"]),
   ]
 )
