@@ -7,9 +7,9 @@ The owner decided on 2027-01-01 to start a Linux version (Rust and GTK4, the eng
 ## What Changes
 
 - A study of the ways to read keys, replace the last Word and switch the Layout on GNOME and KDE: `linux/docs/input-routes.md`. Every claim names its source and version, and says whether it was only read or also run.
-- A recommended route: a small privileged helper that holds the keyboards through evdev and types through uinput, and a session part without privileges that switches the Layout through the desktop and asks it whether the focus is in a Password Field: the accessibility bus on both desktops, and GNOME Shell as well on GNOME.
+- A recommended route: a small privileged Helper that holds the keyboards through evdev and types through uinput, and a Session Part without privileges that switches the Layout through the desktop and asks it whether the focus is in a Password Field: the accessibility bus on both desktops, and GNOME Shell as well on GNOME.
 - The smallest Rust prototype of that route under `linux/`. It corrects two invented Words, a short and a long one.
-- A small test program that loads the engine library (`add-engine-library`) under the restrictions of the helper. The prototype itself does not use the engine.
+- A small test program that loads the engine library (`add-engine-library`) under the restrictions of the Helper. The prototype itself does not use the engine.
 - A CI workflow that runs the prototype in real GNOME and Plasma Wayland sessions inside a virtual machine, with measurable limits (design, "Pass and fail") that can disprove the route.
 - An ADR that stays a draft until the prototype built from this specification has met those limits.
 
@@ -19,7 +19,7 @@ Not in this change: GTK4 windows, the tray icon, the use of the engine for typin
 
 ### New Capabilities
 
-- `linux-typing`: reading keys, replacing a Word and switching the Layout on a Wayland desktop, and what the privileged part may keep and pass on.
+- `linux-typing`: reading keys, replacing a Word and switching the Layout on a Wayland desktop, and what the Helper may keep and pass on.
 
 ### Modified Capabilities
 
@@ -40,10 +40,10 @@ A first prototype, called the spike here, was written before the order "specs fi
 | | State |
 |---|---|
 | A Word is corrected on GNOME 50.1 and Plasma 6.6.7 (Ubuntu 26.04, virtual machine) | seen in the spike |
-| The keyboard returns when the helper is killed or frozen | seen in the spike |
+| The keyboard returns when the Helper is killed or frozen | seen in the spike |
 | Keystrokes of a password are not kept | **not met by the spike**: it kept them until the Trigger Key and then left the text alone |
-| The helper adds no delay a typist notices | unproven, not measured |
-| The engine library works under the restrictions of the helper, beside the Rust runtime | unproven |
+| The Helper adds no delay a typist notices | unproven, not measured |
+| The engine library works under the restrictions of the Helper, beside the Rust runtime | unproven |
 | Browsers, above all on KDE | unproven |
 | GNOME 51, Plasma 6.8, other distributions, real keyboards | unproven, only read |
 | Input methods, portals, tray, packaging | unproven, only read |

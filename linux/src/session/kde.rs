@@ -134,7 +134,7 @@ async fn load_script(bus: &Connection, receiver: &str) -> Result<()> {
     let file = format!("{}/navpaky-window.js", env::var("XDG_RUNTIME_DIR")?);
     fs::write(&file, text)?;
     let scripting = Proxy::new(bus, KWIN, "/Scripting", "org.kde.kwin.Scripting").await?;
-    // The one of an earlier session part reports to nobody.
+    // The one of an earlier Session Part reports to nobody.
     let _: bool = scripting.call("unloadScript", &(SCRIPT,)).await?;
     let number: i32 = scripting.call("loadScript", &(file, SCRIPT)).await?;
     let path = format!("/Scripting/Script{number}");

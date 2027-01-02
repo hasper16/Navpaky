@@ -50,7 +50,7 @@ The program SHALL NOT treat the keys it presses itself as typing.
 - **WHEN** the program has replaced a Word
 - **THEN** none of the keys it pressed is part of the current Word
 
-### Requirement: Keystrokes stay in the privileged part
+### Requirement: Keystrokes stay in the Helper
 The part that reads the keyboards SHALL run as its own system user and SHALL pass no Keystroke, Word or Rendering to any other process, except as key presses on its virtual keyboard. It SHALL accept a connection only from the signed-in user it was set up for. No other program of that user SHALL gain access to the keyboards through the program's installation.
 
 #### Scenario: Program of the same user
@@ -58,7 +58,7 @@ The part that reads the keyboards SHALL run as its own system user and SHALL pas
 - **THEN** the system refuses it
 
 #### Scenario: Switch request
-- **WHEN** the privileged part asks for a Layout Switch
+- **WHEN** the Helper asks for a Layout Switch
 - **THEN** the message carries the number and kind of the request and nothing about the keys
 
 #### Scenario: Another user connects
@@ -66,11 +66,11 @@ The part that reads the keyboards SHALL run as its own system user and SHALL pas
 - **THEN** it is disconnected at once and the signed-in user's Corrections go on
 
 ### Requirement: Passwords are not kept on Linux
-The program SHALL keep a Keystroke only after the desktop has confirmed that the focused control is not a Password Field. Until then it may hold the Keystroke in the privileged part's memory for at most 300 ms (design decision). When the control is a Password Field, or the desktop gives no clear answer in time, it SHALL drop the Keystrokes, keep none until the focus changes, and make no Correction. The keys themselves SHALL reach the control without waiting for the answer.
+The program SHALL keep a Keystroke only after the desktop has confirmed that the focused control is not a Password Field. Until then it may hold the Keystroke in the Helper's memory for at most 300 ms (design decision). When the control is a Password Field, or the desktop gives no clear answer in time, it SHALL drop the Keystrokes, keep none until the focus changes, and make no Correction. The keys themselves SHALL reach the control without waiting for the answer.
 
 #### Scenario: Password Field
 - **WHEN** the user types in a Password Field and presses Space
-- **THEN** the text and the Layout stay, and 300 ms after the last key the privileged part holds no Keystroke of it
+- **THEN** the text and the Layout stay, and 300 ms after the last key the Helper holds no Keystroke of it
 
 #### Scenario: Several controls claim the focus
 - **WHEN** the desktop names several focused controls and one of them is a Password Field
@@ -78,11 +78,11 @@ The program SHALL keep a Keystroke only after the desktop has confirmed that the
 
 #### Scenario: Window of another application claims to be active
 - **WHEN** the accessibility services name only windows of other applications as active, and not one of the application whose window has the keyboard
-- **THEN** the privileged part keeps nothing that is typed there, and no Correction is made
+- **THEN** the Helper keeps nothing that is typed there, and no Correction is made
 
 #### Scenario: Application without accessibility
 - **WHEN** an application does not describe its controls to the accessibility services
-- **THEN** the privileged part keeps nothing that is typed there, and no Correction is made
+- **THEN** the Helper keeps nothing that is typed there, and no Correction is made
 
 #### Scenario: Focus moved inside the Word
 - **WHEN** the desktop reports another focus inside a Word, or the focused control at the Trigger Key is not the one confirmed at the start of the Word
@@ -104,14 +104,14 @@ On GNOME the program SHALL keep a Keystroke only after both GNOME Shell and the 
 - **THEN** it is treated as a Password Field
 
 ### Requirement: The keyboard survives the program
-When the privileged part ends or stops answering, the user's keys SHALL reach applications again without any action: within 0.5 seconds after it ended and within 5 seconds after it stopped answering (design decisions).
+When the Helper ends or stops answering, the user's keys SHALL reach applications again without any action: within 0.5 seconds after it ended and within 5 seconds after it stopped answering (design decisions).
 
 #### Scenario: Killed
-- **WHEN** the privileged part is killed
+- **WHEN** the Helper is killed
 - **THEN** a key pressed 0.5 seconds later reaches the application
 
 #### Scenario: Frozen
-- **WHEN** the privileged part is stopped and does not run on
+- **WHEN** the Helper is stopped and does not run on
 - **THEN** a key pressed 5 seconds later reaches the application
 
 ### Requirement: Typing is not slowed down

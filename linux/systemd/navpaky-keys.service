@@ -1,4 +1,4 @@
-# The prototype's helper, for the CI virtual machine only.
+# The prototype's Helper, for the CI virtual machine only.
 [Unit]
 Description=Navpaky prototype: corrects a word typed in the wrong keyboard layout
 
@@ -7,7 +7,7 @@ Type=notify
 ExecStart=/usr/local/bin/navpaky-keys --uid 1000 --socket /run/navpaky/session.sock --kept /run/navpaky/kept
 Restart=always
 RestartSec=1
-# A helper that hangs holds the keyboard. The kernel gives it back when the process ends.
+# A Helper that hangs holds the keyboard. The kernel gives it back when the process ends.
 WatchdogSec=2
 WatchdogSignal=SIGKILL
 

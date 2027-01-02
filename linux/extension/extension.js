@@ -1,4 +1,4 @@
-// Lets the session part switch the Layout and learn whether the focus is in a Password Field:
+// Lets the Session Part switch the Layout and learn whether the focus is in a Password Field:
 // GNOME Shell offers other programs no way to do either.
 //
 // Any program of the user can call this. It learns the active Layout, when the focus moves, whether
@@ -35,7 +35,7 @@ const INTERFACE = `
 const SECRET_HINTS = Clutter.InputContentHintFlags.HIDDEN_TEXT |
     Clutter.InputContentHintFlags.SENSITIVE_DATA;
 
-// Less than the helper waits for a Layout Switch.
+// Less than the Helper waits for a Layout Switch.
 const KEYMAP_LIMIT_MS = 400;
 
 export default class NavpakyExtension {

@@ -37,7 +37,7 @@ jobs:
         if: ${{ !cancelled() }}
         run: cargo test --locked --no-fail-fast
 
-      # Real input devices of the kernel: one helper at a time, as root.
+      # Real input devices of the kernel: one Helper at a time, as root.
       - name: Test the helper
         if: ${{ !cancelled() }}
         env:
@@ -139,7 +139,7 @@ jobs:
         if: ${{ !startsWith(matrix.part, 'faults-') }}
         run: linux/vm/check.py ${{ matrix.desktop }} "$VM" ${{ matrix.part }}
 
-      # Plasma has one fault of its own, too little for another machine.
+      # Plasma has two faults of its own, too few for another machine.
       - name: Planted faults
         if: ${{ startsWith(matrix.part, 'faults-') || matrix.desktop == 'plasma' && matrix.part == 'typing' }}
         run: |

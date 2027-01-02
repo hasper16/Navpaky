@@ -162,13 +162,13 @@ def set_layout(index):
 
 
 def new_log_lines():
-    """What the helper wrote since the last call."""
+    """What the Helper wrote since the last call."""
     return guest("sudo journalctl _COMM=navpaky-keys -o cat -q "
                  "--cursor-file=/root/navpaky-cursor").splitlines()
 
 
 def unclear_lines():
-    """Why the session part had to say "no" since the last call: errors of D-Bus, no text."""
+    """Why the Session Part had to say "no" since the last call: errors of D-Bus, no text."""
     lines = guest("journalctl --user -u navpaky-session -o cat -q "
                   "--cursor-file=unclear-cursor").splitlines()
     return [line for line in lines if line.startswith("focus: ")]
@@ -199,7 +199,7 @@ def kept():
 
 
 def unit(name):
-    """What systemd says of the helper's unit."""
+    """What systemd says of the Helper's unit."""
     return guest(f"systemctl show -p {name} --value navpaky-keys").strip()
 
 
@@ -353,7 +353,7 @@ def expect_nothing_kept(machine, window):
     machine.type(["spc"])
     expect(window.out, SHORT_WRONG + " ")
     expect_layout(0)
-    # A refusal by the desktop, not a helper that nobody answered.
+    # A refusal by the desktop, not a Helper that nobody answered.
     if "no" not in [yes for yes, _ in answers(new_log_lines(), "focus")]:
         raise Failed("nobody said that it is a Password Field")
 
@@ -395,7 +395,7 @@ def check_undescribed(machine, _):
 def begin_in_first_field(machine):
     """Two letters, and time for the answer that names the first field."""
     set_layout(0)
-    machine.chord("ctrl")  # the helper may still be silent from the last window
+    machine.chord("ctrl")  # the Helper may still be silent from the last window
     machine.type(SHORT[:2])
     time.sleep(FOCUS_LIMIT_MS / 1000)
     if kept() != 2:
@@ -432,7 +432,7 @@ def check_early_move(machine, _):
     def attempt(_):
         with Window("moves1") as window:
             set_layout(0)
-            machine.chord("ctrl")  # the helper may still be silent from the last window
+            machine.chord("ctrl")  # the Helper may still be silent from the last window
             machine.type([*SHORT, "spc"])
             expect_two_fields(window, 1)
     return ten_times(attempt)
@@ -482,7 +482,7 @@ def check_qt_password(machine, _):
     def attempt(_):
         with Window("qt-password") as window:
             set_layout(0)
-            machine.chord("ctrl")  # the helper may still be silent from the last dialog
+            machine.chord("ctrl")  # the Helper may still be silent from the last dialog
             new_log_lines()
             machine.type(SHORT)
             time.sleep(FOCUS_LIMIT_MS / 1000)
@@ -504,7 +504,7 @@ def check_qt_text(machine, _):
         word, text = (SHORT, SHORT_TEXT) if index % 2 else (LONG, LONG_TEXT)
         with Window("qt-text") as window:
             set_layout(0)
-            machine.chord("ctrl")  # the helper may still be silent from the last dialog
+            machine.chord("ctrl")  # the Helper may still be silent from the last dialog
             machine.type([*word, "spc"])
             switched = until(lambda: active_layout() == TARGET, 3)
             time.sleep(0.5)
@@ -560,7 +560,7 @@ def check_access(_machine, _window):
 
 
 def check_helper_gone(signal, seconds):
-    """The keyboard must work again after the helper died or stopped answering."""
+    """The keyboard must work again after the Helper died or stopped answering."""
     def check(machine, window):
         clear(machine)
         guest(f"sudo systemctl kill --signal={signal} navpaky-keys")
@@ -576,7 +576,7 @@ def check_helper_gone(signal, seconds):
 
 
 def handled_signals():
-    """The signals for which the program in the helper's unit has a handler."""
+    """The signals for which the program in the Helper's unit has a handler."""
     line = guest(f"sudo grep SigCgt /proc/{unit('MainPID')}/status")
     handled = int(line.split()[1], 16)
     return [number for number in range(1, 65) if handled >> (number - 1) & 1]
@@ -591,7 +591,7 @@ def why_not_ready():
 
 
 def check_engine(_machine, _window):
-    """The engine library under the helper's unit as it is: a test program takes the helper's
+    """The engine library under the Helper's unit as it is: a test program takes the Helper's
     place. It is ready only after its Corrections."""
     alone = guest("timeout -k 2 5 ./navpaky-engine-test 2>&1", check=False).splitlines()
     if not any(CORRECTED.fullmatch(line) for line in alone):
@@ -628,7 +628,7 @@ def check_engine(_machine, _window):
 
 
 def check_log(_machine, _window):
-    """Every line the helper ever wrote has one of the known forms."""
+    """Every line the Helper ever wrote has one of the known forms."""
     lines = guest("sudo journalctl _COMM=navpaky-keys -o cat -q").splitlines()
     unknown = [line for line in lines if not LOG_LINE.fullmatch(line)]
     if unknown or len(lines) < 100:

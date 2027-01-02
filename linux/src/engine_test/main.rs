@@ -1,8 +1,8 @@
-//! Tries the engine library where the helper runs: in its systemd unit and beside the Rust
-//! runtime (design D4, task 4.6). A test program, not a part of the helper.
+//! Tries the engine library where the Helper runs: in its systemd unit and beside the Rust
+//! runtime (design D4, task 4.6). A test program, not a part of the Helper.
 //!
-//! `check.py` installs it in the helper's place, so the unit stays as it is. It corrects an
-//! invented Word many times and then answers systemd as the helper does. It prints no message to
+//! `check.py` installs it in the Helper's place, so the unit stays as it is. It corrects an
+//! invented Word many times and then answers systemd as the Helper does. It prints no message to
 //! the engine and no answer, because both hold typed text.
 
 mod library;
@@ -39,7 +39,7 @@ const START: &str = r#"{"settings": {
 const KEY: &str = r#""shift": false, "capsLock": false, "altGr": false, "control": false,
     "alt": false, "windows": false, "focusConfirmed": true"#;
 
-/// As often as the helper.
+/// As often as the Helper.
 const WATCHDOG_PING: Duration = Duration::from_millis(500);
 
 fn main() {
@@ -111,7 +111,7 @@ fn layout(language: &str, map: &str) -> Result<String, String> {
     ))
 }
 
-/// Talks to the engine as the helper of the product will.
+/// Talks to the engine as the Helper of the product will.
 struct Host {
     engine: Engine,
     /// In microseconds. The engine needs a clock that goes forward, not the right time.

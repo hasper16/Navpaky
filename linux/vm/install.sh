@@ -11,7 +11,7 @@ scp -q -F "$config" "$binaries/navpaky-keys" "$binaries/navpaky-session" \
   "$binaries/navpaky-engine-test" "$library" "$here/../systemd/navpaky-keys.service" guest:
 ssh -F "$config" guest 'set -e
   sudo install -m 755 navpaky-keys navpaky-session /usr/local/bin/
-  # Only for the test program, which check.py puts in the helper'\''s place for one row.
+  # Only for the test program, which check.py puts in the Helper'\''s place for one row.
   sudo install -D -m 644 -t /usr/local/lib/navpaky libnavpaky_engine.so
   sudo install -m 644 navpaky-keys.service /etc/systemd/system/
   # Its own account without a login: membership in "input" stays out of the user'\''s session.

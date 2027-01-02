@@ -1,4 +1,4 @@
-//! The helper with real input devices of the kernel. Needs root, so CI runs these apart.
+//! The Helper with real input devices of the kernel. Needs root, so CI runs these apart.
 //!
 //! Failures name the check only, never the keys.
 
@@ -26,7 +26,7 @@ const BACKSPACE: u16 = 14;
 
 type KeyEvent = (u16, i32);
 
-/// A running helper between a keyboard of the test and its own virtual keyboard.
+/// A running Helper between a keyboard of the test and its own virtual keyboard.
 struct Bench {
     directory: PathBuf,
     keyboard: VirtualDevice,
@@ -107,7 +107,7 @@ impl Bench {
         received
     }
 
-    /// Plays the session part: every control is this one, and every switch succeeds.
+    /// Plays the Session Part: every control is this one, and every switch succeeds.
     fn connect(&self, control: Option<Control>) {
         let mut stream = UnixStream::connect(self.directory.join("session")).expect("no helper");
         thread::spawn(move || {
@@ -127,7 +127,7 @@ impl Bench {
                 }
             }
         });
-        // The helper has to take the connection before the first key.
+        // The Helper has to take the connection before the first key.
         thread::sleep(Duration::from_millis(100));
     }
 
@@ -268,7 +268,7 @@ fn another_user_is_disconnected_and_corrections_go_on() {
     bench.expect_correction();
 }
 
-/// Whether the helper closes the connection of another user without sending anything.
+/// Whether the Helper closes the connection of another user without sending anything.
 fn is_disconnected(socket: &Path) -> bool {
     let script = "import socket, sys\n\
                   s = socket.socket(socket.AF_UNIX)\n\

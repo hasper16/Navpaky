@@ -24,7 +24,7 @@ const FOCUSED: u32 = 1 << 12;
 const ROOT: &str = "/org/a11y/atspi/accessible/root";
 /// One app that hangs must not use up the time.
 const CALL_LIMIT: Duration = Duration::from_millis(200);
-/// Less than the helper waits.
+/// Less than the Helper waits.
 const SEARCH_LIMIT: Duration = Duration::from_millis(250);
 
 /// An element on the accessibility bus: its app and its path.

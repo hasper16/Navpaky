@@ -17,9 +17,9 @@ Group 1 is done with the documents. The owner accepted this specification on 202
 
 ## 3. Adapters
 
-- [x] 3.1 Helper: grab, virtual keyboard, counters of delay and kept Keystrokes. Verify: a test through uinput on the runner that keys pass in order and the helper's own keyboard is not opened
+- [x] 3.1 Helper: grab, virtual keyboard, counters of delay and kept Keystrokes. Verify: a test through uinput on the runner that keys pass in order and the Helper's own keyboard is not opened
 - [x] 3.2 Helper: socket, watchdog, systemd unit. Verify: another user is disconnected, and a log of a Correction holds none of the typed or corrected text
-- [x] 3.3 Session part for KDE: Layouts over D-Bus, focus over AT-SPI. Verify: the Plasma session of 4.1 answers with a number for an ordinary field and "no" for a Password Field
+- [x] 3.3 Session Part for KDE: Layouts over D-Bus, focus over AT-SPI. Verify: the Plasma session of 4.1 answers with a number for an ordinary field and "no" for a Password Field
 - [x] 3.4 GNOME extension: Layouts and focus. Verify: the same in the GNOME session
 - [x] 3.5 GNOME: the accessibility bus as the second source in every program (D6), as the only path; the measurement of the alternatives is removed. Verify: every GNOME row passes, and the row of Firefox's Password Field fails when the second source is taken away
 - [x] 3.6 Both desktops: on the accessibility bus only windows of the process that has the keyboard count (D6). Verify: unit tests of the choice, red first; every row passes with it
@@ -31,9 +31,9 @@ Group 1 is done with the documents. The owner accepted this specification on 202
 - [x] 4.3 The delay of ordinary keys. Verify: median and 99% in the job's log against the limits
 - [x] 4.4 Password Fields and browsers. Verify: the limits are met in GTK 4, Qt, Firefox and Chromium, or the failure is recorded
 - [x] 4.5 GNOME under load with four Layouts, with and without the wait for `keymap-changed`. Verify: a check fails without the wait, or the study says that the wait stays unproven
-- [ ] 4.6 With `add-engine-library` merged into this branch: a Rust test program loads `libnavpaky_engine.so` under the helper's systemd unit in the virtual machine, and the engine corrects one invented Word. Verify: the Correction, the normal stop and the watchdog meet the limits, or the failure is recorded; no typed text in the log
+- [x] 4.6 With `add-engine-library` merged into this branch: a Rust test program loads `libnavpaky_engine.so` under the Helper's systemd unit in the virtual machine, and the engine corrects one invented Word. Verify: the Correction, the normal stop and the watchdog meet the limits, or the failure is recorded; no typed text in the log
 - [x] 4.7 One planted fault per row. Verify: each failing run is linked in the study
-- [ ] 4.8 Together with 4.6: a Word that begins in one field and ends in another, where the app moves the focus itself. Until now only unit tests with invented numbers show that it is dropped. Verify: no Correction on either desktop, and the row fails when the session part always answers with the same number
+- [x] 4.8 Together with 4.6: a Word that begins in one field and ends in another, where the app moves the focus itself. Until now only unit tests with invented numbers show that it is dropped. Verify: no Correction on either desktop, and the row fails when the Session Part always answers with the same number. Also when the focus moves at the first letter, where KDE first corrected 10 of 10, and into a Password Field, where nothing may be kept; both rows fail when the Session Part reports no focus change
 
 ## 5. Decision
 

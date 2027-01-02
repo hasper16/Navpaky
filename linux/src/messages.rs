@@ -1,4 +1,4 @@
-//! What the helper and the session part tell each other.
+//! What the Helper and the Session Part tell each other.
 //!
 //! A request is a number and a kind, so it cannot carry anything about the keys.
 
@@ -8,7 +8,7 @@ const FOCUS: u8 = 1;
 const SWITCH: u8 = 2;
 const MOVED: u8 = 3;
 
-/// What the helper wants to know or to have done.
+/// What the Helper wants to know or to have done.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum RequestKind {
     /// Which control has the focus?
@@ -17,7 +17,7 @@ pub enum RequestKind {
     Switch,
 }
 
-/// A question of the helper to the session part.
+/// A question of the Helper to the Session Part.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub struct Request {
     /// Repeated in the answer.
@@ -65,7 +65,7 @@ impl Control {
     }
 }
 
-/// What the session part tells the helper. No control means a Password Field or no clear answer.
+/// What the Session Part tells the Helper. No control means a Password Field or no clear answer.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Answer {
     /// The answer to [`RequestKind::Focus`].

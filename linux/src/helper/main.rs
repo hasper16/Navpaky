@@ -1,6 +1,6 @@
-//! The privileged helper: holds the keyboards, passes keys on and replays a corrected Word.
+//! The privileged Helper: holds the keyboards, passes keys on and replays a corrected Word.
 //!
-//! Keystrokes never leave this process. The session part gets the number and the kind of a
+//! Keystrokes never leave this process. The Session Part gets the number and the kind of a
 //! request (design D4).
 
 mod devices;
@@ -25,7 +25,7 @@ use navpaky_linux::messages::{Answer, Request, RequestKind};
 
 /// A quarter of the watchdog's limit.
 const WATCHDOG_PING: Duration = Duration::from_millis(500);
-/// A session part that does not read must not hold the keyboard up.
+/// A Session Part that does not read must not hold the keyboard up.
 const WRITE_LIMIT: Duration = Duration::from_millis(1);
 /// A reader's buffer in the kernel holds 64 events, and a replay can be longer.
 const PAUSE_AFTER_REPLAYED_KEY: Duration = Duration::from_millis(1);
@@ -65,7 +65,7 @@ fn run() -> io::Result<()> {
 
     let keyboards = devices::keyboards();
     println!("keyboards: {}", keyboards.len());
-    // Made after the search, so the helper cannot find its own keyboard.
+    // Made after the search, so the Helper cannot find its own keyboard.
     let output = devices::virtual_keyboard(&keyboards)?;
     thread::sleep(DESKTOP_OPENS_KEYBOARD);
 
@@ -104,7 +104,7 @@ struct Helper {
     /// Requests without an answer, for the durations in the log.
     asked: Vec<(Request, Instant)>,
     delays: Delays,
-    /// Holds the number of Keystrokes in memory, for the checks. Only root and the helper read it.
+    /// Holds the number of Keystrokes in memory, for the checks. Only root and the Helper read it.
     kept_file: File,
     kept: usize,
 }
@@ -218,7 +218,7 @@ impl Helper {
         Ok(())
     }
 
-    /// Whether the session part got the request.
+    /// Whether the Session Part got the request.
     fn ask(&mut self, request: Request) -> bool {
         let Some(session) = &mut self.session else {
             return false;

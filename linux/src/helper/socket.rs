@@ -1,4 +1,4 @@
-//! The connection to the session part.
+//! The connection to the Session Part.
 
 use std::fs::{self, Permissions};
 use std::io::{self, Read};
@@ -14,7 +14,7 @@ use crate::Event;
 
 /// Takes connections of this user only.
 pub fn listen(path: &str, uid: u32, sender: Sender<Event>) -> io::Result<()> {
-    // Left over from a helper that was killed.
+    // Left over from a Helper that was killed.
     let _ = fs::remove_file(path);
     let listener = UnixListener::bind(path)?;
     // Anyone may knock. Others are dropped at once, or they would fill the queue.

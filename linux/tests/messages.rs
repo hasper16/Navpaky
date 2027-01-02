@@ -1,4 +1,4 @@
-//! What travels between the helper and the session part.
+//! What travels between the Helper and the Session Part.
 
 use navpaky_linux::messages::{Answer, Control, Request, RequestKind};
 

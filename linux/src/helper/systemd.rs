@@ -1,4 +1,4 @@
-//! Tells systemd that the helper is ready or still answers.
+//! Tells systemd that the Helper is ready or still answers.
 
 use std::os::unix::net::UnixDatagram;
 
@@ -9,7 +9,7 @@ pub fn notify(state: &str) {
         // The keyboard must not wait for systemd.
         && socket.set_nonblocking(true).is_ok()
     {
-        // A lost message only makes systemd restart the helper.
+        // A lost message only makes systemd restart the Helper.
         let _ = socket.send_to(state.as_bytes(), path);
     }
 }

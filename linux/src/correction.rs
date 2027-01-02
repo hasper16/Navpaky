@@ -25,7 +25,7 @@ pub struct Keystroke {
     pub shift: bool,
 }
 
-/// What the helper has to do.
+/// What the Helper has to do.
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Action {
     /// Send this key event through the virtual keyboard.
@@ -35,14 +35,14 @@ pub enum Action {
         /// Down or up.
         down: bool,
     },
-    /// Send this to the session part.
+    /// Send this to the Session Part.
     Ask(Request),
 }
 
 /// What is known about the control a Word is typed in.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Focus {
-    /// The session part was asked and has not answered.
+    /// The Session Part was asked and has not answered.
     Asked { number: u8, at: Duration },
     /// It is not a Password Field.
     Ordinary(Control),
@@ -139,7 +139,7 @@ impl Corrector {
         }
     }
 
-    /// The session part sent an answer.
+    /// The Session Part sent an answer.
     pub fn answered(&mut self, answer: Answer, now: Duration) -> Vec<Action> {
         let mut actions = self.expire(now);
         actions.extend(match answer {

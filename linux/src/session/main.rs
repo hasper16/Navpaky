@@ -1,4 +1,4 @@
-//! The session part: tells which control has the focus and switches the Layout, without any
+//! The Session Part: tells which control has the focus and switches the Layout, without any
 //! privileges. It never sees a key.
 //!
 //! It serves one connection and ends with it; systemd starts it again.
@@ -29,7 +29,7 @@ enum Event {
     Activated(u32),
     /// An element on the accessibility bus got the focus, or lost it.
     Focused(Element, bool),
-    /// The helper or the desktop is gone.
+    /// The Helper or the desktop is gone.
     Gone,
 }
 

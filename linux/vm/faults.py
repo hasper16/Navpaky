@@ -84,7 +84,8 @@ FAULTS = {
     "no-second-source-in-firefox": (
         "browsers", "(firefox-password)|new Firefox", [NO_SECOND_SOURCE]),
 }
-# Plasma has only what GNOME cannot show: KDE numbers the controls in its own way.
+# Plasma has only what GNOME cannot show: KDE numbers the controls and learns of a focus change in
+# its own way.
 PLASMA_FAULTS = {
     "same-number-for-every-control": ("typing", MOVED_ROW, [
         (KDE, "Ok(Control::new(self.number))", "Ok(Control::new(1))"),
@@ -93,7 +94,7 @@ PLASMA_FAULTS = {
         "typing", "moved by the app at the first letter|moved by the app into",
         [(KDE, "        if !has_focus {", "        if true {")]),
 }
-# Takes the keyboard for a while when the helper was killed, before systemd starts it again.
+# Takes the keyboard for a while when the Helper was killed, before systemd starts it again.
 GRABBER = """
 import fcntl, glob, os, time
 if os.environ["EXIT_STATUS"] == "KILL":
@@ -107,7 +108,7 @@ DROP_IN = "/etc/systemd/system/navpaky-keys.service.d/fault.conf"
 
 
 def unit_with(*lines):
-    """Changes the helper's unit until the next fault."""
+    """Changes the Helper's unit until the next fault."""
     text = "\\n".join(["[Service]", *lines, ""])
     return (f"printf '{text}' | sudo install -D -m 644 /dev/stdin {DROP_IN}; "
             "sudo systemctl daemon-reload")
