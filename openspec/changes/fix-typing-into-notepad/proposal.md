@@ -7,13 +7,13 @@ Text that Navpaky types into Notepad can lose letters. Desktop runs for 1.1.0 sh
 - **Going back over three Words** with the double tap of Shift and "Fix the previous word": in 3 of 11 rounds the whole middle part was missing, while the first and the last part were right. With Ctrl+Alt+K 40 of 40 rounds were right, but the check set lost a Word with it once, so the Hotkey is not the cause.
 - **Ctrl+Z after an Auto Correction** in Greek, after Hebrew in the same Notepad: in 6 of 11 rounds the letter before the final space came out as a space. The same line failed in all three desktop runs.
 
-Since `add-manual-correction` a text with spaces goes out in parts with a 50 ms pause after each space. That made the fault rarer and did not remove it. Auto Correction and Undo are on by default, and a converted selection of several Words goes through the same code; whether it loses text too is not checked yet.
+Since `add-manual-correction` a text with spaces goes out in parts with a 50 ms pause after each space. That made the fault rarer and did not remove it. A further run on 2027-01-02 (9d628b7) showed the second case with a Tab instead of the Space, in a text without any space: the burst is the cause, not the space. Auto Correction and Undo are on by default, and a converted selection of several Words goes through the same code, although no selection was damaged in 6 rounds.
 
 ## What Changes
 
 - A text that Navpaky types (a Correction, an Undo or a converted selection) arrives complete and in order, also in an app that loses text typed in one burst, such as Notepad.
-- In Notepad a text with a space in it is typed more slowly. A single Word without a space, and every other app, stay as fast as they are.
-- In Notepad such a text goes out one letter at a time, with a short wait after each. One more desktop test decides whether a run of several Words needs something more.
+- In Notepad every text goes out one letter at a time, with a short wait after each: a Word of ten letters takes about 0.16 seconds. Every other app stays as fast as it is.
+- One more desktop test, which also covers a Tab and a Word without a space, decides whether that is enough.
 - The 5 seconds for Ctrl+Z count from the moment the text is typed, not from the key that asked for it.
 - A long text in Notepad keeps the other promises: later keys wait, a click or another window stops it, and Navpaky does not take its own typing for a freeze.
 

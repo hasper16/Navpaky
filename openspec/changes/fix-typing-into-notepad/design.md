@@ -11,34 +11,47 @@ D4 introduced the parts because Notepad "garbled or dropped what follows a space
 - The middle part of three went missing although it had 50 ms before it and 50 ms after it.
 - The text of the Greek Undo has one space, at its end. That is a single part, so no pause applies, and the damaged letter stands *before* the space.
 
-So the fault is in the burst, not only in what follows a space. This design replaces that bullet of D4. Its remark that keys may pass the 150 ms valve meanwhile was settled earlier by `add-final-acceptance`: the pause reports progress, and the keys wait.
+So the fault is in the burst, not in the space. A Greek Undo that ends in a Tab, without any space, was damaged in the same way. This design replaces that bullet of D4. Its remark that keys may pass the 150 ms valve meanwhile was settled earlier by `add-final-acceptance`: the pause reports progress, and the keys wait.
 
 What happens inside Notepad is not known. The evidence:
 
-| Test, 2027-01-02 | Damaged rounds |
+| First test, 2027-01-02, at 0e1c9f4 | Damaged rounds |
 |---|---|
 | Three Words, double tap of Shift, text read 800 ms after each move | 3 of 11 |
 | Three Words, Ctrl+Alt+K | 0 of 40 (once in a run of 2027-01-01) |
 | Hebrew, then Greek, Ctrl+Z after an Auto Correction | 6 of 11 |
 | The Greek case, one letter at a time | 0 of 12 |
 
-The last test also gave the replacer another text reader. That does not weaken it: the product's reader looks at another element only while an autocomplete list holds the focus, so in Notepad both read the same.
+The second test ran the product at 9d628b7, which typed only a text with a space one letter at a time. Every round had a new Notepad and read the text once, 600 ms after the typing ended.
+
+| Second test, 2027-01-02, at 9d628b7 | Damaged, typed as before | Damaged, as typed at 9d628b7 |
+|---|---|---|
+| Ten Words, going back one by one, double tap of Shift | 3 of 3 | 0 of 5 |
+| Hebrew, then Greek, Space, with Ctrl+Z | 2 of 7 | 0 of 6 |
+| Ten Words selected, double tap of Shift (not reproduced) | 0 of 6 | 0 of 7 |
+| Hebrew, then Greek, Enter (no Undo after Enter) | not run | 0 of 3 |
+| Hebrew, then Greek, Tab, with Ctrl+Z | not run | 2 of 3 |
+
+Both Tab failures were the Undo of the Greek Word: its last letter showed as the Tab. That text has no space, so it still went out in one burst. The Enter rounds have no Undo, so they say nothing about a Word without a Space or Tab. The longest typing, all ten Words, took 1.3 s.
+
+The Greek test at 0e1c9f4 also gave the replacer another text reader. That does not weaken it: the product's reader looks at another element only while an autocomplete list holds the focus, so in Notepad both read the same.
 
 ## Goals / Non-Goals
 
 - Goal: the text arrives whole in Notepad for every caller of `SendInParts`.
-- Goal: nothing changes in other apps, or for a single Word without a space.
+- Goal: nothing changes in other apps.
 - Non-goal: other apps with the same fault. None is known; one more would be a further window class.
 - Non-goal: another way to replace text, such as setting it through UI Automation or the clipboard.
 
 ## Decisions
 
-### D1. Text with a space goes into Notepad one letter at a time
+### D1. Every text goes into Notepad one letter at a time
 
 Each letter's press and release go out in a `SendInput` call of their own, followed by a wait.
 
 - It belongs in `SendInParts`, so `Replace`, `TypeOver` and runs of Deferred Words are all covered.
-- It applies only while Notepad is in front, and only to a text with a space in it, a trailing one included: the Greek Undo is a single part that ends in a space. A single Word without a space was never damaged and stays one call.
+- It applies only while Notepad is in front, and to every text there. At 9d628b7 it was limited to a text with a space, and the Undo with a Tab was still damaged. A Word without a Space or Tab, such as the Undo after the Hotkey, goes out in the same kind of burst, and no repeated rounds had covered it.
+- A Word of ten letters takes about 0.16 s, as a Word with its Space already did. No requirement sets a limit that this breaks.
 - The wait follows every letter, the last one included. The Layout Switch is a posted message and could overtake keys that are still queued. The held modifiers are pressed again after that last wait.
 - The wait is `Thread.Sleep(10)`, which really takes 15.5 to 15.6 ms on the test PC, whatever work came before it. That is the spacing the test had: it asked for 5 ms and got 15.5 ms. `Thread.Sleep(15)` took 21 to 31 ms, since it often waits for a second timer tick. Nothing shorter than 15.5 ms is tested. Asking Windows for a finer timer had no effect in a process without a visible window.
 - It waits through the pause function the worker passes in, so the progress note keeps the 150 ms valve shut.
@@ -54,7 +67,7 @@ Each letter's press and release go out in a `SendInput` call of their own, follo
 
 Rejected too: a longer pause between the parts, since the Greek case has one part only.
 
-**Open:** whether the missing middle part of three Words needs something more. A desktop test types ten Words going back, ten Words selected, and Hebrew then Greek, each as before and one letter at a time. Its result goes here; anything more comes on top, in this change.
+**Open:** the last desktop run, with every text typed one letter at a time. It repeats the rounds of the second test and also covers the Tab and a Word without a space, each with Ctrl+Z. Its result goes here; anything more comes on top, in this change.
 
 ### D2. How Notepad is recognised
 
