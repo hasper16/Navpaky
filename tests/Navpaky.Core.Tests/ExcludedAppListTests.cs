@@ -63,7 +63,10 @@ namespace Navpaky.Core.Tests {
     }
 
     // Fix 2.4 of add-final-acceptance: Windows 11 starts the Store Notepad from a stub.
-    [Fact]
+    [Fact(
+        Skip = Only.WindowsFiles,
+        SkipUnless = nameof(Only.OnWindows),
+        SkipType = typeof(Only))]
     public void ProgramChosenThroughAStubMatchesTheAppItStartsByFileName() {
       var list = new ExcludedAppList([@"C:\Windows\notepad.exe"]);
       var storeNotepad = new AppId(

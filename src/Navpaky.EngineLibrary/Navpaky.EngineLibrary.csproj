@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>$(DotNetTargetFramework)</TargetFramework>
+    <AssemblyName>navpaky_engine</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsAotCompatible>true</IsAotCompatible>
+    <!-- Only `dotnet publish -r <rid>` compiles to native code, so other builds restore no AOT
+         compiler. -->
+    <PublishAot Condition="'$(RuntimeIdentifier)' != ''">true</PublishAot>
+    <!-- Name every warning of the AOT compiler, also in Navpaky.Core. -->
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+    <!-- Without ICU the library would end its host's process on Linux. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Navpaky.EngineLibrary.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Navpaky.Core\Navpaky.Core.csproj" />
+  </ItemGroup>
+
+</Project>
