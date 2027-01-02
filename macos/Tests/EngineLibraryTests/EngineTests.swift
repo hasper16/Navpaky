@@ -39,7 +39,8 @@ struct EngineTests {
   @Test func terminationSignalStillEndsAProgramWithAnEngine() throws {
     let output = Pipe()
     let process = Process()
-    process.executableURL = URL(filePath: #filePath)
+    process.executableURL =
+      URL(filePath: #filePath)
       .appending(path: "../../../.build/debug/TypingChecks").standardizedFileURL
     process.arguments = ["engine"]
     process.standardOutput = output
