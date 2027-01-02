@@ -52,19 +52,21 @@ extension WithKeyboard {
     @Test(arguments: [0, 1_000, 5_000] as [useconds_t])
     func keysTypedDuringTheReplacementComeAfterIt(pause: useconds_t) async throws {
       try await inField("text") { window, program in
-        // With its first key the program learns the focus; only then it holds a Space (design D3).
-        Keyboard.type(Keyboard.rightWord)
-        try await window.expect("text", toHold: "hello ")
+        Keyboard.type(Keyboard.word.dropLast())
+        // The program holds this Space, and then everything typed until the Word is replaced.
+        Keyboard.type([kVK_Space] + (0..<4).flatMap { _ in Keyboard.word }, pause: pause)
 
-        for _ in 0..<5 { Keyboard.type(Keyboard.word, pause: pause) }
-
-        let expected = "hello " + String(repeating: "привет ", count: 5)
+        let expected = String(repeating: "привет ", count: 5)
         try await window.expect("text", toHold: expected)
 
         // For the report, docs/research/macos-typing.md.
         let memory = try program.residentMemory()
-        let times = try program.end().filter { $0.hasPrefix("corrected") }
-        print("Pause \(pause): \(times.joined(separator: ", ")); memory \(memory) KB")
+        let output = try program.end()
+        let corrected = Self.times(of: "corrected", in: output)
+        let looks = Self.times(of: "lookedAtFocus", in: output)
+        let held = Self.times(of: "gaveBack", in: output)
+        print("Pause \(pause): corrected \(corrected), held \(held) µs, \(memory) KB")
+        print("Pause \(pause): looks \(looks) µs")
       }
     }
 
@@ -88,6 +90,44 @@ extension WithKeyboard {
         #expect(!hasText)
         #expect(output.contains("corrected(microseconds: "))
       }
+    }
+
+    /// An application that answers each question after 80 ms, so two take longer than a look may.
+    @Test func aSlowApplicationGetsItsKeysInTime() async throws {
+      try await inField("text") { window, program in
+        #expect(try window.ask("slow 80") == "ok")
+
+        for _ in 0..<3 { Keyboard.type(Keyboard.word) }
+
+        try await window.expect("text", toHold: String(repeating: "ghbdtn ", count: 3))
+        #expect(program.isRunning)
+        let held = Self.times(of: "gaveBack", in: try program.end())
+        #expect(held.allSatisfy { $0 <= Self.limit })
+      }
+    }
+
+    @Test func anApplicationWithoutAnAnswerGetsItsKeysInTime() async throws {
+      try await inField("text") { window, program in
+        Keyboard.type(Keyboard.word.dropLast())
+        try await window.expect("text", toHold: "ghbdtn")
+        #expect(try window.ask("hang 3000") == "ok")
+
+        Keyboard.type([kVK_Space] + Keyboard.word)
+
+        try await window.expect("text", toHold: "ghbdtn ghbdtn ")
+        #expect(program.isRunning)
+        let held = Self.times(of: "gaveBack", in: try program.end())
+        #expect(!held.isEmpty)
+        #expect(held.allSatisfy { $0 <= Self.limit })
+      }
+    }
+
+    /// The longest time a key is held, in microseconds (design D6).
+    private static let limit = 300_000
+
+    /// Returns the numbers of the reports of one kind.
+    private static func times(of kind: String, in output: [String]) -> [Int] {
+      output.filter { $0.hasPrefix(kind) }.compactMap { Int($0.filter(\.isNumber)) }
     }
 
     private func inField(

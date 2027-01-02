@@ -6,13 +6,15 @@ import AppKit
 ///
 /// - `focus text`, `focus secure`: empties both fields and moves the caret there; `ok`, or what
 ///   is missing while the window does not have the keyboard.
+/// - `slow <ms>`: takes that long for each answer to Accessibility from now on; `ok`.
+/// - `hang <ms>`: answers `ok` and then nobody for that long.
 /// - `compare text <expected>`, `compare secure <expected>`: `same`, or where the texts differ.
 @MainActor
 final class TextWindow {
   private let window = NSWindow(
     contentRect: NSRect(x: 200, y: 200, width: 600, height: 300), styleMask: [.titled],
     backing: .buffered, defer: false)
-  private let text = NSTextView(frame: NSRect(x: 0, y: 50, width: 600, height: 250))
+  private let text = SlowTextView(frame: NSRect(x: 0, y: 50, width: 600, height: 250))
   private let secure = NSSecureTextField(frame: NSRect(x: 0, y: 10, width: 600, height: 30))
 
   func run() {
@@ -24,7 +26,7 @@ final class TextWindow {
     text.inlinePredictionType = .no
     window.contentView?.addSubview(text)
     window.contentView?.addSubview(secure)
-    let application = NSApplication.shared
+    let application = SlowApplication.shared
     application.setActivationPolicy(.regular)
     // Above all other windows, so that a click always meets it.
     window.level = .floating
@@ -45,6 +47,13 @@ final class TextWindow {
     switch words[0] {
     case "focus":
       return focus(isText ? text : secure)
+    case "slow":
+      Slowness.delay = useconds_t(words[1]).map { $0 * 1000 } ?? 0
+      return "ok"
+    case "hang":
+      let delay = useconds_t(words[1]).map { $0 * 1000 } ?? 0
+      DispatchQueue.main.async { usleep(delay) }
+      return "ok"
     case "compare":
       let expected = words.count > 2 ? String(words[2]) : ""
       return Self.compare(isText ? text.string : secure.stringValue, with: expected)
@@ -82,5 +91,25 @@ final class TextWindow {
     guard actual != expected else { return "same" }
     let position = zip(actual, expected).prefix { $0 == $1 }.count
     return "differs at \(position): \(actual.count) characters instead of \(expected.count)"
+  }
+}
+
+/// How long the window takes for each answer to Accessibility, in microseconds.
+@MainActor
+private enum Slowness {
+  static var delay: useconds_t = 0
+}
+
+private final class SlowApplication: NSApplication {
+  override func accessibilityFocusedUIElement() -> Any? {
+    usleep(Slowness.delay)
+    return super.accessibilityFocusedUIElement()
+  }
+}
+
+private final class SlowTextView: NSTextView {
+  override func accessibilitySubrole() -> NSAccessibility.Subrole? {
+    usleep(Slowness.delay)
+    return super.accessibilitySubrole()
   }
 }

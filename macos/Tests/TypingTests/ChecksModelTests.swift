@@ -37,6 +37,18 @@ extension WithKeyboard {
       #expect(!model.isTyping)
     }
 
+    @Test func showsHowLongTheFocusQuestionTakes() {
+      let model = ChecksModel(access: FakeAccess())
+      #expect(model.focusTimes == nil)
+
+      for milliseconds in (1...200).reversed() {
+        model.add(.lookedAtFocus(microseconds: Int64(milliseconds) * 1000))
+      }
+
+      #expect(model.focusTimes == "median 101.0 ms, 99% 199.0 ms, slowest 200.0 ms (200 keys)")
+      #expect(model.results.isEmpty)
+    }
+
     @Test func showsWhatWasDoneWithoutText() {
       let model = ChecksModel(access: FakeAccess())
 

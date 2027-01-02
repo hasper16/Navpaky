@@ -19,7 +19,7 @@ enum Keyboard {
   ]
 
   /// Presses and releases keys with a pause after each, in microseconds.
-  static func type(_ keys: [Int], pause: useconds_t = 10_000) {
+  static func type(_ keys: some Sequence<Int>, pause: useconds_t = 30_000) {
     for key in keys {
       for isDown in [true, false] {
         let event = CGEvent(

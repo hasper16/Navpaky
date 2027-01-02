@@ -69,6 +69,7 @@ struct TapHandlerTests {
     #expect(!handler.holds(.keyDown, try event(kVK_ANSI_G)))
     #expect(handler.holds(.keyDown, try event(kVK_Space)))
     #expect(link.heldSince.load(ordering: .relaxed) != 0)
+    #expect(link.lastPassed.load(ordering: .relaxed) == 1)
     #expect(!handler.holds(.keyDown, try event(kVK_Space, mark: OwnMark.mark(sequence: 2))))
     #expect(link.heldSince.load(ordering: .relaxed) == 0)
     #expect(!handler.holds(.keyDown, try event(kVK_ANSI_G)))
