@@ -101,8 +101,10 @@ extension WithKeyboard {
 
         try await window.expect("text", toHold: String(repeating: "ghbdtn ", count: 3))
         #expect(program.isRunning)
-        let held = Self.times(of: "gaveBack", in: try program.end())
-        #expect(held.allSatisfy { $0 <= Self.limit })
+        let output = try program.end()
+        // Both questions were slow: the program gave up after the 100 ms of one look.
+        #expect(Self.times(of: "lookedAtFocus", in: output).contains { $0 >= 90_000 })
+        #expect(Self.times(of: "gaveBack", in: output).allSatisfy { $0 <= Self.limit })
       }
     }
 

@@ -101,9 +101,9 @@ private enum Slowness {
 }
 
 private final class SlowApplication: NSApplication {
-  override func accessibilityFocusedUIElement() -> Any? {
+  override func accessibilityApplicationFocusedUIElement() -> Any? {
     usleep(Slowness.delay)
-    return super.accessibilityFocusedUIElement()
+    return super.accessibilityApplicationFocusedUIElement()
   }
 }
 
