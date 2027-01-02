@@ -18,7 +18,10 @@ namespace Navpaky.Core.Tests {
       CultureInfo.CurrentCulture = _culture;
     }
 
-    [Fact]
+    [Fact(
+        Skip = Only.CultureData,
+        SkipUnless = nameof(Only.WithCultures),
+        SkipType = typeof(Only))]
     public void SettingsReadAndWriteTheSame() {
       var settings = new Settings(
           UiLanguage: UiLanguage.Italian, Sensitivity: Sensitivity.Cautious);
@@ -31,12 +34,18 @@ namespace Navpaky.Core.Tests {
           settings, JsonSerializer.Deserialize(json, SettingsJsonContext.Default.Settings));
     }
 
-    [Fact]
+    [Fact(
+        Skip = Only.CultureData,
+        SkipUnless = nameof(Only.WithCultures),
+        SkipType = typeof(Only))]
     public void AWordInCapitalsIsTheSameWord() {
       Assert.Equal("zibrit", WordNormaliser.Normalise("ZIBRIT"));
     }
 
-    [Fact]
+    [Fact(
+        Skip = Only.CultureData,
+        SkipUnless = nameof(Only.WithCultures),
+        SkipType = typeof(Only))]
     public void LanguageProfilesLoad() {
       Assert.NotEmpty(LanguageSet.Bundled(_ => { }).LoadAll());
     }
