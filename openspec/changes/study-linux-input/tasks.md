@@ -33,10 +33,11 @@ Group 1 is done with the documents. The owner accepted this specification on 202
 - [x] 4.5 GNOME under load with four Layouts, with and without the wait for `keymap-changed`. Verify: a check fails without the wait, or the study says that the wait stays unproven
 - [ ] 4.6 After `add-engine-library` is merged: a Rust test program loads `libnavpaky_engine.so` under the helper's systemd unit in the virtual machine, and the engine corrects one invented Word. Verify: the Correction, the normal stop and the watchdog meet the limits, or the failure is recorded; no typed text in the log
 - [x] 4.7 One planted fault per row. Verify: each failing run is linked in the study
+- [ ] 4.8 Together with 4.6: a Word that begins in one field and ends in another, where the app moves the focus itself. Until now only unit tests with invented numbers show that it is dropped. Verify: no Correction on either desktop, and the row fails when the session part always answers with the same number
 
 ## 5. Decision
 
 - [x] 5.1 Section `study-linux-input` in `docs/manual-tests/deferred-by-hand.md`: a laptop keyboard with its special keys, Bluetooth, unplugging, sleep, the Caps Lock light, and the delay a typist feels. Verify: every "by hand" of the design has a step
 - [x] 5.2 Study and ADR brought to the new evidence; the ADR recommends, limits or drops the route by the rules of the design. Verify: every claim in the ADR is in the study, and every assumption is proven, refuted or named as open
-- [ ] 5.3 `/ponytail-review branch` and the security review in guidance mode. Verify: recorded in the PR body
-- [ ] 5.4 `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build`. Verify: both pass at the head commit
+- [x] 5.3 `/ponytail-review branch` and the security review in guidance mode. Verify: recorded in the PR body
+- [x] 5.4 `dotnet build Navpaky.slnx -c Release` and `dotnet test Navpaky.slnx -c Release --no-build`. Verify: both pass at the head commit

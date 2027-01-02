@@ -4,7 +4,7 @@ Study for the OpenSpec change `study-linux-input`, written on 2027-01-01, with t
 
 - **Read**: taken from source code or documentation of the version named, and not tried. It is unproven.
 - **Spike**: seen once in the CI virtual machine, with a first prototype written before the specification ([run 53164507625](https://github.com/hasper16/Navpaky/actions/runs/53164507625)). It is parked at commit [7915f3d](https://github.com/hasper16/Navpaky/tree/7915f3d50ecb766e482608e441e4c1b1ab0b7a27/linux) and will not be merged.
-- **Measured**: checked with the prototype of this change in the CI virtual machine, against the limits in the design. Where no run is named, it is [run 53282289357](https://github.com/hasper16/Navpaky/actions/runs/53282289357), commit 3431554.
+- **Measured**: checked with the prototype of this change in the CI virtual machine, against the limits in the design. Where no run is named, it is [run 53282289357](https://github.com/hasper16/Navpaky/actions/runs/53282289357), commit 3431554. Totals over several runs end with that one.
 
 The route met every limit that was tried, on GNOME Shell 50.1 and on KWin 6.6.7. The engine library inside the helper has not been tried. Everything else that is open stands under "Not proven".
 
@@ -150,7 +150,7 @@ What remains:
 - A program of the same user can take the session part's place. It then learns when each Word begins and ends. It can call a Password Field ordinary, so that the helper keeps those Keystrokes, and it can refuse or fake a switch. No key is sent to it, but it can open a window of its own before it confirms the switch, and the helper then types that Word into the window. Read in our code, not tried.
 - The same can happen by accident. The focus is not asked again after the switch, so a window that gets the keyboard during that wait receives the Backspaces and the Word. The wait may last 500 ms; the slowest switch here took 126 ms. The product has to end the Correction when the focus moves, or ask once more. Neither stops a program in the session part's place, which gives that answer too. Read in our code, not tried.
 - Such a program can also flood the helper with answers. They wait in the same queue as the keys, and the queue has no limit, so the keyboard would lag for everyone at the machine. The product has to limit them. Read in our code, not tried.
-- An app that hangs on the accessibility bus costs 200 ms of every answer, and two of them leave no time for a "yes". Then nothing is corrected anywhere until they answer again. Read in our code, not tried.
+- An app that hangs on the accessibility bus costs 200 ms of every answer. Slow answers, such as Firefox's on a large page, then come too late, and with two such apps every answer does: nothing is corrected anywhere until they answer again. Read in our code, not tried.
 - The helper sees every key of the machine, including those typed at the lock screen and by other users who sign in on the same seat. The product must stop listening when the signed-in user's session is not the active one.
 - The accessibility bus is on for the whole session, on both desktops. Any program of the user can read there what the apps show, in browsers the pages too. Users without a screen reader do not have this exposure today.
 - Any program of the user can ask the GNOME extension for the active Layout, or switch it. It also learns when the focus moves, whether it is in a Password Field and which process has the keyboard.
@@ -192,7 +192,7 @@ Without Navpaky the wrong text stays, on both desktops. With it (what each row h
 
 ### The checks can fail
 
-Each row was run once with a fault planted for it, on GNOME, in the parts [`faults-typing`](https://github.com/hasper16/Navpaky/actions/runs/53282289357/job/165008095251) and [`faults-browsers`](https://github.com/hasper16/Navpaky/actions/runs/53282289357/job/165008095331) of the same run. All 19 faults were caught, each by every row named for it:
+Each row was run once with a fault planted for it, on GNOME, in the parts [`faults-typing`](https://github.com/hasper16/Navpaky/actions/runs/53282289357/job/165008095251) and [`faults-browsers`](https://github.com/hasper16/Navpaky/actions/runs/53282289357/job/165008095331) of the same run. All 19 faults were caught, each by every row named for it. Two of them were planted in both parts, so the table has 17 lines:
 
 | Planted fault | Row that failed |
 |---|---|
@@ -216,7 +216,7 @@ Each row was run once with a fault planted for it, on GNOME, in the parts [`faul
 
 Both sources recognise most Password Fields, so a fault in one of them shows only while the other is not asked. In no row does GNOME Shell alone catch a Password Field that the bus misses: KDE asks only the bus and keeps nothing of the same fields.
 
-On KDE no faults were planted into this prototype. There the spike's checks failed with planted faults ([run 53156402772](https://github.com/hasper16/Navpaky/actions/runs/53156402772)), and two rows of this change failed on their own, the terminal and Chromium's text field ([run 53197152254](https://github.com/hasper16/Navpaky/actions/runs/53197152254)).
+On KDE no faults were planted into this prototype. There the spike's checks failed with planted faults ([run 53156402772](https://github.com/hasper16/Navpaky/actions/runs/53156402772)), and two rows of this change failed on their own, the terminal and Chromium's text field ([run 53197152254](https://github.com/hasper16/Navpaky/actions/runs/53197152254)). The counter of kept Keystrokes does rise there: it shows all 6 for a field that only hides its text. So its 0 in the Password Field rows is a measurement.
 
 ### Is the wait for `keymap-changed` needed?
 
@@ -241,6 +241,7 @@ Not tried:
 - What the accessibility bus costs the apps in speed, above all the browsers.
 - GNOME 51, Plasma 6.8, Fedora and any desktop other than the two above.
 - Real keyboards: laptops, Bluetooth, several keyboards at once (if a key is held on one while the helper starts, those it took before have to wait for it; read in our code), unplugging, sleep, the Caps Lock light (the desktop now sets it on the virtual keyboard). The steps by hand are in `docs/manual-tests/deferred-by-hand.md`.
+- A Word that begins in one field and ends in another, where the app moves the focus itself. The rule that drops it is tested with invented numbers only. Whether a real session gives the other field another number was not tried on either desktop (task 4.8).
 - Clicks and focus changes that move the caret. A tap on a touchpad is not a button event in evdev, so the product needs focus changes from the desktop and has to treat touches as clicks.
 - Keys above 248, such as a laptop's touchpad switch. The virtual keyboard announces every key of the real ones, but the virtual machine cannot press these.
 - Running next to another program that holds the keyboard, such as keyd.

@@ -8,7 +8,7 @@ Keystrokes never leave the helper, so the engine library of ADR 0007 runs inside
 
 The evidence is in `linux/docs/input-routes.md`. In a CI virtual machine with Ubuntu 26.04, in real Wayland sessions of GNOME 50.1 and Plasma 6.6.7, the prototype corrected every Word: 50 in a row, with keys typed during the Correction, with Enter, in terminals, in Qt, and in large pages of Firefox and Chromium. Of Password Fields in GTK 4, Qt, Firefox and Chromium it kept nothing after 300 ms. An ordinary key was delayed by less than 0.2 ms at the median, and the keyboard came back after the helper was killed or frozen.
 
-Newer versions, other distributions, real keyboards, apps made with Electron, Flutter or Java, apps from Flatpak and the C# engine inside the helper have not been tried. Two things were seen and not explained: Firefox sometimes answers too late on a large page, and a Word there then stays uncorrected; and in one early run 2 of 10 Words in KDE's terminal were wrong. Whether GNOME's `keymap-changed` signal has to be awaited is not proven either.
+Newer versions, other distributions, real keyboards, apps made with Electron, Flutter or Java, apps from Flatpak, a focus move in the middle of a Word and the C# engine inside the helper have not been tried. Two things were seen and not explained: Firefox sometimes answers too late on a large page, and a Word there then stays uncorrected; and in one early run 2 of 10 Words in KDE's terminal were wrong. Whether GNOME's `keymap-changed` signal has to be awaited is not proven either.
 
 Consequences:
 
