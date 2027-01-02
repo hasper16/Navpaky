@@ -10,6 +10,7 @@
 - [x] 2.2 Failing tests first in `InputBuilderTests.cs`: a text becomes one call per letter, a surrogate pair stays together, and the erasing and the release of held modifiers come first. Then the change in `InputBuilder`. Verify: the tests pass
 - [x] 2.3 Failing tests first in `TextReplacerTests.cs`, through `Replace` and `TypeOver`: in Notepad a text with a space waits after every letter, the last one included; a trailing space counts; a single Word and every other target go out as before; a click between two letters stops the typing; held modifiers come back after the last wait; focus is asked once per part. Then the change in `SendInParts`. Verify: the tests pass, and each fails when its rule is broken
 - [x] 2.4 After the run at 9d628b7: the single Word of 2.3 goes out letter by letter too. Turn its test in `TextReplacerTests.cs` around, with and without a Tab at the end, and see it fail. Then drop the condition on a space in `SendInParts`. Verify: the tests pass, and no comment speaks of a text with a space in Notepad
+- [x] 2.5 Failing test first: a pure function says whether a held key goes on to the app, and the Ctrl+Z of a stopped Undo does not, while the key of a stopped Correction does. Then the worker asks it. Verify: the tests pass
 
 ## 3. Freeze watchdog (design D3)
 

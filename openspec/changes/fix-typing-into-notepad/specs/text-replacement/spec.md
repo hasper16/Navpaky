@@ -69,3 +69,15 @@ If the user presses Ctrl+Z within the Undo Window (5 seconds, as in the original
 #### Scenario: Text that takes long to type
 - **WHEN** Navpaky needs 8 seconds to type a converted selection and the user presses Ctrl+Z 2 seconds after its last letter
 - **THEN** the selection reads as typed again and the previous Layout is current
+
+### Requirement: Stopped Undo of a step
+When a click or a focus change stops any Undo half-way, Navpaky SHALL type nothing more and SHALL NOT pass the Ctrl+Z on, because it could reach another window. The next Ctrl+Z SHALL go to the application.
+
+#### Scenario: Another window during the Undo
+- **WHEN** another window gets the focus while Navpaky types the text after the Word again
+- **THEN** neither the rest of the text nor the Ctrl+Z reaches that window
+
+#### Scenario: Another window during the Undo of one Word in Notepad
+- **WHEN** Navpaky types "ghbdtn" again after Ctrl+Z in Notepad and another window comes to the front before the last letter
+- **THEN** neither the rest of the Word nor the Ctrl+Z reaches that window
+- **AND** the next Ctrl+Z goes to the window that is then in front

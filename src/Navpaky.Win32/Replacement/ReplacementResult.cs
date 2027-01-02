@@ -49,8 +49,8 @@ namespace Navpaky.Win32.Replacement {
     Unsupported,
 
     /// <summary>
-    /// Typing stopped part-way, after a space, because focus moved or a click came; the text
-    /// may be partly changed, so nothing is switched or made undoable.
+    /// Typing stopped part-way, after a space or in Notepad after any letter, because focus moved
+    /// or a click came; the text may be partly changed, so nothing is switched or made undoable.
     /// </summary>
     Cut,
 

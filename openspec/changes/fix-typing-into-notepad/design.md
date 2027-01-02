@@ -56,6 +56,7 @@ Each letter's press and release go out in a `SendInput` call of their own, follo
 - The wait is `Thread.Sleep(10)`, which really takes 15.5 to 15.6 ms on the test PC, whatever work came before it. That is the spacing the test had: it asked for 5 ms and got 15.5 ms. `Thread.Sleep(15)` took 21 to 31 ms, since it often waits for a second timer tick. Nothing shorter than 15.5 ms is tested. Asking Windows for a finer timer had no effect in a process without a visible window.
 - It waits through the pause function the worker passes in, so the progress note keeps the 150 ms valve shut.
 - `betweenParts` is asked before every letter, because a part now lasts 100 ms and more, and a click must stop it. The UI Automation focus query stays once per part: it can take up to 50 ms.
+- An Undo that is stopped half-way keeps its Ctrl+Z, whatever it undoes: the key could undo something in the window that came to the front. Until now only the Undo of an earlier Word did so, as a Word in one burst could hardly be stopped. The cost is one more Ctrl+Z for the app's own undo. The Space, Tab or Enter of a stopped Correction still goes on.
 - A surrogate pair goes out in one call, as half of it is no character.
 - The 50 ms pause after a space stays. The test had it, so leaving it out would be untested.
 
