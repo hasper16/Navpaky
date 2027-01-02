@@ -15,6 +15,9 @@ public final class TypingProgram {
     /// The permission to hold and retype keys is missing.
     case noPermission
 
+    /// The process that gives the keyboard back could not be started.
+    case noGuard
+
     /// The engine failed.
     case engineFailed
   }
@@ -40,15 +43,20 @@ public final class TypingProgram {
   private let stopped: (Stop) -> Void
 
   private let permissions: Permissions
+  private let guardProgram: URL
   private var parts: Parts?
   private var wasSecure = false
 
   /// Creates a program that does nothing yet.
+  ///
+  /// `guardProgram` is the file of a program that calls `runAsGuardIfAsked`.
   public init(
-    permissions: Permissions, report: @escaping @Sendable (TypingReport) -> Void,
+    permissions: Permissions, guardProgram: URL,
+    report: @escaping @Sendable (TypingReport) -> Void,
     stopped: @escaping (Stop) -> Void
   ) {
     self.permissions = permissions
+    self.guardProgram = guardProgram
     self.report = report
     self.stopped = stopped
   }
@@ -56,10 +64,12 @@ public final class TypingProgram {
   /// Whether keys are read.
   public var isRunning: Bool { parts != nil }
 
-  /// Starts reading keys and returns whether the permissions allow it.
-  public func start() -> Bool {
-    guard parts == nil else { return true }
-    guard isAllowed else { return false }
+  /// Starts reading keys and returns what prevents it.
+  ///
+  /// Words are corrected from the report `started` on.
+  public func start() -> Stop? {
+    guard parts == nil else { return nil }
+    guard isAllowed else { return .noPermission }
     let link = TapLink()
     let mailbox = Mailbox(arrived: link.arrived)
     let monitor = LayoutMonitor(report: mailbox.send)
@@ -75,10 +85,14 @@ public final class TypingProgram {
       })
     let watchdog = Watchdog()
     let tap = EventTap()
-    watchdog.start(link: link)
+    do {
+      try watchdog.start(link: link, guardProgram: guardProgram)
+    } catch {
+      return .noGuard
+    }
     guard tap.start(link: link) else {
       watchdog.stop()
-      return false
+      return .noPermission
     }
     worker.start()
     let timer = Timer.scheduledTimer(withTimeInterval: Self.checkPeriod, repeats: true) {
@@ -86,7 +100,7 @@ public final class TypingProgram {
       MainActor.assumeIsolated { self?.check(mailbox) }
     }
     parts = Parts(tap: tap, watchdog: watchdog, worker: worker, monitor: monitor, timer: timer)
-    return true
+    return nil
   }
 
   /// Stops reading keys; they reach applications untouched when this returns.

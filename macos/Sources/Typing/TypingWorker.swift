@@ -4,6 +4,9 @@ import Synchronization
 
 /// What the program did, without any text.
 public enum TypingReport: Equatable, Sendable {
+  /// The engine is loaded and knows the Layouts; keys typed before are not corrected.
+  case started
+
   /// The engine got a key.
   case readKey
 
@@ -61,8 +64,8 @@ final class TypingWorker {
     defer {
       while let (sequence, key) = link.keys.pop() { postIfHeld(key, sequence) }
     }
+    var hasStarted = false
     while !isStopping.load(ordering: .acquiring) {
-      _ = link.arrived.wait(timeout: .now() + .milliseconds(250))
       do throws(EngineError) {
         try work()
       } catch {
@@ -70,6 +73,9 @@ final class TypingWorker {
         report(.failed(error))
         return false
       }
+      if !hasStarted { report(.started) }
+      hasStarted = true
+      _ = link.arrived.wait(timeout: .now() + .milliseconds(250))
     }
     return true
   }

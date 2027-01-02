@@ -66,9 +66,10 @@ Company policy is never worked around: no removing of the quarantine mark, no ot
 - macOS disables a tap whose callback is slow and reports `tapDisabledByTimeout`. The callback enables it again and sends `inputLost`.
 
 ### D3a. The keyboard survives the program
-Holding a key is the one thing that can take the keyboard from the user. Two limits, both design decisions:
+Holding a key is the one thing that can take the keyboard from the user. Three cases, with limits that are design decisions:
 
-- **The program hangs.** A watchdog on a thread of its own ends the process when a key has been held for more than one second. It takes no lock and does not wait for another thread. If the whole process stands still, the watchdog does too; then macOS has to turn the tap off after its timeout (see Assumptions).
+- **The program hangs.** A watchdog on a thread of its own ends the process when a key has been held for more than one second. It takes no lock and does not wait for another thread.
+- **The whole process stands still**, and the watchdog with it. A second process, the guard, gets a sign of life from the watchdog ten times a second and kills the program when none came for three seconds. It is the same executable started with `--guard`, knows nothing about keys, and ends with the program. Without it the program does not read keys. The first plan was that macOS turns the tap off; on macOS 26 a key pressed after 5 seconds had not arrived 5 seconds later (run of `01094e7`).
 - **The program ends**, killed or by the watchdog. macOS removes the tap with its process.
 
 The keys held at that moment are lost; the text in the application stays as it was typed. Ending is chosen over letting the keys go, because a program in an unknown state would post them in an unknown order.
@@ -138,7 +139,7 @@ Nothing here is proven yet; each has the task that proves it.
 | An ad hoc app can hold the override of 27.3 | by-hand part B on 27.3 |
 | The user must confirm several listed risks before the override can be allowed (read at TidBITS, not at Apple) | by-hand part B on 27.3 |
 | The released 27.3 lists an app with a tap that changes events under the override (said by an engineer of Apple before the release) | by-hand part B on 27.3 |
-| macOS turns off the tap of a process that stands still, and keys arrive again within 5 seconds | 3.4 on macOS 15 and 26; by-hand part B on a later one |
+| The guard gives the keyboard back within 5 seconds when the program stands still | 3.4 on macOS 15 and 26; by-hand part B on a later one |
 | macOS removes the tap of a killed process, and keys arrive again within 0.5 seconds | 3.4; by-hand part B |
 | The override's indicator shows while Navpaky only waits for keys | by-hand part B on 27.3 |
 | An application may ignore the posted string; which ones is unknown | by-hand part B |

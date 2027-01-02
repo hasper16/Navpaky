@@ -54,16 +54,21 @@ final class ChecksModel {
   func startTyping() {
     for step in Permissions.Step.allCases { permissions.request(for: step) }
     refresh()
+    guard let file = Bundle.main.executableURL else { return }
     let program = TypingProgram(
-      permissions: permissions,
+      permissions: permissions, guardProgram: file,
       report: { [weak self] report in
         guard let self else { return }
         DispatchQueue.main.async { MainActor.assumeIsolated { self.add(report) } }
       },
       stopped: { [weak self] reason in self?.ended(reason) })
-    isTyping = program.start()
-    self.program = isTyping ? program : nil
-    results.append(isTyping ? "Typing started" : "Typing not done: a permission is missing")
+    switch program.start() {
+    case nil:
+      isTyping = true
+      self.program = program
+    case .noPermission: results.append("Typing not done: a permission is missing")
+    case .some(let reason): ended(reason)
+    }
   }
 
   /// Stops correcting Words.
@@ -76,6 +81,7 @@ final class ChecksModel {
   func add(_ report: TypingReport) {
     switch report {
     case .readKey: break
+    case .started: results.append("Typing started")
     case .corrected(let microseconds):
       let milliseconds = (Double(microseconds) / 1000).formatted(
         .number.precision(.fractionLength(1)).locale(Locale(identifier: "en")))
@@ -95,6 +101,7 @@ final class ChecksModel {
     switch reason {
     case .asked: results.append("Typing stopped")
     case .noPermission: results.append("Typing stopped: the permission was taken away")
+    case .noGuard: results.append("Typing not done: the keyboard could not be guarded")
     case .engineFailed: results.append("Typing stopped: the engine failed")
     }
   }

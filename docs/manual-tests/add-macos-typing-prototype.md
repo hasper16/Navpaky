@@ -39,7 +39,7 @@ Keep a mouse at hand: if the keyboard stops, quit the app with the mouse. US and
 | B3 | Press Start and correct in the field "Try it here". | Corrected; the results show a time. Note it. | |
 | B4 | **Take the permission away** in System Settings while typing is on, then type in TextEdit. | The app says that the permission was taken away. The keyboard works at once. | |
 | B5 | Allow it again and press Start. In Terminal run `pkill -KILL NavpakyPrototype` while you type in TextEdit. | Typing goes on; at most the keys of half a second are lost. | |
-| B6 | Start the app again. Run `pkill -STOP NavpakyPrototype`, type in TextEdit for ten seconds, then run `pkill -KILL NavpakyPrototype`. | Keys arrive again within five seconds. | |
+| B6 | Start the app again. Run `pkill -o -STOP NavpakyPrototype` (`-o` leaves its guard process running), then type in TextEdit for ten seconds. | Keys arrive again within five seconds, and the app has ended. | |
 | B7 | Correct in Safari, Chrome, an Electron app such as VS Code, Terminal (do not press Enter) and Microsoft Word. | Corrected in each. Note each application that shows something else. | |
 | B8 | Correct, and type on at full speed without waiting, ten times. | No letter is lost, doubled or moved. | |
 | B9 | Hold a letter down, then Backspace; use Command and Option shortcuts and a dead key. | As without the app. | |
