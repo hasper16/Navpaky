@@ -133,6 +133,23 @@ namespace Navpaky.Core.Tests {
       Assert.Empty(typist.Actions);
     }
 
+    // Typing a long text takes seconds in an app that gets it one letter at a time.
+    [Theory]
+    [InlineData(2, true)]
+    [InlineData(6, false)]
+    public void UndoWindowStartsWhenTheTextIsTyped(int secondsAfterTyping, bool undoes) {
+      Typist typist = Corrector()
+          .Type("ghbdtn")
+          .Hold(KeyKind.Space)
+          .Wait(TimeSpan.FromSeconds(8))
+          .Finish();
+      typist.Actions.Clear();
+
+      typist.Wait(TimeSpan.FromSeconds(secondsAfterTyping)).RequestUndo();
+
+      Assert.Equal(undoes ? [new ReplaceText("привет ", "ghbdtn ")] : [], typist.Actions);
+    }
+
     [Fact]
     public void UndoAfterAnotherKeyDoesNothing() {
       Typist typist = Corrected().Type("r").RequestUndo();

@@ -952,7 +952,9 @@ namespace Navpaky.Core {
         ];
       }
 
-      _lastCorrection = record;
+      // The Undo Window starts when the text is typed: nobody can react to it before (design D3 of
+      // fix-typing-into-notepad).
+      _lastCorrection = record with { Time = finished.Timestamp };
       _recent = null;
       _word.Clear();
       _earlier.Settle(record.Words, record.Rendering);

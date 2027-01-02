@@ -5,7 +5,8 @@ using Windows.Win32.UI.Input.KeyboardAndMouse;
 namespace Navpaky.Win32.Replacement {
   /// <summary>
   /// Executes <see cref="ReplaceText" />: checks the text before the caret where it can, then
-  /// erases or selects it and types the replacement in one <c>SendInput</c> call.
+  /// erases or selects it and types the replacement: a Word in one <c>SendInput</c> call, a text
+  /// with spaces in parts, and in Notepad every text one letter at a time.
   /// </summary>
   /// <remarks>
   /// Not thread-safe: the worker thread owns it.
@@ -16,6 +17,14 @@ namespace Navpaky.Win32.Replacement {
     /// add-manual-correction).
     /// </summary>
     public static readonly TimeSpan PauseAfterSpace = TimeSpan.FromMilliseconds(50);
+
+    /// <summary>
+    /// The wait after each letter in Notepad (design D1 of fix-typing-into-notepad).
+    /// </summary>
+    /// <remarks>
+    /// Windows really waits one timer tick, about 15.5 ms; that is the spacing that was tested.
+    /// </remarks>
+    public static readonly TimeSpan PauseAfterLetter = TimeSpan.FromMilliseconds(10);
 
     private readonly ITextBeforeCaret _reader;
     private readonly Action<TimeSpan> _pause;
@@ -69,8 +78,8 @@ namespace Navpaky.Win32.Replacement {
     /// </param>
     /// <param name="target">Returns how the focused window takes a replacement.</param>
     /// <param name="pause">
-    /// Waits between the parts of a text with spaces, or <see langword="null" /> to sleep the
-    /// calling thread. The default is <see langword="null" />.
+    /// Waits between the parts of a text, or <see langword="null" /> to sleep the calling thread.
+    /// The default is <see langword="null" />.
     /// </param>
     public TextReplacer(
         ITextBeforeCaret reader,
@@ -108,9 +117,9 @@ namespace Navpaky.Win32.Replacement {
     /// <see langword="null" /> when it still is.
     /// </param>
     /// <param name="betweenParts">
-    /// Called before each part of a text with spaces after the first; returns why typing must
-    /// stop, such as a click, or <see langword="null" /> to go on. The default is
-    /// <see langword="null" />: nothing is asked.
+    /// Called before each part of a text with spaces after the first, in Notepad before each
+    /// letter; returns why typing must stop, such as a click, or <see langword="null" /> to go
+    /// on. The default is <see langword="null" />: nothing is asked.
     /// </param>
     /// <returns>Whether and how the text was replaced.</returns>
     public ReplacementResult Replace(
@@ -136,7 +145,7 @@ namespace Navpaky.Win32.Replacement {
           reader,
           replace.Expected,
           stillValid,
-          canSelect: target == TextTarget.Editable,
+          canSelect: target != TextTarget.Console,
           replace.MustMatch,
           out MismatchKind mismatch);
       if (reader is { TimedOut: true }) {
@@ -181,7 +190,7 @@ namespace Navpaky.Win32.Replacement {
       bool retype = method == ReplacementMethod.Retype;
       int erase = retype ? new StringInfo(replace.Expected).LengthInTextElements : 0;
       ReplacementResult? stopped = SendInParts(
-          erase, replace.Replacement, betweenParts, checkFocus: reader is not null);
+          erase, replace.Replacement, target, betweenParts, checkFocus: reader is not null);
       if (stopped == ReplacementResult.Blocked && !retype) {
         // Windows refuses input to this window, so only UI Automation can clear the selection.
         _reader.Deselect(Deselection.IfStillSelected);
@@ -200,15 +209,17 @@ namespace Navpaky.Win32.Replacement {
     /// can; asked just before typing.
     /// </param>
     /// <param name="betweenParts">
-    /// Called before each part of a text with spaces after the first; returns why typing must
-    /// stop, or <see langword="null" /> to go on. The default is <see langword="null" />.
+    /// Called before each part of a text with spaces after the first, in Notepad before each
+    /// letter; returns why typing must stop, or <see langword="null" /> to go on. The default is
+    /// <see langword="null" />.
     /// </param>
     /// <returns>One of the enumeration values that specifies what became of it.</returns>
     public ReplacementResult TypeOver(
         TypeOverSelection typeOver,
         Func<ReplacementResult?> recheck,
         Func<ReplacementResult?>? betweenParts = null) {
-      if (_target() == TextTarget.Unsupported) {
+      TextTarget target = _target();
+      if (target == TextTarget.Unsupported) {
         return ReplacementResult.Unsupported;
       }
 
@@ -226,7 +237,7 @@ namespace Navpaky.Win32.Replacement {
         return stale;
       }
 
-      return SendInParts(0, typeOver.Replacement, betweenParts, checkFocus: true)
+      return SendInParts(0, typeOver.Replacement, target, betweenParts, checkFocus: true)
           ?? ReplacementResult.Verified;
     }
 
@@ -263,31 +274,54 @@ namespace Navpaky.Win32.Replacement {
       return Verify && !_slowApps.HasStruckOut(appId) && !_unreadableApps.HasStruckOut(appId);
     }
 
-    // Design D4 of add-manual-correction: each part after a space waits a moment, as Notepad
-    // garbles what follows a space in the same burst. Returns null when every part went out;
-    // otherwise why typing stopped, after pressing the held modifiers again, as only the last
-    // part does that. The clock is not asked between parts: stopping half-way for time alone
-    // would leave a half-typed Word.
+    // Design D4 of add-manual-correction: each part after a space waits a moment. In Notepad that
+    // is not enough, so every text goes out one letter at a time there, each followed by a wait,
+    // the last one too: the Layout Switch after it must not overtake a letter (design D1 of
+    // fix-typing-into-notepad). Returns null when every part went out; otherwise why typing
+    // stopped, after pressing the held modifiers again. The clock is not asked between parts:
+    // stopping half-way for time alone would leave a half-typed Word.
     private ReplacementResult? SendInParts(
-        int erase, string text, Func<ReplacementResult?>? betweenParts, bool checkFocus) {
+        int erase,
+        string text,
+        TextTarget target,
+        Func<ReplacementResult?>? betweenParts,
+        bool checkFocus) {
+      bool letterByLetter = target == TextTarget.Notepad;
       IReadOnlyList<VIRTUAL_KEY> held = _heldModifiers();
-      IReadOnlyList<INPUT[]> parts = InputBuilder.ReplacementParts(erase, text, held);
+      IReadOnlyList<ReplacementPart> parts =
+          InputBuilder.ReplacementParts(erase, text, held, letterByLetter);
       for (int i = 0; i < parts.Count; i++) {
-        if (i > 0) {
-          _pause(PauseAfterSpace);
-          if (betweenParts?.Invoke() is not null || (checkFocus && !_reader.FocusUnchanged())) {
-            return Restored(held, ReplacementResult.Cut);
-          }
+        if (i > 0 && !MayGoOn(parts[i].FollowsSpace, betweenParts, checkFocus)) {
+          return Restored(held, ReplacementResult.Cut);
         }
 
         // A refused first part released nothing; after a later one, the re-press that ends the
         // last part may not have gone out.
-        if (!_send(parts[i])) {
+        if (!_send(parts[i].Inputs)) {
           return i == 0 ? ReplacementResult.Blocked : Restored(held, ReplacementResult.Blocked);
+        }
+
+        if (letterByLetter) {
+          _pause(PauseAfterLetter);
         }
       }
 
+      if (letterByLetter && held.Count > 0) {
+        _ = _send(InputBuilder.Restore(held));
+      }
+
       return null;
+    }
+
+    // Asking for the focus can take 50 ms, so it is asked after a space only.
+    private bool MayGoOn(
+        bool followsSpace, Func<ReplacementResult?>? betweenParts, bool checkFocus) {
+      if (followsSpace) {
+        _pause(PauseAfterSpace);
+      }
+
+      return betweenParts?.Invoke() is null
+          && (!followsSpace || !checkFocus || _reader.FocusUnchanged());
     }
 
     private ReplacementResult Restored(IReadOnlyList<VIRTUAL_KEY> held, ReplacementResult why) {

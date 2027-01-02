@@ -13,7 +13,7 @@ namespace Navpaky.Win32.Keyboard {
 
     /// <summary>
     /// The hook held a Ctrl+Z back as a possible Undo; the worker re-injects it unless the Undo
-    /// is applied.
+    /// is applied or was stopped half-way.
     /// </summary>
     UndoRequest,
 
