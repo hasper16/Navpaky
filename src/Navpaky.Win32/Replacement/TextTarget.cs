@@ -9,8 +9,8 @@ namespace Navpaky.Win32.Replacement {
     Editable,
 
     /// <summary>
-    /// Notepad: as <see cref="Editable" />, but it loses letters of a text with a space that
-    /// arrives in one burst, so such a text is typed one letter at a time.
+    /// Notepad: as <see cref="Editable" />, but it loses letters that arrive in one burst, so a
+    /// text is typed one letter at a time.
     /// </summary>
     Notepad,
 

@@ -6,7 +6,7 @@ namespace Navpaky.Win32.Replacement {
   /// <summary>
   /// Executes <see cref="ReplaceText" />: checks the text before the caret where it can, then
   /// erases or selects it and types the replacement: a Word in one <c>SendInput</c> call, a text
-  /// with spaces in parts.
+  /// with spaces in parts, and in Notepad every text one letter at a time.
   /// </summary>
   /// <remarks>
   /// Not thread-safe: the worker thread owns it.
@@ -19,8 +19,7 @@ namespace Navpaky.Win32.Replacement {
     public static readonly TimeSpan PauseAfterSpace = TimeSpan.FromMilliseconds(50);
 
     /// <summary>
-    /// The wait after each letter of a text with a space in Notepad (design D1 of
-    /// fix-typing-into-notepad).
+    /// The wait after each letter in Notepad (design D1 of fix-typing-into-notepad).
     /// </summary>
     /// <remarks>
     /// Windows really waits one timer tick, about 15.5 ms; that is the spacing that was tested.
@@ -79,8 +78,8 @@ namespace Navpaky.Win32.Replacement {
     /// </param>
     /// <param name="target">Returns how the focused window takes a replacement.</param>
     /// <param name="pause">
-    /// Waits between the parts of a text with spaces, or <see langword="null" /> to sleep the
-    /// calling thread. The default is <see langword="null" />.
+    /// Waits between the parts of a text, or <see langword="null" /> to sleep the calling thread.
+    /// The default is <see langword="null" />.
     /// </param>
     public TextReplacer(
         ITextBeforeCaret reader,
@@ -276,9 +275,9 @@ namespace Navpaky.Win32.Replacement {
     }
 
     // Design D4 of add-manual-correction: each part after a space waits a moment. In Notepad that
-    // is not enough, so a text with a space goes out one letter at a time there, each followed by
-    // a wait, the last one too: the Layout Switch after it must not overtake a letter (design D1
-    // of fix-typing-into-notepad). Returns null when every part went out; otherwise why typing
+    // is not enough, so every text goes out one letter at a time there, each followed by a wait,
+    // the last one too: the Layout Switch after it must not overtake a letter (design D1 of
+    // fix-typing-into-notepad). Returns null when every part went out; otherwise why typing
     // stopped, after pressing the held modifiers again. The clock is not asked between parts:
     // stopping half-way for time alone would leave a half-typed Word.
     private ReplacementResult? SendInParts(
@@ -287,7 +286,7 @@ namespace Navpaky.Win32.Replacement {
         TextTarget target,
         Func<ReplacementResult?>? betweenParts,
         bool checkFocus) {
-      bool letterByLetter = target == TextTarget.Notepad && text.Contains(' ');
+      bool letterByLetter = target == TextTarget.Notepad;
       IReadOnlyList<VIRTUAL_KEY> held = _heldModifiers();
       IReadOnlyList<ReplacementPart> parts =
           InputBuilder.ReplacementParts(erase, text, held, letterByLetter);

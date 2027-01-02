@@ -490,8 +490,7 @@ namespace Navpaky.Win32.Tests.Replacement {
       Assert.DoesNotContain(_sent[^1], input => input.Anonymous.ki.wScan == 'м');
     }
 
-    // Design D1 of fix-typing-into-notepad: Notepad loses letters of a text with a space that
-    // arrives in one burst.
+    // Design D1 of fix-typing-into-notepad: Notepad loses letters that arrive in one burst.
     [Fact]
     public void SelectionInNotepadIsTypedLetterByLetter() {
       var pauses = new List<TimeSpan>();
@@ -521,15 +520,17 @@ namespace Navpaky.Win32.Tests.Replacement {
       Assert.Equal(3, _sent.Count);
     }
 
-    [Fact]
-    public void WordWithoutASpaceInNotepadIsTypedAtOnce() {
+    [Theory]
+    [InlineData("не", "yt")]
+    [InlineData("не\t", "yt\t")]
+    public void WordWithoutASpaceInNotepadIsTypedLetterByLetter(string expected, string typed) {
       var pauses = new List<TimeSpan>();
-      TextReplacer replacer = InNotepad(new FakeControl("ghbdtn"), pauses.Add);
+      TextReplacer replacer = InNotepad(new FakeControl(expected), pauses.Add);
 
-      replacer.Replace(new ReplaceText("ghbdtn", "привет"), _editor);
+      replacer.Replace(new ReplaceText(expected, typed), _editor);
 
-      Assert.Single(_sent);
-      Assert.Empty(pauses);
+      Assert.Equal(typed.Length, _sent.Count);
+      Assert.Equal(Enumerable.Repeat(TextReplacer.PauseAfterLetter, typed.Length), pauses);
     }
 
     [Fact]

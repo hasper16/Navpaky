@@ -130,12 +130,9 @@ namespace Navpaky.Win32 {
     private FrozenSet<ushort>? _publishedScanCodes;
     private TriggerKeys _publishedTriggerKeys;
 
-    // The held key the worker is handling, and whether a replacement it asked for was applied.
+    // The held key the worker is handling, and what became of a replacement it asked for.
     private RawInput? _held;
-    private bool _heldReplaced;
-
-    // Whether the held Ctrl+Z asked for the Undo of a step back that had to stop half-way.
-    private bool _heldUndoCut;
+    private ReplacementResult? _heldResult;
 
     // A cancelled replacement waiting to be described once the held keys went on.
     private bool _mismatchToReport;
@@ -713,8 +710,7 @@ namespace Navpaky.Win32 {
 
         bool held = raw.Holding is not (Holding.None or Holding.Swallowed);
         _held = held ? raw : null;
-        _heldReplaced = false;
-        _heldUndoCut = false;
+        _heldResult = null;
         if (inputEvent is not null) {
           Send(inputEvent);
         }
@@ -755,18 +751,17 @@ namespace Navpaky.Win32 {
 
     // Sends a held key on to the application once its replacement, if any, is done, and lets
     // the hook stop holding once every held key has gone on. An applied Undo consumes its
-    // Ctrl+Z, as does the Undo of a step back that a focus change stopped: another window would
+    // Ctrl+Z, as does one that a click or a focus change stopped half-way: another window could
     // get the key. A combination Hotkey never reaches the application; an applied Correction
     // makes a Ctrl+Z right after the key that asked for it an Undo.
     private void FinishHeld(in RawInput raw) {
-      if (raw.Holding != Holding.UndoRequest && _heldReplaced) {
+      if (raw.Holding != Holding.UndoRequest && HeldKey.IsReplaced(_heldResult)) {
         _gate.ArmUndo(raw.Sequence);
       }
 
       // Released even if Windows refuses the key: holding on would only block typing until
       // the valve opens, and the key cannot be sent any other way.
-      if (raw.Holding is Holding.Held or Holding.HotkeyTap
-          || (raw.Holding == Holding.UndoRequest && !_heldReplaced && !_heldUndoCut)) {
+      if (HeldKey.GoesOn(raw.Holding, _heldResult)) {
         _ = SendKeys([InputBuilder.Reinject(raw)]);
       }
 
@@ -1093,20 +1088,18 @@ namespace Navpaky.Win32 {
     }
 
     private void Replace(ReplaceText replace) {
-      ReplacementResult result = TryReplace(replace);
-      _heldUndoCut = replace.MustMatch && result == ReplacementResult.Cut;
-      Finish(result);
+      Finish(TryReplace(replace));
     }
 
     private void Finish(ReplacementResult result) {
-      _heldReplaced = result is ReplacementResult.Verified or ReplacementResult.Retyped;
+      _heldResult = result;
       if (result == ReplacementResult.Mismatch) {
         _recordIncident(new Incident(_time.GetUtcNow(), IncidentType.CorrectionCancelled, []));
         _mismatchToReport = true;
       }
 
       Replaced?.Invoke(result);
-      Send(new ReplacementFinished(Now(), _heldReplaced));
+      Send(new ReplacementFinished(Now(), HeldKey.IsReplaced(result)));
     }
 
     private void TypeOver(TypeOverSelection typeOver) {
@@ -1145,7 +1138,7 @@ namespace Navpaky.Win32 {
     // which is never held, may have moved the caret, the app may have moved focus, or the
     // valve may have let later keys through. A move is reported first, since what is cleaned
     // up depends on where the caret went.
-    // A click or a window change while a text with spaces is typed in parts; the time does not
+    // A click or a window change while a text is typed in parts; the time does not
     // count there, as stopping half-way would leave a half-typed Word.
     private ReplacementResult? Moved(in RawInput held) {
       return Stale(held, long.MaxValue);
