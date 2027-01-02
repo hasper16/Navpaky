@@ -40,7 +40,7 @@ extension WithKeyboard {
     }
 
     private func withUSAndRussian(
-      _ body: (LayoutMonitor, EventRecorder) async throws -> Void
+      _ body: @MainActor (LayoutMonitor, EventRecorder) async throws -> Void
     ) async throws {
       try await TestLayouts.withUSAndRussian {
         let events = EventRecorder()

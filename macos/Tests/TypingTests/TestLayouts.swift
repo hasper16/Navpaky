@@ -9,7 +9,7 @@ enum TestLayouts {
   static let russian = "com.apple.keylayout.Russian"
 
   /// Runs `body` with both Layouts enabled and US active.
-  static func withUSAndRussian(_ body: () async throws -> Void) async throws {
+  static func withUSAndRussian(_ body: @MainActor () async throws -> Void) async throws {
     let active = try #require(InputSource.active?.id)
     let enabled = Set(InputSource.all().map(\.id))
     for id in [us, russian] { #expect(TISEnableInputSource(try source(id)) == noErr) }
