@@ -397,7 +397,7 @@ def check_focus_moves(machine, _):
     held = set()
 
     def attempt(_):
-        with Window("two") as window:
+        with Window("moves3") as window:
             set_layout(0)
             machine.chord("ctrl")  # the helper may still be silent from the last window
             machine.type(SHORT[:2])
@@ -415,6 +415,19 @@ def check_focus_moves(machine, _):
             expect_layout(0)
     result = ten_times(attempt)
     return f"{result}, {sorted(held)} of {len(SHORT)} Keystrokes kept before Space"
+
+
+def count_early_moves(machine, _):
+    """No limit: the first answer may name the second field, where the Word did not begin (D6)."""
+    changed = 0
+    for _ in range(10):
+        with Window("moves1") as window:
+            set_layout(0)
+            machine.chord("ctrl")  # the helper may still be silent from the last window
+            machine.type([*SHORT, "spc"])
+            time.sleep(1)
+            changed += read(window.out + ".second") != SHORT_WRONG[1:] + " "
+    return f"{changed} of 10 Words changed in the second field"
 
 
 def count_kept(machine, _):
@@ -655,6 +668,7 @@ def plan(part, baseline):
         ("Qt text field", None, check_qt_text),
         ("app that is not on the accessibility bus", "entry", check_undescribed),
         ("focus moved by the app inside a Word", None, check_focus_moves),
+        ("counted, no limit: focus moved at the first letter", None, count_early_moves),
         ("counted, no limit: field that only hides its text", "hidden", count_kept),
         ("counted, no limit: password prompt in a terminal", "prompt", count_kept),
         ("the user's own access", None, check_access),

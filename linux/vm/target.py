@@ -3,10 +3,10 @@
 
 Usage: target.py KIND OUT
 KIND is a GTK 4 field: entry, view, password, pin, hidden (it only hides its text), undescribed
-(not on the accessibility bus) or two (after three characters it moves the focus to a second field).
-Or it is a page with 5,000 elements around the field: firefox-text, firefox-password, chromium-text,
-chromium-password, or firefox-signin, which has a field for the name before the password and starts
-there.
+(not on the accessibility bus), or moves1 or moves3, which moves the focus to a second field after
+so many characters. Or it is a page with 5,000 elements around the field: firefox-text,
+firefox-password, chromium-text, chromium-password, or firefox-signin, which has a field for the
+name before the password and starts there.
 OUT gets the text, OUT.second that of the second field, OUT.enter the text at the moment Enter
 arrived, OUT.active exists while the window has the keyboard. Only the invented words of check.py
 are ever typed here.
@@ -95,8 +95,22 @@ class Handler(http.server.BaseHTTPRequestHandler):
 
 def browser(name):
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-    with subprocess.Popen([*BROWSERS[name], f"http://localhost:{server.server_port}/"]):
+    with subprocess.Popen([*BROWSERS[name], f"http://127.0.0.1:{server.server_port}/"]):
         server.serve_forever()
+
+
+def two_fields(first):
+    """The app moves the focus itself, as forms for codes do."""
+    from gi.repository import Gtk
+
+    length = int(KIND[-1])
+    second = Gtk.Entry()
+    second.connect("changed", lambda e: save(".second", e.get_text()))
+    first.connect("changed", lambda e: len(e.get_text()) == length and second.grab_focus())
+    box = Gtk.Box()
+    box.append(first)
+    box.append(second)
+    return box
 
 
 def gtk():
@@ -106,16 +120,6 @@ def gtk():
 
     gi.require_version("Gtk", "4.0")
     from gi.repository import Gtk
-
-    def two_fields(first):
-        """The app moves the focus itself, as forms for codes do."""
-        second = Gtk.Entry()
-        second.connect("changed", lambda e: save(".second", e.get_text()))
-        first.connect("changed", lambda e: len(e.get_text()) == 3 and second.grab_focus())
-        box = Gtk.Box()
-        box.append(first)
-        box.append(second)
-        return box
 
     def activate(app):
         window = Gtk.ApplicationWindow(application=app, title="target")
@@ -132,10 +136,7 @@ def gtk():
                 field.set_input_purpose(Gtk.InputPurpose.PIN)
             field.connect("changed", lambda e: save("", e.get_text()))
             field.connect("activate", lambda e: save(".enter", e.get_text()))
-        if KIND == "two":
-            window.set_child(two_fields(field))
-        else:
-            window.set_child(field)
+        window.set_child(two_fields(field) if KIND.startswith("moves") else field)
         window.connect("notify::is-active", lambda *_: set_active(window.is_active()))
         window.present()
         field.grab_focus()
