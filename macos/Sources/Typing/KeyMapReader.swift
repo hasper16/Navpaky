@@ -109,7 +109,7 @@ struct KeyMapReader {
   private func translate(_ keyCode: UInt16, _ modifiers: UInt32, _ state: inout UInt32) -> String {
     var characters = [UniChar](repeating: 0, count: 8)
     var length = 0
-    // Unsafe: the C function reads the Layout's table through a pointer; the data outlives the call.
+    // Unsafe: the C function reads the Layout's table through a pointer, only during the call.
     let status = layoutData.withUnsafeBytes { bytes in
       UCKeyTranslate(
         bytes.assumingMemoryBound(to: UCKeyboardLayout.self).baseAddress, keyCode,

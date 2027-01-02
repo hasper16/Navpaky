@@ -52,10 +52,8 @@ public struct InputSource {
     guard let data = Self.property(kTISPropertyUnicodeKeyLayoutData, of: source) as? Data else {
       return InstalledLayout(id: id, language: language)
     }
-    let keyboardType = LMGetKbdType()
-    let isISO = KBGetLayoutType(Int16(keyboardType)) == PhysicalKeyboardLayoutType(kKeyboardISO)
     let map = KeyMapReader(
-      layoutData: data, keyboardType: UInt32(keyboardType), positions: KeyPositions(isISO: isISO)
+      layoutData: data, keyboardType: UInt32(LMGetKbdType()), positions: .ofThisKeyboard
     ).read()
     return InstalledLayout(id: id, language: language, keys: map.keys, deadKeys: map.deadKeys)
   }
@@ -64,5 +62,13 @@ public struct InputSource {
     // Unsafe: the C function returns an untyped pointer to an object that `source` owns.
     guard let value = TISGetInputSourceProperty(source, key) else { return nil }
     return Unmanaged<CFTypeRef>.fromOpaque(value).takeUnretainedValue()
+  }
+}
+
+extension KeyPositions {
+  /// The table for the keyboard used last.
+  @MainActor static var ofThisKeyboard: KeyPositions {
+    KeyPositions(
+      isISO: KBGetLayoutType(Int16(LMGetKbdType())) == PhysicalKeyboardLayoutType(kKeyboardISO))
   }
 }
