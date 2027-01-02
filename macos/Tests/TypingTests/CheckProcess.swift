@@ -64,11 +64,14 @@ extension CheckProcess {
   /// Starts a window and waits until one of its fields has the keyboard.
   static func window(focus field: String) async throws -> CheckProcess {
     let window = try CheckProcess("window")
-    for _ in 0..<100 {
-      if try window.ask("focus \(field)") == "ok" { return window }
-      try await Task.sleep(for: .milliseconds(100))
+    var answer = ""
+    for _ in 0..<50 {
+      answer = try window.ask("focus \(field)")
+      if answer == "ok" { return window }
+      try await Task.sleep(for: .milliseconds(200))
     }
-    try #require(Bool(false), "The window did not get the keyboard")
+    try window.end()
+    try #require(answer == "ok", "The window did not get the keyboard")
     return window
   }
 
