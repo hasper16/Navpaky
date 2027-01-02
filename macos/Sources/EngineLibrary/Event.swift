@@ -52,7 +52,7 @@ public struct KeyDown: Encodable, Equatable, Sendable {
 }
 
 /// Something the engine has to know, as described in `docs/engine-library.md`.
-public enum Event: Sendable {
+public enum Event: Equatable, Sendable {
   case keyDown(KeyDown)
   case mouseClick
   case focusChanged(app: String, isPassword: Bool)
