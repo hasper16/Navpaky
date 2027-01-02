@@ -25,9 +25,7 @@ extension WithKeyboard {
 
     @Test func leavesARightWordAlone() async throws {
       try await inField("text") { window, _ in
-        Keyboard.type([
-          kVK_ANSI_H, kVK_ANSI_E, kVK_ANSI_L, kVK_ANSI_L, kVK_ANSI_O, kVK_Space,
-        ])
+        Keyboard.type(Keyboard.rightWord)
 
         try await window.expect("text", toHold: "hello ")
         try await Task.sleep(for: .milliseconds(500))
@@ -39,9 +37,13 @@ extension WithKeyboard {
     @Test(arguments: [0, 1_000, 5_000] as [useconds_t])
     func keysTypedDuringTheReplacementComeAfterIt(pause: useconds_t) async throws {
       try await inField("text") { window, _ in
+        // With its first key the program learns the focus; only then it holds a Space (design D3).
+        Keyboard.type(Keyboard.rightWord)
+        try await window.expect("text", toHold: "hello ")
+
         for _ in 0..<5 { Keyboard.type(Keyboard.word, pause: pause) }
 
-        let expected = String(repeating: "привет ", count: 5)
+        let expected = "hello " + String(repeating: "привет ", count: 5)
         try await window.expect("text", toHold: expected)
       }
     }

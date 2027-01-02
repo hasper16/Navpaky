@@ -13,6 +13,11 @@ enum Keyboard {
     kVK_ANSI_G, kVK_ANSI_H, kVK_ANSI_B, kVK_ANSI_D, kVK_ANSI_T, kVK_ANSI_N, kVK_Space,
   ]
 
+  /// The keys of "hello", a word that is right in the US Layout.
+  static let rightWord = [
+    kVK_ANSI_H, kVK_ANSI_E, kVK_ANSI_L, kVK_ANSI_L, kVK_ANSI_O, kVK_Space,
+  ]
+
   /// Presses and releases keys with a pause after each, in microseconds.
   static func type(_ keys: [Int], pause: useconds_t = 10_000) {
     for key in keys {
