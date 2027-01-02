@@ -40,11 +40,12 @@ extension WithKeyboard {
     @Test func showsWhatWasDoneWithoutText() {
       let model = ChecksModel(access: FakeAccess())
 
+      model.add(.started)
       model.add(.corrected(microseconds: 12_345))
       model.add(.notCorrected)
       model.add(.readKey)
 
-      #expect(model.results == ["Word corrected in 12.3 ms", "Word left alone"])
+      #expect(model.results == ["Typing started", "Word corrected in 12.3 ms", "Word left alone"])
     }
   }
 }

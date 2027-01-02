@@ -6,6 +6,10 @@ import Testing
 /// Call `end` when it is no longer needed.
 @MainActor
 final class CheckProcess {
+  /// The file of `TypingChecks`.
+  static let program = URL(filePath: #filePath)
+    .appending(path: "../../../.build/debug/TypingChecks").standardizedFileURL
+
   /// Everything the process printed so far.
   private(set) var output: [String] = []
 
@@ -14,9 +18,7 @@ final class CheckProcess {
   private let pipe = Pipe()
 
   init(_ arguments: String...) throws {
-    process.executableURL =
-      URL(filePath: #filePath)
-      .appending(path: "../../../.build/debug/TypingChecks").standardizedFileURL
+    process.executableURL = Self.program
     process.arguments = arguments
     process.standardInput = input
     process.standardOutput = pipe

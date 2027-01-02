@@ -76,7 +76,7 @@ extension WithKeyboard {
         defer { _ = try? window.end() }
         let program = try CheckProcess("run")
         defer { _ = try? program.end() }
-        #expect(try program.readLine() == "ready")
+        #expect(try program.readLine() == "\(TypingReport.started)")
         try await body(window, program)
       }
     }
