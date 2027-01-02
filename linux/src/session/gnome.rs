@@ -49,6 +49,7 @@ impl Gnome {
         let (Some(control), process) = self.ask_shell().await? else {
             return Ok(None);
         };
+        let process = process.ok_or("GNOME Shell names no active window")?;
         let focused = self.accessibility.focus(process).await?;
         Ok(focused.map(|_| control))
     }

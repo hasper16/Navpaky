@@ -30,6 +30,13 @@ const SEARCH_LIMIT: Duration = Duration::from_millis(250);
 /// An element on the accessibility bus: its app and its path.
 pub type Element = (String, OwnedObjectPath);
 
+struct Window {
+    element: Element,
+    process: Option<u32>,
+    /// Whether its app calls it the active one.
+    active: bool,
+}
+
 /// `GetMatches`: states, attributes, roles and interfaces, each with "all of them"; not inverted.
 type Rule<'a> = (
     &'a [i32],
@@ -121,13 +128,10 @@ impl Accessibility {
 
     /// The focused elements of the active windows, or nothing when one of them is a Password Field.
     /// Qt marks several elements as focused. An error when none has the focus.
-    ///
-    /// Chromium may not mark its window as active. Then the windows of the process that has the
-    /// keyboard count, if the caller knows it.
-    pub async fn focus(&self, process: Option<u32>) -> Result<Option<Vec<Element>>> {
+    pub async fn focus(&self, process: u32) -> Result<Option<Vec<Element>>> {
         let limit = Instant::now() + SEARCH_LIMIT;
         let mut focused = Vec::new();
-        for window in self.active_windows(process).await? {
+        for window in with_keyboard(self.windows().await?, process) {
             // An app that does not tell its toolkit is searched like any other.
             if self.is_chromium(&window).await.unwrap_or_default() {
                 focused.extend(self.still_focused(&window.0).await?);
@@ -137,9 +141,7 @@ impl Accessibility {
         }
         if focused.is_empty() {
             // The app may have come to the bus after its window got the keyboard.
-            if let Some(process) = process {
-                self.wake(process).await?;
-            }
+            self.wake(process).await?;
             return Err("no focused control on the accessibility bus".into());
         }
         for element in &focused {
@@ -164,26 +166,21 @@ impl Accessibility {
         Ok(())
     }
 
-    async fn active_windows(&self, process: Option<u32>) -> Result<Vec<Element>> {
-        let mut active = Vec::new();
-        let mut of_process = Vec::new();
+    async fn windows(&self) -> Result<Vec<Window>> {
+        let mut windows = Vec::new();
         for app in self.children(&registry()?).await? {
+            let process = self.process_of(&app).await;
             // An app that does not answer cannot say that one of its windows is active.
-            let windows = self.children(&app).await.unwrap_or_default();
-            for window in &windows {
-                if self.has_state(window, ACTIVE).await.unwrap_or_default() {
-                    active.push(window.clone());
-                }
-            }
-            if process.is_some() && self.process_of(&app).await == process {
-                of_process = windows;
+            for element in self.children(&app).await.unwrap_or_default() {
+                let active = self.has_state(&element, ACTIVE).await.unwrap_or_default();
+                windows.push(Window {
+                    element,
+                    process,
+                    active,
+                });
             }
         }
-        Ok(if active.is_empty() {
-            of_process
-        } else {
-            active
-        })
+        Ok(windows)
     }
 
     /// Chromium cannot search a page with 5,000 elements within the limit. But it announces each
@@ -296,6 +293,17 @@ impl Accessibility {
     }
 }
 
+/// The active windows. Chromium may not mark its window as active. So when no app does, all windows
+/// of the process that has the keyboard count.
+fn with_keyboard(windows: Vec<Window>, process: u32) -> Vec<Element> {
+    let marked = windows.iter().any(|window| window.active);
+    windows
+        .into_iter()
+        .filter(|window| window.active || !marked && window.process == Some(process))
+        .map(|window| window.element)
+        .collect()
+}
+
 /// The element whose children are the apps.
 fn registry() -> Result<Element> {
     let path = OwnedObjectPath::try_from(ROOT)?;
@@ -311,4 +319,53 @@ fn has_no_search(error: &fdo::Error) -> bool {
             | fdo::Error::UnknownInterface(_)
             | fdo::Error::UnknownObject(_)
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The process that has the keyboard, and one that has not.
+    const OWN: u32 = 1;
+    const OTHER: u32 = 2;
+
+    fn window(name: &str, process: u32, active: bool) -> Window {
+        Window {
+            element: (name.to_owned(), registry().unwrap().1),
+            process: Some(process),
+            active,
+        }
+    }
+
+    /// The names of the windows that count.
+    fn chosen(windows: Vec<Window>) -> Vec<String> {
+        with_keyboard(windows, OWN)
+            .into_iter()
+            .map(|(name, _)| name)
+            .collect()
+    }
+
+    #[test]
+    fn active_window_of_another_process_does_not_count() {
+        let windows = vec![window("other", OTHER, true), window("own", OWN, true)];
+        assert_eq!(chosen(windows), ["own"]);
+    }
+
+    #[test]
+    fn nothing_counts_when_only_another_process_has_an_active_window() {
+        let windows = vec![window("other", OTHER, true), window("own", OWN, false)];
+        assert!(chosen(windows).is_empty());
+    }
+
+    #[test]
+    fn window_in_the_background_does_not_count() {
+        let windows = vec![window("back", OWN, false), window("front", OWN, true)];
+        assert_eq!(chosen(windows), ["front"]);
+    }
+
+    #[test]
+    fn every_window_of_the_process_counts_when_no_app_has_an_active_one() {
+        let windows = vec![window("other", OTHER, false), window("own", OWN, false)];
+        assert_eq!(chosen(windows), ["own"]);
+    }
 }

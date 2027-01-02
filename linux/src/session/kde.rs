@@ -61,7 +61,8 @@ impl Kde {
     }
 
     pub async fn focus(&mut self) -> Result<Option<Control>> {
-        let Some(focused) = self.accessibility.focus(self.process).await? else {
+        let process = self.process.ok_or("KWin names no active window")?;
+        let Some(focused) = self.accessibility.focus(process).await? else {
             return Ok(None);
         };
         if focused != self.focused {
