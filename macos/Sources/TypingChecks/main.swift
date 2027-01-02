@@ -19,6 +19,13 @@ case "engine":
 case "window":
   TextWindow().run()
 
+case "run":
+  // The whole program; each report is a line.
+  let program = TypingProgram(
+    permissions: Permissions(MacAccess()), report: { say("\($0)") }, stopped: { say("\($0)") })
+  say(program.start() ? "ready" : "refused")
+  withExtendedLifetime(program) { RunLoop.main.run() }
+
 case "hold":
   // Stands for a program whose worker hangs: it holds a Space and never gives it back.
   let link = TapLink()

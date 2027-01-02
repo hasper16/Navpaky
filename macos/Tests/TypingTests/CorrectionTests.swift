@@ -1,0 +1,90 @@
+import Carbon
+import EngineLibrary
+import Foundation
+import Testing
+
+@testable import Typing
+
+extension WithKeyboard {
+  /// The whole way from a key to the Layout Switch, in the window of another process. No check
+  /// prints a text: the window says only where two texts differ.
+  @MainActor
+  struct CorrectionTests {
+    @Test func replacesTheWordAndSwitchesTheLayout() async throws {
+      try await inField("text") { window, program in
+        Keyboard.type(Keyboard.word)
+
+        try await window.expect("text", toHold: "привет ")
+        #expect(try await isActive(TestLayouts.russian))
+        let output = try program.end()
+        #expect(output.count { $0 == "\(TypingReport.readKey)" } == Keyboard.word.count)
+        #expect(output.contains("\(TypingReport.switchedLayout(true))"))
+      }
+    }
+
+    @Test func leavesARightWordAlone() async throws {
+      try await inField("text") { window, _ in
+        Keyboard.type([
+          kVK_ANSI_H, kVK_ANSI_E, kVK_ANSI_L, kVK_ANSI_L, kVK_ANSI_O, kVK_Space,
+        ])
+
+        try await window.expect("text", toHold: "hello ")
+        try await Task.sleep(for: .milliseconds(500))
+        try await window.expect("text", toHold: "hello ")
+        #expect(InputSource.active?.id == TestLayouts.us)
+      }
+    }
+
+    @Test(arguments: [0, 1_000, 5_000] as [useconds_t])
+    func keysTypedDuringTheReplacementComeAfterIt(pause: useconds_t) async throws {
+      try await inField("text") { window, _ in
+        for _ in 0..<5 { Keyboard.type(Keyboard.word, pause: pause) }
+
+        let expected = String(repeating: "привет ", count: 5)
+        try await window.expect("text", toHold: expected)
+      }
+    }
+
+    @Test func readsNothingInAPasswordField() async throws {
+      try await inField("secure") { window, program in
+        Keyboard.type(Keyboard.word)
+
+        try await window.expect("secure", toHold: "ghbdtn ")
+        let output = try program.end()
+        #expect(!output.contains("\(TypingReport.readKey)"))
+      }
+    }
+
+    @Test func printsNoText() async throws {
+      try await inField("text") { window, program in
+        Keyboard.type(Keyboard.word)
+        try await window.expect("text", toHold: "привет ")
+
+        let output = try program.end().joined(separator: "\n")
+        let hasText = ["ghbdtn", "привет"].contains(where: output.contains)
+        #expect(!hasText)
+        #expect(output.contains("corrected(microseconds: "))
+      }
+    }
+
+    private func inField(
+      _ field: String, _ body: @MainActor (CheckProcess, CheckProcess) async throws -> Void
+    ) async throws {
+      try await TestLayouts.withUSAndRussian {
+        let window = try await CheckProcess.window(focus: field)
+        defer { _ = try? window.end() }
+        let program = try CheckProcess("run")
+        defer { _ = try? program.end() }
+        #expect(try program.readLine() == "ready")
+        try await body(window, program)
+      }
+    }
+
+    private func isActive(_ layout: String) async throws -> Bool {
+      for _ in 0..<50 where InputSource.active?.id != layout {
+        try await Task.sleep(for: .milliseconds(100))
+      }
+      return InputSource.active?.id == layout
+    }
+  }
+}

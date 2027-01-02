@@ -3,10 +3,10 @@ import Testing
 import Typing
 
 /// Stands in for macOS, whose answers on a runner are always "granted".
-private final class FakeAccess: SystemAccess {
+final class FakeAccess: SystemAccess {
   let version: OperatingSystemVersion
-  let canPostKeys: Bool
-  let isTrusted: Bool
+  var canPostKeys: Bool
+  var isTrusted: Bool
   private(set) var requests: [String] = []
 
   init(_ major: Int = 26, _ minor: Int = 0, canPostKeys: Bool = false, isTrusted: Bool = false) {
