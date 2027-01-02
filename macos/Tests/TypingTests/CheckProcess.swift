@@ -1,7 +1,9 @@
 import Foundation
 import Testing
 
-/// A `TypingChecks` process. Call `end` when it is no longer needed.
+/// A `TypingChecks` process.
+///
+/// Call `end` when it is no longer needed.
 @MainActor
 final class CheckProcess {
   /// Everything the process printed so far.
@@ -70,8 +72,9 @@ extension CheckProcess {
     return window
   }
 
-  /// Expects a field to hold exactly a text, and waits for it up to five seconds. A failure says
-  /// where the texts differ, without the texts.
+  /// Expects a field to hold exactly a text, and waits for it up to five seconds.
+  ///
+  /// A failure says where the texts differ, without the texts.
   func expect(
     _ field: String, toHold expected: String, sourceLocation: SourceLocation = #_sourceLocation
   ) async throws {

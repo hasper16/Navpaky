@@ -6,8 +6,9 @@ import Testing
 @testable import Typing
 
 extension WithKeyboard {
-  /// The whole way from a key to the Layout Switch, in the window of another process. No check
-  /// prints a text: the window says only where two texts differ.
+  /// The whole way from a key to the Layout Switch, in the window of another process.
+  ///
+  /// No check prints a text: the window says only where two texts differ.
   @MainActor
   struct CorrectionTests {
     @Test func replacesTheWordAndSwitchesTheLayout() async throws {

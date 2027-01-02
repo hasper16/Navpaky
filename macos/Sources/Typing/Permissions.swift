@@ -90,7 +90,9 @@ public struct Permissions {
     }
   }
 
-  /// Lets macOS ask the user for a missing permission. Call it only when the user started `step`.
+  /// Lets macOS ask the user for a missing permission.
+  ///
+  /// Call it only when the user started `step`.
   public func request(for step: Step) {
     guard !isGranted(for: step) else { return }
     switch step {

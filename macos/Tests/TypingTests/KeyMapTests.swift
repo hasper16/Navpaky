@@ -2,8 +2,9 @@ import EngineLibrary
 import Testing
 import Typing
 
-/// Reads Key Maps of Layouts that come with macOS. The characters are those of public Layouts, so
-/// a failure may name them.
+/// Reads Key Maps of Layouts that come with macOS.
+///
+/// The characters are those of public Layouts, so a failure may name them.
 @MainActor
 struct KeyMapTests {
   private func layout(_ name: String) throws -> InstalledLayout {
@@ -82,10 +83,12 @@ struct KeyMapTests {
 
     #expect(czech.language == "cs")
     #expect([two.normal, two.shifted, two.capsLocked] == ["ě", "2", "Ě"])
-    #expect([equal.normal, equal.shifted] == ["´", "ˇ"])
+    // macOS types a plain apostrophe for the acute dead key and Space.
+    #expect([equal.normal, equal.shifted] == ["'", "ˇ"])
     #expect(equal.deadNormal)
     #expect(equal.deadShifted)
     #expect(caron.combinations["c"] == "č")
+    #expect(czech.deadKeys?.first { $0.accent == "'" }?.combinations["a"] == "á")
   }
 
   @Test func inputMethodHasNoKeys() throws {

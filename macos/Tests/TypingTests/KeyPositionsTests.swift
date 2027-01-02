@@ -41,11 +41,12 @@ struct KeyPositionsTests {
     #expect(KeyPositions(isISO: false).scanCode(of: 122) == 0)
   }
 
-  @Test(arguments: [
-    (0, .character), (10, .character), (82, .character), (49, .space), (36, .enter),
-    (76, .enter), (48, .tab), (51, .backspace), (123, .navigation), (117, .navigation),
-    (53, .navigation), (56, .modifier), (58, .modifier), (55, .modifier), (122, .other),
-  ] as [(UInt16, KeyKind)])
+  @Test(
+    arguments: [
+      (0, .character), (10, .character), (82, .character), (49, .space), (36, .enter),
+      (76, .enter), (48, .tab), (51, .backspace), (123, .navigation), (117, .navigation),
+      (53, .navigation), (56, .modifier), (58, .modifier), (55, .modifier), (122, .other),
+    ] as [(UInt16, KeyKind)])
   func kindOfAKey(keyCode: UInt16, kind: KeyKind) {
     #expect(KeyPositions.kind(of: keyCode) == kind)
   }

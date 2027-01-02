@@ -31,7 +31,9 @@ public final class TypingProgram {
   /// How often to look at the permission and at secure event input, in seconds.
   private static let checkPeriod: TimeInterval = 0.1
 
-  /// Gets each step that was done. Called on the worker thread.
+  /// Gets each step that was done.
+  ///
+  /// Called on the worker thread.
   private let report: @Sendable (TypingReport) -> Void
 
   /// Gets the reason when the program stops without being asked.
@@ -147,8 +149,9 @@ private final class WorkerThread: Sendable {
     thread.start()
   }
 
-  /// Lets the worker post the keys still held and end. It does not wait, because the worker may be
-  /// waiting for the main thread.
+  /// Lets the worker post the keys still held and end.
+  ///
+  /// It does not wait, because the worker may be waiting for the main thread.
   func stop() {
     isStopping.store(true, ordering: .releasing)
     link.arrived.signal()

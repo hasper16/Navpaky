@@ -1,8 +1,9 @@
 import CNavpakyEngine
 import Foundation
 
-/// Why the engine library could not be used. It carries numbers only, because messages and answers
-/// hold typed text.
+/// Why the engine library could not be used.
+///
+/// It carries numbers only, because messages and answers hold typed text.
 public enum EngineError: Error, Equatable {
   /// The library was built for another version of the interface.
   case wrongVersion

@@ -3,8 +3,9 @@ import Testing
 
 @testable import EngineLibrary
 
-/// Compares the messages with the examples of `docs/engine-library.md`. Nothing but the name of an
-/// example is printed when one differs.
+/// Compares the messages with the examples of `docs/engine-library.md`.
+///
+/// Nothing but the name of an example is printed when one differs.
 struct MessageTests {
   @Test func startIsWrittenAsDocumented() throws {
     var example = try Document.object(Document.start())

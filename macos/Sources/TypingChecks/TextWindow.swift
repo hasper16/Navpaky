@@ -1,7 +1,8 @@
 import AppKit
 
-/// A window with a text field and a secure field. It reads commands from standard input and
-/// answers each with one line:
+/// A window with a text field and a secure field.
+///
+/// It reads commands from standard input and answers each with one line:
 ///
 /// - `focus text`, `focus secure`: empties both fields and moves the caret there; `ok`, or `no`
 ///   while the window does not have the keyboard.

@@ -59,7 +59,9 @@ struct TappedKey: Equatable, Sendable {
   var isRepeat = false
   var isHeld = false
 
-  /// Everything but the time in one number. The flags of macOS fit into 32 bits.
+  /// Everything but the time in one number.
+  ///
+  /// The flags of macOS fit into 32 bits.
   var packed: UInt64 {
     var packed = UInt64(UInt32(truncatingIfNeeded: flags.rawValue))
     packed |= UInt64(keyCode) << 32

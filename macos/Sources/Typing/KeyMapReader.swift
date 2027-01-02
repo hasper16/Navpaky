@@ -4,8 +4,9 @@ import Foundation
 
 /// Reads what the printable keys of a Layout type, with `UCKeyTranslate`.
 struct KeyMapReader {
-  /// What one key types with some modifiers. For a dead key `text` is its accent and `state` what
-  /// `UCKeyTranslate` needs with the next key.
+  /// What one key types with some modifiers.
+  ///
+  /// For a dead key `text` is its accent and `state` what `UCKeyTranslate` needs with the next key.
   private struct Typed: Equatable {
     var text: String
     var state: UInt32 = 0
@@ -13,8 +14,9 @@ struct KeyMapReader {
     var isDead: Bool { state != 0 }
   }
 
-  /// What a key types with or without Option. The Caps Lock texts are there only when `capsLock`
-  /// does not describe them.
+  /// What a key types with or without Option.
+  ///
+  /// The Caps Lock texts are there only when `capsLock` does not describe them.
   private struct Layer {
     let normal: Typed
     let shifted: Typed
@@ -86,8 +88,9 @@ struct KeyMapReader {
     return Typed(text: translate(UInt16(kVK_Space), 0, &accentState), state: state)
   }
 
-  /// Returns what each dead key gives with Space and with every character of the Layout. Pairs that
-  /// only type both characters are left out, and a second dead key gives an empty text.
+  /// Returns what each dead key gives with Space and with every character of the Layout.
+  ///
+  /// Pairs that only type both characters are left out, and a second dead key gives an empty text.
   private func combinations(of deadKeys: [Typed]) -> [DeadKey] {
     var accents: Set<String> = []
     return deadKeys.filter { accents.insert($0.text).inserted }.map { deadKey in
@@ -98,7 +101,7 @@ struct KeyMapReader {
           var state = deadKey.state
           let text = translate(keyCode, modifiers, &state)
           if !next.isEmpty, text != deadKey.text + next {
-            combinations[next] = state == 0 ? text : ""
+            combinations[next] = text
           }
         }
       }

@@ -1,7 +1,9 @@
 import Dispatch
 import Synchronization
 
-/// What the tap thread, the worker and the watchdog share. Each value has one writer.
+/// What the tap thread, the worker and the watchdog share.
+///
+/// Each value has one writer.
 final class TapLink: Sendable {
   /// Written by the tap thread, read by the worker.
   let keys = KeyRing(capacity: 1024)
@@ -9,12 +11,18 @@ final class TapLink: Sendable {
   /// Counts the keys in `keys`, so that the worker can wait for them.
   let arrived = DispatchSemaphore(value: 0)
 
-  /// The Trigger Keys to hold, as `HeldTriggerKeys.rawValue`. Written by the worker.
+  /// The Trigger Keys to hold, as `HeldTriggerKeys.rawValue`.
+  ///
+  /// Written by the worker.
   let heldTriggerKeys = Atomic<UInt64>(0)
 
-  /// When the key that the tap waits for was held, or 0. Written by the tap thread.
+  /// When the key that the tap waits for was held, or 0.
+  ///
+  /// Written by the tap thread.
   let heldSince = Atomic<Int64>(0)
 
-  /// The sequence number of the last mouse click. Written by the tap thread.
+  /// The sequence number of the last mouse click.
+  ///
+  /// Written by the tap thread.
   let lastClick = Atomic<Int>(0)
 }
