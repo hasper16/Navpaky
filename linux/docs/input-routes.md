@@ -6,7 +6,7 @@ Study for the OpenSpec change `study-linux-input`, written on 2027-01-01, with t
 - **Spike**: seen once in the CI virtual machine, with a first prototype written before the specification ([run 53164507625](https://github.com/hasper16/Navpaky/actions/runs/53164507625)). It is parked at commit [7915f3d](https://github.com/hasper16/Navpaky/tree/7915f3d50ecb766e482608e441e4c1b1ab0b7a27/linux) and will not be merged.
 - **Measured**: checked with the prototype of this change in the CI virtual machine, against the limits in the design. Where no run is named, it is [run 53316491872](https://github.com/hasper16/Navpaky/actions/runs/53316491872), commit bf98d7d. Totals over several runs end with that one.
 
-The route met every limit, on GNOME Shell 50.1 and on KWin 6.6.7, and the engine library works inside the Helper. What is still open stands under "Not proven".
+The route met every limit, on GNOME Shell 50.1 and on KWin 6.6.7. The engine library works under the Helper's systemd unit, so far in a test program that holds no keyboard. What is still open stands under "Not proven".
 
 ## The desktops
 
@@ -98,7 +98,7 @@ What each source said on its own was printed in [run 53216270004](https://github
 
 How the bus is asked:
 
-- **Not by following focus events.** In the spike every field of a new GTK 4 window was refused that way: a GTK app asks who listens only after it has registered on the bus (`gtkatspiroot.c`, 4.22), and by then the first field has the focus. So the Session Part asks the active window for its focused elements. On KDE such an event only ends the Word being typed, as the Shell's own report does on GNOME.
+- **Not by following focus events.** In the spike every field of a new GTK 4 window was refused that way: a GTK app asks who listens only after it has registered on the bus (`gtkatspiroot.c`, 4.22), and by then the first field has the focus. So the Session Part asks the active window for its focused elements. On KDE such an event only ends the Word being typed, as the Shell's own report does on GNOME. But on KDE it may come from any app, also from one in the background. The letters after it are then a Word of their own, and the engine could correct only the end of a word. The product has to take these events only from the app that has the keyboard (read in our code, not tried).
 - **Only the process that has the keyboard is believed.** The desktop names it. Its windows marked as active count, or all of its windows when no app marks one. When only other processes mark theirs, there is no clear answer. So a window that wrongly stays active cannot speak for an app that describes nothing (unit tests in `linux/src/session/accessibility.rs`). The price: apps from Flatpak get no Corrections, because on the bus they appear with the process of their D-Bus proxy (`flatpak-run-dbus.c` in Flatpak 1.18.6, `flatpak-proxy.c` in xdg-dbus-proxy 0.1.9; read, not tried).
 - **One Password Field among them is enough.** GTK marks one element as focused, Qt marks several: 8 in Konsole, and 3 in KDE's password dialog, where the password field was only one of them (spike). An app that marks only the wrong element is not caught.
 - **Firefox searches its own page.** GTK 4.22 and Qt before 6.11 cannot (read), so each of their elements is asked, all of one level at once. In Konsole the slowest answer fell from 159 ms to between 22 and 58 ms with that.
@@ -249,13 +249,14 @@ Not proven. On a busy computer with four Layouts, 1 Word of 350 was wrong withou
 
 Seen in the virtual machine and not explained:
 
-- **Firefox on a large page.** One call on the accessibility bus may take 200 ms, and Firefox sometimes needs longer. The answer is then "no": a password stays safe, a Word stays uncorrected. Over all runs, 4 of 360 answers for the text field were such a "no" on KDE and 1 of 240 on GNOME, and 2 of 90 on GNOME in the build that asked the bus only in Firefox. All of them hit the extra question that each attempt of this row asks besides its Word, so the rows passed. In a Firefox that has only just started it happens more often: 24 times in 100 attempts, and nothing was kept. The likely cause is the shared CI machine.
+- **Firefox on a large page.** One call on the accessibility bus may take 200 ms, and Firefox sometimes needs longer. The answer is then "no": a password stays safe, a Word stays uncorrected. Over all runs, 4 of 360 answers for the text field were such a "no" on KDE and 1 of 240 on GNOME, and 2 of 90 on GNOME in the build that asked the bus only in Firefox. All of them hit the extra question that each attempt of this row asks besides its Word, so the rows passed. The likely cause is the shared CI machine.
+- **A Firefox that has only just started.** On 3 of 10 machines the bus gave no clear answer for its Password Field, 24 times in all, and on the other 7 it always did. Nothing was kept. The reasons are not known: the checks only counted these answers. They print the reasons now.
 - **Terminal on KDE.** 2 of 10 Words were wrong in [run 53197152254](https://github.com/hasper16/Navpaky/actions/runs/53197152254) and none of 120 in the runs after it, the first of which had no change to it.
 - **The wait for `keymap-changed`**, see above.
 
 Not tried:
 
-- The engine library together with the keyboards, and a crash of Rust code, which the .NET runtime's own handler for SIGSEGV then sees first.
+- The engine library in the process that holds the keyboards, and so the delay of ordinary keys with it. Nor a crash of Rust code, which the .NET runtime's own handler for SIGSEGV then sees first.
 - Apps made with Electron, Flutter or Java, LibreOffice, games, and Xwayland windows apart from Qt on GNOME.
 - Apps from Flatpak. By the code they get no Corrections, see "How the bus is asked". The product has to solve that.
 - The desktop's own text fields, such as the search of GNOME Shell or KRunner.
