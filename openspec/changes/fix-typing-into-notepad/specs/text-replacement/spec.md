@@ -32,3 +32,32 @@ The text Navpaky types for a Correction, an Undo or a converted selection SHALL 
 #### Scenario: Long selection is not a freeze
 - **WHEN** the user keeps typing while Navpaky types a converted selection of 500 characters into Notepad
 - **THEN** Navpaky records no freeze and does not restart
+
+## MODIFIED Requirements
+
+### Requirement: Undo within 5 seconds
+If the user presses Ctrl+Z within the Undo Window (5 seconds, as in the original) of a Correction not triggered by Enter, and before any other key, click or focus change, Navpaky SHALL restore the text as originally typed and, except after a Correction of an earlier Word or a Typo Correction, the previous Layout, and SHALL NOT pass that Ctrl+Z to the application. The Undo Window SHALL start when the corrected text is completely typed (design decision).
+
+#### Scenario: Immediate undo
+- **WHEN** a Correction changed "ghbdtn " to "привет " and the user presses Ctrl+Z 2 seconds later
+- **THEN** the text reads "ghbdtn " again and the Layout is English (US)
+
+#### Scenario: Undo window passed
+- **WHEN** the user presses Ctrl+Z 6 seconds after a Correction
+- **THEN** Ctrl+Z goes to the application unchanged
+
+#### Scenario: Correction triggered by Enter
+- **WHEN** a Correction was triggered by Enter and the user presses Ctrl+Z within 5 seconds
+- **THEN** Ctrl+Z goes to the application unchanged, because the line may already have been submitted
+
+#### Scenario: Other typing in between
+- **WHEN** after a Correction the user types another letter and then presses Ctrl+Z
+- **THEN** Ctrl+Z goes to the application unchanged
+
+#### Scenario: Typo Correction
+- **WHEN** a Typo Correction changed "wrold " to "world " and the user presses Ctrl+Z 2 seconds later
+- **THEN** the text reads "wrold " again and the Layout does not change
+
+#### Scenario: Text that takes long to type
+- **WHEN** Navpaky needs 8 seconds to type a converted selection and the user presses Ctrl+Z 2 seconds after its last letter
+- **THEN** the selection reads as typed again and the previous Layout is current
