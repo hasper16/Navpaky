@@ -2,7 +2,7 @@ using Windows.Win32;
 
 namespace Navpaky.Win32.Replacement {
   /// <summary>
-  /// Tells console windows apart by the foreground window's class (design D3).
+  /// Tells console windows and Notepad apart by the foreground window's class (design D3).
   /// </summary>
   internal static class ConsoleWindows {
     // The hidden window of a pseudo console: not proven to take typed text.
@@ -21,7 +21,11 @@ namespace Navpaky.Win32.Replacement {
         return TextTarget.Console;
       }
 
-      return className == _unproven ? TextTarget.Unsupported : TextTarget.Editable;
+      return className switch {
+        _unproven => TextTarget.Unsupported,
+        "Notepad" => TextTarget.Notepad,
+        _ => TextTarget.Editable,
+      };
     }
 
     /// <summary>

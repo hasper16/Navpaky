@@ -382,7 +382,8 @@ namespace Navpaky.Win32 {
     public GateResult Gate => _engine.Gate;
 
     /// <summary>
-    /// Gets the number of input batches the worker finished; only the worker thread writes it.
+    /// Gets a number that grows while the worker makes progress: with each input, each batch and
+    /// each pause in a replacement typed in parts; only the worker thread writes it.
     /// </summary>
     public long Heartbeat => Volatile.Read(ref _heartbeat);
 
@@ -553,6 +554,21 @@ namespace Navpaky.Win32 {
     /// <inheritdoc />
     public void Dispose() {
       _ = TryStop();
+    }
+
+    /// <summary>
+    /// Waits between the parts of a replacement; call it on the worker thread.
+    /// </summary>
+    /// <remarks>
+    /// Keys typed meanwhile wait in the hook, then follow the whole replacement. The heartbeat
+    /// moves, so a long text is not taken for a freeze.
+    /// </remarks>
+    /// <param name="pause">How long to wait.</param>
+    internal void PauseBetweenParts(TimeSpan pause) {
+      _gate.NoteProgress(InputClock.Now);
+      Thread.Sleep(pause);
+      _gate.NoteProgress(InputClock.Now);
+      Volatile.Write(ref _heartbeat, _heartbeat + 1);
     }
 
     private static WPARAM FlagsOf(Settings settings) {
@@ -1006,13 +1022,6 @@ namespace Navpaky.Win32 {
         default:
           return false;
       }
-    }
-
-    // Keys typed during the pause wait in the hook, then follow the whole replacement.
-    private void PauseBetweenParts(TimeSpan pause) {
-      _gate.NoteProgress(InputClock.Now);
-      Thread.Sleep(pause);
-      _gate.NoteProgress(InputClock.Now);
     }
 
     private void AskAboutWords(InputEvent request) {
