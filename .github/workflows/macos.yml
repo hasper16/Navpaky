@@ -66,6 +66,8 @@ jobs:
 
   analyze:
     name: Analyze (swift)
+    # Code that does not compile cannot be analysed, and macOS runners are few.
+    needs: test
     runs-on: macos-26
     timeout-minutes: 30
     permissions:
